@@ -492,6 +492,33 @@ for cinzas-servidor" antes do build).
   linha: ela continuaria copiando o `/data/cinzas.db`, que ninguém mais usa (o backup avisa no erro padrão quando o
   `CINZAS_DB` do contêiner é o PostgreSQL).
 
+### Robôs jogadores
+
+`server/tools/povoar.mjs` (serviço `povoar` do compose, perfil `robos`) põe N robôs no mundo como jogadores comuns:
+conta `robo_<nome>` com senha, personagem, um `X-Forwarded-For` próprio por robô e **nenhum poder de mestre** (D188).
+Só funciona com cadastro por senha (`CINZAS_AUTH=password` ou `both`).
+
+- **Ligar e desligar**: `ROBOS=25 deploy/instalar-vps.sh` (grava `POVOAR_ROBOS` no `.env`; `ROBOS=0` desliga) ou, à
+  mão, `POVOAR_ROBOS=25` no `.env` e `docker compose --profile robos up -d povoar`; `docker compose stop povoar`
+  tira todos. Rodar de novo reaproveita as mesmas contas e personagens.
+- **O que fazem**: o tutorial e as missões principais e secundárias ao alcance (falam com os NPCs, aceitam, matam,
+  coletam, interagem, defendem, escoltam e entregam; a prova de classe só com a cadeia feita de verdade, jogada pelo
+  piloto dos testes); caçam no nível com atributos e habilidades pelo plano da classe, tônicos, desvio dos avisos no
+  chão e fuga; vendem o que não usam, compram no armeiro da cidade da classe o kit da faixa e tônicos na loja, sempre
+  indo a pé e passando pelos portais. De vez em quando 2 ou 3 do mesmo nível caçam em grupo, um deles diz uma frase
+  curta no chat do mapa (no máximo uma a cada 6–15 min por robô, nunca dois robôs seguidos em 2 min no mesmo mapa) e
+  alguém para um pouco na praça da cidade. Não aceitam convite de grupo de jogadores nem respondem a ninguém.
+- **Variáveis**: `POVOAR_URL` (padrão `ws://servidor:7777`), `POVOAR_ROBOS` (1–60), `POVOAR_SENHA`,
+  `POVOAR_PRIMEIRO` (índice do primeiro robô, para dois povoadores não repetirem contas), `POVOAR_ESCALA` (só em
+  testes: a `--time-scale` do servidor) e `POVOAR_DETALHE=1` (cada passo, recusa e um retrato por minuto de cada
+  robô no registro). Os mesmos valores entram como `--url`, `--robos`, `--senha`, `--primeiro`, `--escala` e
+  `--detalhe`.
+- **Acompanhar**: `docker compose logs -f povoar` mostra entradas, níveis, mapas, compras, missões e erros (no máximo um
+  por robô a cada 30 s). Um robô com problema reconecta sozinho em 10–20 s; nada derruba o processo.
+- **Testar fora do VPS**: `CINZAS_TRUST_PROXY=1 node src/main.js --auth password --port 7801 --db robos.db
+  --max-conn-per-ip 8 --time-scale 2 --xp-rate 3` e, em outro terminal,
+  `node tools/povoar.mjs --url ws://127.0.0.1:7801 --robos 25 --escala 2`.
+
 ### Backups e cópia fora da máquina
 
 Sem configurar nada, o serviço **`backup`** do Compose faz o backup do SQLite de hora em hora: é o `npm run backup`
