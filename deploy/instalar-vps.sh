@@ -184,8 +184,8 @@ conferir() {
       fi
       cat <<FIM
 
-PRONTO. No cliente do jogo, tela Entrar, campo Servidor:  wss://$dominio
-Página do jogo: https://$dominio/
+PRONTO. Página do jogo (baixar para Windows e macOS): https://$dominio/
+O cliente já vem com o servidor wss://$dominio preenchido.
 
 Conta de administrador: crie a conta pelo cliente e depois rode aqui:
   cd $PASTA/deploy && docker compose exec servidor npm run conta -- --conta NOME_DA_CONTA --papel admin
@@ -206,6 +206,63 @@ FIM
   return 1
 }
 
+# Cliente para baixar (Windows e macOS), exportado aqui mesmo pelo Godot 4.3, com o campo "Servidor" já preenchido
+# com wss://DOMINIO. Os pacotes ficam em deploy/site/baixar/ e a página do jogo (https://DOMINIO/) aponta para eles.
+GODOT_VERSAO="4.3-stable"
+GODOT_ZIP_SHA512="fd52bb4ba8acc30ca5accd1c566d470ad7282f891ccc0995dfafabcf92bcf76280ce182bf9d80ebd885f3ed2165d01e1fc3f2928436b15498dfbd98656c2a45a"
+GODOT_TPZ_SHA512="476366caf0fd45a8f24136cf9cf1dc0bc2b96f7c82d53e5f82200b55aefd07b286d283fd6f1ce29e0de70648c5a51d3b12f96c6d4fafd4e8c4878ecda6406d6a"
+VERSAO_CLIENTE="${VERSAO_CLIENTE:-1.0.0}"
+
+clientes() {
+  local dominio godot modelos obra saida
+  dominio="$(do_env "$PASTA/deploy/.env" DOMINIO)"
+  godot=/root/godot/godot
+  modelos=/root/.local/share/godot/export_templates/4.3.stable
+  saida="$PASTA/deploy/site/baixar"
+  say "Gerando o cliente para Windows e macOS (a primeira vez baixa o Godot: ~1 GB, alguns minutos)"
+  apt-get install -y -qq unzip zip libfontconfig1 </dev/null >/dev/null
+  if [ ! -x "$godot" ] || [ ! -f "$modelos/macos.zip" ]; then
+    local base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSAO" tmp
+    tmp="$(mktemp -d)"
+    curl -fsSL --retry 3 -o "$tmp/godot.zip" "$base/Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+    echo "$GODOT_ZIP_SHA512  $tmp/godot.zip" | sha512sum -c - >/dev/null || falha "Godot baixado com soma errada"
+    curl -fsSL --retry 3 -o "$tmp/modelos.tpz" "$base/Godot_v${GODOT_VERSAO}_export_templates.tpz"
+    echo "$GODOT_TPZ_SHA512  $tmp/modelos.tpz" | sha512sum -c - >/dev/null || falha "modelos do Godot com soma errada"
+    mkdir -p /root/godot "$modelos"
+    unzip -q -o "$tmp/godot.zip" -d "$tmp"
+    mv "$tmp/Godot_v${GODOT_VERSAO}_linux.x86_64" "$godot"
+    chmod +x "$godot"
+    unzip -q -j -o "$tmp/modelos.tpz" -d "$modelos" templates/version.txt templates/windows_release_x86_64.exe \
+      templates/windows_release_x86_64_console.exe templates/macos.zip
+    rm -rf "$tmp"
+  fi
+  # cópia de trabalho: a seção [cinzas] (versão, servidor padrão, página de download) não entra no git
+  obra=/root/cinzas-cliente
+  rm -rf "$obra"
+  cp -r "$PASTA/client" "$obra"
+  local projeto="$obra/project.godot"
+  sed -i '/^config\/version=/d' "$projeto"
+  sed -i "/^\[application\]\$/a config/version=\"${VERSAO_CLIENTE}\"" "$projeto"
+  awk '/^\[/ { pula = ($0 == "[cinzas]") } !pula' "$projeto" >"$projeto.novo"
+  printf '\n[cinzas]\n\nversao="%s"\nservidor_padrao="wss://%s"\npagina_download="https://%s/"\n' \
+    "$VERSAO_CLIENTE" "$dominio" "$dominio" >>"$projeto.novo"
+  mv "$projeto.novo" "$projeto"
+  mkdir -p "$obra/build/windows" "$obra/build/macos"
+  touch "$obra/build/.gdignore"
+  "$godot" --headless --path "$obra" --import </dev/null >"$obra/importacao.log" 2>&1 || true
+  if grep -qE 'SCRIPT ERROR|Parse Error' "$obra/importacao.log"; then falha "erro de script ao importar o cliente (veja $obra/importacao.log)"; fi
+  "$godot" --headless --path "$obra" --export-release "Windows Desktop" build/windows/CinzasDoMeridiano.exe </dev/null >"$obra/exp-win.log" 2>&1 || true
+  "$godot" --headless --path "$obra" --export-release "macOS" build/macos/CinzasDoMeridiano.zip </dev/null >"$obra/exp-mac.log" 2>&1 || true
+  [ -s "$obra/build/windows/CinzasDoMeridiano.exe" ] || falha "a exportação para Windows falhou (veja $obra/exp-win.log)"
+  [ -s "$obra/build/macos/CinzasDoMeridiano.zip" ] || falha "a exportação para macOS falhou (veja $obra/exp-mac.log)"
+  mkdir -p "$saida"
+  (cd "$obra/build/windows" && rm -f "$saida/CinzasDoMeridiano-windows.zip" && zip -q -9 "$saida/CinzasDoMeridiano-windows.zip" CinzasDoMeridiano.exe)
+  cp "$obra/build/macos/CinzasDoMeridiano.zip" "$saida/CinzasDoMeridiano-macos.zip"
+  chmod 644 "$saida"/*.zip
+  echo "Windows: https://$dominio/baixar/CinzasDoMeridiano-windows.zip ($(du -h "$saida/CinzasDoMeridiano-windows.zip" | cut -f1))"
+  echo "macOS:   https://$dominio/baixar/CinzasDoMeridiano-macos.zip ($(du -h "$saida/CinzasDoMeridiano-macos.zip" | cut -f1))"
+}
+
 main() {
   [ "$(id -u)" = 0 ] || falha "rode como root (ou com sudo)"
   # shellcheck disable=SC1091
@@ -220,6 +277,7 @@ main() {
   codigo
   arquivo_env
   subir
+  clientes
   conferir
 }
 

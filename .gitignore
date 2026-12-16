@@ -5,3 +5,6 @@ build/
 # configuração local da implantação (domínio, senhas): nunca versionar
 deploy/.env
 deploy/segredos/
+
+# pacotes do cliente gerados no VPS pelo deploy/instalar-vps.sh
+deploy/site/baixar/
