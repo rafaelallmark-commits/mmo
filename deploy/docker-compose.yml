@@ -434,7 +434,7 @@ services:
 
   # Jogadores robôs (tools/povoar.mjs) que jogam como jogadores comuns, sem poder de mestre: missões, caça,
   # compras, equipamento, grupos e uma fala rara no chat (docs/08-operacao.md, "Robôs jogadores"; D188).
-  # Só com cadastro por senha (CINZAS_AUTH=password). Ligar: POVOAR_ROBOS=25 no .env e
+  # Só com cadastro por senha (CINZAS_AUTH=password). Ligar: POVOAR_ROBOS=25 e POVOAR_SENHA=<aleatória> no .env e
   # docker compose --profile robos up -d povoar; desligar: docker compose stop povoar.
   # POVOAR_DETALHE=1 no .env põe cada passo dos robôs no registro (docker compose logs povoar).
   povoar:
@@ -451,9 +451,14 @@ services:
     # sozinho; o processo não cai) e o restart cuida de uma saída inesperada.
     healthcheck:
       disable: true
+    # POVOAR_SENHA (senha das contas robo_*) vem do .env, sem padrão: o instalar-vps.sh grava uma aleatória, e
+    # sem ela (ou com a padrão, que é pública) o povoador se recusa a subir.
     environment:
       POVOAR_URL: ws://servidor:7777
       POVOAR_ROBOS: ${POVOAR_ROBOS:-25}
+      POVOAR_SENHA: ${POVOAR_SENHA:-}
+      POVOAR_PRIMEIRO: ${POVOAR_PRIMEIRO:-0}
+      POVOAR_ESCALA: ${POVOAR_ESCALA:-1}
       POVOAR_DETALHE: ${POVOAR_DETALHE:-0}
     logging:
       driver: json-file

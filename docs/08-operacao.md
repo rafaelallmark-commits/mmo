@@ -499,7 +499,8 @@ conta `robo_<nome>` com senha, personagem, um `X-Forwarded-For` próprio por rob
 Só funciona com cadastro por senha (`CINZAS_AUTH=password` ou `both`).
 
 - **Ligar e desligar**: `ROBOS=25 deploy/instalar-vps.sh` (grava `POVOAR_ROBOS` no `.env`; `ROBOS=0` desliga) ou, à
-  mão, `POVOAR_ROBOS=25` no `.env` e `docker compose --profile robos up -d povoar`; `docker compose stop povoar`
+  mão, `POVOAR_ROBOS=25` e `POVOAR_SENHA=` com uma senha aleatória (`openssl rand -hex 24`) no `.env` e
+  `docker compose --profile robos up -d povoar`; `docker compose stop povoar`
   tira todos. Rodar de novo reaproveita as mesmas contas e personagens.
 - **O que fazem**: o tutorial e as missões principais e secundárias ao alcance (falam com os NPCs, aceitam, matam,
   coletam, interagem, defendem, escoltam e entregam; a prova de classe só com a cadeia feita de verdade, jogada pelo
@@ -508,11 +509,21 @@ Só funciona com cadastro por senha (`CINZAS_AUTH=password` ou `both`).
   indo a pé e passando pelos portais. De vez em quando 2 ou 3 do mesmo nível caçam em grupo, um deles diz uma frase
   curta no chat do mapa (no máximo uma a cada 6–15 min por robô, nunca dois robôs seguidos em 2 min no mesmo mapa) e
   alguém para um pouco na praça da cidade. Não aceitam convite de grupo de jogadores nem respondem a ninguém.
-- **Variáveis**: `POVOAR_URL` (padrão `ws://servidor:7777`), `POVOAR_ROBOS` (1–60), `POVOAR_SENHA`,
+- **Variáveis** (no deploy, todas no `deploy/.env`, que o compose repassa ao serviço `povoar`): `POVOAR_ROBOS`
+  (1–60), `POVOAR_SENHA` (a senha das contas `robo_*`; o `instalar-vps.sh` grava uma aleatória ao ligar os robôs),
   `POVOAR_PRIMEIRO` (índice do primeiro robô, para dois povoadores não repetirem contas), `POVOAR_ESCALA` (só em
   testes: a `--time-scale` do servidor) e `POVOAR_DETALHE=1` (cada passo, recusa e um retrato por minuto de cada
-  robô no registro). Os mesmos valores entram como `--url`, `--robos`, `--senha`, `--primeiro`, `--escala` e
-  `--detalhe`.
+  robô no registro); `POVOAR_URL` (padrão `ws://servidor:7777`) já vem do compose. Os mesmos valores entram como
+  `--url`, `--robos`, `--senha`, `--primeiro`, `--escala` e `--detalhe`.
+- **Senha dos robôs**: a padrão do `povoar.mjs` está no repositório e só vale contra um servidor na própria máquina
+  (`127.0.0.1`/`localhost`). Contra qualquer outro endereço, sem `POVOAR_SENHA` (ou com a padrão, ou com menos de 12
+  caracteres) o povoador não sobe e diz o motivo no registro. Uma conta `robo_*` criada por uma versão antiga com a
+  senha padrão é apagada e criada de novo com a do `.env` (o robô recomeça do nível 1): com a senha pública qualquer
+  um entraria nela. Uma conta `robo_*` que não aceita nenhuma das duas (criada por outra pessoa) faz aquele robô
+  desistir, com uma linha no registro.
+- **Nome tomado**: se um jogador já usa o nome de um robô, o robô tenta variações dele (`Brisa` → `Brisao`,
+  `Brisae`…) e fica com a primeira livre; sem nenhuma, desiste com uma linha no registro em vez de tentar para
+  sempre.
 - **Acompanhar**: `docker compose logs -f povoar` mostra entradas, níveis, mapas, compras, missões e erros (no máximo um
   por robô a cada 30 s). Um robô com problema reconecta sozinho em 10–20 s; nada derruba o processo.
 - **Testar fora do VPS**: `CINZAS_TRUST_PROXY=1 node src/main.js --auth password --port 7801 --db robos.db

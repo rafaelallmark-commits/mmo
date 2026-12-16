@@ -15,7 +15,8 @@
 //   node tools/povoar.mjs [--url ws://servidor:7777] [--robos 25] [--senha ...] [--escala 1] [--primeiro 0] [--detalhe]
 //
 // Variáveis: POVOAR_URL, POVOAR_ROBOS, POVOAR_SENHA, POVOAR_ESCALA (a --time-scale do servidor, só em testes),
-// POVOAR_PRIMEIRO (índice do primeiro robô; para rodar dois povoadores sem repetir contas).
+// POVOAR_PRIMEIRO (índice do primeiro robô; para rodar dois povoadores sem repetir contas). No deploy elas vão no
+// .env (o compose as repassa ao serviço). POVOAR_SENHA é obrigatória fora da própria máquina (ver SENHA abaixo).
 // Feito para o teste público com cadastro por senha (CINZAS_AUTH=password ou both). No compose do deploy roda
 // como o serviço "povoar" (perfil "robos"): docker compose --profile robos up -d povoar. Cada robô se conecta
 // direto na zona pela rede interna e se apresenta com um X-Forwarded-For próprio (a zona confia no cabeçalho
@@ -32,10 +33,22 @@ const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const URL = arg('url', process.env.POVOAR_URL || 'ws://servidor:7777');
 const N = Math.max(1, Math.min(60, Number(arg('robos', process.env.POVOAR_ROBOS || 25)) || 25));
-const SENHA = arg('senha', process.env.POVOAR_SENHA || 'robo-cinzas-2026');
+const SENHA_TESTE = 'robo-cinzas-2026'; // pública (está no repositório): só para servidor local de teste
 const ESCALA = Math.max(0.1, Number(arg('escala', process.env.POVOAR_ESCALA || 1)) || 1);
 const DETALHE = args.includes('--detalhe') || process.env.POVOAR_DETALHE === '1';
 const PRIMEIRO = Math.max(0, Number(arg('primeiro', process.env.POVOAR_PRIMEIRO || 0)) || 0);
+
+// A senha das contas robo_* vem de --senha ou POVOAR_SENHA (no deploy, do .env, que o instalar-vps.sh preenche
+// com uma aleatória). A padrão é pública: só vale contra um servidor na própria máquina (127.0.0.1/localhost);
+// contra qualquer outro (o VPS) o povoador se recusa a subir sem uma senha própria de pelo menos 12 caracteres,
+// porque qualquer um entraria nas contas dos robôs.
+const local = (() => { try { return ['127.0.0.1', 'localhost', '[::1]'].includes(new globalThis.URL(URL).hostname); } catch { return false; } })();
+const SENHA = arg('senha', process.env.POVOAR_SENHA || '') || (local ? SENHA_TESTE : '');
+if (!local && (!SENHA || SENHA === SENHA_TESTE || SENHA.length < 12)) {
+  console.error(`povoar: defina POVOAR_SENHA (no .env do deploy; pelo menos 12 caracteres, não a padrão) para os robôs em ${URL}.`
+    + ' Sem ela qualquer um entraria nas contas robo_*. O deploy/instalar-vps.sh gera uma aleatória.');
+  process.exit(1);
+}
 
 const data = loadGameData();
 const CLASSES = Object.keys(data.classes);
@@ -54,7 +67,7 @@ process.on('unhandledRejection', (e) => log('erro sem tratamento (ignorado):', e
 process.on('uncaughtException', (e) => log('exceção sem tratamento (ignorada):', e?.message ?? e));
 
 const adj = grafoMapas(data);
-const ctx = { data, adj, areas: areasDeCaca(data), mundo: new MapaDoMundo(data, adj), praca: new Praca({ log }), url: URL, senha: SENHA, escala: ESCALA, log, detalhe: DETALHE };
+const ctx = { data, adj, areas: areasDeCaca(data), mundo: new MapaDoMundo(data, adj), praca: new Praca({ log }), url: URL, senha: SENHA, senhaAntiga: SENHA === SENHA_TESTE ? null : SENHA_TESTE, nomes: NOMES, escala: ESCALA, log, detalhe: DETALHE };
 
 log(`povoando ${URL} com ${N} robôs${ESCALA !== 1 ? ` (relógio do jogo ${ESCALA}x)` : ''}`);
 for (let k = 0; k < N; k++) {

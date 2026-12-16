@@ -176,6 +176,11 @@ subir() {
   local robos
   robos="$(do_env .env POVOAR_ROBOS)"
   if [ -n "$robos" ] && [ "$robos" != 0 ]; then
+    # senha das contas robo_*: aleatória, só neste .env (a padrão do povoar.mjs é pública e ele a recusa aqui)
+    if [ "$(do_env .env POVOAR_SENHA | wc -c)" -lt 13 ]; then
+      sed -i '/^POVOAR_SENHA=/d' .env
+      echo "POVOAR_SENHA=$(openssl rand -hex 24)" >>.env
+    fi
     docker compose --profile robos up -d --force-recreate povoar </dev/null
     echo "robôs: $robos jogando (docker compose logs povoar para ver)"
   else

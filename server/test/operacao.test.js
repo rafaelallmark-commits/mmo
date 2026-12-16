@@ -317,6 +317,10 @@ test('compose e Prometheus ligados: alertas vão para o Alertmanager, contas e m
   for (const m of compose.matchAll(/\n  ([a-z][a-z-]*):\n([\s\S]*?)(?=\n  [a-z][a-z-]*:\n|\n[a-z]+:)/g)) services[m[1]] = m[2];
   const gameImage = Object.keys(services).filter((n) => /(?:^|\n)    image: \$\{CINZAS_IMAGEM/.test(services[n]));
   assert.deepEqual(gameImage.sort(), ['backup', 'contas', 'povoar', 'servidor']);
+  // robôs: a senha das contas robo_* vem do .env, sem padrão no compose (a do povoar.mjs é pública), e as variáveis
+  // que o 08 manda pôr no .env chegam mesmo ao serviço
+  for (const v of ['POVOAR_ROBOS', 'POVOAR_SENHA', 'POVOAR_PRIMEIRO', 'POVOAR_ESCALA', 'POVOAR_DETALHE']) assert.match(services.povoar, new RegExp(`\\n      ${v}: \\$\\{${v}:-`), `povoar: ${v} repassada`);
+  assert.match(services.povoar, /\n      POVOAR_SENHA: \$\{POVOAR_SENHA:-\}\n/, 'povoar: senha sem padrão no compose');
   // o guia do VPS sobe com "up --build": a versão do .env entra na imagem como argumento de build (hello e /bug com
   // a versão da release, D181); nunca como environment, que apagaria a versão gravada na imagem publicada
   assert.match(services.servidor, /\n    build:\n(?:      .*\n)*?      args:\n        CINZAS_VERSION: \$\{CINZAS_VERSION:-\}\n/, 'servidor: CINZAS_VERSION como argumento de build');

@@ -11,7 +11,7 @@ import { criarPiloto } from '../provas/piloto.mjs';
 import { inShape, BODY } from '../../../src/mechanics.js';
 import {
   FAIXAS, kitPadrao, planoAtributos, prioridadeHabilidades, valorItem,
-  rota, cidadeDaClasse, escolherArea,
+  rota, cidadeDaClasse, escolherArea, kitDaFaixa,
 } from '../progressao/planos.mjs';
 import { Conexao } from './conexao.mjs';
 import { proximoPasso } from './missoes.mjs';
@@ -20,6 +20,8 @@ import { entre, MIN } from './social.mjs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sorteio = (a) => a[Math.floor(Math.random() * a.length)];
+// erro que faz o robô parar de tentar (conta de outra pessoa, nenhum nome livre)
+const desistir = (msg) => Object.assign(new Error(msg), { desistir: true });
 
 const CONJURADORES = new Set(['emberweaver', 'veilsinger']);
 const POCOES_VIDA = ['potion_hp_m', 'potion_hp_s'];
@@ -27,6 +29,7 @@ const POCOES_MANA = ['potion_mp_m', 'potion_mp_s'];
 const AVISOS_DA_PROVA = new Set(['rock', 'steam']);
 const MARGEM_DENTRO = BODY + 0.5;
 const SAQUE_VALIDADE_MS = 30 * 60_000;
+const INTERVALO_CONVITE_MS = 10_500; // o servidor recusa (too_fast) um convite a menos de 10 s do anterior
 
 // Métodos do robô da simulação que só leem o estado (visão, ficha, planos): emprestados como estão.
 const EMPRESTADOS = ['monstros', 'atacantes', 'alvoVivo', 'mpPct', 'bolsa', 'montarOrdemCombate', 'alcance', 'atingidos',
@@ -39,6 +42,7 @@ export class Robo {
   constructor(i, nome, classe, ctx) {
     this.i = i;
     this.nome = nome;
+    this.nomeBase = nome;
     this.conta = `robo_${nome.toLowerCase()}`;
     this.ctx = ctx;
     this.data = ctx.data;
@@ -54,6 +58,7 @@ export class Robo {
     this.proximaFala = Date.now() + entre(3, 12) * MIN;
     this.proximoGrupo = Date.now() + entre(10, 40) * MIN;
     this.proximoDescanso = Date.now() + entre(30, 90) * MIN;
+    this.semGrupoAte = 0;
     this.zerarEstado();
   }
 
@@ -113,21 +118,67 @@ export class Robo {
     return r;
   }
 
-  async entrar() {
-    this.zerarEstado();
+  async conectar() {
+    this.cx?.fechar();
     this.cx = new Conexao({ url: this.ctx.url, ip: `10.88.${Math.floor(this.i / 250)}.${(this.i % 250) + 1}`, rotulo: `r${this.i}` });
     this.cx.aoEvento = (m) => { try { this.evento(m); } catch (e) { this.falhou('evento', e); } };
     this.cx.aoCombate = (m) => { if (m.src === this.eid) this.ultimoGolpe = this.now; };
     await this.cx.abrir();
-    await this.pedir('register', { account: this.conta, password: this.ctx.senha }); // já existe: segue para o login
-    const l = await this.pedir('login', { account: this.conta, password: this.ctx.senha, delta: true });
-    if (!l.ok) throw new Error(`login: ${l.reason ?? l.code}`);
-    let ch = (l.chars ?? []).find((c) => c.name === this.nome) ?? (l.chars ?? [])[0];
-    if (!ch) {
-      const c = await this.pedir('create_char', { name: this.nome, classId: this.classId });
-      if (!c.ok) throw new Error(`criar personagem: ${c.reason ?? c.code}`);
-      ch = c.char;
+  }
+
+  // Conta e senha. A conta criada por uma versão antiga com a senha padrão (pública) é apagada e criada de novo
+  // com a senha do POVOAR_SENHA: com a senha pública qualquer um entraria nela (o robô recomeça do nível 1).
+  // Uma conta robo_* que não aceita nenhuma das duas (criada por outra pessoa) faz o robô desistir, com aviso.
+  async autenticar() {
+    const senha = this.ctx.senha;
+    await this.pedir('register', { account: this.conta, password: senha }); // já existe: segue para o login
+    let l = await this.pedir('login', { account: this.conta, password: senha, delta: true });
+    if (!l.ok && l.code === 'bad_login' && this.ctx.senhaAntiga) {
+      const v = await this.pedir('login', { account: this.conta, password: this.ctx.senhaAntiga, delta: true });
+      if (v.ok) {
+        const d = await this.pedir('delete_account', { password: this.ctx.senhaAntiga });
+        if (!d.ok) throw new Error(`apagar a conta com a senha pública: ${d.reason ?? d.code}`);
+        this.log('conta com a senha pública apagada; criada de novo com a senha do POVOAR_SENHA');
+        await sleep(1500);
+        await this.conectar();
+        await this.pedir('register', { account: this.conta, password: senha });
+        l = await this.pedir('login', { account: this.conta, password: senha, delta: true });
+      }
     }
+    if (!l.ok && l.code === 'bad_login') {
+      this.senhaRecusada = (this.senhaRecusada ?? 0) + 1;
+      if (this.senhaRecusada >= 3) throw desistir(`a conta ${this.conta} não aceita a senha dos robôs (foi criada por outra pessoa?)`);
+    }
+    if (!l.ok) throw new Error(`login: ${l.reason ?? l.code}`);
+    this.senhaRecusada = 0;
+    return l;
+  }
+
+  // Personagem: o desta conta ou um novo. Se o nome do robô já é de outra pessoa, tenta variações dele; sem
+  // nenhuma livre, o robô desiste (com uma linha no registro) em vez de tentar de novo para sempre.
+  async personagem(l) {
+    const chars = l.chars ?? [];
+    let ch = chars.find((c) => c.name === this.nome) ?? chars[0];
+    if (ch) return ch;
+    const base = this.nomeBase;
+    const variacoes = [base, ...['a', 'o', 'e', 'i', 'u', 'y', 'ah', 'el'].filter((s) => !base.toLowerCase().endsWith(s)).map((s) => (base + s).slice(0, 16))];
+    for (const nome of variacoes) {
+      const c = await this.pedir('create_char', { name: nome, classId: this.classId });
+      if (c.ok) {
+        if (nome !== base) this.log(`o nome ${base} já é de outra pessoa: o robô se chama ${nome}`);
+        return c.char;
+      }
+      if (c.code !== 'name_taken' && c.code !== 'bad_name') throw new Error(`criar personagem: ${c.reason ?? c.code}`);
+    }
+    throw desistir(`nenhum nome livre para o robô ${base} (${variacoes.join(', ')} já usados)`);
+  }
+
+  async entrar() {
+    this.zerarEstado();
+    await this.conectar();
+    const l = await this.autenticar();
+    const ch = await this.personagem(l);
+    this.nome = ch.name;
     if (ch.classId && ch.classId !== this.classId && this.data.classes[ch.classId]) this.definirClasse(ch.classId); // personagem antigo de outra classe
     const e = await this.pedir('enter', { charId: ch.id });
     if (!e.ok) throw new Error(`entrar: ${e.reason ?? e.code}`);
@@ -157,6 +208,12 @@ export class Robo {
           await sleep(220 + Math.random() * 120);
         }
       } catch (e) {
+        if (e?.desistir) {
+          this.ctx.praca.saiu(this);
+          this.cx?.fechar();
+          this.log(`desistiu: ${e.message}. Este robô fica fora até o povoador reiniciar.`);
+          return;
+        }
         this.falhou('conexão', e);
       }
       this.ctx.praca.saiu(this);
@@ -276,6 +333,7 @@ export class Robo {
         break;
       case 'party_invite':
         if (this.ctx.praca.aceitarConvite(this, m.from)) {
+          this.proximoGrupo = Date.now() + entre(25, 60) * MIN;
           this.pedir('party_accept', { from: m.fromId }).then((r) => { if (r.ok) this.log('entrou no grupo de um colega'); else this.ctx.praca.sair(this); });
         }
         break;
@@ -711,7 +769,14 @@ export class Robo {
 
   // ---------- cidade: compras, vendas e descanso ----------
   planejarCidade() {
-    if (this.instancia || !this.cidade || this.lider()) return false;
+    if (this.instancia || !this.cidade) return false;
+    const equip = this.querIrPorEquipamento();
+    // em grupo, o equipamento só tira o robô da caçada quando falta o kit da faixa inteiro (e o ouro compra tudo)
+    // e o grupo já durou 10 min (quem chega a uma faixa nova logo depois de chamar não desfaz o grupo na hora)
+    const grupo = this.ctx.praca.grupoDe(this.nome);
+    const semKit = equip && (!grupo || Date.now() - grupo.desde >= 10 * MIN)
+      && this.faltandoDaFaixa(this.faixaAtual()).length >= kitDaFaixa(this.classId, this.faixaAtual(), this.data).length;
+    if (this.lider() && !semKit) return false;
     const orc = this.char.gold * 0.8;
     const pocao = this.level >= 9 && orc >= this.preco('potion_hp_m') * 40 ? 'potion_hp_m' : 'potion_hp_s';
     const qtd = Math.floor(orc / this.preco(pocao));
@@ -721,11 +786,10 @@ export class Robo {
     const faltaVida = this.bolsa(POCOES_VIDA) < this.op.minimoParaComprar;
     const faltaMana = this.conjurador && this.bolsa(POCOES_MANA) < this.op.minimoParaComprar;
     const bolsaCheia = this.char.bagUsed >= this.char.bagCapacity - 2;
-    const equip = this.querIrPorEquipamento();
     // em grupo, só o que não espera (sem tônico ou bolsa cheia) tira o robô da caçada
-    const emGrupo = !!this.ctx.praca.grupoDe(this.nome);
+    const emGrupo = !!grupo;
     const descanso = !emGrupo && Date.now() > this.proximoDescanso && !this.tutorialAtivo();
-    if (emGrupo && !bolsaCheia && !((faltaVida || faltaMana) && valeAPena)) return false;
+    if (emGrupo && !bolsaCheia && !semKit && !((faltaVida || faltaMana) && valeAPena)) return false;
     // começo de jogo: compra o kit da faixa quando o ouro dá, mesmo sem a ida por tônicos
     if (!bolsaCheia && !equip && !descanso && !((faltaVida || faltaMana) && valeAPena)) return false;
     this.tarefa = { armeiro: true, comprar: true, descanso, voltarPara: this.area?.mapId ?? this.mapa, motivo: equip ? 'equipamento' : bolsaCheia ? 'venda' : descanso ? 'descanso' : 'compras' };
@@ -918,15 +982,23 @@ export class Robo {
       if (lider.area && lider.area.mapId === this.mapa) this.area = lider.area;
       return false;
     }
-    if (this.cacaMissao) {
-      const a = this.mundoDados.areaDoMonstro(this.cacaMissao.monster, this.mapa, this.level, eu);
-      if (a && a.id !== this.area?.id) { this.area = a; this.andando = null; this.log(`caça de missão: ${a.monster} em ${a.mapId}`); }
-    } else if (!this.area || this.reavaliarArea || this.area.missao) {
-      const nova = escolherArea(this.areas, this.adj, { nivel: this.level, ajuste: this.ajuste, mapaAtual: this.mapa, evitar: this.areasEvitadas() });
+    // líder de um grupo: fica no mapa do grupo (os colegas podem não ter rota, pelo nível, para outro);
+    // uma caça de missão ou uma área melhor em outro mapa espera o grupo acabar
+    const mapaDoGrupo = this.ctx.praca.mapaDoGrupo(this);
+    const aqui = (a) => !mapaDoGrupo || a.mapId === mapaDoGrupo;
+    const cacaMissao = this.cacaMissao ? this.mundoDados.areaDoMonstro(this.cacaMissao.monster, this.mapa, this.level, eu) : null;
+    if (cacaMissao && aqui(cacaMissao)) {
+      if (cacaMissao.id !== this.area?.id) { this.area = cacaMissao; this.andando = null; this.log(`caça de missão: ${cacaMissao.monster} em ${cacaMissao.mapId}`); }
+      this.area.missao = true;
+    } else if (!this.area || this.reavaliarArea || this.area.missao || !aqui(this.area)) {
+      const areas = mapaDoGrupo ? this.areas.filter(aqui) : this.areas;
+      const nova = escolherArea(areas, this.adj, { nivel: this.level, ajuste: this.ajuste, mapaAtual: this.mapa, evitar: this.areasEvitadas() });
       if (nova && nova.id !== this.area?.id) { this.area = nova; this.andando = null; }
     }
     this.reavaliarArea = false;
-    if (this.cacaMissao && this.area) this.area.missao = true;
+    // nenhuma caça que sirva no mapa do grupo: o líder desfaz o grupo de propósito em vez de levar os colegas
+    // para onde eles talvez não tenham rota
+    if (mapaDoGrupo && this.area && !aqui(this.area)) this.sairDoGrupo('sem caça no mapa do grupo');
     if (this.area && this.area.mapId !== this.mapa) {
       const gp = this.data.maps[this.area.mapId].guardPost;
       if (await this.irPara(this.area.mapId, gp.x, gp.z, 'caca', eu) === null) { this.area = null; this.reavaliarArea = true; }
@@ -1311,21 +1383,29 @@ export class Robo {
 
   livreParaGrupo() {
     return !!this.char && this.cx?.aberta && this.level >= 3 && !this.tarefa && !this.instancia && !this.guarda && !this.tutorialAtivo()
-      && this.acaoMissao?.tipo !== 'prova' && !this.morto && !this.descansando;
+      && this.acaoMissao?.tipo !== 'prova' && !this.morto && !this.descansando
+      // logo ia sair do grupo: para comprar o kit da faixa ou vender (bolsa quase cheia)
+      && Date.now() >= this.semGrupoAte && !this.querIrPorEquipamento() && this.char.bagUsed < this.char.bagCapacity - 3;
   }
 
   lider() { return this.ctx.praca.lider(this); }
 
   falar(ocasiao, canal = 'zone', atraso = 0) {
-    const f = this.ctx.praca.frase(this, ocasiao, this.mapa);
+    const mapa = this.mapa;
+    const f = this.ctx.praca.frase(this, ocasiao, mapa);
     if (!f) return;
     setTimeout(() => {
+      // a frase sai no mapa onde o robô está agora: se mudou de mapa no meio tempo, a vez do mapa novo vale
+      if (canal === 'zone' && !this.ctx.praca.confirmarMapa(this, mapa, this.mapa)) return;
       this.pedir('chat', { text: f, channel: canal }).then((r) => { if (r.ok) this.log(`disse no chat (${canal === 'party' ? 'grupo' : 'mapa'}): "${f}"`); }).catch(() => {});
     }, atraso + 1500 + Math.random() * 4000);
   }
 
   sairDoGrupo(motivo) {
     this.ctx.praca.sair(this);
+    // nem quem chamou nem quem foi chamado emenda outro grupo (chamando ou aceitando)
+    this.proximoGrupo = Date.now() + entre(25, 60) * MIN;
+    this.semGrupoAte = Date.now() + entre(15, 30) * MIN;
     if (this.party) this.pedir('party_leave').catch(() => {});
     this.party = null;
     this.log(`saiu do grupo (${motivo})`);
@@ -1335,12 +1415,16 @@ export class Robo {
     const praca = this.ctx.praca;
     const g = praca.grupoDe(this.nome);
     if (g && praca.vencido(this)) { this.sairDoGrupo('fim da caçada em grupo'); return false; }
-    // convites que faltam mandar (o servidor exige um intervalo entre convites)
+    // convites que faltam mandar (o servidor exige 10 s entre convites: partyInviteGapMs)
     if (this.convitesPendentes.length && Date.now() >= (this.proximoConvite ?? 0)) {
       const alvo = this.convitesPendentes.shift();
       const r = await this.pedir('party_invite', { name: alvo });
-      this.proximoConvite = Date.now() + 6000;
-      if (!r.ok && r.code === 'too_fast') this.convitesPendentes.unshift(alvo);
+      this.proximoConvite = Date.now() + INTERVALO_CONVITE_MS;
+      if (!r.ok && r.code === 'too_fast') {
+        const s = Number(/(\d+)\s*s\b/.exec(r.reason ?? '')?.[1]);
+        if (s > 0) this.proximoConvite = Date.now() + s * 1000 + 500;
+        this.convitesPendentes.unshift(alvo);
+      }
       return false;
     }
     if (!g && Date.now() > this.proximoGrupo && this.livreParaGrupo() && !this.party) {
