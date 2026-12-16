@@ -732,5 +732,45 @@ func _gm_command(rest: String) -> void:
 				hud.error("Use: /gm retirar_ouro Nome quantia [motivo]")
 			else:
 				Net.request("gm", {"cmd": "take_gold", "name": name, "amount": str(args[0]).to_int(), "reason": args[1]}, _msg_or_err)
+		# testes da equipe (só papel admin; valem no próprio personagem)
+		"nivel":
+			if not after.is_valid_int():
+				hud.error("Use: /gm nivel 25")
+			else:
+				Net.request("gm", {"cmd": "xp", "level": after.to_int()}, _gm_feito.bind("Nível ajustado."))
+		"ouro":
+			if not after.is_valid_int():
+				hud.error("Use: /gm ouro 50000")
+			else:
+				Net.request("gm", {"cmd": "gold", "amount": after.to_int()}, _gm_feito.bind("Ouro entregue."))
+		"item":
+			var ir: Array = split_name(after)
+			if str(ir[0]) == "":
+				hud.error("Use: /gm item identificador [quantidade]  (ex.: /gm item potion_hp_s 20)")
+			else:
+				var q := str(ir[1]).to_int() if str(ir[1]).is_valid_int() else 1
+				Net.request("gm", {"cmd": "give", "defId": str(ir[0]), "qty": q}, _gm_feito.bind("Item entregue."))
+		"ir":
+			if after == "":
+				hud.error("Use: /gm ir mapa  (estrada_velha, pedrambar, vau_de_nacar, brejo_bombas, oficina_soterrada, galerias_eco, canais_eclusa, cava_primeira)")
+			else:
+				Net.request("gm", {"cmd": "teleport", "mapId": after}, _gm_feito.bind(""))
+		"vida":
+			if not after.is_valid_int():
+				hud.error("Use: /gm vida 100  (0 derruba o personagem)")
+			else:
+				Net.request("gm", {"cmd": "hp", "value": after.to_int()}, _gm_feito.bind(""))
+		"missao_feita":
+			var ids := after.split(" ", false)
+			if ids.is_empty():
+				hud.error("Use: /gm missao_feita id_da_missao [outra...]")
+			else:
+				Net.request("gm", {"cmd": "quest_done", "quests": ids}, _gm_feito.bind("Missão marcada como concluída."))
 		_:
-			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro")
+			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: nivel, ouro, item, ir, vida, missao_feita")
+
+func _gm_feito(r, texto: String) -> void:
+	if not r["ok"]:
+		hud.error(r["reason"])
+	elif texto != "":
+		hud.system(texto)
