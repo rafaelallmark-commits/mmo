@@ -432,6 +432,27 @@ services:
         max-size: "5m"
         max-file: "3"
 
+  # Jogadores robôs (tools/povoar.mjs) que caçam, sobem de nível e mudam de mapa como jogadores comuns.
+  # Só com cadastro por senha (CINZAS_AUTH=password). Ligar: POVOAR_ROBOS=25 no .env e
+  # docker compose --profile robos up -d povoar; desligar: docker compose stop povoar.
+  povoar:
+    profiles: ["robos"]
+    image: ${CINZAS_IMAGEM:-cinzas-servidor:local}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      servidor:
+        condition: service_healthy
+    command: ["node", "--disable-warning=ExperimentalWarning", "tools/povoar.mjs"]
+    environment:
+      POVOAR_URL: ws://servidor:7777
+      POVOAR_ROBOS: ${POVOAR_ROBOS:-25}
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
 volumes:
   dados:
   caddy_dados:

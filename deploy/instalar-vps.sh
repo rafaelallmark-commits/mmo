@@ -168,6 +168,19 @@ subir() {
   cd "$PASTA/deploy"
   docker compose config --quiet
   docker compose up -d --build --wait </dev/null
+  # jogadores robôs: ROBOS=25 na linha de comando grava POVOAR_ROBOS no .env; ROBOS=0 desliga
+  if [ -n "${ROBOS:-}" ]; then
+    sed -i '/^POVOAR_ROBOS=/d' .env
+    echo "POVOAR_ROBOS=$ROBOS" >>.env
+  fi
+  local robos
+  robos="$(do_env .env POVOAR_ROBOS)"
+  if [ -n "$robos" ] && [ "$robos" != 0 ]; then
+    docker compose --profile robos up -d --force-recreate povoar </dev/null
+    echo "robôs: $robos jogando (docker compose logs povoar para ver)"
+  else
+    docker compose --profile robos stop povoar >/dev/null 2>&1 || true
+  fi
   docker compose ps
 }
 
@@ -275,6 +288,10 @@ main() {
   firewall
   docker_instalado
   codigo
+  # o código pode ter trazido um instalador novo: roda a versão atualizada (uma vez)
+  if [ -z "${INSTALAR_REEXEC:-}" ] && [ -f "$PASTA/deploy/instalar-vps.sh" ]; then
+    INSTALAR_REEXEC=1 exec bash "$PASTA/deploy/instalar-vps.sh" "$@"
+  fi
   arquivo_env
   subir
   clientes
