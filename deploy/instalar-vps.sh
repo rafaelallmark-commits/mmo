@@ -96,6 +96,18 @@ pergunta() { # pergunta TEXTO VARIAVEL [secreta]
   printf -v "$2" '%s' "$resposta"
 }
 
+# Sem e-mail configurado, o cadastro por código não funciona: a zona passa a aceitar cadastro e entrada só com
+# conta e senha (CINZAS_AUTH=password), até o e-mail ser configurado com RECONFIGURAR=1.
+sem_email_sem_senha() {
+  local env="$1"
+  if [ "$(do_env "$env" CINZAS_EMAIL)" = arquivo ]; then
+    if [ -z "$(do_env "$env" CINZAS_AUTH)" ]; then echo "CINZAS_AUTH=password" >>"$env"; fi
+    echo "cadastro: só conta e senha, sem código por e-mail (sem recuperar senha)"
+  else
+    sed -i '/^CINZAS_AUTH=password$/d' "$env"
+  fi
+}
+
 arquivo_env() {
   local env="$PASTA/deploy/.env"
   if [ -f "$env" ] && [ "${RECONFIGURAR:-}" != 1 ]; then
@@ -104,6 +116,7 @@ arquivo_env() {
       sed -i "s/^DOMINIO=.*/DOMINIO=$DOMINIO/" "$env"
       echo "DOMINIO trocado para $DOMINIO"
     fi
+    sem_email_sem_senha "$env"
     return 0
   fi
   say "Configurando deploy/.env"
@@ -145,6 +158,7 @@ arquivo_env() {
     fi
   } >"$env"
   chmod 600 "$env"
+  sem_email_sem_senha "$env"
   echo "DOMINIO=$dominio"
   [ -n "$gmail" ] && echo "e-mail: $gmail pelo smtp.gmail.com:587" || echo "e-mail: NÃO configurado (cadastro novo não recebe código)"
 }
