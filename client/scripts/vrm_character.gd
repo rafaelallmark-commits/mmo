@@ -115,13 +115,39 @@ static func available() -> bool:
 	return ResourceLoader.exists(MODELS["girl"]["path"]) and ResourceLoader.exists(MODELS["boy"]["path"])
 
 ## look: { outfit, pants, boots, hair, eyes, trim } (Color). accessories: lista de nomes.
+## Modelos (.glb de ~10 MB) carregados cedo e guardados pela execução inteira (D190): o primeiro personagem do outro
+## modelo (um robô, outro jogador) carregava o arquivo no meio do jogo, num quadro só. preload_models() pede os dois em
+## segundo plano ao abrir a tela de personagens; _scene() pega o pedido pronto (ou espera o fim dele).
+static var _scenes := {}
+static var _requested := {}
+
+static func preload_models() -> void:
+	for k in MODELS.keys():
+		var path: String = MODELS[k]["path"]
+		if _scenes.has(path) or _requested.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_requested[path] = true
+
+static func _scene(path: String) -> PackedScene:
+	if _scenes.has(path):
+		return _scenes[path]
+	var scn: PackedScene = null
+	if _requested.has(path):
+		_requested.erase(path)
+		scn = ResourceLoader.load_threaded_get(path) as PackedScene
+	if scn == null:
+		scn = load(path)
+	_scenes[path] = scn
+	return scn
+
 func setup(p_model: String, p_look: Dictionary, p_weapon: String, p_accessories: Array, weapon_node: Node3D) -> void:
 	model_id = p_model
 	look = p_look
 	weapon_family = p_weapon
 	accessories = p_accessories
 	cfg = MODELS[model_id]
-	var scn: PackedScene = load(cfg["path"])
+	var scn: PackedScene = _scene(cfg["path"])
 	model = scn.instantiate()
 	model.name = "Body"
 	add_child(model)
@@ -1703,7 +1729,7 @@ func _face(delta: float) -> void:
 		if w > 0.05:
 			face_busy = true
 		for t in expr_targets[ename]:
-			(t[0] as MeshInstance3D).set_blend_shape_value(t[1], w)
+			_set_blend(t[0], t[1], w)
 	if dead_eyes:
 		bv = 1.0
 		face_busy = false
@@ -1713,7 +1739,18 @@ func _face(delta: float) -> void:
 			_smile_in = randf_range(7.0, 14.0)
 			express("happy", 0.65, 1.6)
 	for b in blink_meshes:
-		(b[0] as MeshInstance3D).set_blend_shape_value(b[1], 0.0 if face_busy else clampf(bv, 0.0, 1.0))
+		_set_blend(b[0], b[1], 0.0 if face_busy else clampf(bv, 0.0, 1.0))
+
+## Escreve o peso da forma só quando muda (D190): cada escrita marca a malha para recalcular as formas, e parado,
+## com tudo em 0, o rosto reescrevia todas a cada quadro. A memória é por malha e forma (a última escrita vale).
+var _bs_last := {}
+
+func _set_blend(mi: MeshInstance3D, idx: int, w: float) -> void:
+	var key := mi.get_instance_id() * 1024 + idx
+	if absf(float(_bs_last.get(key, -1.0)) - w) <= 0.001:
+		return
+	_bs_last[key] = w
+	mi.set_blend_shape_value(idx, w)
 
 func _stance_family() -> String:
 	var f := weapon_family
@@ -1748,7 +1785,7 @@ func _two_point(state: int) -> float:
 		return -1.0
 	var wpd: Dictionary = WPOSES.get(_wpose_family(), {})
 	if not wpd.is_empty():
-		var d: Dictionary = wpd[["relaxed", "guard", "run"][state]]
+		var d: Dictionary = wpd[POSE_STATES[state]]
 		return _slide + float(d["two"]) if d.has("two") else -1.0
 	return float(grip["two"][state])
 
@@ -1788,21 +1825,27 @@ static func _swing_arm(a: Array, swing: float, elbow_add: float) -> Array:
 	var dir := (a[0] as Vector3).rotated(Vector3.RIGHT, -swing)
 	return [dir, a[1], float(a[2]) + elbow_add, a[3], a[4], a[5]]
 
+## Tabelas fixas dos dedos e dos estados (D190: constantes, não um Dictionary e Arrays novos a cada quadro).
+const POSE_STATES := ["relaxed", "guard", "run"]
+const FINGER_NAMES := ["index", "middle", "ring", "little"]
+const FINGER_K := {"index": [1.15, 1.35, 0.9], "middle": [1.25, 1.4, 0.9], "ring": [1.3, 1.4, 0.95], "little": [1.35, 1.35, 1.0]}
+const THUMB_K := [0.35, 0.5, 0.45]
+
 func _finger_pose(side: String, curl: float, thumb: float, index := -1.0) -> void:
 	var d: Dictionary = fingers.get(side, {})
 	if d.is_empty():
 		return
 	var sgn := 1.0 if side == "l" else -1.0
-	var per := {"index": [1.15, 1.35, 0.9], "middle": [1.25, 1.4, 0.9], "ring": [1.3, 1.4, 0.95], "little": [1.35, 1.35, 1.0]}
-	for f in ["index", "middle", "ring", "little"]:
+	for f in FINGER_NAMES:
 		var segs: Array = d.get(f, [])
 		var c := index if (f == "index" and index >= 0.0) else curl
+		var per: Array = FINGER_K[f]
 		for i in segs.size():
-			var a: float = float(per[f][i]) * c + (0.06 * i if c < 0.3 else 0.0)
+			var a: float = float(per[i]) * c + (0.06 * i if c < 0.3 else 0.0)
 			_bone_raw(segs[i], Quaternion(Vector3.BACK, -a * sgn))
 	var th: Array = d.get("thumb", [])
 	for i in th.size():
-		var ta: float = [0.35, 0.5, 0.45][i] * thumb
+		var ta: float = float(THUMB_K[i]) * thumb
 		_bone_raw(th[i], Quaternion(Vector3.UP, 0.35 * thumb * sgn * (1.0 if i == 0 else 0.0)) * Quaternion(Vector3.RIGHT, ta))
 
 func _bone_raw(b: Dictionary, d_model: Quaternion) -> void:

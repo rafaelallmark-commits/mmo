@@ -75,6 +75,8 @@ var tut_step := ""           # passo mostrado (para o som de "passo novo")
 
 func _ready() -> void:
 	layer = 5
+	# botões da HUD do mundo não guardam o foco (D190): antes de montar, para valer para tudo o que entra depois
+	get_tree().node_added.connect(_on_tree_node_added)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,6 +109,14 @@ func _ready() -> void:
 	# a dica do tutorial sai da frente dos painéis grandes enquanto estão abertos
 	for p in _tut_covered_panels():
 		(p as Control).visibility_changed.connect(sync_tutorial_visibility)
+
+## A HUD do mundo é guiada pelo mouse (D190): botão nenhum dela fica com o foco depois do clique. Um botão focado
+## pegava o Enter e o Espaço (ui_accept) antes do atalho do chat — comprar 5 tônicos e teclar Enter comprava mais 5.
+## Vale para a HUD e para os painéis de social.gd (montados dentro dela); os menus fora do mundo continuam focáveis.
+## Exceção: botões com a meta "hud_focus" (o Reconectar do aviso de conexão perdida, que já não tem chat a proteger).
+func _on_tree_node_added(n: Node) -> void:
+	if n is BaseButton and not n.has_meta("hud_focus") and is_ancestor_of(n):
+		(n as BaseButton).focus_mode = Control.FOCUS_NONE
 
 # ---------------- vinheta de dano (D189) ----------------
 var vignette: TextureRect
@@ -178,7 +188,11 @@ func _overlay_label(bar: ProgressBar) -> Label:
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 11)
+	# 12 px com contorno escuro (D190): sobre o preenchimento claro do XP (e o vermelho da vida) o texto claro
+	# sem contorno ficava abaixo de 4,5:1 e sumia com a barra quase cheia
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
 	bar.add_child(l)
 	return l
 
@@ -202,8 +216,9 @@ func _build_status(root: Control) -> void:
 	debuff_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(debuff_box)
 	var hint := Label.new()
-	hint.text = "I inventário · C ficha · J missões · M mapa · 1-6 habilidades · 7-8 tônicos · Q/E gira · roda zoom"
-	hint.add_theme_font_size_override("font_size", 10)
+	# 12 px (D190); os números 1–8 já estão na barra de atalhos, e a linha não passa por baixo do quadro do alvo
+	hint.text = "I bolsa · C ficha · J missões · M mapa · Q/E gira · roda zoom"
+	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Theme_.MUTED)
 	v.add_child(hint)
 	# XP no rodapé
@@ -212,7 +227,7 @@ func _build_status(root: Control) -> void:
 	xp_bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	xp_bar.add_theme_stylebox_override("background", Theme_.bar_bg())
 	xp_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	xp_bar.offset_top = -10
+	xp_bar.offset_top = -14  # 14 px: cabe o número de 12 px com contorno (D190)
 	root.add_child(xp_bar)
 	xp_text = _overlay_label(xp_bar)
 
@@ -232,7 +247,7 @@ func _build_target(root: Control) -> void:
 	# a descrição do monstro (data/monsters.json) numa linha; o texto inteiro fica na dica
 	target_desc = Label.new()
 	target_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	target_desc.add_theme_font_size_override("font_size", 11)
+	target_desc.add_theme_font_size_override("font_size", 12)
 	target_desc.add_theme_color_override("font_color", Theme_.MUTED)
 	target_desc.clip_text = true
 	target_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -245,17 +260,24 @@ func _build_hotbar(root: Control) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Theme_.panel_style(0.85))
 	p.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	# 8 botões de 96 px: a barra fica um pouco à direita do centro para não encostar no chat (canto inferior esquerdo)
-	p.position = Vector2(-320, -84)
+	# 8 botões de 104 × 60 px com texto de 12 px (D190: nome em até duas linhas e "grau N · NN mana" numa só); a barra
+	# começa um pouco à direita do centro para não encostar no chat (canto inferior esquerdo) e cresce para cima a
+	# partir do rodapé, acima da barra de XP
+	p.offset_left = -320
+	p.offset_right = -320
+	p.offset_top = -18
+	p.offset_bottom = -18
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(p)
 	hotbar = HBoxContainer.new()
+	hotbar.add_theme_constant_override("separation", 2)
 	p.add_child(hotbar)
 	for i in HOT_SLOTS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(96, 46)
+		b.custom_minimum_size = Vector2(104, 60)
 		b.focus_mode = Control.FOCUS_NONE
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD
-		b.add_theme_font_size_override("font_size", 10)
+		b.add_theme_font_size_override("font_size", 12)
 		b.set_meta("sfx_silent", true)   # sem clique: a habilidade ou o tônico já soam
 		var idx := i
 		b.pressed.connect(func(): _hotkey(idx))
@@ -357,7 +379,7 @@ func _build_sheet(root: Control) -> void:
 
 func _build_overlays(root: Control) -> void:
 	death_overlay = _overlay(root, "Você caiu.\nUm aliado pode levantar você: 5 s perto de você, fora de combate.\nSem ajuda, você volta sozinho ao posto em 5 minutos.", "Voltar ao posto deste mapa", func(): Net.request("respawn"))
-	var d := _overlay(root, "Conexão perdida.", "Reconectar", func(): main.reconnect())
+	var d := _overlay(root, "Conexão perdida.", "Reconectar", func(): main.reconnect(), true)
 	disc_overlay = d
 	disc_label = d.get_meta("label")
 	# saída sempre à mão (conta suspensa, servidor fora do ar): volta ao título
@@ -366,7 +388,7 @@ func _build_overlays(root: Control) -> void:
 	out.pressed.connect(func(): main.leave_world(true))
 	disc_label.get_parent().add_child(out)
 
-func _overlay(root: Control, text: String, button: String, cb: Callable) -> Control:
+func _overlay(root: Control, text: String, button: String, cb: Callable, focus := false) -> Control:
 	var o := ColorRect.new()
 	o.color = Color(0, 0, 0, 0.6)
 	o.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -388,8 +410,11 @@ func _overlay(root: Control, text: String, button: String, cb: Callable) -> Cont
 	var b := Button.new()
 	b.text = button
 	b.pressed.connect(cb)
+	if focus:
+		b.set_meta("hud_focus", true)
 	v.add_child(b)
 	o.set_meta("label", l)
+	o.set_meta("button", b)
 	o.visible = false
 	return o
 
@@ -679,10 +704,98 @@ func _process(delta: float) -> void:
 	_tick_death()
 	_tick_queued()
 	_tick_vignette(delta)
+	_tick_perf()
 	# mantém o inventário inteiro dentro da tela, qualquer que seja a largura do conteúdo
 	if inv_panel and inv_panel.visible:
 		var vw := get_viewport().get_visible_rect().size.x
-		inv_panel.position.x = maxf(8.0, vw - inv_panel.size.x - 8.0)
+		inv_panel.position.x = maxf(8.0, vw - inv_panel.size.x * inv_panel.scale.x - 8.0)
+		_keep_on_screen(inv_panel)
+	if sheet_panel and sheet_panel.visible:
+		_keep_on_screen(sheet_panel)
+	if map_panel and map_panel.visible:
+		_keep_on_screen(map_panel, true)
+
+## Painéis grandes de tamanho fixo (bolsa, ficha, mapa) cabem na área visível também com a escala da interface
+## ampliada (D190): a área visível encolhe com a escala (1280×720 dividido por ela) e esses painéis passavam da borda.
+## Se o painel não cabe, encolhe por inteiro até caber (o texto continua maior que na escala 1,0); depois é empurrado
+## para dentro da tela (centered: centrado, como o mapa).
+func _keep_on_screen(p: Control, centered := false) -> void:
+	var vis := get_viewport().get_visible_rect().size
+	if p.size.x <= 0.0 or p.size.y <= 0.0:
+		return
+	var k := minf(1.0, minf((vis.x - 16.0) / p.size.x, (vis.y - 16.0) / p.size.y))
+	if absf(p.scale.x - k) > 0.001:
+		p.scale = Vector2(k, k)
+	var sz := p.size * k
+	var pos := p.position
+	if centered:
+		pos = ((vis - sz) * 0.5).round()
+	pos.x = clampf(pos.x, 8.0, maxf(8.0, vis.x - sz.x - 8.0))
+	pos.y = clampf(pos.y, 8.0, maxf(8.0, vis.y - sz.y - 8.0))
+	if not pos.is_equal_approx(p.position):
+		p.position = pos
+
+# ---------------- medidor de quadros (F3, D190) ----------------
+# Desligado por padrão e fora das capturas: ms médio e p95 do último segundo (relógio de parede, não TIME_PROCESS),
+# chamadas de desenho, objetos e entidades na tela, atualizado a cada 0,5 s. Só texto.
+var perf_label: Label
+var _perf_ms := PackedFloat32Array()
+var _perf_last_us := 0
+var _perf_next := 0
+
+func toggle_perf() -> void:
+	if perf_label == null:
+		perf_label = Label.new()
+		perf_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		perf_label.offset_left = -420.0
+		perf_label.offset_right = -12.0
+		perf_label.offset_top = 150.0
+		perf_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		perf_label.add_theme_font_size_override("font_size", 12)
+		perf_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		perf_label.add_theme_constant_override("outline_size", 4)
+		perf_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(get_child(0) as Control).add_child(perf_label)
+		perf_label.visible = false
+	perf_label.visible = not perf_label.visible
+	_perf_ms = PackedFloat32Array()
+	_perf_last_us = 0
+
+func _tick_perf() -> void:
+	if perf_label == null or not perf_label.visible:
+		return
+	var now := Time.get_ticks_usec()
+	if _perf_last_us > 0:
+		_perf_ms.append((now - _perf_last_us) / 1000.0)
+	_perf_last_us = now
+	if Time.get_ticks_msec() < _perf_next or _perf_ms.is_empty():
+		return
+	_perf_next = Time.get_ticks_msec() + 500
+	# janela de ~1 s: os quadros mais recentes que somam até 1000 ms
+	var keep := 0
+	var sum := 0.0
+	for i in range(_perf_ms.size() - 1, -1, -1):
+		sum += _perf_ms[i]
+		keep += 1
+		if sum >= 1000.0:
+			break
+	_perf_ms = _perf_ms.slice(_perf_ms.size() - keep)
+	var v := _perf_ms.duplicate()
+	v.sort()
+	var p95: float = v[clampi(ceili(v.size() * 0.95) - 1, 0, v.size() - 1)]
+	var on_screen := 0
+	var total := 0
+	if main.world and main.world.camera:
+		var cam: Camera3D = main.world.camera
+		for e in main.world.entities.values():
+			total += 1
+			var n = e.get("node")
+			if n is Node3D and is_instance_valid(n) and cam.is_position_in_frustum((n as Node3D).global_position + Vector3(0, 1, 0)):
+				on_screen += 1
+	perf_label.text = "quadro %.1f ms (p95 %.1f) · %d FPS\n%d chamadas de desenho · %d objetos · %d/%d entidades na tela" % [
+		sum / maxf(1.0, keep), p95, Engine.get_frames_per_second(),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		on_screen, total]
 
 func _hot_actions() -> Array:
 	var skills: Array = main.class_skills()
@@ -719,11 +832,24 @@ func _refresh_hotbar() -> void:
 			var info: String = ("grau %d · %d mana" % [rank, int(s.get("mp", 0))]) if rank > 0 else locked_text
 			if rank > 0 and str(main.ch.get("trialSkill", "")) == a["id"]:
 				info = "emprestada · %d mana" % int(s.get("mp", 0))  # prova de classe: grau 1 só durante a prova
+			# mana que não dá (D190): texto e cor, antes de o jogador apertar e esperar a recusa do servidor
+			var no_mana := rank > 0 and left <= 0.05 and int(main.ch.get("mp", 0)) < int(s.get("mp", 0))
+			if no_mana:
+				info = "falta mana (%d)" % int(s.get("mp", 0))
 			if rank > 0 and left > 0.05:
 				info = "recarga %.1f s" % left
 			b.text = "%d · %s\n%s" % [i + 1, s.get("name", "—"), info]
 			b.disabled = rank == 0
 			b.modulate = Color(1, 1, 1, 0.55) if rank > 0 and left > 0.05 else Color.WHITE
+			if no_mana:
+				b.add_theme_color_override("font_color", Theme_.RED)
+				b.add_theme_color_override("font_hover_color", Theme_.RED)
+			else:
+				b.remove_theme_color_override("font_color")
+				b.remove_theme_color_override("font_hover_color")
+			var tip := "%s\n%s" % [s.get("name", ""), s.get("description", "")] if not s.is_empty() else ""
+			if b.tooltip_text != tip:
+				b.tooltip_text = tip
 		else:
 			var count := 0
 			for it in main.ch.get("items", []):
@@ -731,6 +857,9 @@ func _refresh_hotbar() -> void:
 					count += int(it["qty"])
 			b.text = "%d · %s\nx%d" % [i + 1, main.defs["items"].get(a["id"], {}).get("name", a["id"]), count]
 			b.disabled = count == 0
+			var itip := str(main.defs["items"].get(a["id"], {}).get("name", ""))
+			if b.tooltip_text != itip:
+				b.tooltip_text = itip
 
 var _cd_acc := 0.0
 
@@ -776,7 +905,18 @@ var _casting := false
 const QUEUE_SECS := 0.2
 var _queued := {}   # { id, until (ms), world }
 
+## Toque na barra (D190): o botão afunda e volta em 0,12 s — também ao apertar 1–8, que antes não mostrava nada.
+func _flash_hot(i: int) -> void:
+	if i < 0 or i >= hot_buttons.size():
+		return
+	var b: Button = hot_buttons[i]
+	b.pivot_offset = b.size * 0.5
+	var tw := b.create_tween()
+	b.scale = Vector2(0.92, 0.92)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
 func _hotkey(i: int) -> void:
+	_flash_hot(i)
 	var a: Dictionary = _hot_actions()[i]
 	if a["kind"] == "skill":
 		if a["id"] != "":
@@ -937,6 +1077,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_sheet()
 	elif event.is_action_pressed(&"conversar"):
 		chat_input.grab_focus()
+	elif (event as InputEventKey).physical_keycode == KEY_F3:
+		toggle_perf()  # medidor de quadros (D190)
 	elif event.is_action_pressed(&"abrir_diario"):
 		journal_panel.visible = not journal_panel.visible
 		if journal_panel.visible:
@@ -1052,6 +1194,8 @@ func _tick_death() -> void:
 func show_disconnect(reason: String) -> void:
 	disc_label.text = "Conexão perdida.\n%s" % reason
 	disc_overlay.visible = true
+	# o Enter aperta Reconectar (D190); sem mundo vivo, não há chat a proteger
+	(disc_overlay.get_meta("button") as Button).grab_focus.call_deferred()
 	# troca, duelo e convites acabaram com a sessão no servidor (o aviso não chega por um soquete morto)
 	if social:
 		social.reset()

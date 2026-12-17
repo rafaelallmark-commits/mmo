@@ -217,6 +217,9 @@ func _process(_d: float) -> void:
 					step = "scene"
 					scene_until = Time.get_ticks_msec() + 2500
 					return
+				if main.args.has("perf"):
+					_perf_begin()
+					return
 				if main.args.has("transfer"):
 					step = "tr_prep"
 					return
@@ -224,6 +227,8 @@ func _process(_d: float) -> void:
 				step = "moving"
 		"scene":
 			_scene_tick()
+		"perf":
+			_perf_tick()
 		"tr_prep":
 			# portal da Estrada para o Brejo (ou o contrário, se o personagem já estava lá)
 			tr_url = Net.url
@@ -1861,6 +1866,53 @@ func _accounts_tick() -> void:
 # ---------------- tour do cenário (--sceneshots=pasta, servidor com --dev) ----------------
 # Teleporta (comando de mestre) por pontos de cada mapa e salva capturas: visão de jogo, ampla,
 # de perto e uma sequência durante a corrida (para conferir a passada e a fluidez).
+# ---------------- medição de quadros (--perf, D190) ----------------
+# Fora do autotest padrão: entra no mundo como o autotest, fica parado com a câmera fixa onde o personagem está, deixa
+# 60 quadros de aquecimento e mede o tempo de parede de 600 quadros (Time.get_ticks_usec, não TIME_PROCESS). Imprime
+# "FRAME avg p50 p95 p99 max over_budget" (orçamento de 16,67 ms) com chamadas de desenho, objetos e entidades, e sai
+# com 0. Com o povoador (server/tools/povoar.mjs) ligado, os robôs dão a carga de um mapa cheio. Headless mede só o
+# trabalho de CPU (scripts, animação, física); o tempo de GPU e a primeira vez de cada efeito pedem a máquina real.
+var perf_frames := PackedFloat64Array()
+var perf_warm := 0
+var perf_last_us := 0
+const PERF_WARMUP := 60
+const PERF_SAMPLES := 600
+const PERF_BUDGET_MS := 1000.0 / 60.0
+
+func _perf_begin() -> void:
+	step = "perf"
+	OS.low_processor_usage_mode_sleep_usec = 0
+	perf_frames = PackedFloat64Array()
+	perf_warm = 0
+	perf_last_us = Time.get_ticks_usec()
+	deadline_ms = maxi(deadline_ms, Time.get_ticks_msec() - t0 + 300000)
+	say("medindo quadros: %d de aquecimento e %d medidos, câmera parada em %s" % [PERF_WARMUP, PERF_SAMPLES, main.map_id])
+
+func _perf_tick() -> void:
+	var now := Time.get_ticks_usec()
+	var ms := (now - perf_last_us) / 1000.0
+	perf_last_us = now
+	if perf_warm < PERF_WARMUP:
+		perf_warm += 1
+		return
+	perf_frames.append(ms)
+	if perf_frames.size() < PERF_SAMPLES:
+		return
+	var v := perf_frames.duplicate()
+	v.sort()
+	var total := 0.0
+	for x in v:
+		total += x
+	var n := v.size()
+	var over := n - v.bsearch(PERF_BUDGET_MS, false)
+	say("FRAME avg=%.2fms p50=%.2fms p95=%.2fms p99=%.2fms max=%.2fms over_budget=%d/%d" % [total / n, v[ceili(n * 0.5) - 1],
+		v[ceili(n * 0.95) - 1], v[ceili(n * 0.99) - 1], v[n - 1], over, n])
+	say("carga: %d entidades, %d objetos, %d chamadas de desenho no último quadro, renderizador %s" % [main.world.entities.size(),
+		int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		DisplayServer.get_name()])
+	say("OK")
+	get_tree().quit(0)
+
 var scene_mode := false
 var scene_step := 0
 var scene_until := 0

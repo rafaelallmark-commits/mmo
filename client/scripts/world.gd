@@ -99,7 +99,7 @@ func _ready() -> void:
 	sun.shadow_blur = 1.5
 	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
-	Art.publish_sun(sun)
+	publish_light()
 	scenery = Scenery.new()
 	add_child(scenery)
 	scenery.build(map)
@@ -114,6 +114,7 @@ func _ready() -> void:
 	camera.far = 900.0
 	cam_pivot.add_child(camera)
 	camera.current = true
+	_warm_shaders()
 	# ouvinte dos sons 3D 4 m acima do personagem (a câmera fica alta e longe), virado para onde a câmera
 	# olha: os sons do próprio personagem soam a 0 dB (unit_size 4) e os de longe caem devagar
 	listener = AudioListener3D.new()
@@ -137,6 +138,26 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 	t.inner_radius = inner
 	t.outer_radius = outer
 	return t
+
+## Aquecimento dos shaders (D190): uma peça minúscula de cada material de efeito (vfx.warm_nodes) e os números de dano
+## nos dois tamanhos ficam 0,8 m à frente da câmera, ainda atrás da tela Carregando, por 3 quadros desenhados; depois
+## saem. Assim a compilação acontece aqui e não no primeiro golpe.
+func _warm_shaders() -> void:
+	var root := Node3D.new()
+	root.position = Vector3(0, 0, -0.8)
+	root.scale = Vector3.ONE * 0.01
+	camera.add_child(root)
+	for n in vfx.warm_nodes():
+		root.add_child(n)
+	for sz in [46, 62]:
+		root.add_child(_label("0123456789", sz))
+	var until := Engine.get_frames_drawn() + 3
+	for i in 120:  # no máximo ~2 s (headless ou mundo escondido pela abertura: nada é desenhado)
+		await get_tree().process_frame
+		if not is_instance_valid(root) or Engine.get_frames_drawn() >= until:
+			break
+	if is_instance_valid(root):
+		root.queue_free()
 
 func _label(text: String, size := 40, color := Color.WHITE) -> Label3D:
 	var l := Label3D.new()
@@ -923,20 +944,38 @@ func _unhandled_input(event: InputEvent) -> void:
 			# clicar no mundo solta o chat (ou outro campo de texto): os atalhos voltam a valer
 			get_viewport().gui_release_focus()
 			_click(mb.position)
-	elif event is InputEventMouseMotion:
+
+## Giro da câmera com o botão direito (D190): o arrasto começa em _unhandled_input (um clique direito num painel não
+## gira), mas, enquanto dura, o movimento e a soltura são lidos aqui, antes da interface. Antes, passar o ponteiro
+## sobre a bolsa, o chat ou a barra de atalhos no meio do arrasto congelava a câmera (o painel consumia o movimento).
+func _input(event: InputEvent) -> void:
+	if not _rotating:
+		return
+	if not main.in_world or main.menu_open():
+		_rotating = false
+		return
+	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		# girar exige o botão direito segurado agora (a soltura pode se perder num menu, num painel ou com a janela
-		# sem foco); screen_relative não muda com a escala da interface
-		_rotating = _rotating and (mm.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0
-		if _rotating:
-			var sens := float(main.settings.get("camera_sensitivity", 1.0))
-			cam_yaw -= mm.screen_relative.x * 0.008 * sens
-			cam_pitch = clampf(cam_pitch + mm.screen_relative.y * 0.005 * sens, 0.45, 1.35)
+		# girar exige o botão direito segurado agora (a soltura pode se perder num menu ou com a janela sem foco);
+		# screen_relative não muda com a escala da interface
+		if (mm.button_mask & MOUSE_BUTTON_MASK_RIGHT) == 0:
+			_rotating = false
+			return
+		var sens := float(main.settings.get("camera_sensitivity", 1.0))
+		cam_yaw -= mm.screen_relative.x * 0.008 * sens
+		cam_pitch = clampf(cam_pitch + mm.screen_relative.y * 0.005 * sens, 0.45, 1.35)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT \
+			and not event.pressed:
+		_rotating = false
+		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_rotating = false
 		_hold_move = false
+	elif what == NOTIFICATION_EXIT_TREE:
+		_rotating = false
 
 ## Segurando o botão esquerdo depois de um clique no chão: o destino segue o cursor (D189). Mesmo pedido "move" de
 ## sempre, no máximo ~4,5 por segundo e só quando o destino mudou de verdade; acaba ao soltar o botão.
@@ -1738,6 +1777,12 @@ func update_trial_marks(states: Array) -> void:
 
 # ---------------- opções gráficas ----------------
 var sun_light: DirectionalLight3D
+
+## Sol e luz ambiente do mapa nos materiais unshaded (personagens VRM, grama, folhagem): ao montar o mundo e depois
+## da abertura, que publica a luz dela (D190).
+func publish_light() -> void:
+	if sun_light:
+		Art.publish_sun(sun_light, Scenery.char_ambient(str(main.map_def().get("id", "")) if main else ""))
 
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:

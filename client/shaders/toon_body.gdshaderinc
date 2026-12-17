@@ -31,10 +31,18 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	float lit = smoothstep(threshold - softness, threshold + softness, ndl);
-	lit *= step(0.35, ATTENUATION);
+	// Sol: ATTENUATION é a sombra, e o degrau a deixa dura. Luz pontual (fogueira, alarme do Custódio): ATTENUATION
+	// é o decaimento com a distância; a contribuição inteira decai com ele em 3 faixas (D190). Antes o degrau virava
+	// um disco de luz cheia perto da lâmpada e uma lavagem de shade_tint igual no resto do alcance.
+	float fall = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		lit *= step(0.35, ATTENUATION);
+	} else {
+		fall = ceil(clamp(ATTENUATION, 0.0, 1.0) * 3.0) / 3.0;
+	}
 	vec3 band = mix(shade_tint.rgb * lit_level, vec3(lit_level), lit);
-	DIFFUSE_LIGHT += ALBEDO * band * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += ALBEDO * band * LIGHT_COLOR * fall / PI;
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	rim = smoothstep(0.62, 0.68, rim) * lit;
-	DIFFUSE_LIGHT += rim * rim_color.rgb * rim_strength * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += rim * rim_color.rgb * rim_strength * LIGHT_COLOR * fall / PI;
 }

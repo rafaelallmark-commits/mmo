@@ -48,3 +48,13 @@ static func button_style(primary: bool, hover: bool) -> StyleBoxFlat:
 	s.shadow_color = Color(0, 0, 0, 0.35)
 	s.shadow_size = 3
 	return s
+
+## Foco do teclado (D190): só o contorno âmbar de 2 px por cima do botão, sem fundo — diferente do realce do mouse.
+static func focus_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.draw_center = false
+	s.border_color = Color("#ffcf7a")
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(6)
+	s.set_expand_margin_all(2)
+	return s

@@ -201,16 +201,18 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 | Escolher aliado para curas e escudos | clique no outro jogador (ou, na prova de classe, no aprendiz ou no peregrino) |
 | Habilidades | **1–6** (a barra mostra a recarga; depois de cada habilidade há 1 s de recarga global; apertada um pouquinho antes do fim, ela sai sozinha quando a recarga acaba). Os atalhos valem pela posição da tecla, também em teclados AZERTY |
 | Tônicos | **7** vida, **8** mana (o mais forte que você pode usar) |
-| Câmera | **Q/E** ou botão direito arrastando giram; a roda aproxima |
+| Câmera | **Q/E** ou botão direito arrastando giram (o giro continua mesmo com o cursor passando por cima de um painel); a roda aproxima |
 | Mapa | **M** — o mapa de onde você está (estradas, portais com o destino, NPCs, posto de guarda, você e o grupo); precisa do Mapa da Estrada Velha, recompensa do tutorial, e vale em todos os mapas |
 | Painéis | **I** bolsa, **C** ficha (atributos e habilidades), **J** missões, **L** clã, **M** mapa, **Enter** chat, **Esc** fecha o painel aberto (sem painel, tira a seleção do alvo e o personagem para de bater nele; sem alvo, abre o menu) |
-| Telas fora do mundo (entrar, personagens, criação) | **Esc** = o botão *Voltar* (ou *Cancelar*) da tela |
+| Telas fora do mundo (entrar, personagens, criação) | **Esc** = o botão *Voltar* (ou *Cancelar*) da tela, também com o cursor num campo de texto; **Tab** passa de um campo ou botão a outro (a moldura dourada mostra onde está) e **Enter** aperta o botão marcado. Em *Entrar*, Enter na conta pula para a senha |
+| Medidor de desempenho | **F3** liga e desliga, no canto de cima à direita: tempo do quadro (média e p95), FPS, chamadas de desenho, objetos e entidades na tela. Útil para anexar a um relato de lentidão |
 
 Habilidades com **tempo de conjuração** mostram a barra "Conjurando…": fique parado até o fim — andar, atacar
 ou usar um item interrompe (sem gastar mana).
 
 **Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, resolução 3D menor e só os personagens
 próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
+Letras pequenas ou grandes demais? *Opções → Escala da interface* vai de 75% a 150% e muda na hora (fechar sem salvar desfaz); os painéis abertos encolhem para caber na janela.
 Incomoda o tremor da tela ou o pulso vermelho de dano? Em *Opções*: **Tremor da tela** (0 a 100%) e **Reduzir clarões**.
 
 ## 6. Subir de nível e se equipar

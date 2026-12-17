@@ -17,6 +17,9 @@ extends Node
 ##   Sfx.set_boss(true, fase)             # luta contra o Custódio: "boss" (na fase 3 entra o apito)
 ## Volume (0..1, salvo em user://settings.cfg, seção "som"):
 ##   Sfx.set_volume("master" | "music" | "sfx", v), Sfx.get_volume(tipo), Sfx.save_settings()
+## Barramentos (D190): Master ← MusicDuck ← Music (o MusicDuck abaixa a música sob os avisos sem mexer no controle do
+## jogador), SFX (compressor e eco da zona: sons do jogo), UI (sem efeitos: Sfx.ui). O controle "Efeitos" vale para
+## SFX e UI.
 ## Em modo headless (driver de áudio Dummy) tudo roda igual, só que sem saída de som.
 
 const SFX_DIR := "res://audio/sfx/"
@@ -34,22 +37,22 @@ const SILENT_DB := -80.0
 const SOUNDS := {
 	"footstep_dirt": [-10.5, 0.10, 0.0, 3, 6],
 	"footstep_stone": [-10.0, 0.08, 0.0, 3, 6],
-	"swing_light": [-2.0, 0.10, 0.03, 1, 4],
-	"swing_heavy": [-2.0, 0.08, 0.03, 1, 4],
-	"hit_blade": [1.5, 0.08, 0.03, 1, 5],
-	"hit_blunt": [-2.5, 0.08, 0.03, 1, 5],
-	"hit_flesh": [0.5, 0.10, 0.03, 1, 5],
+	"swing_light": [-2.0, 0.10, 0.03, 3, 4],
+	"swing_heavy": [-2.0, 0.08, 0.03, 3, 4],
+	"hit_blade": [1.5, 0.08, 0.03, 3, 5],
+	"hit_blunt": [-2.5, 0.08, 0.03, 3, 5],
+	"hit_flesh": [0.5, 0.10, 0.03, 3, 5],
 	"bow_release": [1.0, 0.06, 0.03, 1, 3],
-	"arrow_hit": [-0.5, 0.08, 0.03, 1, 4],
+	"arrow_hit": [-0.5, 0.08, 0.03, 3, 4],
 	"javelin_throw": [0.5, 0.06, 0.03, 1, 3],
 	"spell_cast": [-0.5, 0.06, 0.05, 1, 3],
 	"spell_fire": [0.0, 0.06, 0.05, 1, 3],
-	"spell_impact": [-1.5, 0.08, 0.04, 1, 4],
+	"spell_impact": [-1.5, 0.08, 0.04, 3, 4],
 	"heal_chime": [0.0, 0.03, 0.08, 1, 3],
 	"shield_up": [-0.5, 0.04, 0.08, 1, 2],
 	"buff": [0.0, 0.04, 0.08, 1, 2],
 	"debuff": [-0.5, 0.05, 0.08, 1, 2],
-	"monster_hurt": [-1.0, 0.12, 0.08, 1, 3],
+	"monster_hurt": [-1.0, 0.12, 0.08, 3, 3],
 	"monster_die": [0.0, 0.10, 0.05, 1, 3],
 	"player_hurt": [-1.0, 0.08, 0.3, 1, 2],
 	"player_die": [-2.5, 0.0, 0.5, 1, 1],
@@ -132,15 +135,25 @@ const ZONES := {
 }
 
 var volumes := {"master": 0.9, "music": 0.7, "sfx": 0.9}
-const BUSES := {"master": "Master", "music": "Music", "sfx": "SFX"}
+const BUSES := {"master": ["Master"], "music": ["Music"], "sfx": ["SFX", "UI"]}
+## Barramentos criados em _ensure_buses, na ordem dos índices: um barramento só manda o som para um de índice menor,
+## então o MusicDuck vem antes do Music.
+const BUS_SENDS := [["MusicDuck", "Master"], ["Music", "MusicDuck"], ["SFX", "Master"], ["UI", "Master"]]
+## Abaixar a música sob um aviso (D190): [dB no MusicDuck, segurar (s), voltar (s)]. Desce em 0,05 s.
+const DUCK_WARN := [-9.0, 1.2, 0.4]
+const DUCK_SOFT := [-4.0, 0.8, 0.4]   # subir de nível e missão concluída
 
 var listener_pos := Vector3.ZERO
 var _listener_on := false
-var _ui: Array = []
+var _ui: Array = []             # sons sem posição do jogo (barramento SFX)
+var _ui_bus: Array = []         # sons da interface (Sfx.ui, barramento UI, sem eco nem compressor)
 var _world: Array = []
 var _notes: Array = []
 var _drones: Array = []
-var _next := {"ui": 0, "world": 0, "notes": 0}
+var _next := {"ui": 0, "ui_bus": 0, "world": 0, "notes": 0}
+var _last_var := {}             # som -> última tomada tocada (a seguinte é outra)
+var _duck_tw: Tween = null
+var _duck_until := 0            # ms: até quando a música está abaixada (o motivo dos sinos espera)
 var _streams := {}
 var _last := {}
 var _later: Array = []          # [ms, nome, posição, dB, tom]: efeitos agendados
@@ -165,12 +178,14 @@ var _queue: Array = []          # [colcheia, caminho, dB, tom]: notas agendadas 
 var _drone: AudioStreamPlayer = null   # bordão do clima atual
 var _drone_name := ""
 var _dirty := false             # volumes mudaram e ainda não foram salvos
+var _pending_mood := ""         # clima base à espera do fim do compasso para sair do combate (D190)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_buses()
 	for i in POOL_UI:
 		_ui.append(_player(false, "SFX"))
+		_ui_bus.append(_player(false, "UI"))
 	for i in POOL_WORLD:
 		_world.append(_player(true, "SFX"))
 	for i in POOL_NOTES:
@@ -187,15 +202,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _dirty:
 		save_settings()
-	for pool in [_ui, _world, _notes, _drones]:
+	for pool in [_ui, _ui_bus, _world, _notes, _drones]:
 		for p in pool:
 			p.stop()
 	if not _streams.is_empty():
 		OS.delay_msec(150)
 
 # ---------------- efeitos ----------------
-## Toca um efeito. world_pos (Vector3) = no mundo 3D; null = direto, sem posição.
-func play(snd: String, world_pos = null, volume_db := 0.0, pitch := 1.0) -> void:
+## Toca um efeito. world_pos (Vector3) = no mundo 3D; null = direto, sem posição. ui_bus: pelo barramento UI.
+func play(snd: String, world_pos = null, volume_db := 0.0, pitch := 1.0, ui_bus := false) -> void:
 	var d: Array = SOUNDS.get(snd, DEFAULT_SOUND)
 	var now := Time.get_ticks_msec()
 	if now - int(_last.get(snd, -1000000)) < int(float(d[2]) * 1000.0):
@@ -206,17 +221,19 @@ func play(snd: String, world_pos = null, volume_db := 0.0, pitch := 1.0) -> void
 		wp = world_pos
 		if _listener_on and wp.distance_to(listener_pos) > HEAR_DISTANCE:
 			return
-	var pool: Array = _world if at_world else _ui
+	var key := "world" if at_world else ("ui_bus" if ui_bus else "ui")
+	var pool: Array = _world if at_world else (_ui_bus if ui_bus else _ui)
 	if _busy(pool, snd) >= int(d[4]):
 		return
 	var s := _sfx_stream(snd, int(d[3]))
 	if s == null:
 		return
 	_last[snd] = now
-	var p = _pick(pool, "world" if at_world else "ui")
+	var p = _pick(pool, key)
 	p.stop()
 	p.stream = s
-	p.volume_db = float(d[0]) + volume_db
+	# sons repetidos do jogo variam ±1 dB (centrado: o volume médio não muda), além do tom (D190)
+	p.volume_db = float(d[0]) + volume_db + (0.0 if ui_bus else randf_range(-1.0, 1.0))
 	p.pitch_scale = maxf(0.05, pitch * (1.0 + randf_range(-float(d[1]), float(d[1]))))
 	p.set_meta("snd", snd)
 	if at_world:
@@ -227,12 +244,33 @@ func play(snd: String, world_pos = null, volume_db := 0.0, pitch := 1.0) -> void
 func play_later(delay: float, snd: String, world_pos = null, volume_db := 0.0, pitch := 1.0) -> void:
 	_later.append([Time.get_ticks_msec() + int(delay * 1000.0), snd, world_pos, volume_db, pitch])
 
-## Som de interface (sem posição).
+## Som de interface (sem posição), pelo barramento UI: sem o eco da caverna nem o compressor do combate.
 func ui(snd: String, volume_db := 0.0) -> void:
-	play(snd, null, volume_db)
+	play(snd, null, volume_db, 1.0, true)
+	if snd == "level_up" or snd == "quest_done":
+		duck_music(DUCK_SOFT)
 
-## Avisos de perigo do chefe (ouvidos por todos na câmara, sem posição).
+## Abaixa a música (barramento MusicDuck) e a devolve depois de segurar: [dB, segurar s, voltar s]. O controle
+## "Música" do jogador fica no barramento Music e não é tocado.
+func duck_music(spec: Array) -> void:
+	var i := AudioServer.get_bus_index("MusicDuck")
+	if i < 0:
+		return
+	var from := AudioServer.get_bus_volume_db(i)
+	var to := minf(float(spec[0]), from) if Time.get_ticks_msec() < _duck_until else float(spec[0])
+	_duck_until = maxi(_duck_until, Time.get_ticks_msec() + int((0.05 + float(spec[1])) * 1000.0))
+	if _duck_tw and _duck_tw.is_valid():
+		_duck_tw.kill()
+	var set_db := func(db: float) -> void: AudioServer.set_bus_volume_db(i, db)
+	_duck_tw = create_tween()
+	_duck_tw.tween_method(set_db, from, to, 0.05)
+	_duck_tw.tween_interval(maxf(0.0, (_duck_until - Time.get_ticks_msec()) / 1000.0 - 0.05))
+	_duck_tw.tween_method(set_db, to, 0.0, float(spec[2])).set_trans(Tween.TRANS_SINE)
+
+## Avisos de perigo do chefe (ouvidos por todos na câmara, sem posição). A música abaixa enquanto o aviso soa
+## (D190): o desenho dos sinos da música do chefe imita o aviso de propósito, e o aviso de verdade tem de vencer.
 func warn(kind: String) -> void:
+	duck_music(DUCK_WARN)
 	match kind:
 		"line", "bell2":
 			play("bell_warn_2")
@@ -303,8 +341,16 @@ func _process(delta: float) -> void:
 				play(String(e[1]), e[2], float(e[3]), float(e[4]))
 			else:
 				i += 1
+	# sair do combate (ou do chefe) para o clima base espera o fim do compasso (D190): a percussão não para no meio
+	# e um gongo baixo fecha. Entrar no combate, trocar de zona e silenciar continuam na hora; um combat_ping no
+	# meio da espera cancela a troca
 	var want := _wanted_mood()
-	if want != _mood:
+	if want == _mood:
+		_pending_mood = ""
+	elif (_mood == "combat" or _mood == "boss") and want != "" and want != "combat" and want != "boss" and not _cfg.is_empty():
+		_pending_mood = want
+	else:
+		_pending_mood = ""
 		_apply_mood(want)
 	_note_offs()
 	# relógio real (monotônico), não o delta do quadro: sem v-sync o Godot suaviza o delta e o
@@ -318,6 +364,12 @@ func _process(delta: float) -> void:
 	var step_len := 30.0 / float(_cfg["bpm"])
 	while _acc >= step_len:
 		_acc -= step_len
+		if _pending_mood != "" and _step % 8 == 0:
+			var m := _pending_mood
+			_pending_mood = ""
+			_apply_mood(m)
+			_note(MUSIC_DIR + "perc_gong.wav", -14.0, 1.0)
+			break
 		_tick()
 		_step += 1
 
@@ -353,7 +405,8 @@ func _tick() -> void:
 			_queue.erase(q)
 			_note(String(q[1]), float(q[2]), float(q[3]))
 	var every := int(c.get("motif_every", 0))
-	if every > 0 and s == 0 and bar % every == 0:
+	# o motivo dos sinos não "responde" a um aviso que está soando (música abaixada)
+	if every > 0 and s == 0 and bar % every == 0 and Time.get_ticks_msec() >= _duck_until:
 		_motif(String(c.get("motif", "")))
 	for h in c.get("perc", []):
 		if s in h[1] and bar % maxi(1, int(h[5])) == 0 and randf() < float(h[2]):
@@ -585,23 +638,23 @@ func save_settings() -> void:
 ## Curva quadrática: o meio do controle soa como "metade do volume".
 func _apply_volumes() -> void:
 	for k in volumes.keys():
-		var i := AudioServer.get_bus_index(BUSES[k])
-		if i < 0:
-			continue
-		var v := float(volumes[k])
-		AudioServer.set_bus_mute(i, v <= 0.001)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)))
+		for bus_name in BUSES[k]:
+			var i := AudioServer.get_bus_index(bus_name)
+			if i < 0:
+				continue
+			var v := float(volumes[k])
+			AudioServer.set_bus_mute(i, v <= 0.001)
+			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)))
 
 # ---------------- infraestrutura ----------------
-## Cria os barramentos "Music" e "SFX" (se o projeto não tiver), com compressor e eco no SFX e um
-## limitador no Master para muitos sons juntos não estourarem.
+## Cria os barramentos de BUS_SENDS (se o projeto não tiver), com compressor e eco no SFX e um limitador no
+## Master para muitos sons juntos não estourarem.
 func _ensure_buses() -> void:
-	for bus_name in ["Music", "SFX"]:
-		if AudioServer.get_bus_index(bus_name) < 0:
+	for e in BUS_SENDS:
+		if AudioServer.get_bus_index(e[0]) < 0:
 			AudioServer.add_bus()
-			var i := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(i, bus_name)
-			AudioServer.set_bus_send(i, "Master")
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, e[0])
+		AudioServer.set_bus_send(AudioServer.get_bus_index(e[0]), e[1])
 	var sfx := AudioServer.get_bus_index("SFX")
 	if AudioServer.get_bus_effect_count(sfx) == 0:
 		# só segura o acúmulo de muitos sons juntos (o detector é de pico: limiar alto, ataque que deixa
@@ -624,7 +677,7 @@ func _ensure_buses() -> void:
 	var master := AudioServer.get_bus_index("Master")
 	if AudioServer.get_bus_effect_count(master) == 0 and ClassDB.class_exists("AudioEffectHardLimiter"):
 		var lim = ClassDB.instantiate("AudioEffectHardLimiter")
-		lim.set("ceiling_db", -0.5)
+		lim.set("ceiling_db", -1.0)   # pico real até -1 dBTP (D190)
 		AudioServer.add_bus_effect(master, lim)
 
 func _player(world: bool, bus: String) -> Node:
@@ -667,7 +720,14 @@ func _busy(pool: Array, snd: String) -> int:
 func _sfx_stream(snd: String, variants: int) -> AudioStream:
 	var file := snd
 	if variants > 1:
+		# sorteia entre as outras tomadas: nunca a mesma duas vezes seguidas (D190)
+		var last := int(_last_var.get(snd, -1))
 		var k := randi() % variants
+		if last >= 0:
+			k = randi() % (variants - 1)
+			if k >= last:
+				k += 1
+		_last_var[snd] = k
 		if k > 0:
 			file = "%s_%d" % [snd, k + 1]
 	return _load(SFX_DIR + file + ".wav")

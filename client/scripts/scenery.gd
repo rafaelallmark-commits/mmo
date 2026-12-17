@@ -978,6 +978,7 @@ func _build_camp() -> void:
 	embers.initial_velocity_max = 1.4
 	embers.scale_amount_min = 0.04
 	embers.scale_amount_max = 0.08
+	embers.scale_amount_curve = Gear.shrink_curve()  # brasas apagam encolhendo (D190)
 	embers.mesh = Gear.sphere(1.0, 4, 2)
 	var emat := StandardMaterial3D.new()
 	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1139,6 +1140,7 @@ func _process(delta: float) -> void:
 		(valve_wheels[_valve_spin] as Node3D).rotate_object_local(Vector3.FORWARD, delta * 6.0)
 	if alarm_light:
 		alarm_light.light_energy = (0.6 + 0.9 * absf(sin(_t * 4.0))) if _alarm else 0.5
+		_tint_alarm()
 	if fire_light:
 		fire_light.light_energy = 1.4 + sin(_t * 13.0) * 0.15 + sin(_t * 7.3) * 0.2 + randf() * 0.1
 	for i in flames.size():
@@ -1161,6 +1163,14 @@ const SKIES := {
 
 static func sun_color(map_id: String) -> Color:
 	return SKIES.get(map_id, SKIES["estrada_velha"])["sun"]
+
+## Luz ambiente dos personagens VRM e da vegetação (global ambient_tint, D190): a mesma cor ambiente do Environment
+## do mapa, na energia dele (0,32), calibrada (×0,93) para a Estrada Velha dar o mesmo de antes (~0,18; 0,17; 0,2).
+## Esses materiais são unshaded e não recebem o Environment: sem isto ficavam com a luz da Estrada em todo mapa.
+static func char_ambient(map_id: String) -> Color:
+	var c: Color = SKIES.get(map_id, SKIES["estrada_velha"])["ambient"]
+	var k := 0.32 * 0.93
+	return Color(c.r * k, c.g * k, c.b * k)
 
 static func environment(map_id: String) -> Environment:
 	var cfg: Dictionary = SKIES.get(map_id, SKIES["estrada_velha"])
@@ -1293,6 +1303,21 @@ func _eclusa_chamber() -> void:
 var alarm_light: OmniLight3D
 var _valve_spin := -1
 var _alarm := false
+var _alarm_tinted := false
+
+## Fase 3 do Custódio (D190): o pulso vermelho do alarme também chega aos personagens (luz ambiente global, no máximo
+## 30% na direção do vermelho do alarme), que antes ficavam com a luz de sempre no meio da câmara pulsando. Volta à
+## luz do mapa quando o alarme desliga.
+func _tint_alarm() -> void:
+	if _alarm:
+		var base := char_ambient(str(map.get("id", "")))
+		var f := 0.3 * clampf((alarm_light.light_energy - 0.6) / 0.9, 0.0, 1.0)
+		var red := Color(alarm_light.light_color.r * 0.4, alarm_light.light_color.g * 0.4, alarm_light.light_color.b * 0.4)
+		RenderingServer.global_shader_parameter_set("ambient_tint", base.lerp(red, f))
+		_alarm_tinted = true
+	elif _alarm_tinted:
+		_alarm_tinted = false
+		RenderingServer.global_shader_parameter_set("ambient_tint", char_ambient(str(map.get("id", ""))))
 
 ## Estado do chefe vindo do servidor (evento boss).
 func on_boss(m: Dictionary) -> void:

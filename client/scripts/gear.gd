@@ -332,3 +332,15 @@ static func scarf(color: Color) -> Node3D:
 	var tail := PackedVector2Array([Vector2(-0.03, 0.0), Vector2(0.03, 0.0), Vector2(0.04, -0.22), Vector2(0.0, -0.25), Vector2(-0.035, -0.21)])
 	part(n, extrude(tail, 0.015), mat(color.darkened(0.1)), Vector3(0.05, -0.02, -0.06), Vector3.ONE, Vector3(15, 30, 10))
 	return n
+
+## Curva de escala das faíscas, brasas e explosões (D190): cheia até 40% da vida e depois encolhe até sumir, em vez
+## de cada partícula desaparecer de uma vez no fim da vida. Uma só para o jogo inteiro (as partículas só a leem).
+static var _shrink: Curve = null
+
+static func shrink_curve() -> Curve:
+	if _shrink == null:
+		_shrink = Curve.new()
+		_shrink.add_point(Vector2(0.0, 1.0))
+		_shrink.add_point(Vector2(0.4, 1.0))
+		_shrink.add_point(Vector2(1.0, 0.0))
+	return _shrink

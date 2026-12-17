@@ -163,7 +163,9 @@ func _save_settings() -> void:
 func _apply_settings() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().root.content_scale_factor = float(settings["ui_scale"])
+	# a interface acompanha a janela pelo stretch canvas_items (project.godot, base 1280×720, D190); a escala das
+	# opções multiplica essa
+	get_tree().root.content_scale_factor = clampf(float(settings["ui_scale"]), UI_SCALE_MIN, UI_SCALE_MAX)
 	_apply_graphics()
 
 # ---------------- opções gráficas (computadores modestos) ----------------
@@ -288,6 +290,8 @@ func _button(box: Container, text: String, cb: Callable, primary := false) -> Bu
 	b.add_theme_stylebox_override("normal", Theme_.button_style(primary, false))
 	b.add_theme_stylebox_override("hover", Theme_.button_style(primary, true))
 	b.add_theme_stylebox_override("pressed", Theme_.button_style(primary, true))
+	# foco do teclado com contorno âmbar próprio, diferente do realce do mouse (D190)
+	b.add_theme_stylebox_override("focus", Theme_.focus_style())
 	b.pressed.connect(cb)
 	box.add_child(b)
 	return b
@@ -306,6 +310,15 @@ func _field(box: VBoxContainer, label: String, value: String, secret := false) -
 	var e := LineEdit.new()
 	e.text = value
 	e.secret = secret
+	# o campo focado engoliria o Esc (só soltaria o foco): com foco inicial nos campos (D190), o Esc continua
+	# fazendo o que o Voltar da tela faz (D183)
+	e.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE \
+				and screen and screen.has_meta("esc_back") and loading == null:
+			e.accept_event()
+			var back = screen.get_meta("esc_back")
+			if is_instance_valid(back) and (back as Button).is_visible_in_tree():
+				(back as Button).pressed.emit())
 	box.add_child(e)
 	return e
 
@@ -370,7 +383,7 @@ func show_title() -> void:
 	btns.custom_minimum_size = Vector2(240, 0)
 	btns.add_theme_constant_override("separation", 8)
 	col.add_child(btns)
-	_button(btns, "Jogar", show_login, true)
+	_button(btns, "Jogar", show_login, true).grab_focus.call_deferred()  # foco inicial (D190)
 	_button(btns, "Opções", show_options)
 	_button(btns, "Créditos e licenças", show_credits)
 	_button(btns, "Sair", func(): get_tree().quit())
@@ -465,6 +478,9 @@ func show_login() -> void:
 		show_title())
 	_status(box)
 	e_pass.text_submitted.connect(func(_t): b1.pressed.emit())
+	# foco inicial (D190): na Conta, ou na Senha quando a conta já vem preenchida; Enter na Conta passa para a Senha
+	e_acc.text_submitted.connect(func(_t): e_pass.grab_focus())
+	(e_pass if e_acc.text != "" else e_acc).grab_focus.call_deferred()
 
 ## Guarda nas opções o servidor usado na tela Entrar (D150): na próxima vez o campo já vem com ele. O padrão
 ## da release fica guardado como "" para que uma versão nova com outro SERVIDOR_PADRAO valha para quem nunca
@@ -919,6 +935,7 @@ var _selected_char := -1
 
 func show_chars(select_id := -1) -> void:
 	state = "chars"
+	VrmChar.preload_models()  # os dois modelos em segundo plano, antes do mundo (D190)
 	_ensure_menu_scene()
 	menu_scene.set_view("chars")
 	var box := _menu_panel("Personagens de %s" % account, "left", 340)
@@ -951,7 +968,7 @@ func show_chars(select_id := -1) -> void:
 			menu_scene.show_character(c["classId"], _kit_weapon_family(c["classId"]))
 	box.add_child(HSeparator.new())
 	if _selected_char >= 0:
-		_button(box, "Jogar", func(): enter_world(_selected_char), true)
+		_button(box, "Jogar", func(): enter_world(_selected_char), true).grab_focus.call_deferred()  # D190
 	if chars_cache.size() < 4:
 		_button(box, "Criar novo personagem", show_create)
 	_button(box, "Baixar meus dados", func(): show_export_data())
@@ -1189,8 +1206,7 @@ func _end_intro() -> void:
 		world.visible = true
 		if world.camera:
 			world.camera.current = true
-		if world.sun_light:
-			preload("res://scripts/art.gd").publish_sun(world.sun_light)  # a abertura publicou a luz dela
+		world.publish_light()  # a abertura publicou a luz dela
 	if hud:
 		hud.process_mode = Node.PROCESS_MODE_INHERIT
 		hud.visible = in_world
@@ -1398,8 +1414,8 @@ func toggle_pause_menu() -> void:
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Theme_.AMBER)
 	v.add_child(t)
-	_button(v, "Continuar", close_pause_menu, true)
-	_button(v, "Opções", show_options)
+	_button(v, "Continuar", close_pause_menu, true).grab_focus.call_deferred()  # foco inicial (D190)
+	_pause_options_button = _button(v, "Opções", show_options)
 	_button(v, "Reportar um problema", func():
 		close_pause_menu()
 		if hud:
@@ -1416,6 +1432,8 @@ func toggle_pause_menu() -> void:
 	note.add_theme_font_size_override("font_size", 11)
 	note.add_theme_color_override("font_color", Theme_.MUTED)
 	v.add_child(note)
+
+var _pause_options_button: Button = null  # o foco volta a ele quando as Opções abertas pela pausa fecham (D190)
 
 func close_pause_menu() -> void:
 	if pause_menu:
@@ -1436,15 +1454,24 @@ func show_options() -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Theme_.panel_style())
 	c.add_child(p)
-	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(360, 0)
-	v.add_theme_constant_override("separation", 8)
-	p.add_child(v)
+	# título e "Salvar e fechar" fixos; o meio rola quando não cabe (D190: com a interface ampliada o botão
+	# saía da tela e não dava mais para salvar nem desfazer a escala)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	p.add_child(col)
 	var t := Label.new()
 	t.text = "Opções"
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Theme_.AMBER)
-	v.add_child(t)
+	col.add_child(t)
+	var sc_box := ScrollContainer.new()
+	sc_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(sc_box)
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(380, 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 8)
+	sc_box.add_child(v)
 	var sens_l := Label.new()
 	sens_l.text = "Sensibilidade da câmera"
 	v.add_child(sens_l)
@@ -1455,15 +1482,24 @@ func show_options() -> void:
 	sens.value = float(settings["camera_sensitivity"])
 	sens.value_changed.connect(func(x): settings["camera_sensitivity"] = x)
 	v.add_child(sens)
+	sens.grab_focus.call_deferred()  # foco inicial (D190)
 	var sc_l := Label.new()
 	sc_l.text = "Escala da interface"
 	v.add_child(sc_l)
+	# multiplicador sobre a escala da janela (stretch canvas_items, D190); vale na hora, para o jogador ver o
+	# efeito, e volta ao valor salvo se as Opções fecharem sem salvar
+	_opts_scale_before = float(settings["ui_scale"])
+	sc_l.text = "Escala da interface: %d%%" % roundi(_opts_scale_before * 100.0)
 	var sc := HSlider.new()
-	sc.min_value = 0.8
-	sc.max_value = 1.5
+	sc.min_value = UI_SCALE_MIN
+	sc.max_value = UI_SCALE_MAX
 	sc.step = 0.05
-	sc.value = float(settings["ui_scale"])
-	sc.value_changed.connect(func(x): settings["ui_scale"] = x)
+	sc.value = clampf(float(settings["ui_scale"]), UI_SCALE_MIN, UI_SCALE_MAX)
+	sc.value_changed.connect(func(x):
+		settings["ui_scale"] = x
+		sc_l.text = "Escala da interface: %d%%" % roundi(x * 100.0)
+		get_tree().root.content_scale_factor = x
+		_fit_options.call_deferred())
 	v.add_child(sc)
 	var sh_l := Label.new()
 	sh_l.text = "Tremor da tela: %d%%" % roundi(float(settings.get("screen_shake", 0.7)) * 100.0)
@@ -1489,10 +1525,27 @@ func show_options() -> void:
 	v.add_child(names)
 	_sound_sliders(v)
 	_graphics_options(v)
-	_button(v, "Salvar e fechar", func():
+	_button(col, "Salvar e fechar", func():
+		_opts_scale_before = -1.0
 		_save_settings()
 		close_options(), true)
+	options_panel.set_meta("scroll", sc_box)
+	_fit_options()
 	Sfx.ui("ui_open")
+
+const UI_SCALE_MIN := 0.75
+const UI_SCALE_MAX := 1.5
+var _opts_scale_before := -1.0  # escala salva quando as Opções abriram (desfeita se fecharem sem salvar)
+
+## Altura da parte que rola nas Opções: o conteúdo inteiro se couber, senão o que sobra da área visível
+## (que encolhe com a escala da interface) depois do título, do botão e das margens.
+func _fit_options() -> void:
+	if options_panel == null or not options_panel.has_meta("scroll"):
+		return
+	var sc_box: ScrollContainer = options_panel.get_meta("scroll")
+	var content := (sc_box.get_child(0) as Control).get_combined_minimum_size()
+	var room := get_viewport().get_visible_rect().size.y - 150.0
+	sc_box.custom_minimum_size = Vector2(content.x, clampf(content.y, 120.0, maxf(120.0, room)))
 
 ## Som: volume geral, da música e dos efeitos (valem na hora; salvos em user://settings.cfg).
 func _sound_sliders(v: VBoxContainer) -> void:
@@ -1534,6 +1587,12 @@ func close_options() -> void:
 	if options_panel:
 		options_panel.queue_free()
 		options_panel = null
+		if _opts_scale_before > 0.0 and not is_equal_approx(_opts_scale_before, float(settings["ui_scale"])):
+			settings["ui_scale"] = _opts_scale_before  # fechou sem salvar: a prévia da escala se desfaz
+			get_tree().root.content_scale_factor = _opts_scale_before
+		_opts_scale_before = -1.0
+		if pause_menu and is_instance_valid(_pause_options_button):
+			_pause_options_button.grab_focus.call_deferred()
 		Sfx.save_settings()
 		Sfx.ui("ui_close")
 

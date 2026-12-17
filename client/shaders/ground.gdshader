@@ -28,6 +28,13 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT) * 0.5 + 0.5;
-	float lit = smoothstep(0.45, 0.5, ndl) * step(0.35, ATTENUATION);
-	DIFFUSE_LIGHT += ALBEDO * mix(shade_tint.rgb, vec3(1.0), lit) * LIGHT_COLOR / PI;
+	float lit = smoothstep(0.45, 0.5, ndl);
+	// sol: degrau da sombra; luz pontual: decaimento com a distância em 3 faixas (D190, como em toon_body)
+	float fall = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		lit *= step(0.35, ATTENUATION);
+	} else {
+		fall = ceil(clamp(ATTENUATION, 0.0, 1.0) * 3.0) / 3.0;
+	}
+	DIFFUSE_LIGHT += ALBEDO * mix(shade_tint.rgb, vec3(1.0), lit) * LIGHT_COLOR * fall / PI;
 }

@@ -40,6 +40,34 @@ func glow(c: Color, alpha := 0.85) -> StandardMaterial3D:
 	_mats[key] = m
 	return m
 
+## Malhas dos efeitos guardadas por parâmetros (D190): golpes, projéteis, anéis e faíscas reaproveitam a mesma malha
+## em vez de gerar uma primitiva nova a cada efeito. Nada altera uma malha depois de criada (o tamanho vem da escala do
+## nó); medidas arredondadas a 0,01 para o cache não crescer com variações mínimas.
+static var _mesh_cache := {}
+
+func _sph(r: float, seg := 12, rings := 6) -> Mesh:
+	var key := "s|%.2f|%d|%d" % [r, seg, rings]
+	if not _mesh_cache.has(key):
+		_mesh_cache[key] = Gear.sphere(snappedf(r, 0.01), seg, rings)
+	return _mesh_cache[key]
+
+func _cy(top: float, bottom: float, h: float, seg := 12) -> Mesh:
+	var key := "c|%.2f|%.2f|%.2f|%d" % [top, bottom, h, seg]
+	if not _mesh_cache.has(key):
+		_mesh_cache[key] = Gear.cyl(snappedf(top, 0.01), snappedf(bottom, 0.01), snappedf(h, 0.01), seg)
+	return _mesh_cache[key]
+
+func _torus(inner: float, outer: float, rings := 64, ring_segments := 32) -> Mesh:
+	var key := "t|%.2f|%.2f|%d|%d" % [inner, outer, rings, ring_segments]
+	if not _mesh_cache.has(key):
+		var t := TorusMesh.new()
+		t.inner_radius = snappedf(inner, 0.01)
+		t.outer_radius = snappedf(outer, 0.01)
+		t.rings = rings
+		t.ring_segments = ring_segments
+		_mesh_cache[key] = t
+	return _mesh_cache[key]
+
 func _mesh(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -58,6 +86,33 @@ func _fade_out(mi: MeshInstance3D, t: float, delay := 0.0) -> Tween:
 	tw.tween_callback(mi.queue_free)
 	return tw
 
+## Peças de aquecimento dos shaders (D190; world._warm_shaders as desenha por uns quadros atrás da tela Carregando):
+## no renderizador de compatibilidade do Godot 4.3 cada shader e variante compila na primeira vez que é desenhado, e o
+## primeiro golpe, o primeiro aviso de perigo, a primeira queda ou teleporte engasgavam no meio do combate.
+func warm_nodes() -> Array:
+	var out := []
+	var ball := _sph(1.0, 4, 2)
+	var mats: Array = [glow(Color(1.0, 0.7, 0.35), 0.85), warn_mat(Color(1.0, 0.25, 0.15), 0.5), _fill_mat(Color(1.0, 0.25, 0.15), 0.3)]
+	for sh in preload("res://scripts/vrm_character.gd").FX_SHADERS.values():
+		var sm := ShaderMaterial.new()
+		sm.shader = sh
+		mats.append(sm)
+	for mat in mats:
+		var mi := MeshInstance3D.new()
+		mi.mesh = ball
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		out.append(mi)
+	var p := CPUParticles3D.new()   # partículas desenham por instâncias: outra variante do mesmo material
+	p.amount = 4
+	p.lifetime = 0.5
+	p.mesh = ball
+	p.material_override = glow(Color(1.0, 0.7, 0.35), 1.0)
+	p.scale_amount_curve = Gear.shrink_curve()
+	p.emitting = true
+	out.append(p)
+	return out
+
 func _sparks(at: Vector3, c: Color, amount := 14, speed := 3.0, up := 1.0, life := 0.45) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -71,7 +126,8 @@ func _sparks(at: Vector3, c: Color, amount := 14, speed := 3.0, up := 1.0, life 
 	p.gravity = Vector3(0, -6.0 * (1.0 - up * 0.5), 0)
 	p.scale_amount_min = 0.04
 	p.scale_amount_max = 0.09
-	p.mesh = Gear.sphere(1.0, 4, 2)
+	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
+	p.mesh = _sph(1.0, 4, 2)
 	p.material_override = glow(c, 1.0)
 	add_child(p)
 	p.global_position = at
@@ -143,11 +199,7 @@ func slash(at: Vector3, yaw: float, c: Color, size := 1.1) -> void:
 	add_child(root)
 	root.position = at + Vector3(0, 1.0, 0)
 	root.rotation = Vector3(randf_range(-0.5, 0.5), yaw, randf_range(-0.8, 0.8))
-	var t := TorusMesh.new()
-	t.inner_radius = size * 0.82
-	t.outer_radius = size
-	t.rings = 24
-	t.ring_segments = 3
+	var t := _torus(size * 0.82, size, 24, 3)
 	var mi := _mesh(t, glow(c), Vector3.ZERO, root)
 	mi.scale = Vector3(1, 0.15, 1)
 	root.scale = Vector3.ONE * 0.6
@@ -163,12 +215,12 @@ func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, 
 	var to := b + Vector3(0, 0.9, 0)
 	var node: MeshInstance3D
 	if arrow:
-		node = _mesh(Gear.cyl(0.02, 0.02, 0.7, 4), glow(c, 0.95), from)
+		node = _mesh(_cy(0.02, 0.02, 0.7, 4), glow(c, 0.95), from)
 		node.look_at_from_position(from, to + Vector3(0.001, 0, 0), Vector3.UP)
 		node.rotate_object_local(Vector3.RIGHT, PI / 2.0)
 	else:
-		node = _mesh(Gear.sphere(0.16, 8, 4), glow(c, 0.95), from)
-		var halo := _mesh(Gear.sphere(0.3, 8, 4), glow(c, 0.35), Vector3.ZERO, node)
+		node = _mesh(_sph(0.16, 8, 4), glow(c, 0.95), from)
+		var halo := _mesh(_sph(0.3, 8, 4), glow(c, 0.35), Vector3.ZERO, node)
 		halo.name = "halo"
 	var tw := create_tween()
 	tw.tween_property(node, "position", to, time).set_trans(Tween.TRANS_SINE)
@@ -179,7 +231,7 @@ func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, 
 
 ## Clarão no ponto de impacto.
 func impact(at: Vector3, c: Color, big := false) -> void:
-	var mi := _mesh(Gear.sphere(0.25 if not big else 0.5, 10, 6), glow(c, 0.9), at + Vector3(0, 0.9, 0))
+	var mi := _mesh(_sph(0.25 if not big else 0.5, 10, 6), glow(c, 0.9), at + Vector3(0, 0.9, 0))
 	var tw := create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE * (2.2 if big else 1.6), 0.14)
 	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, 0.18)
@@ -188,11 +240,7 @@ func impact(at: Vector3, c: Color, big := false) -> void:
 
 ## Anel que se expande no chão.
 func ring(at: Vector3, radius: float, c: Color, time := 0.45, width := 0.25) -> void:
-	var t := TorusMesh.new()
-	t.inner_radius = maxf(0.05, 1.0 - width / maxf(radius, 0.1))
-	t.outer_radius = 1.0
-	t.rings = 48
-	t.ring_segments = 4
+	var t := _torus(maxf(0.05, 1.0 - width / maxf(radius, 0.1)), 1.0, 48, 4)
 	var mi := _mesh(t, glow(c, 0.8), at + Vector3(0, 0.12, 0))
 	mi.scale = Vector3(0.2, 0.05, 0.2) * radius
 	var tw := create_tween()
@@ -237,7 +285,7 @@ func column(eid, c: Color, time := 0.8) -> void:
 		return
 	var node: Node3D = world.entities[eid]["node"]
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var mi := _mesh(Gear.cyl(0.55, 0.65, 2.2, 16), glow(c, 0.35), Vector3(0, 1.1 * inv, 0), node)
+	var mi := _mesh(_cy(0.55, 0.65, 2.2, 16), glow(c, 0.35), Vector3(0, 1.1 * inv, 0), node)
 	mi.scale = Vector3(inv, inv * 0.2, inv)
 	var tw := create_tween()
 	tw.tween_property(mi, "scale", Vector3(inv, inv, inv), 0.2)
@@ -257,7 +305,8 @@ func column(eid, c: Color, time := 0.8) -> void:
 	p.initial_velocity_max = 1.4
 	p.scale_amount_min = 0.05
 	p.scale_amount_max = 0.1
-	p.mesh = Gear.sphere(1.0, 4, 2)
+	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
+	p.mesh = _sph(1.0, 4, 2)
 	p.material_override = glow(c, 1.0)
 	node.add_child(p)
 	p.position = Vector3(0, 0.4 * inv, 0)
@@ -274,7 +323,7 @@ func bubble(eid, c: Color, ms: float) -> void:
 	if old:
 		old.queue_free()
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var mi := _mesh(Gear.sphere(1.0, 16, 10), glow(c, 0.22), Vector3(0, 1.0 * inv, 0), node)
+	var mi := _mesh(_sph(1.0, 16, 10), glow(c, 0.22), Vector3(0, 1.0 * inv, 0), node)
 	mi.name = "VfxShield"
 	mi.scale = Vector3(0.9, 1.15, 0.9) * inv * 0.2
 	var tw := create_tween()
@@ -295,9 +344,7 @@ func on_cast_start(m: Dictionary) -> void:
 	var eff: Dictionary = s.get("effect", {})
 	var c: Color = COLORS["magic"] if eff.get("damageType", "") == "magic" or eff.get("kind", "") in ["delayed_aoe", "spell"] else (COLORS["sacred"] if eff.get("kind", "") == "resurrect" else COLORS["buff"])
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var t := TorusMesh.new()
-	t.inner_radius = 0.55
-	t.outer_radius = 0.62
+	var t := _torus(0.55, 0.62)
 	var mi := _mesh(t, glow(c, 0.75), Vector3(0, 0.06 * inv, 0), node)
 	mi.name = "VfxCast"
 	mi.scale = Vector3.ONE * inv * 1.4
@@ -341,10 +388,7 @@ func swirl(eid, c: Color) -> void:
 		return
 	var node: Node3D = world.entities[eid]["node"]
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var t := TorusMesh.new()
-	t.inner_radius = 0.5
-	t.outer_radius = 0.6
-	t.ring_segments = 4
+	var t := _torus(0.5, 0.6, 64, 4)
 	var mi := _mesh(t, glow(c, 0.7), Vector3(0, 1.6 * inv, 0), node)
 	mi.scale = Vector3(inv, inv * 0.2, inv)
 	var tw := create_tween()
@@ -448,7 +492,9 @@ void fragment() {
 	ALPHA = tint.a * fade;
 }
 """
-var _fill_shader: Shader
+## Um shader só por execução (D190): antes nascia com Shader.new() no primeiro aviso de cada mundo (e compilava de
+## novo depois de cada troca de mapa).
+static var _fill_shader: Shader
 
 func _fill_mat(c: Color, alpha: float) -> ShaderMaterial:
 	if _fill_shader == null:
@@ -578,7 +624,8 @@ func explosion(at: Vector3, radius: float, c: Color) -> void:
 	p.initial_velocity_max = 3.5
 	p.scale_amount_min = 0.12
 	p.scale_amount_max = 0.3
-	p.mesh = Gear.sphere(1.0, 6, 3)
+	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
+	p.mesh = _sph(1.0, 6, 3)
 	p.material_override = glow(c, 0.35)
 	add_child(p)
 	p.global_position = at + Vector3(0, 0.3, 0)
@@ -589,11 +636,7 @@ func explosion(at: Vector3, radius: float, c: Color) -> void:
 ## Ondas que se abrem (grito, selo).
 func waves(at: Vector3, radius: float, c: Color) -> void:
 	for i in 3:
-		var t := TorusMesh.new()
-		t.inner_radius = 0.9
-		t.outer_radius = 1.0
-		t.rings = 40
-		t.ring_segments = 4
+		var t := _torus(0.9, 1.0, 40, 4)
 		var mi := _mesh(t, glow(c, 0.7), at + Vector3(0, 0.6 + i * 0.25, 0))
 		mi.scale = Vector3.ONE * 0.3
 		var tw := mi.create_tween()
@@ -964,13 +1007,14 @@ func vanish_fx(at: Vector3) -> void:
 	p.initial_velocity_max = 1.6
 	p.scale_amount_min = 0.03
 	p.scale_amount_max = 0.07
-	p.mesh = Gear.sphere(1.0, 4, 2)
+	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
+	p.mesh = _sph(1.0, 4, 2)
 	p.material_override = glow(Color(1.0, 0.62, 0.25), 1.0)
 	add_child(p)
 	p.global_position = at + Vector3(0, 1.05, 0)
 	p.emitting = true
 	get_tree().create_timer(1.3).timeout.connect(p.queue_free)
-	var mi := _mesh(Gear.cyl(0.42, 0.5, 2.2, 14), glow(Color(1.0, 0.7, 0.35), 0.3), at + Vector3(0, 1.1, 0))
+	var mi := _mesh(_cy(0.42, 0.5, 2.2, 14), glow(Color(1.0, 0.7, 0.35), 0.3), at + Vector3(0, 1.1, 0))
 	mi.scale = Vector3(1.0, 1.0, 1.0)
 	var tw := mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3(0.2, 1.3, 0.2), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -983,7 +1027,7 @@ func vanish_fx(at: Vector3) -> void:
 func arrive_fx(at: Vector3, big := false) -> void:
 	var c := Color(1.0, 0.86, 0.5) if big else Color(1.0, 0.75, 0.4)
 	var h := 5.0 if big else 3.2
-	var mi := _mesh(Gear.cyl(0.55, 0.62, h, 18), glow(c, 0.42), at + Vector3(0, h * 0.5, 0))
+	var mi := _mesh(_cy(0.55, 0.62, h, 18), glow(c, 0.42), at + Vector3(0, h * 0.5, 0))
 	mi.scale = Vector3(0.15, 1.0, 0.15)
 	var life := 1.3 if big else 0.75
 	var tw := mi.create_tween()
@@ -1006,7 +1050,8 @@ func arrive_fx(at: Vector3, big := false) -> void:
 	p.initial_velocity_max = 1.8
 	p.scale_amount_min = 0.04
 	p.scale_amount_max = 0.08
-	p.mesh = Gear.sphere(1.0, 4, 2)
+	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
+	p.mesh = _sph(1.0, 4, 2)
 	p.material_override = glow(c, 1.0)
 	add_child(p)
 	p.global_position = at + Vector3(0, 0.3, 0)
@@ -1053,16 +1098,13 @@ func on_debuff(m: Dictionary) -> void:
 	mark.name = key
 	node.add_child(mark)
 	mark.position = Vector3(0, y * inv, 0)
-	var t := TorusMesh.new()
-	t.inner_radius = 0.42 if id != "mired" else 0.55
-	t.outer_radius = 0.5 if id != "mired" else 0.75
-	t.ring_segments = 4
+	var t := _torus(0.42 if id != "mired" else 0.55, 0.5 if id != "mired" else 0.75, 64, 4)
 	var ring_mesh := _mesh(t, glow(c, 0.75), Vector3.ZERO, mark)
 	ring_mesh.scale = Vector3(inv, inv * 0.25, inv)
 	if id in ["stun", "disoriented"]:
 		for i in 3:
 			var a := TAU * i / 3.0
-			_mesh(Gear.sphere(0.08, 6, 3), glow(c, 1.0), Vector3(cos(a) * 0.46, 0.05, sin(a) * 0.46) * inv, mark)
+			_mesh(_sph(0.08, 6, 3), glow(c, 1.0), Vector3(cos(a) * 0.46, 0.05, sin(a) * 0.46) * inv, mark)
 	var secs := maxf(0.2, float(m.get("ms", 2000)) / 1000.0)
 	var spin := mark.create_tween().set_loops()
 	spin.tween_property(mark, "rotation:y", TAU, 0.9 if id == "disoriented" else 1.6).from(0.0)

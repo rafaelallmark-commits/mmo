@@ -3,6 +3,8 @@
 ; config/version e a seção [cinzas] (versão inteira, servidor padrão e página de download; D150).
 ; [network] tls/certificate_bundle_override: o cliente confere o certificado do servidor com a lista de
 ; autoridades de certs/ca-certificates.crt (a da Mozilla), não com o repositório do sistema (D179).
+; [display] window/stretch/mode="canvas_items": a interface (base 1280x720) acompanha a janela em 1080p, 4K e Retina;
+; o 3D continua na resolução nativa. A "Escala da interface" das opções multiplica essa escala (D190).
 
 config_version=5
 
@@ -23,6 +25,7 @@ Sfx="*res://scripts/audio.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [input]

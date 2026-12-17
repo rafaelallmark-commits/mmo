@@ -173,7 +173,7 @@ mmo/
 │   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"
 │   └── scripts/
 │       ├── net.gd                 WebSocketPeer, pedidos com rid e callbacks
-│       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música generativa por zona
+│       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música generativa por zona, barramentos com abaixamento da música (D190)
 │       ├── main.gd                fluxo título → login → personagens → mundo; estado recebido; --licenses
 │       ├── build_info.gd          o que a release grava: versão inteira, servidor padrão, página de download
 │       ├── credits.gd             créditos e licenças de terceiros (tela do título e LICENCAS-TERCEIROS.txt)
@@ -188,7 +188,7 @@ mmo/
 │       ├── social.gd              troca, painel do clã, convites, aviso de duelo, ações sobre outro jogador
 │       ├── item_text.gd           descrição de itens com requisitos em vermelho e comparação
 │       ├── ui_theme.gd            paleta
-│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali), --navshots, --sceneshots
+│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190), --navshots, --sceneshots
 │                                  e --contastest (telas de conta: código, termos novos, baixar meus dados)
 └── docs/                          este conjunto de documentos
 ```

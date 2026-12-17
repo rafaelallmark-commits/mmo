@@ -1077,7 +1077,7 @@ def drone_boss(rng):
 
 
 # ============================================================== catálogo
-# nome: (função, duração em s). Variantes "_2", "_3" dos passos dão variedade (o jogo sorteia).
+# nome: (função, duração em s). Variantes "_2", "_3" dos passos (e dos golpes, logo abaixo) dão variedade (o jogo sorteia).
 SFX = {
     'footstep_dirt': (lambda r: fx_footstep_dirt(r, 0), 0.2),
     'footstep_dirt_2': (lambda r: fx_footstep_dirt(r, 1), 0.2),
@@ -1122,6 +1122,13 @@ SFX = {
     'alarm_pulse': (fx_alarm_pulse, 1.35),
     'steam_vent': (fx_steam_vent, 3.4),
 }
+
+# Golpes e impactos repetidos no combate (D190): duas tomadas a mais de cada, com a mesma função e outra semente (o rng
+# vem do nome), para o jogo sortear sem repetir a anterior e não soar como metralhadora.
+for _nm in ('hit_blade', 'hit_blunt', 'hit_flesh', 'arrow_hit', 'swing_light', 'swing_heavy', 'monster_hurt',
+            'spell_impact'):
+    for _k in (2, 3):
+        SFX['%s_%d' % (_nm, _k)] = SFX[_nm]
 
 MUSIC = {}
 for _nm in MUSIC_BELLS:
