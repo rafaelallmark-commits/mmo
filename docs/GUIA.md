@@ -209,8 +209,8 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 Habilidades com **tempo de conjuração** mostram a barra "Conjurando…": fique parado até o fim — andar, atacar
 ou usar um item interrompe (sem gastar mana).
 
-**Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, resolução 3D menor e só os personagens
-próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
+**Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, sem brilho, metade das partículas no ar,
+resolução 3D menor e só os personagens próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
 
 ## 6. Subir de nível e se equipar
 

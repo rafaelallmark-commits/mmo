@@ -1842,6 +1842,10 @@ const SCENE_SPOTS := [
 func start_scene(m) -> void:
 	scene_mode = true
 	deadline_ms = 600000
+	if m.args.has("lightmode"):
+		# --lightmode: o passeio no modo leve (sem gravar nas opções do jogador)
+		m.gfx["light_mode"] = true
+		m._apply_graphics()
 	start(m)
 
 func _scene_shot(name: String) -> void:
@@ -1875,6 +1879,15 @@ func _scene_tick() -> void:
 		return
 	var sp: Array = SCENE_SPOTS[scene_i]
 	var tag := "%02d_%s" % [scene_i, sp[3]]
+	# --scenefilter=galerias,cava: só os pontos cujo nome contém um dos trechos (conferência rápida)
+	if main.args.has("scenefilter") and scene_step == 0:
+		var keep := false
+		for part in str(main.args["scenefilter"]).split(","):
+			if part != "" and str(sp[3]).contains(part):
+				keep = true
+		if not keep:
+			scene_i += 1
+			return
 	match scene_step:
 		0:
 			if main.map_def().get("id", "") != sp[0]:
