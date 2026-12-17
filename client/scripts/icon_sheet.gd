@@ -113,7 +113,7 @@ func _cell(parent: Control, id: String, pos: Vector2, enh := 0, qty := 1, px := 
 
 ## Uma grade de famílias (linhas) × faixas (colunas), com a especial da família na última coluna.
 func _grid(name: String, title: String, fams: Array) -> void:
-	var lw := 150.0
+	var lw := 240.0
 	var gap := 10.0
 	var w := int(lw + (COLS.size() + 1) * (CELL + gap) + 20)
 	var h := int(60 + fams.size() * (CELL + gap) + 10)

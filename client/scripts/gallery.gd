@@ -1,9 +1,10 @@
 extends Node3D
 ## Vitrine de arte: --gallery=pasta salva capturas das 8 classes, dos monstros, de NPCs, dos objetos de
 ## missão (art.gd quest_object, pelo kind ou pelo prefixo do id), das peças e dos aliados da prova de classe
-## e do contorno na cor da classe. Armas por skin (D192): folhas "armas_faixas_N" (duas famílias por folha, as 7 faixas
-## comuns + a única do Custódio + a especial da família), "armas_unicas", "refino" (+0, +3, +6) e "armas_jogo"
-## (personagens com cada faixa na distância da câmera do jogo).
+## e do contorno na cor da classe. Armas por skin (D192): folhas "armas_<família>" (as 7 faixas comuns + a única do
+## Custódio + a especial da família), "armas_unicas_1m"/"_2m", "refino" (+0, +3, +6) e "armas_jogo" (personagens com
+## cada faixa na distância da câmera do jogo). Armaduras: "armaduras_*", "conjuntos_custodio_*", "classes_kit_t1",
+## "classes_sem_peca" e as 8 classes vestidas por faixa ("classes_kit_t5", "classes_kit_t25", "classes_custodio").
 
 const Art = preload("res://scripts/art.gd")
 const Gear = preload("res://scripts/gear.gd")
@@ -95,6 +96,7 @@ func _weapon_row(ids: Array, labels: Array, enhs: Array, x0: float, y0: float) -
 	var top := -INF
 	var bottom := INF
 	var width := 0.0
+	var tags := []
 	for i in ids.size():
 		var w := Gear.weapon_skin(str(ids[i]), int(enhs[i]))
 		# lança e dardo têm a ponta achatada em XY: mostra de frente (sem girar) para ver o desenho da ponta
@@ -103,14 +105,19 @@ func _weapon_row(ids: Array, labels: Array, enhs: Array, x0: float, y0: float) -
 		var b := _box(w)
 		if w.has_meta("front"):
 			b = AABB(Vector3(b.position.x, b.position.y, b.position.x), Vector3(b.size.x, b.size.y, b.size.x))
-		# largura mínima por coluna, para os rótulos não se sobreporem
-		var minw := maxf(0.16, b.size.y * 0.3)
-		if b.size.z < minw:
-			b = AABB(Vector3(b.position.x, b.position.y, b.get_center().z - minw * 0.5), Vector3(b.size.x, b.size.y, minw))
 		ws.append(w)
 		boxes.append(b)
 		top = maxf(top, b.end.y)
 		bottom = minf(bottom, b.position.y)
+	for i in boxes.size():
+		var b: AABB = boxes[i]
+		# largura mínima por coluna, para os rótulos não se sobreporem (o rótulo cresce com a arma mais alta da
+		# folha; nomes das únicas são mais longos que "faixa N")
+		var minw := maxf(0.16, b.size.y * 0.3)
+		minw = maxf(minw, (str(labels[i]).length() + 1) * 0.034 * maxf(1.0, top - bottom))
+		if b.size.z < minw:
+			b = AABB(Vector3(b.position.x, b.position.y, b.get_center().z - minw * 0.5), Vector3(b.size.x, b.size.y, minw))
+		boxes[i] = b
 		width += b.size.z + 0.12
 	var x := x0 - width * 0.5
 	for i in ws.size():
@@ -123,8 +130,12 @@ func _weapon_row(ids: Array, labels: Array, enhs: Array, x0: float, y0: float) -
 			w.rotation_degrees = Vector3(0, 90, 0)
 			w.position = Vector3(x + 0.06 + b.size.z * 0.5 + b.get_center().z, y0, 0.0)
 		add_child(w)
-		_tag(str(labels[i]), Vector3(x + 0.06 + b.size.z * 0.5, y0 + bottom - 0.06, 0.4), 0.0016 * maxf(1.0, (top - bottom)))
+		_tag(str(labels[i]), Vector3(x + 0.06 + b.size.z * 0.5, y0 + bottom - 0.06, 0.4), 0.0016)
+		tags.append(get_child(get_child_count() - 1))
 		x += b.size.z + 0.12
+	# rótulos legíveis também nas folhas largas (machados, martelos): a escala segue o enquadramento da folha
+	for t in tags:
+		(t as Label3D).pixel_size = 0.0016 * maxf(1.0, maxf(top - bottom, 0.55 * width / (16.0 / 9.0)))
 	return [Vector3(x0, y0 + (top + bottom) * 0.5 - 0.05, 0.0), top - bottom + 0.3, width]
 
 func _sheet(center: Vector3, h: float, wdt: float) -> void:
@@ -233,6 +244,25 @@ func _build_armor_sheets() -> void:
 			if ch.has_method("accessory_draws"):
 				print("[gallery] desenhos de acessórios %s %s: %d" % [CLASSES[i][0], "kit" if nokit == 0 else "base", ch.accessory_draws()])
 		_extra.append(["classes_%s" % ("kit_t1" if nokit == 0 else "sem_peca"), Vector3(x3, 0.9, 0), 4.6])
+	# as 8 classes com o conjunto comum de uma faixa baixa (5), de uma alta (25) e o conjunto do Custódio (20):
+	# armadura pelo peso da classe, arma e mão secundária do kit inicial na mesma faixa
+	var weight := {"heavy": ARMOR_ROWS[0][2], "light": ARMOR_ROWS[2][2], "robe": ARMOR_ROWS[4][2]}
+	for t in ["t5", "t25", "t20"]:
+		var x4 := ARMOR_X + _extra.size() * 20.0
+		for i in CLASSES.size():
+			var cid: String = CLASSES[i][0]
+			var kit := Art.kit_of(cid, classes, items)
+			var wfam := Skins.family_of(str(kit["weapon"])) if str(kit["weapon"]) != "" else str(CLASSES[i][1])
+			var g := _set_gear(weight.get(str(classes.get(cid, {}).get("armorWeight", "heavy")), ARMOR_ROWS[0][2]), "", t)
+			g.erase("offhand")
+			if (kit["gear"] as Dictionary).has("offhand"):
+				g["offhand"] = "%s_%s" % [Skins.family_of(str(kit["gear"]["offhand"])), t]
+			var ch := Art.character(cid, "%s_%s" % [wfam, t], false, Color("#c9b07a"), 0, "?", "", 0, g)
+			ch.position = Vector3(x4 - 3.5 + i * 1.0, 0, 0)
+			add_child(ch)
+			_tag(str(classes.get(cid, {}).get("name", cid)).split(" ")[0], Vector3(x4 - 3.5 + i * 1.0, -0.12, 0.45), 0.003)
+		_tag({"t5": "conjunto comum da faixa 5", "t25": "conjunto comum da faixa 25", "t20": "conjunto do Custódio (nível 20)"}[t], Vector3(x4, 2.55, 0.45), 0.004)
+		_extra.append(["classes_%s" % ("custodio" if t == "t20" else "kit_" + t), Vector3(x4, 0.85, 0), 4.6])
 
 ## Modo leve contra normal (D192, etapa 4): --gallery=pasta --leve monta tudo no modo leve (assado sem
 ## microdetalhes, gume sem pulso, enfeites pequenos cortados além de 30 m). As tomadas "leve_perto" e "leve_longe"

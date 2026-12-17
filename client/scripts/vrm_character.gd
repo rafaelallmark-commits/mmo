@@ -393,6 +393,10 @@ func _look_for() -> Dictionary:
 		var o: Color = (base_look.get("outfit", Color.WHITE) as Color).lerp(Skins.body_tint(bs), w)
 		l["outfit"] = o
 		l["pants"] = (base_look.get("pants", o.darkened(0.55)) as Color).lerp(o.darkened(0.5), w)
+		# veste mágica: a capa da classe aparece dos lados da saia longa da veste; puxa para o pano da faixa, senão
+		# fica uma faixa branca da classe ao lado da saia tingida
+		if Skins.armor_kind(str(bs.get("family", ""))) == "robe" and base_look.has("cape") and bs.has("cloth"):
+			l["cape"] = (base_look["cape"] as Color).lerp((bs["cloth"] as Color).darkened(0.2), w)
 	var fs := _gear_skin("feet")
 	if not fs.is_empty():
 		var k := Skins.armor_kind(str(fs.get("family", "")))
