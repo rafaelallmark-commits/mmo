@@ -210,8 +210,8 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 Habilidades com **tempo de conjuração** mostram a barra "Conjurando…": fique parado até o fim — andar, atacar
 ou usar um item interrompe (sem gastar mana).
 
-**Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, resolução 3D menor e só os personagens
-próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
+**Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, sem brilho, metade das partículas no ar,
+resolução 3D menor e só os personagens próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
 Letras pequenas ou grandes demais? *Opções → Escala da interface* vai de 75% a 150% e muda na hora (fechar sem salvar desfaz); os painéis abertos encolhem para caber na janela.
 Incomoda o tremor da tela ou o pulso vermelho de dano? Em *Opções*: **Tremor da tela** (0 a 100%) e **Reduzir clarões**.
 

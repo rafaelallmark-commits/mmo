@@ -54,7 +54,9 @@ void fragment() {
 		q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
 		vec2 f = fract(q);
 		float joint = max(1.0 - smoothstep(0.0, 0.07, min(f.x, 1.0 - f.x)), 1.0 - smoothstep(0.0, 0.09, min(f.y, 1.0 - f.y)));
-		vec3 stone = rd * (0.88 + 0.2 * hash(floor(q)));
+		// tom por pedra e por fiada; o rejunte some com a distância (fwidth), senão serrilha de longe
+		vec3 stone = rd * (0.84 + 0.24 * hash(floor(q)) + 0.06 * (hash(vec2(floor(q.y), 7.0)) - 0.5));
+		joint *= 1.0 - smoothstep(0.12, 0.35, fwidth(q.x) + fwidth(q.y));
 		rd = mix(stone, rd * 0.62, joint * smoothstep(0.45, 0.8, r));
 	}
 	vec3 c = mix(g, rd, smoothstep(0.25, 0.55, r));

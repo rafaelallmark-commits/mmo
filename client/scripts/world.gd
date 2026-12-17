@@ -89,20 +89,28 @@ func _ready() -> void:
 	var map: Dictionary = main.map_def()
 	var env := WorldEnvironment.new()
 	env.environment = Scenery.environment(map.get("id", ""))
+	world_env = env.environment
+	var light_mode: bool = main != null and bool(main.gfx.get("light_mode", false))
+	world_env.glow_enabled = not light_mode
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun_light = sun
 	sun.rotation_degrees = Vector3(-52, -40, 0)
 	sun.light_color = Scenery.sun_color(map.get("id", ""))
-	sun.light_energy = 1.0
+	sun.light_energy = float(Scenery.look(map.get("id", ""))["sun_energy"])
 	sun.shadow_enabled = bool(main.gfx.get("shadows", true)) and not bool(main.gfx.get("light_mode", false)) if main else true
-	sun.shadow_blur = 1.5
-	sun.directional_shadow_max_distance = 70.0
+	# duas divisões até 50 m: a câmera de jogo vê ~30 m em volta; menos passes que as 4 do PSSM
+	# padrão e a sombra do personagem mais nítida (D191)
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.3
+	sun.directional_shadow_max_distance = 50.0
+	sun.shadow_blur = 1.0
 	add_child(sun)
 	publish_light()
 	scenery = Scenery.new()
 	add_child(scenery)
 	scenery.build(map)
+	scenery.set_light_mode(light_mode)
 	vfx = Vfx.new()
 	vfx.world = self
 	add_child(vfx)
@@ -847,6 +855,10 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 	_cam_pitch = lerpf(_cam_pitch, cam_pitch, 1.0 - exp(-10.0 * delta))
 	_cam_dist = lerpf(_cam_dist, cam_dist, 1.0 - exp(-8.0 * delta))
 	var off := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch)) * _cam_dist
+	if world_env and absf(world_env.fog_depth_begin - (_cam_dist + 8.0)) > 0.05:
+		# a névoa começa um pouco além do personagem, qualquer que seja o zoom (só manda ao
+		# servidor de renderização quando o zoom mexe, não a cada quadro)
+		world_env.fog_depth_begin = _cam_dist + 8.0
 	var look := cam_pivot.global_position + Vector3(0, 1.2, 0)
 	var cam_pos := look + off
 	# morro entre a câmera e o personagem (o terreno é um campo de alturas: sem física): quanto a câmera precisa subir
@@ -1777,6 +1789,7 @@ func update_trial_marks(states: Array) -> void:
 
 # ---------------- opções gráficas ----------------
 var sun_light: DirectionalLight3D
+var world_env: Environment
 
 ## Sol e luz ambiente do mapa nos materiais unshaded (personagens VRM, grama, folhagem): ao montar o mundo e depois
 ## da abertura, que publica a luz dela (D190).
@@ -1786,5 +1799,9 @@ func publish_light() -> void:
 
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:
+	if world_env:
+		world_env.glow_enabled = not bool(gfx.get("light_mode", false))
+	if scenery:
+		scenery.set_light_mode(bool(gfx.get("light_mode", false)))
 	if sun_light:
 		sun_light.shadow_enabled = bool(gfx.get("shadows", true)) and not bool(gfx.get("light_mode", false))

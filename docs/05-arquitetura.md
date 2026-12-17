@@ -188,7 +188,7 @@ mmo/
 │       ├── social.gd              troca, painel do clã, convites, aviso de duelo, ações sobre outro jogador
 │       ├── item_text.gd           descrição de itens com requisitos em vermelho e comparação
 │       ├── ui_theme.gd            paleta
-│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190), --navshots, --sceneshots
+│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190), --navshots, --sceneshots (--scenefilter=trechos, --lightmode)
 │                                  e --contastest (telas de conta: código, termos novos, baixar meus dados)
 └── docs/                          este conjunto de documentos
 ```

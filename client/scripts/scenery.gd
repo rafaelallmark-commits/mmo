@@ -28,9 +28,9 @@ const PALETTES := {
 	"brejo_bombas": {"grass_a": Color("#55703f"), "grass_b": Color("#4f6a4a"), "grass_dry": Color("#7a7a4e"), "leaves": [Color("#4f7a4a"), Color("#5f8a52"), Color("#6a7a3e")], "blade_base": Color("#46623c"), "blade_tip": Color("#86a058")},
 	"oficina_soterrada": {"grass_a": Color("#625e5c"), "grass_b": Color("#57534f"), "grass_dry": Color("#6e665e"), "leaves": [Color("#5a6a5a")], "blade_base": Color("#4e4a42"), "blade_tip": Color("#7a7464")},
 	"pedrambar": {"grass_a": Color("#7a8a48"), "grass_b": Color("#8a9a4e"), "grass_dry": Color("#a8925a"), "leaves": [Color("#6f8c3a"), Color("#88a040"), Color("#c58a3c")], "blade_base": Color("#627a3a"), "blade_tip": Color("#b0bc60")},
-	"galerias_eco": {"grass_a": Color("#5a6470"), "grass_b": Color("#4e5864"), "grass_dry": Color("#6a6a74"), "leaves": [Color("#6a8a8a")], "blade_base": Color("#3e4a52"), "blade_tip": Color("#7a9aa0")},
+	"galerias_eco": {"grass_a": Color("#5e6066"), "grass_b": Color("#54565c"), "grass_dry": Color("#686862"), "leaves": [Color("#6a8a8a")], "blade_base": Color("#44484c"), "blade_tip": Color("#7a8a8c")},
 	"canais_eclusa": {"grass_a": Color("#5e6e52"), "grass_b": Color("#52624a"), "grass_dry": Color("#74705a"), "leaves": [Color("#5f8a52"), Color("#6a7a3e")], "blade_base": Color("#3e5034"), "blade_tip": Color("#8aa060")},
-	"cava_primeira": {"grass_a": Color("#5e504a"), "grass_b": Color("#54463f"), "grass_dry": Color("#74584a"), "leaves": [Color("#6a5a4a")], "blade_base": Color("#3e322a"), "blade_tip": Color("#8a6a4a")},
+	"cava_primeira": {"grass_a": Color("#5e5652"), "grass_b": Color("#544c48"), "grass_dry": Color("#6a5a50"), "leaves": [Color("#6a5a4a")], "blade_base": Color("#3e322a"), "blade_tip": Color("#8a6a4a")},
 	"ultima_eclusa": {"grass_a": Color("#5a5654"), "grass_b": Color("#524e4c"), "grass_dry": Color("#625a54"), "leaves": [Color("#5a6a5a")], "blade_base": Color("#3a3a34"), "blade_tip": Color("#6a6a5a")},
 	"arena_prova": {"grass_a": Color("#c8a878"), "grass_b": Color("#bc9c6c"), "grass_dry": Color("#d0b088"), "leaves": [Color("#6f8c3a")], "blade_base": Color("#6a5a3a"), "blade_tip": Color("#a89060")},
 	"vau_de_nacar": {"grass_a": Color("#6a8a58"), "grass_b": Color("#7a9a64"), "grass_dry": Color("#9aa07a"), "leaves": [Color("#7aa070"), Color("#9ab878"), Color("#d8c27a")], "blade_base": Color("#58784e"), "blade_tip": Color("#a8c88a")},
@@ -236,7 +236,7 @@ func _type_meshes(t: String, pal: Dictionary, variant: int) -> Dictionary:
 				for c in [[Vector3(0, 0.5, 0), 0.22, 1.2, Vector3.ZERO], [Vector3(0.25, 0.32, 0.05), 0.15, 0.75, Vector3(0, 0, -25)], [Vector3(-0.2, 0.3, 0.1), 0.14, 0.7, Vector3(15, 0, 25)], [Vector3(0.05, 0.25, -0.22), 0.12, 0.55, Vector3(-25, 0, 0)]]:
 					parts.append([Gear.crystal(c[1], c[2]), xf(c[0], c[3])])
 				var col: Color = Color("#7ad8ff") if variant % 2 == 0 else Color("#c79aff")
-				return {"crystal": [merge(parts), lit(col, true, col * 0.55)]})
+				return {"crystal": [merge(parts), lit(col, true, col * 1.2)]})
 		"pillar":
 			return _get_mesh(t, func():
 				return {"stone": [merge([[Gear.cyl(0.42, 0.42, 2.2, 10), xf(Vector3(0, 1.1, 0))], [Gear.box(Vector3(1.1, 0.3, 1.1)), xf(Vector3(0, 0.15, 0))], [Gear.cyl(0.42, 0.3, 0.5, 10), xf(Vector3(0.08, 2.4, 0), Vector3(0, 0, 18))]]), lit(Color("#8a8278"))]})
@@ -314,12 +314,24 @@ func _build_terrain(pal: Dictionary) -> void:
 		m.set_shader_parameter("road", Color("#8e7a58"))
 		m.set_shader_parameter("road_edge", Color("#6e6046"))
 		m.set_shader_parameter("dirt", Color("#4e4a36"))
+	elif map.get("id", "") == "galerias_eco":
+		# rocha fria das galerias: trilha de pedra batida, sem a estrada de terra da superfície
+		m.set_shader_parameter("road", Color("#7c7a74"))
+		m.set_shader_parameter("road_edge", Color("#5e5d5a"))
+		m.set_shader_parameter("dirt", Color("#48474a"))
+		m.set_shader_parameter("rock", Color("#6a6c74"))
+	elif map.get("id", "") in ["cava_primeira", "ultima_eclusa"]:
+		# rocha aquecida: pedra parda com veios de ferrugem
+		m.set_shader_parameter("road", Color("#8a7666"))
+		m.set_shader_parameter("road_edge", Color("#6a5a4e"))
+		m.set_shader_parameter("dirt", Color("#4e3e36"))
+		m.set_shader_parameter("rock", Color("#625852"))
 	else:
 		m.set_shader_parameter("road", Color("#a8916a"))
 		m.set_shader_parameter("road_edge", Color("#8a7454"))
 	if map.get("city", false):
-		m.set_shader_parameter("road", Color("#aaa294"))
-		m.set_shader_parameter("road_edge", Color("#8a8476"))
+		m.set_shader_parameter("road", Color("#9c9488"))
+		m.set_shader_parameter("road_edge", Color("#807a6e"))
 		m.set_shader_parameter("paving", 1.0)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1095,44 +1107,128 @@ func _build_portals() -> void:
 		motes.position = Vector3(0, 0.2, 0)
 		root.add_child(motes)
 
-## Poeira/pólen flutuando perto da câmera (dá profundidade e vida).
+## Partículas de clima perto da câmera, por mapa (D191): cinza caindo devagar na superfície (o
+## nome do mundo), esporos azuis nas Galerias, brasas subindo na Cava e na Última Eclusa, poeira
+## fria na Oficina; vapor baixo sobre a água no Brejo e nos Canais. Quads virados para a câmera
+## com um disco macio; world.apply_graphics corta pela metade (e tira o vapor) no modo leve.
+const MOTES := {
+	"default": {"amount": 70, "size": [0.14, 0.22], "color": Color(0.86, 0.83, 0.8, 0.75), "gravity": Vector3(0.1, -0.16, 0.04), "vel": [0.05, 0.25], "dir": Vector3(1, -0.3, 0.3)},
+	"brejo_bombas": {"amount": 50, "size": [0.1, 0.16], "color": Color(0.8, 0.92, 0.55, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3), "vapor": Color(0.82, 0.88, 0.8, 0.12)},
+	"canais_eclusa": {"amount": 60, "size": [0.14, 0.22], "color": Color(0.82, 0.8, 0.78, 0.7), "gravity": Vector3(0.08, -0.12, 0.02), "vel": [0.05, 0.25], "dir": Vector3(1, -0.3, 0.3), "vapor": Color(0.86, 0.86, 0.8, 0.1)},
+	"oficina_soterrada": {"amount": 70, "size": [0.08, 0.14], "color": Color(0.6, 0.85, 1.0, 0.85), "gravity": Vector3(0.05, -0.05, 0), "vel": [0.1, 0.4], "dir": Vector3(1, 0.1, 0.3)},
+	"galerias_eco": {"amount": 60, "size": [0.1, 0.18], "color": Color(0.55, 0.8, 1.2, 0.9), "gravity": Vector3(0.0, 0.05, 0.0), "vel": [0.05, 0.2], "dir": Vector3(0, 1, 0)},
+	"cava_primeira": {"amount": 60, "size": [0.12, 0.2], "color": Color(1.5, 0.7, 0.28, 0.95), "gravity": Vector3(0.05, 0.25, 0.0), "vel": [0.2, 0.6], "dir": Vector3(0, 1, 0)},
+	"ultima_eclusa": {"amount": 50, "size": [0.12, 0.2], "color": Color(1.5, 0.66, 0.28, 0.95), "gravity": Vector3(0.05, 0.25, 0.0), "vel": [0.2, 0.6], "dir": Vector3(0, 1, 0)},
+	"pedrambar": {"amount": 60, "size": [0.1, 0.16], "color": Color(1.0, 0.95, 0.8, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3)},
+	"vau_de_nacar": {"amount": 60, "size": [0.1, 0.16], "color": Color(1.0, 0.97, 0.9, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3)},
+}
 var motes_node: CPUParticles3D
+var vapor_node: CPUParticles3D
+var _motes_amount := 70
 var flames := []
 
+static func _soft_disc() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.45, Color(1, 1, 1, 0.55))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 32
+	t.height = 32
+	return t
+
+func _particle_mat(color: Color, tex: Texture2D, near := 5.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = tex
+	m.albedo_color = color
+	m.vertex_color_use_as_albedo = true   # rampa de cor: nasce e some aos poucos
+	m.disable_receive_shadows = true
+	# some perto da câmera (sem textura de profundidade: só a distância), senão vira mancha na tela
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = near
+	m.distance_fade_max_distance = near * 2.2
+	return m
+
 func _build_motes() -> void:
+	var id: String = map.get("id", "")
+	var pf: Dictionary = MOTES.get(id, MOTES["default"])
+	var tex := _soft_disc()
+	# o tamanho vai na malha: no renderizador de compatibilidade o billboard de partícula não
+	# leva a escala de cada partícula (medido: com escala 0,05 num quad de 1 m saíam discos de 0,5 m)
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * float(pf["size"][1])
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.15, Color(1, 1, 1, 1))
+	fade.add_point(0.8, Color(1, 1, 1, 1))
 	motes_node = CPUParticles3D.new()
-	motes_node.amount = 70
+	_motes_amount = int(pf["amount"])
+	motes_node.amount = _motes_amount
 	motes_node.lifetime = 6.0
 	motes_node.preprocess = 6.0
 	motes_node.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	motes_node.emission_box_extents = Vector3(18, 4, 18)
-	motes_node.direction = Vector3(1, 0.2, 0.3)
+	motes_node.direction = pf["dir"]
 	motes_node.spread = 60.0
-	motes_node.gravity = Vector3(0.05, 0.02, 0)
-	motes_node.initial_velocity_min = 0.1
-	motes_node.initial_velocity_max = 0.35
-	motes_node.scale_amount_min = 0.025
-	motes_node.scale_amount_max = 0.05
-	motes_node.mesh = Gear.sphere(1.0, 4, 2)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var id: String = map.get("id", "")
-	m.albedo_color = Color(1.0, 0.95, 0.8, 0.8)
-	if id == "oficina_soterrada":
-		m.albedo_color = Color(0.6, 0.85, 1.0, 0.8)
-	elif id == "brejo_bombas":
-		m.albedo_color = Color(0.85, 1.0, 0.6, 0.85)
-		motes_node.amount = 50
-	elif id == "cava_primeira":
-		m.albedo_color = Color(1.0, 0.62, 0.32, 0.85) # brasas subindo do fundo
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	motes_node.material_override = m
+	motes_node.gravity = pf["gravity"]
+	motes_node.initial_velocity_min = pf["vel"][0]
+	motes_node.initial_velocity_max = pf["vel"][1]
+	motes_node.scale_amount_min = float(pf["size"][0]) / float(pf["size"][1])
+	motes_node.scale_amount_max = 1.0
+	# balanço lateral (flocos e esporos não caem em linha reta)
+	motes_node.tangential_accel_min = -0.06
+	motes_node.tangential_accel_max = 0.06
+	motes_node.color_ramp = fade
+	motes_node.mesh = quad
+	motes_node.material_override = _particle_mat(pf["color"], tex)
 	motes_node.local_coords = false
+	motes_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(motes_node)
+	if pf.has("vapor"):
+		# vapor baixo: poucos quads grandes e bem transparentes, rente ao chão e à água
+		vapor_node = CPUParticles3D.new()
+		vapor_node.amount = 12
+		vapor_node.lifetime = 9.0
+		vapor_node.preprocess = 9.0
+		vapor_node.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		vapor_node.emission_box_extents = Vector3(16, 0.2, 16)
+		vapor_node.direction = Vector3(1, 0.4, 0.2)
+		vapor_node.spread = 40.0
+		vapor_node.gravity = Vector3(0.05, 0.04, 0)
+		vapor_node.initial_velocity_min = 0.05
+		vapor_node.initial_velocity_max = 0.15
+		vapor_node.color_ramp = fade
+		var big := QuadMesh.new()
+		big.size = Vector2(3.0, 3.0)
+		vapor_node.mesh = big
+		vapor_node.material_override = _particle_mat(pf["vapor"], tex, 7.0)
+		vapor_node.local_coords = false
+		vapor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(vapor_node)
+
+## Modo leve: metade das partículas e sem vapor.
+func set_light_mode(light: bool) -> void:
+	if motes_node and motes_node.amount != (_motes_amount / 2 if light else _motes_amount):
+		motes_node.amount = _motes_amount / 2 if light else _motes_amount
+	if vapor_node:
+		vapor_node.visible = not light
+		vapor_node.emitting = not light
 
 func follow(focus: Vector3) -> void:
 	if motes_node:
 		motes_node.global_position = focus + Vector3(0, 2.5, 0)
+	if vapor_node:
+		# acima do chão e da lâmina d'água (-0,38): rente a 0,3 m, os quads de 3 m eram cortados
+		# em linha reta pelo terreno e sumiam embaixo da água da lagoa
+		vapor_node.global_position = Vector3(focus.x, maxf(height(focus.x, focus.z), -0.38) + 0.9, focus.z)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -1151,15 +1247,39 @@ func _process(delta: float) -> void:
 const SKIES := {
 	"estrada_velha": {"sun": Color("#fff0dc"), "top": Color("#5a63a8"), "horizon": Color("#f2b48a"), "ground": Color("#5a4a52"), "fog": Color("#d8b8a8"), "fog_density": 0.0035, "ambient": Color("#9a8fb0"), "cloud_lit": Color("#fff0dc"), "cloud_shade": Color("#b49ec4"), "cover": 0.48},
 	"brejo_bombas": {"sun": Color("#eef0e4"), "top": Color("#6a7a88"), "horizon": Color("#c8c8a8"), "ground": Color("#4a5048"), "fog": Color("#9aa894"), "fog_density": 0.0065, "ambient": Color("#8a9a98"), "cloud_lit": Color("#e8e8d8"), "cloud_shade": Color("#8a9298"), "cover": 0.62},
-	"oficina_soterrada": {"sun": Color("#ffd8b4"), "top": Color("#2a2438"), "horizon": Color("#a8603a"), "ground": Color("#3a2e2a"), "fog": Color("#6a5450"), "fog_density": 0.006, "ambient": Color("#8a7090"), "cloud_lit": Color("#e0a078"), "cloud_shade": Color("#5a4050"), "cover": 0.55},
+	"oficina_soterrada": {"sun": Color("#ffd8b4"), "top": Color("#2a2438"), "horizon": Color("#a8603a"), "ground": Color("#3a2e2a"), "fog": Color("#6a5450"), "fog_density": 0.006, "ambient": Color("#8a7c88"), "cloud_lit": Color("#e0a078"), "cloud_shade": Color("#5a4050"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#fff6e8"), "top": Color("#4a78c0"), "horizon": Color("#f8d8a8"), "ground": Color("#6a5a48"), "fog": Color("#c8b8a0"), "fog_density": 0.0022, "ambient": Color("#a898a8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#c0b0c8"), "cover": 0.4},
 	"vau_de_nacar": {"sun": Color("#fff8f0"), "top": Color("#5a8ac8"), "horizon": Color("#e0e8f0"), "ground": Color("#5a6068"), "fog": Color("#b0b8c4"), "fog_density": 0.0022, "ambient": Color("#a0a8b8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#b8c0d8"), "cover": 0.42},
-	"galerias_eco": {"sun": Color("#d8e4ff"), "top": Color("#1e2438"), "horizon": Color("#5a6a9a"), "ground": Color("#2a2e3a"), "fog": Color("#4a5478"), "fog_density": 0.007, "ambient": Color("#8a90b8"), "cloud_lit": Color("#8a9ac8"), "cloud_shade": Color("#3a4060"), "cover": 0.6},
+	"galerias_eco": {"sun": Color("#d8e4ff"), "top": Color("#1e2438"), "horizon": Color("#5a6a9a"), "ground": Color("#2a2e3a"), "fog": Color("#4c5470"), "fog_density": 0.007, "ambient": Color("#8c90a8"), "cloud_lit": Color("#8a9ac8"), "cloud_shade": Color("#3a4060"), "cover": 0.6},
 	"canais_eclusa": {"sun": Color("#fff0d8"), "top": Color("#4a5a70"), "horizon": Color("#c8b89a"), "ground": Color("#3a4038"), "fog": Color("#a8a894"), "fog_density": 0.006, "ambient": Color("#9a9aa0"), "cloud_lit": Color("#f0e8dc"), "cloud_shade": Color("#8a8a98"), "cover": 0.65},
 	"cava_primeira": {"sun": Color("#ffd2a8"), "top": Color("#1e1618"), "horizon": Color("#7a3c26"), "ground": Color("#2c1e1a"), "fog": Color("#5e3a2c"), "fog_density": 0.008, "ambient": Color("#9c7e7a"), "cloud_lit": Color("#c8764e"), "cloud_shade": Color("#3e2420"), "cover": 0.62},
 	"ultima_eclusa": {"sun": Color("#ffc8a0"), "top": Color("#1a1418"), "horizon": Color("#6a3020"), "ground": Color("#2a1e1a"), "fog": Color("#4a2a24"), "fog_density": 0.01, "ambient": Color("#9a7a80"), "cloud_lit": Color("#c06040"), "cloud_shade": Color("#3a1a18"), "cover": 0.7},
 	"arena_prova": {"sun": Color("#ffd0a0"), "top": Color("#3a2a48"), "horizon": Color("#e87a4a"), "ground": Color("#4a3a38"), "fog": Color("#a87a64"), "fog_density": 0.003, "ambient": Color("#9a8090"), "cloud_lit": Color("#ffc890"), "cloud_shade": Color("#7a5068"), "cover": 0.5},
 }
+
+## Ajustes de luz e cor por mapa (D191). Névoa por profundidade: limpa até um pouco além do
+## personagem (o início acompanha o zoom em world.gd) e cheia em fog_end; fog_max é a opacidade
+## máxima. Névoa de altura só abaixo de fog_height (água e baixadas). under = embaixo da terra
+## (fundo de cor em vez de céu com nuvens). Glow só pega o que passa de glow_threshold.
+const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.75, "fog_curve": 1.6, "fog_height": -40.0, "fog_height_density": 0.0,
+	"sun_energy": 1.0, "amb_energy": 0.32, "contrast": 1.06, "saturation": 1.0, "under": false, "glow": 0.5}
+const LOOK := {
+	"estrada_velha": {"fog_end": 200.0, "contrast": 1.08, "saturation": 1.04},
+	"brejo_bombas": {"fog_end": 150.0, "fog_max": 0.8, "fog_height": 0.1, "fog_height_density": 0.35, "contrast": 1.08},
+	"oficina_soterrada": {"fog_end": 140.0, "fog_max": 0.85, "sun_energy": 0.7, "amb_energy": 0.4, "contrast": 1.1, "saturation": 0.86},
+	"pedrambar": {"fog_end": 230.0, "fog_max": 0.65, "contrast": 1.08, "saturation": 1.05},
+	"vau_de_nacar": {"fog_end": 230.0, "fog_max": 0.65, "contrast": 1.06, "saturation": 1.05},
+	"galerias_eco": {"fog_end": 120.0, "fog_max": 0.9, "fog_curve": 1.3, "sun_energy": 0.55, "amb_energy": 0.46, "contrast": 1.1, "saturation": 0.72, "under": true, "glow": 0.7},
+	"canais_eclusa": {"fog_end": 160.0, "fog_max": 0.8, "fog_height": 0.0, "fog_height_density": 0.35, "contrast": 1.08, "saturation": 0.96},
+	"cava_primeira": {"fog_end": 120.0, "fog_max": 0.9, "fog_curve": 1.3, "sun_energy": 0.6, "amb_energy": 0.44, "contrast": 1.1, "saturation": 0.82, "under": true, "glow": 0.7},
+	"ultima_eclusa": {"fog_end": 90.0, "fog_max": 0.9, "fog_curve": 1.3, "sun_energy": 0.6, "amb_energy": 0.44, "contrast": 1.1, "saturation": 0.88, "under": true, "glow": 0.7},
+	"arena_prova": {"fog_end": 180.0, "contrast": 1.06},
+}
+
+static func look(map_id: String) -> Dictionary:
+	var d: Dictionary = LOOK_DEFAULT.duplicate()
+	d.merge(LOOK.get(map_id, {}), true)
+	return d
 
 static func sun_color(map_id: String) -> Color:
 	return SKIES.get(map_id, SKIES["estrada_velha"])["sun"]
@@ -1174,30 +1294,57 @@ static func char_ambient(map_id: String) -> Color:
 
 static func environment(map_id: String) -> Environment:
 	var cfg: Dictionary = SKIES.get(map_id, SKIES["estrada_velha"])
+	var lk := look(map_id)
 	var e := Environment.new()
-	var sky := Sky.new()
-	var sm := ShaderMaterial.new()
-	sm.shader = SKY
-	sm.set_shader_parameter("top_color", cfg["top"])
-	sm.set_shader_parameter("horizon_color", cfg["horizon"])
-	sm.set_shader_parameter("ground_color", cfg["ground"])
-	sm.set_shader_parameter("cloud_lit", cfg["cloud_lit"])
-	sm.set_shader_parameter("cloud_shade", cfg["cloud_shade"])
-	sm.set_shader_parameter("cloud_cover", cfg["cover"])
-	sky.sky_material = sm
-	sky.radiance_size = Sky.RADIANCE_SIZE_32
-	e.background_mode = Environment.BG_SKY
-	e.sky = sky
+	if lk["under"]:
+		# embaixo da terra: sem nuvens; o fundo é a própria névoa, um pouco mais escura
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = (cfg["fog"] as Color).darkened(0.25)
+	else:
+		var sky := Sky.new()
+		var sm := ShaderMaterial.new()
+		sm.shader = SKY
+		sm.set_shader_parameter("top_color", cfg["top"])
+		sm.set_shader_parameter("horizon_color", cfg["horizon"])
+		sm.set_shader_parameter("ground_color", (cfg["ground"] as Color).lerp(cfg["fog"], 0.5))
+		sm.set_shader_parameter("cloud_lit", cfg["cloud_lit"])
+		sm.set_shader_parameter("cloud_shade", cfg["cloud_shade"])
+		sm.set_shader_parameter("cloud_cover", cfg["cover"])
+		sky.sky_material = sm
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
+		# o ambiente vem de cor e não há reflexo: a radiância do céu (com TIME nas nuvens) não
+		# precisa ser refeita a cada quadro
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		e.background_mode = Environment.BG_SKY
+		e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = cfg["ambient"]
-	e.ambient_light_energy = 0.32
+	e.ambient_light_energy = lk["amb_energy"]
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_DEPTH
 	e.fog_light_color = cfg["fog"]
-	e.fog_density = cfg["fog_density"]
-	e.fog_sky_affect = 0.0
+	e.fog_density = lk["fog_max"]
+	e.fog_depth_begin = 24.0   # world.gd acompanha o zoom
+	e.fog_depth_end = lk["fog_end"]
+	e.fog_depth_curve = lk["fog_curve"]
+	e.fog_height = lk["fog_height"]
+	e.fog_height_density = lk["fog_height_density"]
+	e.fog_sky_affect = 0.35
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_white = 1.3
+	e.adjustment_enabled = true
+	e.adjustment_contrast = lk["contrast"]
+	e.adjustment_saturation = lk["saturation"]
+	# brilho só nos emissivos (cristais, lampiões, brasas); world.apply_graphics desliga no modo leve
+	e.glow_enabled = true
+	e.glow_intensity = lk["glow"]
+	e.glow_strength = 1.0
+	e.glow_bloom = 0.0
+	e.glow_hdr_threshold = 0.9
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	for i in range(1, 8):
+		e.set("glow_levels/%d" % i, 1.0 if i in [2, 3, 4] else 0.0)
 	return e
 
 
