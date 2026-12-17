@@ -1863,9 +1863,6 @@ func _accounts_tick() -> void:
 	ac_until = Time.get_ticks_msec() + 300
 
 
-# ---------------- tour do cenário (--sceneshots=pasta, servidor com --dev) ----------------
-# Teleporta (comando de mestre) por pontos de cada mapa e salva capturas: visão de jogo, ampla,
-# de perto e uma sequência durante a corrida (para conferir a passada e a fluidez).
 # ---------------- medição de quadros (--perf, D190) ----------------
 # Fora do autotest padrão: entra no mundo como o autotest, fica parado com a câmera fixa onde o personagem está, deixa
 # 60 quadros de aquecimento e mede o tempo de parede de 600 quadros (Time.get_ticks_usec, não TIME_PROCESS). Imprime
@@ -1913,6 +1910,9 @@ func _perf_tick() -> void:
 	say("OK")
 	get_tree().quit(0)
 
+# ---------------- tour do cenário (--sceneshots=pasta, servidor com --dev) ----------------
+# Teleporta (comando de mestre) por pontos de cada mapa e salva capturas: visão de jogo, ampla,
+# de perto e uma sequência durante a corrida (para conferir a passada e a fluidez).
 var scene_mode := false
 var scene_step := 0
 var scene_until := 0

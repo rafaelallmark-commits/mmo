@@ -149,7 +149,7 @@ func _warm_shaders() -> void:
 	camera.add_child(root)
 	for n in vfx.warm_nodes():
 		root.add_child(n)
-	for sz in [46, 62]:
+	for sz in [46, 52]:  # os dois tamanhos de _float_text (comum e crítico)
 		root.add_child(_label("0123456789", sz))
 	var until := Engine.get_frames_drawn() + 3
 	for i in 120:  # no máximo ~2 s (headless ou mundo escondido pela abertura: nada é desenhado)
