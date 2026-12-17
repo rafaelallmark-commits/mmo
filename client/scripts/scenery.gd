@@ -1225,7 +1225,9 @@ func follow(focus: Vector3) -> void:
 	if motes_node:
 		motes_node.global_position = focus + Vector3(0, 2.5, 0)
 	if vapor_node:
-		vapor_node.global_position = Vector3(focus.x, height(focus.x, focus.z) + 0.3, focus.z)
+		# acima do chão e da lâmina d'água (-0,38): rente a 0,3 m, os quads de 3 m eram cortados
+		# em linha reta pelo terreno e sumiam embaixo da água da lagoa
+		vapor_node.global_position = Vector3(focus.x, maxf(height(focus.x, focus.z), -0.38) + 0.9, focus.z)
 
 func _process(delta: float) -> void:
 	_t += delta

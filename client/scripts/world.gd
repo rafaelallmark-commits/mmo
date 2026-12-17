@@ -809,8 +809,9 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 	_cam_pitch = lerpf(_cam_pitch, cam_pitch, clampf(delta * 10.0, 0.0, 1.0))
 	_cam_dist = lerpf(_cam_dist, cam_dist, clampf(delta * 8.0, 0.0, 1.0))
 	var off := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch)) * _cam_dist
-	if world_env:
-		# a névoa começa um pouco além do personagem, qualquer que seja o zoom
+	if world_env and absf(world_env.fog_depth_begin - (_cam_dist + 8.0)) > 0.05:
+		# a névoa começa um pouco além do personagem, qualquer que seja o zoom (só manda ao
+		# servidor de renderização quando o zoom mexe, não a cada quadro)
 		world_env.fog_depth_begin = _cam_dist + 8.0
 	var look := cam_pivot.global_position + Vector3(0, 1.2, 0)
 	var cam_pos := look + off
