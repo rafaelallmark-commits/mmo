@@ -24,6 +24,23 @@ var _cam_pitch := 0.8
 var _cam_dist := 18.0
 var _cam_vel := Vector3.ZERO
 var _cam_lead := Vector3.ZERO
+var _cam_cut := false      # o meu personagem chegou de um teleporte ou ao mapa: a câmera corta, sem atravessar o mapa
+var _floor_push := 0.0     # quanto a câmera sobe para o morro entre ela e o personagem não tapar a vista (suavizado)
+## Tremor da tela (D189): trauma de 0 a 1 que os eventos do jogador local somam e que decai em tempo real; o tremor é
+## trauma² × a opção "Tremor da tela", aplicado como deslocamento da lente depois do seguimento (nunca no alvo).
+var trauma := 0.0
+var _shake_t := 0.0
+var _shake_last := 0
+const SHAKE_DECAY := 1.4   # trauma por segundo
+## Clique para mover segurando o botão esquerdo (D189): um pedido novo a cada HOLD_MOVE_EVERY s, só se o destino
+## mudou mais de HOLD_MOVE_MIN m (bem abaixo do limite de mensagens do servidor).
+const HOLD_MOVE_EVERY := 0.22
+const HOLD_MOVE_MIN := 1.5
+var _hold_move := false
+var _hold_next := 0
+var _hold_dest := Vector2.INF
+## Golpe corpo a corpo (D189): o número, o clarão e o susto esperam a arma chegar, no máximo isto (s).
+const CONTACT_MAX := 0.28
 var entities := {} # eid -> { node, label, data, w, track, yaw, speed, vel, accel, turn, knock }
 var loots := {} # loot id -> { node, data }
 var selected := ""
@@ -618,6 +635,7 @@ func _process(delta: float) -> void:
 				if eid == my_eid:
 					_lp_offset = Vector2.ZERO
 					_lp_render = pos2
+					_cam_cut = true
 		# empurrão visual dos golpes
 		var knock: Vector2 = e["knock"]
 		if knock.length() > 0.001:
@@ -690,6 +708,7 @@ func _process(delta: float) -> void:
 			else:
 				n.set_look_target(Vector3.ZERO, 0.0)
 		_footstep(e, n, eid == my_eid, ear)
+	_tick_hold_move()
 	var focus := my_pos()
 	_update_npcs(delta, focus)
 	_update_camera(delta, focus)
@@ -779,10 +798,11 @@ func _update_npcs(delta: float, focus: Vector3) -> void:
 ## suaviza zoom e rotação.
 func _update_camera(delta: float, focus: Vector3) -> void:
 	var rot_speed := 1.8 * float(main.settings.get("camera_sensitivity", 1.0))
-	if main.in_world and not main.menu_open():
-		if Input.is_key_pressed(KEY_Q):
+	# Q/E pela posição da tecla (ações nomeadas, D189); nada gira enquanto se digita no chat ou num campo de texto
+	if main.in_world and not main.menu_open() and not main.typing():
+		if Input.is_action_pressed("cam_girar_esq"):
 			cam_yaw += delta * rot_speed
-		if Input.is_key_pressed(KEY_E):
+		if Input.is_action_pressed("cam_girar_dir"):
 			cam_yaw -= delta * rot_speed
 	var e := me()
 	var lead_target := Vector3.ZERO
@@ -790,25 +810,77 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 		var v: Vector2 = e["vel"]
 		lead_target = Vector3(v.x, 0, v.y) * 0.22
 		lead_target = lead_target.limit_length(1.4)
-	_cam_lead = _cam_lead.lerp(lead_target, clampf(delta * 2.5, 0.0, 1.0))
+	# suavização exponencial: a mesma em qualquer FPS (D189)
+	_cam_lead = _cam_lead.lerp(lead_target, 1.0 - exp(-2.5 * delta))
+	if _cam_cut:
+		_cam_lead = Vector3.ZERO
 	var target := focus + _cam_lead
-	if cam_pivot.position.distance_to(target) > 25.0:
+	if _cam_cut or cam_pivot.position.distance_to(target) > 25.0:
+		# corte seco e estado da suavização zerado (sem o rasante depois do teleporte ou do renascer)
+		_cam_cut = false
 		cam_pivot.position = target
 		_cam_vel = Vector3.ZERO
 	else:
 		cam_pivot.position = _smooth_damp(cam_pivot.position, target, 0.16, delta)
-	_cam_yaw = lerp_angle(_cam_yaw, cam_yaw, clampf(delta * 10.0, 0.0, 1.0))
-	_cam_pitch = lerpf(_cam_pitch, cam_pitch, clampf(delta * 10.0, 0.0, 1.0))
-	_cam_dist = lerpf(_cam_dist, cam_dist, clampf(delta * 8.0, 0.0, 1.0))
+	_cam_yaw = lerp_angle(_cam_yaw, cam_yaw, 1.0 - exp(-10.0 * delta))
+	_cam_pitch = lerpf(_cam_pitch, cam_pitch, 1.0 - exp(-10.0 * delta))
+	_cam_dist = lerpf(_cam_dist, cam_dist, 1.0 - exp(-8.0 * delta))
 	var off := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch)) * _cam_dist
 	var look := cam_pivot.global_position + Vector3(0, 1.2, 0)
 	var cam_pos := look + off
-	# não deixa a câmera entrar no morro
+	# morro entre a câmera e o personagem (o terreno é um campo de alturas: sem física): quanto a câmera precisa subir
+	# para a linha de visão passar 1 m acima de cada amostra; sobe depressa e desce devagar, sem saltos a cada quadro
+	var need := 0.0
+	for i in range(2, 9):
+		var f := float(i) / 8.0
+		var p := look.lerp(cam_pos, f)
+		var clear_y := ground_y(p.x, p.z) + 1.0
+		if p.y < clear_y:
+			need = maxf(need, (clear_y - p.y) / f)
+	need = minf(need, _cam_dist * 0.8)
+	_floor_push = lerpf(_floor_push, need, 1.0 - exp(-(14.0 if need > _floor_push else 4.0) * delta))
+	cam_pos.y += _floor_push
+	# garantia: nunca dentro do morro no ponto da câmera
 	var floor_y := ground_y(cam_pos.x, cam_pos.z) + 1.5
 	if cam_pos.y < floor_y:
 		cam_pos.y = floor_y
 	camera.global_position = cam_pos
 	camera.look_at(look, Vector3.UP)
+	_apply_shake()
+
+## Soma trauma ao tremor da tela (só eventos do jogador local: golpes de outros jogadores virariam ruído).
+func add_trauma(amount: float) -> void:
+	if trauma <= 0.0:
+		_shake_last = Time.get_ticks_usec()
+	trauma = minf(trauma + maxf(0.0, amount), 1.0)
+
+## Explosão ou fim de um aviso a até 1,5× o raio do jogador: treme (o maior entre o que já treme e este, para a
+## explosão avisada e o evento dela no mesmo instante não somarem).
+func shake_near(at: Vector3, radius: float, amount: float) -> void:
+	if me().is_empty() or my_pos().distance_to(at) > maxf(radius, 1.0) * 1.5:
+		return
+	if trauma <= 0.0:
+		_shake_last = Time.get_ticks_usec()
+	trauma = maxf(trauma, amount)
+
+## Tremor: senos somados (não um sorteio por quadro, que zumbe) na lente da câmera (h_offset/v_offset não brigam com o
+## look_at) e um giro pequeno; decai em tempo real.
+func _apply_shake() -> void:
+	var now := Time.get_ticks_usec()
+	var dt := (now - _shake_last) / 1000000.0
+	_shake_last = now
+	if trauma > 0.0:
+		trauma = maxf(trauma - SHAKE_DECAY * dt, 0.0)
+	var shake := trauma * trauma * clampf(float(main.settings.get("screen_shake", 0.7)), 0.0, 1.0)
+	if shake <= 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		return
+	_shake_t += dt * 30.0
+	var amp := _cam_dist * 0.02 * shake
+	camera.h_offset = amp * (0.6 * sin(_shake_t * 1.7) + 0.4 * sin(_shake_t * 3.1 + 1.3))
+	camera.v_offset = amp * 0.7 * (0.6 * sin(_shake_t * 2.3 + 0.7) + 0.4 * sin(_shake_t * 4.1))
+	camera.rotate_object_local(Vector3.BACK, 0.02 * shake * sin(_shake_t * 1.1))
 
 func _smooth_damp(current: Vector3, target: Vector3, smooth_time: float, delta: float) -> Vector3:
 	var omega := 2.0 / smooth_time
@@ -840,19 +912,62 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		# zoom por passo proporcional: o mesmo efeito de perto e de longe (D189)
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			cam_dist = clampf(cam_dist - 2.0, 8.0, 50.0)
+			cam_dist = clampf(cam_dist * 0.88, 8.0, 50.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			cam_dist = clampf(cam_dist + 2.0, 8.0, 50.0)
+			cam_dist = clampf(cam_dist / 0.88, 8.0, 50.0)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_rotating = mb.pressed
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			# clicar no mundo solta o chat (ou outro campo de texto): os atalhos voltam a valer
+			get_viewport().gui_release_focus()
 			_click(mb.position)
-	elif event is InputEventMouseMotion and _rotating:
+	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		var sens := float(main.settings.get("camera_sensitivity", 1.0))
-		cam_yaw -= mm.relative.x * 0.008 * sens
-		cam_pitch = clampf(cam_pitch + mm.relative.y * 0.005 * sens, 0.45, 1.35)
+		# girar exige o botão direito segurado agora (a soltura pode se perder num menu, num painel ou com a janela
+		# sem foco); screen_relative não muda com a escala da interface
+		_rotating = _rotating and (mm.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0
+		if _rotating:
+			var sens := float(main.settings.get("camera_sensitivity", 1.0))
+			cam_yaw -= mm.screen_relative.x * 0.008 * sens
+			cam_pitch = clampf(cam_pitch + mm.screen_relative.y * 0.005 * sens, 0.45, 1.35)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_rotating = false
+		_hold_move = false
+
+## Segurando o botão esquerdo depois de um clique no chão: o destino segue o cursor (D189). Mesmo pedido "move" de
+## sempre, no máximo ~4,5 por segundo e só quando o destino mudou de verdade; acaba ao soltar o botão.
+func _tick_hold_move() -> void:
+	if not _hold_move:
+		return
+	if not main.in_world or main.menu_open() or (Input.get_mouse_button_mask() & MOUSE_BUTTON_MASK_LEFT) == 0 \
+			or main.ch.get("dead", false):
+		_hold_move = false
+		return
+	var now := Time.get_ticks_msec()
+	if now < _hold_next:
+		return
+	var p = ground_point(get_viewport().get_mouse_position())
+	if p == null:
+		return
+	var gp: Vector3 = p
+	var d2 := Vector2(gp.x, gp.z)
+	if _hold_dest != Vector2.INF and d2.distance_to(_hold_dest) < HOLD_MOVE_MIN:
+		return
+	_hold_next = now + int(HOLD_MOVE_EVERY * 1000.0)
+	_hold_dest = d2
+	_move_to_ground(gp)
+
+## Anda até um ponto do chão e põe a marca do destino.
+func _move_to_ground(gp: Vector3) -> void:
+	request_move(gp.x, gp.z, func(r):
+		if r["ok"]:
+			var dst: Dictionary = r.get("dest", {"x": gp.x, "z": gp.z})
+			dest_marker.position = _gpos(float(dst["x"]), float(dst["z"])) + Vector3(0, 0.06, 0)
+			dest_marker.visible = true)
 
 func ground_point(screen_pos: Vector2) -> Variant:
 	var from := camera.project_ray_origin(screen_pos)
@@ -865,6 +980,7 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 func _click(screen_pos: Vector2) -> void:
+	_hold_move = false
 	var p = ground_point(screen_pos)
 	if p == null:
 		return
@@ -928,11 +1044,11 @@ func _click(screen_pos: Vector2) -> void:
 	pending_cast = {}
 	pending_pickup = ""
 	pending_action = {}
-	request_move(gp.x, gp.z, func(r):
-		if r["ok"]:
-			var dst: Dictionary = r.get("dest", {"x": gp.x, "z": gp.z})
-			dest_marker.position = _gpos(float(dst["x"]), float(dst["z"])) + Vector3(0, 0.06, 0)
-			dest_marker.visible = true)
+	_move_to_ground(gp)
+	# clique no chão: segurando o botão, o destino segue o cursor
+	_hold_move = true
+	_hold_dest = Vector2(gp.x, gp.z)
+	_hold_next = Time.get_ticks_msec() + int(HOLD_MOVE_EVERY * 1000.0)
 
 ## Monstro mais perto do ponto clicado (até 1,8 m), ou "".
 func _monster_at(gp: Vector3) -> String:
@@ -994,14 +1110,33 @@ func use_skill(skill_id: String) -> void:
 		Net.request("cast", {"skill": skill_id})
 
 # ---------------- eventos visuais ----------------
-func _float_text(at: Vector3, text: String, color: Color, size := 46) -> void:
+## Número ou palavra que salta sobre a cabeça (D189): nasce pequeno e estoura com sobrepasso, fica inteiro por quase
+## meio segundo e só então desbota; a deriva vai para o lado da tela (não do mundo), para golpes seguidos se abrirem em
+## leque qualquer que seja o giro da câmera.
+func _float_text(at: Vector3, text: String, color: Color, size := 46, crit := false) -> void:
 	var l := _label(text, size, color)
-	l.position = at + Vector3(randf_range(-0.4, 0.4), 2.4, 0)
+	var side: Vector3 = camera.global_basis.x if camera else Vector3.RIGHT
+	var drift := side * randf_range(-0.5, 0.5)
+	l.position = at + Vector3(0, 2.4, 0) + drift * 0.25
+	l.scale = Vector3.ONE * (0.5 if crit else 0.6)
 	add_child(l)
 	var tw := create_tween()
-	tw.tween_property(l, "position:y", l.position.y + 1.6, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9)
+	tw.tween_property(l, "scale", Vector3.ONE * (1.25 if crit else 1.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "position", l.position + drift + Vector3(0, 1.6 + randf_range(0.0, 0.35), 0), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.45).set_delay(0.45)
 	tw.tween_callback(l.queue_free)
+
+## Segundos até a arma do ataque básico corpo a corpo chegar ao alvo (D189), para o número, o clarão, o susto e o
+## empurrão saírem no contato e não no começo do golpe; 0 para habilidades, ataques à distância (que já esperam a corda
+## ou o foco soltar, vfx.gd) e golpes que o corpo não tocou (investida, salto). No máximo CONTACT_MAX: num MMO a
+## informação de combate não pode atrasar mais que isso.
+func _contact_wait(m: Dictionary, src: Dictionary, dst: Dictionary, fam: String) -> float:
+	if m.get("skill", null) != null or src.is_empty() or fam in Vfx.RANGED_FAMILIES:
+		return 0.0
+	var sn: Node3D = src["node"]
+	if not sn.has_method("contact_in") or sn.position.distance_to(dst["node"].position) >= 4.0:
+		return 0.0
+	return clampf(float(sn.contact_in()), 0.0, CONTACT_MAX)
 
 func on_hit(m: Dictionary) -> void:
 	var dst: Dictionary = entities.get(m["dst"], {})
@@ -1019,18 +1154,20 @@ func on_hit(m: Dictionary) -> void:
 		return
 	# golpe que o escudo segurou chega como "errou" com block: mostra o bloqueio, não um erro
 	var blocked: bool = m.get("block", false)
-	var text := "Bloqueio" if blocked else ("errou" if m.get("miss", false) else str(int(m["dmg"])))
+	var crit: bool = m.get("crit", false)
+	var miss: bool = m.get("miss", false)
+	var text := "Bloqueio" if blocked else ("errou" if miss else str(int(m["dmg"])))
+	var my_eid: String = main.ch.get("eid", "")
 	var col := Color("#ffffff")
 	if blocked:
 		col = Color("#9fc4ff")
-	elif m["dst"] == main.ch.get("eid", ""):
+	elif m["dst"] == my_eid:
 		col = Color("#ff5a4f")
 	elif m.get("magic", false):
 		col = Color("#ff9a4a")
-	if m.get("crit", false):
+	if crit:
 		text += "!"
 		col = Color("#ffd84a")
-	_float_text(dst["node"].position, text, col, 62 if m.get("crit", false) else 46)
 	var src: Dictionary = entities.get(m.get("src", ""), {})
 	var fam := ""
 	if not src.is_empty() and src["data"]["k"] == "p":
@@ -1040,31 +1177,68 @@ func on_hit(m: Dictionary) -> void:
 	if not src.is_empty() and src["node"].has_method("play_attack"):
 		var sk = m.get("skill", null)
 		if sk == null:
-			src["node"].play_attack(bool(m.get("crit", false)))
+			src["node"].play_attack(crit)
 		elif sk != "dot" and src["data"].get("k", "") != "p":
 			src["node"].play_attack()
-	vfx.on_hit(m, fam)
-	_hit_voice(m, dst)
-	if not m.get("miss", false):
-		if dst["node"].has_method("play_hurt"):
-			dst["node"].play_hurt()
-		# empurrãozinho para longe de quem bateu (mais forte no crítico); a carroça não sai do lugar
-		if not src.is_empty() and dst["data"].get("k", "") != "e":
-			var dv: Vector3 = dst["node"].position - src["node"].position
-			var d2 := Vector2(dv.x, dv.z)
-			if d2.length() > 0.01:
-				dst["knock"] = (dst["knock"] as Vector2) + d2.normalized() * (0.28 if m.get("crit", false) else 0.16)
+	var wait := _contact_wait(m, src, dst, fam)
+	var melee: bool = wait > 0.0 or (m.get("skill", null) == null and not src.is_empty() and fam not in Vfx.RANGED_FAMILIES \
+			and (src["node"] as Node3D).position.distance_to(dst["node"].position) < 4.0)
+	vfx.on_hit(m, fam, wait)
+	# guardados agora: o golpe que mata chega junto com a morte, e on_death tira a entidade antes do contato
+	var dst_id := str(m["dst"])
+	var src_id := str(m.get("src", ""))
+	var dst_at: Vector3 = dst["node"].position
+	var src_at: Vector3 = src["node"].position if not src.is_empty() else dst_at
+	var strike := func():
+		var cur: Dictionary = entities.get(dst_id, {})
+		var at: Vector3 = (cur["node"] as Node3D).position if not cur.is_empty() else dst_at
+		_float_text(at, text, col, 52 if crit else 46, crit)
+		_hit_voice(m, dst, at)
+		if miss:
+			return
+		var mine := src_id == my_eid or dst_id == my_eid
+		var cur_src: Dictionary = entities.get(src_id, {})
+		if not cur.is_empty():
+			if cur["node"].has_method("play_hurt"):
+				cur["node"].play_hurt()
+			# empurrãozinho para longe de quem bateu (mais forte no crítico); a carroça não sai do lugar
+			if not src.is_empty() and cur["data"].get("k", "") != "e":
+				var from: Vector3 = (cur_src["node"] as Node3D).position if not cur_src.is_empty() else src_at
+				var dv: Vector3 = at - from
+				var d2 := Vector2(dv.x, dv.z)
+				if d2.length() > 0.01:
+					cur["knock"] = (cur["knock"] as Vector2) + d2.normalized() * (0.28 if crit else 0.16)
+		# pausa no impacto (só a pose de quem bate e de quem apanha) nos golpes corpo a corpo do jogador ou contra ele
+		if mine and melee:
+			for who in [cur_src, cur]:
+				if not who.is_empty() and who["node"].has_method("hit_stop"):
+					who["node"].hit_stop(0.1 if crit else 0.05)
+		# tremor e vinheta: só o que acontece com o jogador local
+		if src_id == my_eid and crit:
+			add_trauma(0.15)
+		if dst_id == my_eid:
+			var frac := clampf(float(m.get("dmg", 0)) / maxf(1.0, float(dst["data"].get("mhp", 1))), 0.0, 1.0)
+			if m.get("skill", null) != "dot":
+				add_trauma(lerpf(0.2, 0.45, clampf(frac * 4.0, 0.0, 1.0)))
+			if main.hud:
+				main.hud.damage_pulse(frac)
+	if wait > 0.01:
+		# tween preso ao mundo: numa troca de zona, nada fica pendurado
+		var tw := create_tween()
+		tw.tween_interval(wait)
+		tw.tween_callback(strike)
+	else:
+		strike.call()
 
 ## Quem apanha reage (o golpe em si soa em vfx.gd): gemido do jogador, grunhido ou rangido do monstro.
 ## Golpes que envolvem o jogador local mantêm a música de combate.
-func _hit_voice(m: Dictionary, dst: Dictionary) -> void:
+func _hit_voice(m: Dictionary, dst: Dictionary, at: Vector3) -> void:
 	var my_eid: String = main.ch.get("eid", "")
 	if m.get("src", "") == my_eid or m["dst"] == my_eid:
 		Sfx.combat_ping()
 	if m.get("miss", false) or m.get("skill", null) == "dot":
 		return
 	var crit: bool = m.get("crit", false)
-	var at: Vector3 = dst["node"].position
 	if m["dst"] == my_eid:
 		Sfx.play("player_hurt", null, 2.0 if crit else 0.0)
 	elif dst["data"]["k"] == "p" or dst["snd"]["fam"] == "player" or dst["snd"]["fam"] == "person":
@@ -1203,6 +1377,7 @@ func _on_spawned(eid: String, e: Dictionary) -> void:
 	if _is_me(eid) and not _me_arrived:
 		_me_arrived = true
 		arriving = true
+		_cam_cut = true
 	elif _arrivals.has(eid):
 		arriving = Time.get_ticks_msec() - int(_arrivals[eid]) < 4000
 		_arrivals.erase(eid)
@@ -1401,6 +1576,9 @@ func _boss_audio(m: Dictionary) -> void:
 		return
 	var phase := int(m.get("phase", 1))
 	Sfx.set_boss(phase > 1 or float(m.get("hp", 0)) < float(m.get("mhp", 1)), phase)
+	# o Custódio muda de fase: a câmera sente (D189)
+	if _boss_phase > 0 and phase > _boss_phase:
+		add_trauma(0.6)
 	if phase == 3 and _boss_phase != 3:
 		Sfx.warn("gate")
 		Sfx.warn("alarm")

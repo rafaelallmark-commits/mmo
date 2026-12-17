@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 	var pos: Vector3 = target[0]
 	if view == "title":
 		pos = Vector3(cos(_t * 0.05) * 14.0, 4.5, sin(_t * 0.05) * 14.0 + 2.0)
-	camera.position = camera.position.lerp(pos, clampf(delta * 5.0, 0.0, 1.0))
+	camera.position = camera.position.lerp(pos, 1.0 - exp(-5.0 * delta))  # igual em qualquer FPS (D189)
 	camera.look_at(target[1], Vector3.UP)
 	if preview:
 		preview.rotation.y = sin(_t * 0.4) * 0.6

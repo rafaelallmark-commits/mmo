@@ -41,7 +41,8 @@ var party = null
 var chars_cache := []
 var classes_cache := []
 # "server": último servidor digitado na tela Entrar ("" = o padrão da release; ver _remember_server)
-var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "server": ""}
+# "screen_shake": força do tremor da tela (0–1); "reduce_flash": a vinheta de dano vira uma tinta fixa (D189)
+var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "server": "", "screen_shake": 0.7, "reduce_flash": false}
 var snap_cache := {}   # entidades conhecidas (snapshots por diferença do servidor)
 const PROTOCOL := 3    # versão do protocolo que este cliente fala (o servidor manda no "hello")
 var server_hello := {}
@@ -1367,6 +1368,11 @@ func set_char(c: Dictionary) -> void:
 func menu_open() -> bool:
 	return pause_menu != null or options_panel != null
 
+## Digitando num campo de texto (chat, nome do clã, ouro da troca...): as teclas são do texto, não do jogo (D189).
+func typing() -> bool:
+	var f := get_viewport().gui_get_focus_owner()
+	return f is LineEdit or f is TextEdit or f is SpinBox
+
 func toggle_pause_menu() -> void:
 	if pause_menu:
 		close_pause_menu()
@@ -1459,6 +1465,23 @@ func show_options() -> void:
 	sc.value = float(settings["ui_scale"])
 	sc.value_changed.connect(func(x): settings["ui_scale"] = x)
 	v.add_child(sc)
+	var sh_l := Label.new()
+	sh_l.text = "Tremor da tela: %d%%" % roundi(float(settings.get("screen_shake", 0.7)) * 100.0)
+	v.add_child(sh_l)
+	var sh := HSlider.new()
+	sh.min_value = 0.0
+	sh.max_value = 1.0
+	sh.step = 0.05
+	sh.value = float(settings.get("screen_shake", 0.7))
+	sh.value_changed.connect(func(x):
+		settings["screen_shake"] = x
+		sh_l.text = "Tremor da tela: %d%%" % roundi(x * 100.0))
+	v.add_child(sh)
+	var flash := CheckBox.new()
+	flash.text = "Reduzir clarões (dano vira uma tinta fixa)"
+	flash.button_pressed = bool(settings.get("reduce_flash", false))
+	flash.toggled.connect(func(on): settings["reduce_flash"] = on)
+	v.add_child(flash)
 	var names := CheckBox.new()
 	names.text = "Mostrar nomes e vida acima de todos"
 	names.button_pressed = bool(settings["show_names"])
@@ -1521,6 +1544,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if options_panel:
 			close_options()
 		elif state == "world" and in_world:
+			if hud:
+				hud.clear_queued()
 			if hud and hud.close_top_panel():
 				pass
 			elif world and world.selected != "":

@@ -79,6 +79,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_build_vignette(root)
 	_build_status(root)
 	_build_target(root)
 	_build_hotbar(root)
@@ -106,6 +107,62 @@ func _ready() -> void:
 	# a dica do tutorial sai da frente dos painéis grandes enquanto estão abertos
 	for p in _tut_covered_panels():
 		(p as Control).visibility_changed.connect(sync_tutorial_visibility)
+
+# ---------------- vinheta de dano (D189) ----------------
+var vignette: TextureRect
+var _vig_tw: Tween
+var _vig_strong: Array = []   # instantes (ms) dos pulsos fortes do último segundo
+
+## Bordas vermelhas por trás de todos os painéis, sem pegar o mouse: o dano recebido se vê mesmo com zoom longe, de
+## costas para o golpe ou sem som.
+func _build_vignette(root: Control) -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0.75, 0.05, 0.03, 0.0), Color(0.75, 0.05, 0.03, 0.0), Color(0.75, 0.05, 0.03, 0.85)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 1.0)
+	gt.width = 256
+	gt.height = 256
+	vignette = TextureRect.new()
+	vignette.texture = gt
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.modulate.a = 0.0
+	root.add_child(vignette)
+
+## Golpe recebido (world.on_hit, só no jogador local): a vinheta pulsa com força proporcional ao dano sobre a vida
+## máxima — sobe em 0,05 s e cai em 0,35 s. No máximo três pulsos fortes por segundo (WCAG 2.3.1); com "Reduzir
+## clarões", nada pulsa e a vinheta vira uma tinta fixa e fraca enquanto a vida está baixa (_tick_vignette).
+func damage_pulse(frac: float) -> void:
+	if vignette == null or bool(main.settings.get("reduce_flash", false)):
+		return
+	var a := lerpf(0.15, 0.5, clampf(frac * 4.0, 0.0, 1.0))
+	var now := Time.get_ticks_msec()
+	_vig_strong = _vig_strong.filter(func(t): return now - int(t) < 1000)
+	if a > 0.2:
+		if _vig_strong.size() >= 3:
+			a = 0.2
+		else:
+			_vig_strong.append(now)
+	if _vig_tw and _vig_tw.is_valid():
+		_vig_tw.kill()
+	_vig_tw = create_tween()
+	_vig_tw.tween_property(vignette, "modulate:a", maxf(a, vignette.modulate.a), 0.05)
+	_vig_tw.tween_property(vignette, "modulate:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _tick_vignette(delta: float) -> void:
+	if vignette == null or not bool(main.settings.get("reduce_flash", false)):
+		return
+	if _vig_tw and _vig_tw.is_valid():
+		_vig_tw.kill()
+	var frac := float(main.ch.get("hp", 1)) / maxf(1.0, float(main.ch.get("stats", {}).get("maxHp", 1)))
+	var want := 0.22 * (1.0 - smoothstep(0.1, 0.3, frac)) if main.in_world and not main.ch.get("dead", false) else 0.0
+	vignette.modulate.a = lerpf(vignette.modulate.a, want, 1.0 - exp(-4.0 * delta))
 
 func _bar(parent: Control, color: Color, w := 260.0) -> ProgressBar:
 	var b := ProgressBar.new()
@@ -237,6 +294,11 @@ func _build_chat(root: Control) -> void:
 		_chat_command(t.strip_edges())
 		chat_input.text = ""
 		chat_input.release_focus())
+	# Esc com o chat focado só solta o campo (D189): não tira o alvo nem abre o menu
+	chat_input.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE:
+			chat_input.release_focus()
+			chat_input.accept_event())
 
 func _build_inventory(root: Control) -> void:
 	inv_panel = PanelContainer.new()
@@ -615,6 +677,8 @@ func _process(delta: float) -> void:
 	_tick_defense(delta)
 	_tick_debuffs(delta)
 	_tick_death()
+	_tick_queued()
+	_tick_vignette(delta)
 	# mantém o inventário inteiro dentro da tela, qualquer que seja a largura do conteúdo
 	if inv_panel and inv_panel.visible:
 		var vw := get_viewport().get_visible_rect().size.x
@@ -707,15 +771,43 @@ func on_cast_end(m: Dictionary) -> void:
 
 var _casting := false
 
+## Aperto guardado (D189): a habilidade apertada até QUEUE_SECS antes do fim da recarga sai uma vez, assim que fica
+## livre, em vez de virar erro. Só um, o último; só habilidades. Some na morte, com menu aberto, na troca de mapa e no Esc.
+const QUEUE_SECS := 0.2
+var _queued := {}   # { id, until (ms), world }
+
 func _hotkey(i: int) -> void:
 	var a: Dictionary = _hot_actions()[i]
 	if a["kind"] == "skill":
 		if a["id"] != "":
+			var left := _cd_left(a["id"])
+			if left > 0.0 and left <= QUEUE_SECS and int(main.ch.get("skills", {}).get(a["id"], 0)) > 0:
+				_queued = {"id": a["id"], "until": Time.get_ticks_msec() + int((left + 0.15) * 1000.0), "world": main.world.get_instance_id()}
+				return
+			_queued = {}
 			main.world.use_skill(a["id"])
 	else:
 		var it: Dictionary = main.my_item(a["id"])
 		if not it.is_empty():
 			_use_item(it["id"])
+
+func clear_queued() -> void:
+	_queued = {}
+
+## Solta o aperto guardado quando a recarga acaba (a cada quadro). O servidor continua validando: se ainda recusar
+## (relógio um pouco diferente), o aperto já foi gasto e não se repete.
+func _tick_queued() -> void:
+	if _queued.is_empty():
+		return
+	if main.menu_open() or not main.in_world or main.world == null or main.world.get_instance_id() != int(_queued["world"]) \
+			or main.ch.get("dead", false) or Time.get_ticks_msec() > int(_queued["until"]):
+		_queued = {}
+		return
+	var id := str(_queued["id"])
+	if _cd_left(id) > 0.0:
+		return
+	_queued = {}
+	main.world.use_skill(id)
 
 ## Usa um consumível (tônico); o gole soa quando o servidor confirma.
 func _use_item(iid: String) -> void:
@@ -823,38 +915,45 @@ func _tick_debuffs(delta: float) -> void:
 			continue
 		(e["label"] as Label).text = "%s %.1f s" % [e["name"], left]
 
+## Atalhos por ações nomeadas (project.godot [input], D189): as teclas valem pela posição (physical_keycode), então
+## 1–8 e Q/E ficam no lugar num AZERTY ou QWERTZ. Nada vale enquanto se digita num campo de texto ou com menu aberto.
+const HOTKEY_ACTIONS := [&"atalho_1", &"atalho_2", &"atalho_3", &"atalho_4", &"atalho_5", &"atalho_6", &"atalho_7", &"atalho_8"]
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if chat_input.has_focus() or main.menu_open():
+	if main.typing() or main.menu_open():
 		return
-	var k := (event as InputEventKey).keycode
-	match k:
-		KEY_I:
-			inv_panel.visible = not inv_panel.visible
-			if inv_panel.visible and npc_panel.visible:
-				npc_panel.visible = false  # a bolsa é larga: o painel do NPC sai da frente (a venda continua valendo)
-			if inv_panel.visible:
-				_refresh_inventory()
-		KEY_C:
-			sheet_panel.visible = not sheet_panel.visible
-			if sheet_panel.visible:
-				pending_alloc = {}
-				_refresh_sheet()
-		KEY_ENTER, KEY_KP_ENTER:
-			chat_input.grab_focus()
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
-			_hotkey(k - KEY_1)
-		KEY_J:
-			journal_panel.visible = not journal_panel.visible
-			if journal_panel.visible:
-				refresh_quests()
-		KEY_L:
-			social.toggle_clan()
-		KEY_M:
-			toggle_map()
-		_:
+	if event.is_action_pressed(&"abrir_bolsa"):
+		inv_panel.visible = not inv_panel.visible
+		if inv_panel.visible and npc_panel.visible:
+			npc_panel.visible = false  # a bolsa é larga: o painel do NPC sai da frente (a venda continua valendo)
+		if inv_panel.visible:
+			_refresh_inventory()
+	elif event.is_action_pressed(&"abrir_ficha"):
+		sheet_panel.visible = not sheet_panel.visible
+		if sheet_panel.visible:
+			pending_alloc = {}
+			_refresh_sheet()
+	elif event.is_action_pressed(&"conversar"):
+		chat_input.grab_focus()
+	elif event.is_action_pressed(&"abrir_diario"):
+		journal_panel.visible = not journal_panel.visible
+		if journal_panel.visible:
+			refresh_quests()
+	elif event.is_action_pressed(&"abrir_cla"):
+		social.toggle_clan()
+	elif event.is_action_pressed(&"abrir_mapa"):
+		toggle_map()
+	else:
+		var slot := -1
+		for i in HOTKEY_ACTIONS.size():
+			if event.is_action_pressed(HOTKEY_ACTIONS[i]):
+				slot = i
+				break
+		if slot < 0:
 			return
+		_hotkey(slot)
 	get_viewport().set_input_as_handled()
 
 ## Tem um mapa na bolsa? (o Mapa da Estrada Velha, recompensa do tutorial, vale para todos os mapas)

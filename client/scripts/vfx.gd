@@ -537,6 +537,8 @@ func warn_cone(at: Vector3, yaw: float, reach: float, angle_deg: float, ms: floa
 ## O golpe avisado saiu: explosão de vapor ou escória, lama do arrasto, onda do grito, choque do fio,
 ## faíscas do soldador; os demais, o impacto com anel de sempre.
 func _warn_end(fx: String, at: Vector3, radius: float, c: Color) -> void:
+	# perto do jogador, a câmera sente (D189): explosão mais forte que os demais golpes avisados
+	world.shake_near(at, radius, 0.5 if fx in ["steam_burst", "steam_vent", "slag_burst"] else 0.35)
 	match fx:
 		"steam_burst", "steam_vent":
 			explosion(at, radius, Color(0.92, 0.92, 0.95))
@@ -751,8 +753,12 @@ func on_cast(m: Dictionary) -> void:
 			if rp != null:
 				Sfx.play("heal_chime", rp, 2.0, 0.8)
 
-## Golpe recebido: faísca no alvo; ataques básicos à distância viram flecha ou bola.
-func on_hit(m: Dictionary, src_family: String) -> void:
+## Famílias de arma cujo ataque básico é um projétil (flecha, azagaia ou bola de foco).
+const RANGED_FAMILIES := ["bow", "javelin", "staff_2h", "wand", "scepter", "staff"]
+
+## Golpe recebido: faísca no alvo; ataques básicos à distância viram flecha ou bola. contact: segundos até a arma do golpe
+## corpo a corpo chegar (world.gd _contact_wait): o ar cortado soa já, o clarão, as faíscas e o arco saem no contato.
+func on_hit(m: Dictionary, src_family: String, contact := 0.0) -> void:
 	var dst = _pos(m.get("dst"))
 	if dst == null or m.get("skill", null) == "dot":
 		return
@@ -761,7 +767,7 @@ func on_hit(m: Dictionary, src_family: String) -> void:
 	var att := _attacker(m.get("src"))
 	var magic: bool = m.get("magic", false)
 	var crit: bool = m.get("crit", false)
-	if m.get("skill", null) == null and src != null and src_family in ["bow", "javelin", "staff_2h", "wand", "scepter", "staff"]:
+	if m.get("skill", null) == null and src != null and src_family in RANGED_FAMILIES:
 		var arrow: bool = src_family in ["bow", "javelin"]
 		var miss: bool = m.get("miss", false)
 		var src_node = world.entities[m["src"]]["node"] if world.entities.has(m.get("src")) else null
@@ -795,11 +801,25 @@ func on_hit(m: Dictionary, src_family: String) -> void:
 		_swing_sound(att, src)
 	if m.get("miss", false):
 		return
-	impact(dst, c, crit)
-	# o impacto soa logo depois do ar cortado pelo golpe
-	_impact_sound(att, dst, magic, crit, 0.06 if melee else 0.0)
-	if melee:
-		slash(src.lerp(dst, 0.65), _yaw_to(src, dst), Color(1, 1, 1), 0.9)
+	var strike := func():
+		# no contato, as posições atuais — ou as do momento do golpe, se um deles já saiu da lista (golpe que mata)
+		var b2 = _pos(m.get("dst"))
+		if b2 == null:
+			b2 = dst
+		var a2 = _pos(m.get("src")) if melee else src
+		if a2 == null:
+			a2 = src
+		impact(b2, c, crit)
+		# o impacto soa logo depois do ar cortado pelo golpe (sem espera: o contato já veio depois)
+		_impact_sound(att, b2, magic, crit, 0.06 if melee and contact <= 0.01 else 0.0)
+		if melee:
+			slash(a2.lerp(b2, 0.65), _yaw_to(a2, b2), Color(1, 1, 1), 0.9)
+	if melee and contact > 0.01:
+		var tw := create_tween()
+		tw.tween_interval(contact)
+		tw.tween_callback(strike)
+	else:
+		strike.call()
 
 func on_heal(m: Dictionary) -> void:
 	column(m.get("dst"), COLORS["heal"], 0.6)

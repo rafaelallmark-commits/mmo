@@ -195,11 +195,11 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 
 | Ação | Como |
 |---|---|
-| Andar | clique no chão |
+| Andar | clique no chão (segurando o botão, o personagem segue o cursor) |
 | Atacar | clique no monstro (o personagem vai até ele e ataca sozinho) |
 | Falar com NPC, usar objeto, atravessar portal, coletar saque | clique neles (o losango que flutua em cima marca os objetos de missão) |
 | Escolher aliado para curas e escudos | clique no outro jogador (ou, na prova de classe, no aprendiz ou no peregrino) |
-| Habilidades | **1–6** (a barra mostra a recarga; depois de cada habilidade há 1 s de recarga global) |
+| Habilidades | **1–6** (a barra mostra a recarga; depois de cada habilidade há 1 s de recarga global; apertada um pouquinho antes do fim, ela sai sozinha quando a recarga acaba). Os atalhos valem pela posição da tecla, também em teclados AZERTY |
 | Tônicos | **7** vida, **8** mana (o mais forte que você pode usar) |
 | Câmera | **Q/E** ou botão direito arrastando giram; a roda aproxima |
 | Mapa | **M** — o mapa de onde você está (estradas, portais com o destino, NPCs, posto de guarda, você e o grupo); precisa do Mapa da Estrada Velha, recompensa do tutorial, e vale em todos os mapas |
@@ -211,6 +211,7 @@ ou usar um item interrompe (sem gastar mana).
 
 **Computador modesto?** Em *Opções → Gráficos*: **Modo leve** (sem sombras, resolução 3D menor e só os personagens
 próximos animados), **Sombras**, **Tela cheia** e limite de **quadros por segundo** (30, 60 ou sem limite).
+Incomoda o tremor da tela ou o pulso vermelho de dano? Em *Opções*: **Tremor da tela** (0 a 100%) e **Reduzir clarões**.
 
 ## 6. Subir de nível e se equipar
 

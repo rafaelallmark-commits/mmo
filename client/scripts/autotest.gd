@@ -540,13 +540,51 @@ func _process(_d: float) -> void:
 			if not body_dummy.act_locked():
 				fail("o golpe básico logo depois da investida cortou o movimento travado (o salto viraria teleporte)")
 				return
+			if float(body_dummy.contact_in()) != 0.0:
+				fail("golpe básico recusado na investida, mas contact_in() = %.2f (o contato esperaria um golpe que não houve)" % body_dummy.contact_in())
+				return
 			body_dummy.cancel_cast()
 			body_dummy.play_attack()
 			if body_dummy._act.is_empty():
 				fail("fora da investida, o golpe básico não tocou")
 				return
+			# D189: o número, o clarão e o susto esperam a arma chegar (golpe ~0,23 s; crítico, depois do giro, mais)
+			var c_norm := float(body_dummy.contact_in())
 			body_dummy.cancel_cast()
+			body_dummy.play_attack(true)
+			var c_crit := float(body_dummy.contact_in())
+			if c_norm < 0.1 or c_norm > 0.4 or c_crit <= c_norm:
+				fail("instante de contato fora do esperado: golpe %.2f s, crítico %.2f s" % [c_norm, c_crit])
+				return
+			body_dummy.hit_stop(0.05)
+			var stop_end := int(body_dummy._stop_until)
+			body_dummy.hit_stop(0.1)
+			if int(body_dummy._stop_until) != stop_end:
+				fail("a pausa no impacto renovou uma pausa ativa")
+				return
+			body_dummy.cancel_cast()
+			# tremor: some sozinho em tempo real e a lente volta ao centro
+			main.world.add_trauma(0.5)
+			main.world._shake_last = Time.get_ticks_usec() - 1000000
+			main.world._apply_shake()
+			if main.world.trauma > 0.0 or main.world.camera.h_offset != 0.0 or main.world.camera.v_offset != 0.0:
+				fail("o tremor da tela não voltou a zero (trauma %.2f)" % main.world.trauma)
+				return
+			# ações nomeadas (D189): todas existem, ligadas pela posição da tecla, e nenhuma divide tecla com outra
+			var acts: Array = main.hud.HOTKEY_ACTIONS + [&"abrir_bolsa", &"abrir_ficha", &"abrir_diario", &"abrir_cla", &"abrir_mapa", &"conversar", &"cam_girar_esq", &"cam_girar_dir"]
+			var seen := {}
+			for an in acts:
+				if not InputMap.has_action(an) or InputMap.action_get_events(an).is_empty():
+					fail("ação %s sem tecla no project.godot" % an)
+					return
+				for ev in InputMap.action_get_events(an):
+					var pk := int((ev as InputEventKey).physical_keycode) if ev is InputEventKey else 0
+					if pk == 0 or seen.has(pk):
+						fail("ação %s: tecla sem posição física ou repetida (%d)" % [an, pk])
+						return
+					seen[pk] = an
 			say("investida: o golpe básico que chega logo depois não corta o movimento travado; fora dela, toca")
+			say("contato do golpe: %.2f s (crítico %.2f s, limitado a %.2f s na tela); pausa no impacto não renova; o tremor da tela volta a zero" % [c_norm, c_crit, main.world.CONTACT_MAX])
 			body_dummy.play_drink("hp")
 			wait_until = Time.get_ticks_msec() + 5000
 			step = "body_flask_up"

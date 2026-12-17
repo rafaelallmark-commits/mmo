@@ -538,6 +538,8 @@ var _act_holding := false
 var _act_hold_until := 0.0
 var _act_skill := ""
 var _basic_last := -1
+var _act_basic := false   # o movimento em curso é o ataque básico que play_attack começou (contact_in)
+var _stop_until := 0      # pausa no impacto (D189): até este instante (ms, tempo real) a ação quase não anda
 var _rng := RandomNumberGenerator.new()
 # troca de movimento sem estalo: o estado de onde a mistura parte (corpo e braços) e quanto já misturou
 const XF_LEN := 0.16
@@ -934,7 +936,41 @@ func play_attack(crit := false) -> void:
 	if crit:
 		m = Moves.critical(m, cat)
 	_start_action(m)
+	_act_basic = true
 	express("angry", 0.85, 0.7)
+
+## Segundos até a arma do ataque básico em curso chegar (D189): a primeira chave depois da última pausa ("stop", o
+## preparo; no crítico, o preparo depois do giro). 0 se o golpe não começou (play_attack recusado numa investida ou
+## num salto), se não há movimento em curso ou se o movimento não tem preparo.
+func contact_in() -> float:
+	if _act.is_empty() or not _act_basic:
+		return 0.0
+	var keys: Array = _act.get("keys", [])
+	var stop_t := -1.0
+	for key in keys:
+		if bool(key.get("stop", false)):
+			stop_t = maxf(stop_t, float(key["t"]))
+	if stop_t < 0.0:
+		return 0.0
+	var hit_t := 2.0
+	for key in keys:
+		var t := float(key["t"])
+		if t > stop_t + 1e-4:
+			hit_t = minf(hit_t, t)
+	if hit_t > 1.0:
+		return 0.0
+	return maxf(0.0, hit_t * float(_act["dur"]) - _act_t)
+
+## Pausa no impacto (D189): por secs (tempo real) o golpe e o susto andam a 5 %; a postura, os passos e o seguimento
+## continuam. Não renova uma pausa ativa (golpes seguidos não travam o corpo).
+func hit_stop(secs: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _stop_until:
+		return
+	_stop_until = now + int(secs * 1000.0)
+
+func _stop_k() -> float:
+	return 0.05 if Time.get_ticks_msec() < _stop_until else 1.0
 
 ## Habilidade sem dados (quem chama não sabe o tipo): o disparo mágico.
 func play_cast() -> void:
@@ -1013,6 +1049,7 @@ func _start_action(m: Dictionary) -> void:
 	_act_t = 0.0
 	_act_holding = false
 	_act_skill = ""
+	_act_basic = false
 
 ## Guarda o estado aplicado agora como ponto de partida da mistura para o próximo movimento (ou para a postura).
 func _snapshot() -> void:
@@ -1594,7 +1631,7 @@ func _process(delta: float) -> void:
 		_pose(0.0)
 		return
 	_body_advance(delta)
-	_act_advance(delta)
+	_act_advance(delta * _stop_k())
 	var sc := maxf(0.2, scale.x)
 	var v := speed / sc
 	_speed_s = lerpf(_speed_s, v, clampf(delta * 10.0, 0.0, 1.0))
@@ -1952,7 +1989,7 @@ func _pose(delta: float) -> void:
 	# susto ao levar golpe
 	var hurt := 0.0
 	if _hurt >= 0.0:
-		_hurt += delta
+		_hurt += delta * _stop_k()
 		hurt = smoothstep(0.0, 0.08, _hurt) * (1.0 - smoothstep(0.08, 0.4, _hurt))
 		if _hurt > 0.4:
 			_hurt = -1.0

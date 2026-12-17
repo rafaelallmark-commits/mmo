@@ -58,6 +58,24 @@ func set_motion(p_speed: float, p_accel: float, p_turn: float) -> void:
 func play_attack(_crit := false) -> void:
 	_attack = 0.0
 
+## Segundos até o golpe em curso chegar (D189): o braço da arma no meio da descida (35–75 % de 0,38 s), o bote no
+## meio do avanço. 0 sem golpe em curso; o golpe avisado (preparo) sai pelo evento dele, não por aqui.
+func contact_in() -> float:
+	if _attack < 0.0:
+		return 0.0
+	return maxf(0.0, (0.55 * 0.38 if weapon_arm else 0.5 * 0.35) - _attack)
+
+var _stop_until := 0
+## Pausa no impacto (D189): o golpe e o susto andam a 5 % por secs (tempo real); não renova uma pausa ativa.
+func hit_stop(secs: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _stop_until:
+		return
+	_stop_until = now + int(secs * 1000.0)
+
+func _stop_k() -> float:
+	return 0.05 if Time.get_ticks_msec() < _stop_until else 1.0
+
 func play_hurt() -> void:
 	_hurt = 0.0
 
@@ -121,8 +139,9 @@ func _process(delta: float) -> void:
 	_lean_s = lerpf(_lean_s, clampf(-turn * speed * 0.02, -0.25, 0.25), clampf(delta * 6.0, 0.0, 1.0))
 	_lean_f = lerpf(_lean_f, clampf(accel * 0.01, -0.1, 0.1), clampf(delta * 6.0, 0.0, 1.0))
 	var hurt := 0.0
+	var sk := _stop_k()
 	if _hurt >= 0.0:
-		_hurt += delta
+		_hurt += delta * sk
 		hurt = smoothstep(0.0, 0.07, _hurt) * (1.0 - smoothstep(0.07, 0.35, _hurt))
 		if _hurt > 0.35:
 			_hurt = -1.0
@@ -145,7 +164,7 @@ func _process(delta: float) -> void:
 	if tail:
 		tail.rotation.y = sin(_t * (3.0 if moving else 1.5)) * (0.5 if moving else 0.2)
 	if _attack >= 0.0 and weapon_arm:
-		_attack += delta
+		_attack += delta * sk
 		var k := clampf(_attack / 0.38, 0.0, 1.0)
 		# ergue (0–35%) e desce com força (35–100%)
 		var lift := smoothstep(0.0, 0.35, k)
@@ -163,7 +182,7 @@ func _process(delta: float) -> void:
 				weapon_elbow.rotation.x = 0.0
 	elif _attack >= 0.0:
 		# monstros sem braço de arma: dão um bote para a frente
-		_attack += delta
+		_attack += delta * sk
 		var k2 := clampf(_attack / 0.35, 0.0, 1.0)
 		if body:
 			body.rotation.x += sin(k2 * PI) * 0.35
