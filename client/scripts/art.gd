@@ -221,15 +221,64 @@ static func face_decal(head: Node3D, r: float, iris: Color, fem: bool, fierce :=
 ## offhand: família do item da mão secundária ("shield", "light_shield", "quiver", "focus", "" = nada) ou
 ## "?" para usar o visual padrão da classe (vitrine, sonda, telas de personagem).
 const TWO_HANDED := ["axe_2h", "spear_2h", "staff_2h", "sword_2h"]
-const OFFHAND_ACC := {"shield": "shield", "light_shield": "small_shield", "quiver": "quiver"}
+const OFFHAND_ACC := {"shield": "shield", "light_shield": "small_shield", "quiver": "quiver", "focus": "focus"}
+
+## O que um jogador veste (D192), para VrmChar.apply_gear: pelo snapshot ("eq" = "cabeça|corpo|mãos|pés" em defIds,
+## "oh" = mão secundária, "rf" = "refinoArma,refinoSecundária"). Sem "eq" (servidor antigo): vazio = visual da classe.
+static func gear_from_snapshot(d: Dictionary) -> Dictionary:
+	var g := {}
+	var eq = d.get("eq")
+	if eq is String and str(eq) != "":
+		var parts := str(eq).split("|")
+		var slots := ["head", "body", "hands", "feet"]
+		for i in mini(parts.size(), 4):
+			if parts[i] != "":
+				g[slots[i]] = parts[i]
+	if d.get("oh") != null and str(d.get("oh")) != "":
+		g["offhand"] = str(d["oh"])
+	var rf := str(d.get("rf", ""))
+	if rf.contains(","):
+		g["oh_enh"] = clampi(int(rf.get_slice(",", 1)), 0, 6)
+	return g
+
+## O mesmo pela ficha do próprio personagem (items com loc "equip"): vale também com um servidor sem "eq".
+static func gear_from_items(items: Array) -> Dictionary:
+	var g := {}
+	for it in items:
+		if str(it.get("loc", "")) != "equip":
+			continue
+		var slot := str(it.get("slot", ""))
+		if slot in ["head", "body", "hands", "feet"]:
+			g[slot] = str(it.get("defId", ""))
+		elif slot == "offhand":
+			g["offhand"] = str(it.get("defId", ""))
+			g["oh_enh"] = int(it.get("enh", 0))
+	return g
+
+## O kit inicial da classe (data/classes.json startingKit.equip): arma, mão secundária e peças, para a prévia do
+## menu e os mestres de classe. classes/items: as definições (main.defs).
+static func kit_of(class_id: String, classes: Dictionary, items: Dictionary) -> Dictionary:
+	var out := {"weapon": "", "gear": {}}
+	for id in classes.get(class_id, {}).get("startingKit", {}).get("equip", []):
+		var d: Dictionary = items.get(id, {})
+		var slot := str(d.get("slot", ""))
+		if slot == "weapon":
+			out["weapon"] = str(id)
+		elif slot == "offhand":
+			out["gear"]["offhand"] = str(id)
+		elif slot in ["head", "body", "hands", "feet"]:
+			out["gear"][slot] = str(id)
+	return out
 
 ## gender: força o corpo do morador ("man"/"boy" ou "woman"/"girl"; vazio = sorteado pela semente).
 ## weapon: o id do item da arma ("sword_1h_t13": desenho pela skin, D192) ou só a família ("sword_1h": a arma comum
 ## de faixa 1, com o pomo na cor da classe); enh: o refino da arma (borda e brilho do gume).
-static func character(class_id: String, weapon := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", enh := 0) -> Node3D:
+## gear: o que veste (D192; {"head", "body", "hands", "feet", "offhand": defId, "oh_enh"}); vazio = o visual da classe.
+## offhand aceita a família ou o defId da mão secundária.
+static func character(class_id: String, weapon := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", enh := 0, gear := {}) -> Node3D:
 	var weapon_family := Skins.family_of(weapon)
 	if VrmChar.available():
-		return vrm_character(class_id, weapon_family, is_npc, npc_color, seed, offhand, gender, weapon, enh)
+		return vrm_character(class_id, weapon_family, is_npc, npc_color, seed, offhand, gender, weapon, enh, gear)
 	return proc_character(class_id, weapon_family, is_npc, npc_color, seed, gender)
 
 ## A arma desenhada pelo item (ou pela família, na faixa 1 com o pomo da classe).
@@ -241,10 +290,12 @@ static func weapon_node(weapon: String, accent := Gear.GOLD, enh := 0) -> Node3D
 	return Gear.weapon(weapon, accent)
 
 ## Personagem de anime (modelo VRM) com cores e acessórios da classe.
-static func vrm_character(class_id: String, weapon_family := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", weapon := "", enh := 0) -> Node3D:
+static func vrm_character(class_id: String, weapon_family := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", weapon := "", enh := 0, gear := {}) -> Node3D:
 	var look: Dictionary
 	var model_id := "girl"
 	var acc: Array = []
+	if offhand == "?" and gear.has("offhand"):
+		offhand = str(gear["offhand"])
 	if is_npc or not CLASS_LOOK.has(class_id):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
@@ -270,13 +321,18 @@ static func vrm_character(class_id: String, weapon_family := "", is_npc := false
 		acc = (CLASS_VRM[class_id][1] as Array).duplicate()
 		# escudo e aljava seguem o que está equipado (arma de duas mãos não deixa escudo)
 		if offhand != "?":
-			for a in ["shield", "small_shield", "quiver"]:
+			for a in ["shield", "small_shield", "quiver", "focus"]:
 				acc.erase(a)
-			if OFFHAND_ACC.has(offhand):
-				acc.append(OFFHAND_ACC[offhand])
+			var ohf := Skins.family_of(offhand)
+			if OFFHAND_ACC.has(ohf):
+				acc.append(OFFHAND_ACC[ohf])
+			if Skins.is_item_id(offhand) and not gear.has("offhand"):
+				gear = gear.duplicate()
+				gear["offhand"] = offhand
 		if weapon_family in TWO_HANDED:
 			acc.erase("shield")
 			acc.erase("small_shield")
+			acc.erase("focus")
 		var outfit: Color = l["outfit"]
 		look = {"outfit": outfit, "pants": outfit.darkened(0.55), "boots": Color("#4a3428"), "hair": l["hair"], "eyes": l["eyes"],
 			"trim": l["trim"], "cape": l["trim"] if class_id == "dawnshield" else outfit.darkened(0.25)}
@@ -289,7 +345,7 @@ static func vrm_character(class_id: String, weapon_family := "", is_npc := false
 	elif class_id == "pikeman":
 		look["scarf"] = Color("#8a2a2a")
 	var c = VrmChar.new()
-	c.setup(model_id, look, weapon_family, acc, weapon_node(weapon if weapon != "" else weapon_family, look.get("trim", Gear.GOLD), enh) if weapon_family != "" else null)
+	c.setup(model_id, look, weapon_family, acc, weapon_node(weapon if weapon != "" else weapon_family, look.get("trim", Gear.GOLD), enh) if weapon_family != "" else null, {} if is_npc else gear)
 	if is_npc:
 		# moradores variam a pose parada: braços soltos, mãos juntas à frente ou para trás
 		c.npc_variant = int(abs(seed)) % 3

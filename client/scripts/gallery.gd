@@ -166,10 +166,79 @@ func _build_weapon_sheets() -> void:
 			ch.position = Vector3(-5.6 + c * 1.6, 0, 72.0 + rr * 2.2)
 			add_child(ch)
 
+## Armaduras por skin (D192, etapa 2): para cada tipo (pesada, leve, mágica) e modelo (menino, menina), as 8 faixas
+## com o conjunto inteiro da faixa (cabeça, corpo, mãos, pés, mão secundária e arma da classe), em duas tomadas de 4;
+## os 3 conjuntos do Custódio completos de frente e de costas; e as 8 classes com o kit inicial (data/classes.json).
+const ARMOR_ROWS := [
+	["heavy", "bastion", ["heavy_helm", "heavy_armor", "heavy_gloves", "heavy_boots"], "shield", "hammer_1h"],
+	["heavy", "dawnshield", ["heavy_helm", "heavy_armor", "heavy_gloves", "heavy_boots"], "shield", "sword_1h"],
+	["light", "warden", ["light_hood", "light_armor", "light_gloves", "light_boots"], "quiver", "bow"],
+	["light", "windwalker", ["light_hood", "light_armor", "light_gloves", "light_boots"], "light_shield", "javelin"],
+	["robe", "emberweaver", ["robe_circlet", "robe", "robe_gloves", "robe_sandals"], "focus", "wand"],
+	["robe", "veilsinger", ["robe_circlet", "robe", "robe_gloves", "robe_sandals"], "focus", "scepter"],
+]
+const ARMOR_X := 300.0   # cada tomada numa coluna própria (x = 300 + 20·n), longe das outras
+var _extra := []   # [nome, centro, tamanho ortográfico] das tomadas depois das armas
+
+func _set_gear(fams: Array, oh: String, t: String) -> Dictionary:
+	var slots := ["head", "body", "hands", "feet"]
+	var g := {}
+	for i in 4:
+		g[slots[i]] = "%s_%s" % [fams[i], t]
+	g["offhand"] = "%s_%s" % [oh, t]
+	return g
+
+func _build_armor_sheets() -> void:
+	var models := {"bastion": "menino", "dawnshield": "menina", "warden": "menino", "windwalker": "menina", "emberweaver": "menino", "veilsinger": "menina"}
+	var kinds := {"heavy": "pesada", "light": "leve", "robe": "magica"}
+	for r in ARMOR_ROWS.size():
+		var row: Array = ARMOR_ROWS[r]
+		for half in 2:
+			var x := ARMOR_X + _extra.size() * 20.0
+			for c in 4:
+				var t: String = WEAPON_COLS[half * 4 + c]
+				var ch := Art.character(row[1], "%s_%s" % [row[4], t], false, Color("#c9b07a"), 0, "?", "", 0, _set_gear(row[2], row[3], t))
+				ch.position = Vector3(x - 1.5 + c * 1.0, 0, 0)
+				add_child(ch)
+				if ch.has_method("accessory_draws"):
+					print("[gallery] desenhos de acessórios %s %s: %d" % [row[1], t, ch.accessory_draws()])
+				_tag("única" if t == "t20" else "faixa " + t.substr(1), Vector3(x - 1.5 + c * 1.0, -0.12, 0.45), 0.003)
+			_extra.append(["armaduras_%s_%s_%d" % [kinds[row[0]], models[row[1]], half + 1], Vector3(x, 0.85, 0), 2.45])
+	# conjuntos do Custódio completos: de frente e de costas (uma cópia girada)
+	for back in 2:
+		var x2 := ARMOR_X + _extra.size() * 20.0
+		for i in ARMOR_ROWS.size():
+			var row: Array = ARMOR_ROWS[i]
+			var ch := Art.character(row[1], "%s_t20" % row[4], false, Color("#c9b07a"), 0, "?", "", 0, _set_gear(row[2], row[3], "t20"))
+			ch.position = Vector3(x2 - 2.5 + i * 1.0, 0, 0)
+			ch.rotation.y = PI if back == 1 else 0.0
+			add_child(ch)
+		_extra.append(["conjuntos_custodio_%s" % ("costas" if back == 1 else "frente"), Vector3(x2, 0.9, 0), 3.2])
+	# as 8 classes com o kit inicial e, ao lado, sem peça nenhuma (o visual base)
+	var classes := {}
+	var items := {}
+	var f := FileAccess.open(ProjectSettings.globalize_path("res://").path_join("../data/classes.json"), FileAccess.READ)
+	if f != null:
+		var d = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			classes = d.get("classes", {})
+	items = Skins.items
+	for nokit in 2:
+		var x3 := ARMOR_X + _extra.size() * 20.0
+		for i in CLASSES.size():
+			var kit := Art.kit_of(CLASSES[i][0], classes, items)
+			var ch := Art.character(CLASSES[i][0], str(kit["weapon"]) if nokit == 0 else CLASSES[i][1], false, Color("#c9b07a"), 0, "?", "", 0, kit["gear"] if nokit == 0 else {})
+			ch.position = Vector3(x3 - 3.5 + i * 1.0, 0, 0)
+			add_child(ch)
+			if ch.has_method("accessory_draws"):
+				print("[gallery] desenhos de acessórios %s %s: %d" % [CLASSES[i][0], "kit" if nokit == 0 else "base", ch.accessory_draws()])
+		_extra.append(["classes_%s" % ("kit_t1" if nokit == 0 else "sem_peca"), Vector3(x3, 0.9, 0), 4.6])
+
 func start(dir: String) -> void:
 	out_dir = dir
 	_load_items()
 	_build_weapon_sheets()
+	_build_armor_sheets()
 	var env := WorldEnvironment.new()
 	env.environment = Art.environment("estrada_velha")
 	add_child(env)
@@ -246,6 +315,14 @@ func start(dir: String) -> void:
 	_until = Time.get_ticks_msec() + 800
 
 func _shot_pos(i: int) -> void:
+	if i >= 30 and i - 30 < _extra.size():
+		# armaduras (ortográficas, de frente, um pouco de cima)
+		var ex: Array = _extra[i - 30]
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = float(ex[2])
+		cam.position = (ex[1] as Vector3) + Vector3(0, 0.5, 8.0)
+		cam.look_at(ex[1] as Vector3)
+		return
 	if i >= 13 and i - 13 < _sheets.size():
 		# folhas de armas (ortográficas, de frente)
 		var sh: Array = _sheets[i - 13]
@@ -310,6 +387,8 @@ func _process(_d: float) -> void:
 		"armas_sword_1h", "armas_sword_2h", "armas_axe_1h", "armas_axe_2h", "armas_hammer_1h", "armas_claw", "armas_spear_2h", "armas_staff_2h",
 		"armas_bow", "armas_javelin", "armas_wand", "armas_scepter", "armas_unicas_1m", "armas_unicas_2m", "refino",
 		"armas_jogo", "armas_jogo_perto"]
+	for ex in _extra:
+		names.append(ex[0])
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out_dir, names[_step]])
 	print("[gallery] ", names[_step])
 	_step += 1

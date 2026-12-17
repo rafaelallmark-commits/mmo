@@ -32,8 +32,12 @@ extends Node
 ## seguinte só com posição e velocidade, volta inteiro; o frasco de quem se desfaz no meio do gole some junto e não volta
 ## na mão; o golpe básico logo depois da investida não corta o movimento travado; caído (servidor --dev), tira e põe a
 ## arma e o modelo refeito já aparece deitado, sem levantar e cair de novo.
+## Com --aparencia=NomeDoOutro (dois clientes ao mesmo tempo, servidor --dev; D192): em vez de lutar, espera ver o outro
+## jogador com as peças que o snapshot anuncia (eq), põe um elmo e confere que o elmo do outro aparece no mesmo modelo,
+## sem refazer o personagem (nem o outro nem o próprio).
 
 const ItemText = preload("res://scripts/item_text.gd")
+const Art_ = preload("res://scripts/art.gd")
 
 var main
 var step := "connect"
@@ -223,12 +227,17 @@ func _process(_d: float) -> void:
 				if main.args.has("transfer"):
 					step = "tr_prep"
 					return
+				if main.args.has("aparencia"):
+					step = "ap_wait_other"
+					return
 				Net.request("move", {"x": 30.0, "z": 50.0})
 				step = "moving"
 		"scene":
 			_scene_tick()
 		"perf":
 			_perf_tick()
+		"ap_wait_other", "ap_helm", "ap_wait_helm":
+			_ap_tick()
 		"tr_prep":
 			# portal da Estrada para o Brejo (ou o contrário, se o personagem já estava lá)
 			tr_url = Net.url
@@ -1872,6 +1881,92 @@ func _accounts_tick() -> void:
 var perf_frames := PackedFloat64Array()
 var perf_warm := 0
 var perf_last_us := 0
+# ---------------- aparência dos outros (--aparencia=NomeDoOutro, dois clientes, servidor --dev; D192) ----------------
+# Os dois clientes rodam ao mesmo tempo, cada um com o nome do outro. Cada um espera ver o outro com as peças que o
+# snapshot anuncia ("eq"), põe um elmo (comando de mestre give + equip pela mesma requisição da bolsa) e espera ver o
+# elmo do outro aparecer no mesmo modelo, sem o personagem ser refeito (mesmo nó), e o próprio modelo também mantido.
+var ap_other_eid := ""
+var ap_other_node: Node3D = null
+var ap_me_node: Node3D = null
+var ap_draws := 0
+var ap_meshes := []
+const AP_HELMS := ["heavy_helm_t1", "light_hood_t1", "robe_circlet_t1"]
+
+func _ap_find_other() -> String:
+	var want := str(main.args.get("aparencia", ""))
+	for eid in main.world.entities:
+		var d: Dictionary = main.world.entities[eid]["data"]
+		if d.get("k") == "p" and str(d.get("n", "")) == want:
+			return eid
+	return ""
+
+func _ap_equip_helm(i: int) -> void:
+	if i >= AP_HELMS.size():
+		fail("nenhum elmo de faixa 1 coube no personagem")
+		return
+	Net.request("gm", {"cmd": "give", "defId": AP_HELMS[i]}, func(g):
+		if not g["ok"]:
+			fail("give recusado: %s" % g.get("reason", ""))
+			return
+		Net.request("equip", {"instance": g["instanceId"]}, func(r):
+			if not r["ok"]:
+				_ap_equip_helm(i + 1)
+				return
+			say("pôs %s" % AP_HELMS[i])
+			step = "ap_wait_helm"))
+
+func _ap_tick() -> void:
+	var w = main.world
+	match step:
+		"ap_wait_other":
+			var eid := _ap_find_other()
+			if eid == "":
+				return
+			var e: Dictionary = w.entities[eid]
+			var d: Dictionary = e["data"]
+			if not d.has("eq"):
+				fail("o servidor não mandou eq do outro jogador")
+				return
+			if e.get("gear", {}) != Art_.gear_from_snapshot(d):
+				return
+			if str(e["gear"].get("body", "")) == "":
+				fail("o outro jogador aparece sem a peça de corpo do kit (eq=%s)" % d["eq"])
+				return
+			ap_other_eid = eid
+			ap_other_node = e["node"]
+			ap_me_node = w.me()["node"]
+			ap_draws = ap_other_node.accessory_draws()
+			ap_meshes = ap_other_node.accessory_meshes()
+			say("vê %s com eq=%s rf=%s (%d desenhos de acessórios)" % [d.get("n", ""), d["eq"], d.get("rf", ""), ap_draws])
+			step = "ap_helm"
+			_ap_equip_helm(0)
+		"ap_wait_helm":
+			if not w.entities.has(ap_other_eid):
+				return
+			var e: Dictionary = w.entities[ap_other_eid]
+			if str(e.get("gear", {}).get("head", "")) == "":
+				return
+			if e["node"] != ap_other_node or not is_instance_valid(ap_other_node):
+				fail("o modelo do outro foi refeito ao trocar o elmo")
+				return
+			var me: Dictionary = w.me()
+			if str(me.get("gear", {}).get("head", "")) == "":
+				return
+			if me["node"] != ap_me_node:
+				fail("o próprio modelo foi refeito ao pôr o elmo")
+				return
+			var draws: int = ap_other_node.accessory_draws()
+			var novas := 0
+			for m in ap_other_node.accessory_meshes():
+				if not ap_meshes.has(m):
+					novas += 1
+			if novas == 0:
+				fail("o elmo do outro não apareceu (nenhuma malha nova nos acessórios)")
+				return
+			say("vê o elmo %s do outro no mesmo modelo (%d → %d desenhos de acessórios); o próprio modelo também ficou" % [e["gear"]["head"], ap_draws, draws])
+			say("OK")
+			get_tree().quit(0)
+
 const PERF_WARMUP := 60
 const PERF_SAMPLES := 600
 const PERF_BUDGET_MS := 1000.0 / 60.0
@@ -1882,7 +1977,7 @@ func _perf_begin() -> void:
 	perf_frames = PackedFloat64Array()
 	perf_warm = 0
 	perf_last_us = Time.get_ticks_usec()
-	deadline_ms = maxi(deadline_ms, Time.get_ticks_msec() - t0 + 300000)
+	deadline_ms = maxi(deadline_ms, Time.get_ticks_msec() - t0 + 1200000)  # renderizador de software: até 2 s por quadro
 	say("medindo quadros: %d de aquecimento e %d medidos, câmera parada em %s" % [PERF_WARMUP, PERF_SAMPLES, main.map_id])
 
 func _perf_tick() -> void:
@@ -1907,6 +2002,14 @@ func _perf_tick() -> void:
 	say("carga: %d entidades, %d objetos, %d chamadas de desenho no último quadro, renderizador %s" % [main.world.entities.size(),
 		int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		DisplayServer.get_name()])
+	var acc := PackedInt32Array()
+	for eid in main.world.entities:
+		var node = main.world.entities[eid]["node"]
+		if is_instance_valid(node) and node.has_method("accessory_draws"):
+			acc.append(node.accessory_draws())
+	if not acc.is_empty():
+		acc.sort()
+		say("acessórios: %d personagens, de %d a %d chamadas de desenho por personagem" % [acc.size(), acc[0], acc[acc.size() - 1]])
 	say("OK")
 	get_tree().quit(0)
 

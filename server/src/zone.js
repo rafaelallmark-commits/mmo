@@ -17,6 +17,9 @@ import {
   cancelWindup, resetMechanic, summonOrphaned, territoryRadius, railGoal, idlePath, defenseFactor, debuffText,
 } from './mechanics.js';
 
+// partes do corpo que os outros veem (D192): o snapshot manda o defId de cada uma em "eq"
+const VIS_SLOTS = ['head', 'body', 'hands', 'feet'];
+
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const r2 = (v) => Math.round(v * 100) / 100;
 const LOOT_TTL_MS = 30 * 60 * 1000;
@@ -147,6 +150,11 @@ export class Zone {
     p.stats = derivedStats(p.char, eq.map((e) => ({ def: e.def, enh: e.enh })), this.data, buffs);
     p.weaponDefId = eq.find((e) => e.def.slot === 'weapon')?.def.id ?? null;
     p.offhandDefId = eq.find((e) => e.def.slot === 'offhand')?.def.id ?? null;
+    // aparência para os outros (D192, campo aditivo): o que veste na cabeça, corpo, mãos e pés ("defId|defId||defId",
+    // vazio = sem peça) e o refino da arma e da mão secundária ("enh,enh"). Anéis e amuleto não aparecem.
+    const vis = (slot) => eq.find((e) => e.def.slot === slot);
+    p.visEq = VIS_SLOTS.map((s) => vis(s)?.def.id ?? '').join('|');
+    p.visRf = `${vis('weapon')?.enh ?? 0},${vis('offhand')?.enh ?? 0}`;
     p.char.hp = Math.min(p.char.hp, p.stats.maxHp);
     p.char.mp = Math.min(p.char.mp, p.stats.maxMp);
     // a velocidade mudou (reforço, Desorientado, Atolado): o cliente acerta a previsão do próprio movimento
@@ -1318,7 +1326,7 @@ export class Zone {
     const ents = [];
     for (const p of this.players.values()) {
       const c = p.char;
-      ents.push({ id: p.eid, k: 'p', n: c.name, cls: c.classId, lvl: c.level, x: r2(c.x), z: r2(c.z), vx: r2(c.vx || 0), vz: r2(c.vz || 0), hp: Math.ceil(c.hp), mhp: p.stats.maxHp, dead: c.dead, tgt: p.targetId, w: p.weaponDefId ?? null, oh: p.offhandDefId ?? null, party: this.hooks.partyIdOf?.(c.id) ?? null, sh: p.shield ? Math.round(p.shield.amount) : 0, ttl: c.title ?? null, cl: c.clanTag ?? null, staff: !!c.staff });
+      ents.push({ id: p.eid, k: 'p', n: c.name, cls: c.classId, lvl: c.level, x: r2(c.x), z: r2(c.z), vx: r2(c.vx || 0), vz: r2(c.vz || 0), hp: Math.ceil(c.hp), mhp: p.stats.maxHp, dead: c.dead, tgt: p.targetId, w: p.weaponDefId ?? null, oh: p.offhandDefId ?? null, eq: p.visEq ?? '', rf: p.visRf ?? '0,0', party: this.hooks.partyIdOf?.(c.id) ?? null, sh: p.shield ? Math.round(p.shield.amount) : 0, ttl: c.title ?? null, cl: c.clanTag ?? null, staff: !!c.staff });
     }
     for (const m of this.monsters.values()) {
       if (m.state === 'dead') continue;
@@ -1348,7 +1356,7 @@ export class Zone {
       const px = r2(c.x), pz = r2(c.z), vx = r2(c.vx || 0), vz = r2(c.vz || 0);
       recs.push({
         id: p.eid, x: c.x, z: c.z, px, pz, vx, vz,
-        A: `"k":"p","n":${JSON.stringify(c.name)},"cls":"${c.classId}","lvl":${c.level},"mhp":${p.stats.maxHp},"w":${p.weaponDefId ? `"${p.weaponDefId}"` : 'null'},"oh":${p.offhandDefId ? `"${p.offhandDefId}"` : 'null'},"party":${JSON.stringify(this.hooks.partyIdOf?.(c.id) ?? null)},"ttl":${JSON.stringify(c.title ?? null)},"cl":${JSON.stringify(c.clanTag ?? null)},"staff":${!!c.staff}`,
+        A: `"k":"p","n":${JSON.stringify(c.name)},"cls":"${c.classId}","lvl":${c.level},"mhp":${p.stats.maxHp},"w":${p.weaponDefId ? `"${p.weaponDefId}"` : 'null'},"oh":${p.offhandDefId ? `"${p.offhandDefId}"` : 'null'},"eq":"${p.visEq ?? ''}","rf":"${p.visRf ?? '0,0'}","party":${JSON.stringify(this.hooks.partyIdOf?.(c.id) ?? null)},"ttl":${JSON.stringify(c.title ?? null)},"cl":${JSON.stringify(c.clanTag ?? null)},"staff":${!!c.staff}`,
         P: `"x":${px},"z":${pz}`,
         V: `"vx":${vx},"vz":${vz}`,
         C: `"hp":${Math.ceil(c.hp)},"dead":${!!c.dead},"tgt":${p.targetId ? `"${p.targetId}"` : 'null'},"sh":${p.shield ? Math.round(p.shield.amount) : 0}`,

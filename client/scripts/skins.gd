@@ -89,6 +89,63 @@ const SPECIAL := {
 	"scepter_t17": {"style": "mute_bell_scepter", "gem": "#5aa2ff", "gem_glow": 0.8},  # sino mudo, gema azul
 }
 
+## Armaduras (etapa 2): família → [tipo, parte do corpo]. O tipo decide as peças (pesada: elmo, peitoral, ombreiras,
+## saia de lâminas, manoplas e grevas; leve: capuz caído, alça e ombreira de couro, braçadeiras e botas de couro;
+## mágica: diadema, mantelete e saia de pano, faixas nas mãos e sandálias) e a cor que tinge a roupa do modelo.
+const ARMOR := {
+	"heavy_armor": ["heavy", "body"], "heavy_helm": ["heavy", "head"], "heavy_gloves": ["heavy", "hands"], "heavy_boots": ["heavy", "feet"],
+	"light_armor": ["light", "body"], "light_hood": ["light", "head"], "light_gloves": ["light", "hands"], "light_boots": ["light", "feet"],
+	"robe": ["robe", "body"], "robe_circlet": ["robe", "head"], "robe_gloves": ["robe", "hands"], "robe_sandals": ["robe", "feet"],
+}
+const OFFHAND := ["shield", "light_shield", "focus", "quiver"]
+
+## Conjuntos do Custódio (nível 20): Meridiano (pesado: branco-dourado, veio âmbar, disco solar, crista no elmo),
+## Vento Antigo (leve: creme e azul-céu, penas no ombro, brilho turquesa) e Tecido do Meridiano (mágico: branco com
+## barra de runas douradas que brilham). As mãos secundárias únicas seguem o conjunto da sua classe.
+const SET_OF := {"heavy": "meridian", "light": "wind", "robe": "weave", "shield": "meridian", "light_shield": "wind", "quiver": "wind", "focus": "weave"}
+const SETS := {
+	"meridian": {"metal": "#efe6d0", "metal_dark": "#b8a682", "edge": "#fffaf0", "wood": "#e8dcc0", "leather": "#9a7a52",
+		"wrap": "#4a3424", "trim": "#e2b450", "trim2": "#fff2c8", "gem": "#ffb347", "gem_glow": 1.0, "cloth": "#f4ecd8",
+		"ember": "#ffb347", "orn": ["collar", "gem2", "engraved", "meridian"],
+		"sil": {"len": 1.14, "wid": 1.2, "spikes": 1, "guard": 2, "pommel": 2, "rings": 2}},
+	"wind": {"metal": "#e9e0c8", "metal_dark": "#9fb4c6", "edge": "#ffffff", "wood": "#d8c8a0", "leather": "#eadcbc",
+		"wrap": "#5f86a8", "trim": "#7cc4f0", "trim2": "#fff6dc", "gem": "#3fe0d6", "gem_glow": 1.0, "cloth": "#8cc8ee",
+		"ember": "#3fe0d6", "orn": ["collar", "gem2", "engraved", "feathers"],
+		"sil": {"len": 1.14, "wid": 1.2, "spikes": 1, "guard": 2, "pommel": 2, "rings": 2}},
+	"weave": {"metal": "#f2e6c8", "metal_dark": "#c0a878", "edge": "#fffaf0", "wood": "#e8dcc0", "leather": "#e8dcc8",
+		"wrap": "#b8a07a", "trim": "#e2b450", "trim2": "#fff2c8", "gem": "#ffb347", "gem_glow": 1.0, "cloth": "#f8f4ec",
+		"ember": "#ffcf6a", "orn": ["collar", "gem2", "engraved", "runes"],
+		"sil": {"len": 1.14, "wid": 1.2, "spikes": 1, "guard": 2, "pommel": 2, "rings": 2}},
+}
+
+## Quanto a roupa do modelo (outfit e pants) puxa para a cor da peça do corpo, por faixa: na faixa 1 a roupa é a da
+## classe (o kit inicial parece com o visual de sempre); nas altas, a da armadura, com o detalhe da classe por cima.
+const TINT := {1: 0.0, 5: 0.45, 9: 0.55, 13: 0.62, 17: 0.68, 20: 0.8, 21: 0.68, 25: 0.74}
+
+## Tipo de armadura ("heavy", "light", "robe") e parte do corpo de uma família; vazio se não for armadura.
+static func armor_kind(fam: String) -> String:
+	return str(ARMOR[fam][0]) if ARMOR.has(fam) else ""
+
+static func armor_slot(fam: String) -> String:
+	return str(ARMOR[fam][1]) if ARMOR.has(fam) else ""
+
+## Conjunto do Custódio de uma família de armadura ou mão secundária no nível 20 (vazio se não for).
+static func set_for(fam: String, level: int) -> String:
+	if level != 20:
+		return ""
+	if SET_OF.has(fam):
+		return SET_OF[fam]
+	return str(SET_OF.get(armor_kind(fam), ""))
+
+## Cor que tinge a roupa do modelo para a peça do corpo (pesada: o pano sob a armadura; leve: o couro; mágica: o pano).
+static func body_tint(s: Dictionary) -> Color:
+	var k := armor_kind(str(s.get("family", "")))
+	if k == "light":
+		return s["leather"]
+	if k == "heavy" and str(s.get("set", "")) == "":
+		return (s["cloth"] as Color).lerp(s["metal_dark"], 0.35)
+	return s["cloth"]
+
 ## Cor do refino (a mesma do "(+N)" da descrição do item): borda (rim) de +1 a +3 e brilho no gume de +4 a +6.
 const REFINE := Color("#9fd3d1")
 const REFINE_GLOW := Color("#7fe8e0")
@@ -143,8 +200,9 @@ static func of(def_id: String, defs := {}) -> Dictionary:
 	var fam: String = info["family"]
 	var lvl: int = info["level"]
 	var s := {}
-	var uniq := lvl == 20 and SPECIAL.has(def_id)
-	var base: Dictionary = MERIDIAN if uniq else TIERS[tier_of(lvl)]
+	var set_id := set_for(fam, lvl)
+	var uniq := lvl == 20 and (SPECIAL.has(def_id) or set_id != "")
+	var base: Dictionary = SETS[set_id] if set_id != "" else (MERIDIAN if uniq else TIERS[tier_of(lvl)])
 	for k in base.keys():
 		s[k] = base[k]
 	var tier := 20 if uniq else tier_of(lvl)
@@ -165,6 +223,7 @@ static func of(def_id: String, defs := {}) -> Dictionary:
 	out["rarity"] = info["rarity"]
 	out["id"] = def_id
 	out["style"] = str(sp.get("style", ""))
+	out["set"] = set_id
 	if defs.is_empty():
 		_memo[def_id] = out
 	return out

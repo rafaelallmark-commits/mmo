@@ -22,11 +22,25 @@ uniform float pulse = 0.0;         // 1: o brilho do gume pulsa (fora do modo le
 #include "res://shaders/fx_body.gdshaderinc"
 #endif
 
+#ifdef SPIN
+// foco da mão secundária (toon_vc_spin, D192): o cristal e os anéis giram em volta do eixo Y da peça, sem custo de CPU
+uniform float spin_speed = 1.3;
+void vertex() {
+	float a = TIME * spin_speed;
+	mat2 r = mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a)));
+	VERTEX.xz = r * VERTEX.xz;
+	NORMAL.xz = r * NORMAL.xz;
+}
+#endif
+
 void fragment() {
 #ifdef VERTEX_COLOR
 	vec3 base = albedo.rgb * COLOR.rgb;
-	float g = glow * COLOR.a * (1.0 - pulse * 0.35 * (0.5 + 0.5 * sin(TIME * 2.6)));
-	vec3 emit = emission.rgb + base * emit_gain + glow_color.rgb * g;
+	// COLOR.a: 0 parte comum; 1 gume (brilho do refino); 0,5 parte que brilha sozinha (peças de armadura assadas
+	// numa superfície só, Gear.piece: gemas, brasas e filetes sem precisar de uma superfície própria)
+	float self_emit = step(0.25, COLOR.a) * step(COLOR.a, 0.75);
+	float g = glow * step(0.75, COLOR.a) * (1.0 - pulse * 0.35 * (0.5 + 0.5 * sin(TIME * 2.6)));
+	vec3 emit = emission.rgb + base * (emit_gain + self_emit * 1.1) + glow_color.rgb * g;
 #else
 	vec3 base = albedo.rgb;
 	vec3 emit = emission.rgb;

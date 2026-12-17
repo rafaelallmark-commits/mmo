@@ -236,7 +236,9 @@ func _build_map(map: Dictionary) -> void:
 		var npc_col := Color("#e3a548") if n.get("role", "") == "master" else Color.from_hsv(float(hash(n["id"]) % 360) / 360.0, 0.35, 0.75)
 		var npc: Node3D
 		if n.get("role", "") == "master" and n.has("classId"):
-			npc = Art.character(n["classId"], _kit_family(n["classId"]))
+			# mestre de classe com o kit inicial da classe (arma, mão secundária e peças; D192)
+			var kit := Art.kit_of(n["classId"], main.defs.get("classes", {}), main.defs.get("items", {}))
+			npc = Art.character(n["classId"], str(kit["weapon"]) if str(kit["weapon"]) != "" else _kit_family(n["classId"]), false, Color("#c9b07a"), 0, "?", "", 0, kit["gear"])
 		else:
 			npc = Art.character("", "", true, npc_col, hash(n["id"]))
 		npc.position = _gpos(float(n["x"]), float(n["z"]))
@@ -341,6 +343,16 @@ func _weapon_enh(d: Dictionary) -> int:
 		return clampi(int(rf.get_slice(",", 0)), 0, 6)
 	return 0
 
+## O que um jogador veste (D192): o próprio pela ficha (vale com qualquer servidor); os outros por "eq", "oh" e "rf"
+## do snapshot (sem "eq", vazio: o visual da classe).
+func _gear_of(d: Dictionary) -> Dictionary:
+	if _is_me(str(d.get("id", ""))):
+		var g := Art.gear_from_items(main.ch.get("items", []))
+		if not g.has("offhand") and d.get("oh") != null:
+			g["offhand"] = str(d["oh"])
+		return g
+	return Art.gear_from_snapshot(d)
+
 func _is_me(eid: String) -> bool:
 	return eid == main.ch.get("eid", "")
 
@@ -378,6 +390,14 @@ func apply_snapshot(snap: Dictionary) -> void:
 			e["yaw"] = yaw
 			entities[eid] = e
 			_down_now(e)
+		if not e.is_empty() and d["k"] == "p" and e["node"].has_method("apply_gear"):
+			# trocou peça de armadura ou refino da mão secundária (D192): refaz só os acessórios, no mesmo modelo
+			var g := _gear_of(d)
+			if g != e.get("gear", {}):
+				e["gear"] = g
+				e["node"].apply_gear(g)
+				if _is_me(eid) and Art.CLASS_OUTLINE.has(d.get("cls", "")):
+					Art.tint_outline(e["node"], Art.CLASS_OUTLINE[d["cls"]])
 		var fresh := e.is_empty()
 		if fresh:
 			e = _spawn_entity(d)
@@ -523,7 +543,9 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	if d["k"] == "p":
 		# a arma pelo item (skin da faixa, das únicas e do refino; D192), não só pela família
 		var wid: String = str(d["w"]) if d.get("w") != null and _weapon_family(d.get("w")) != "" else ""
-		root = Art.character(d.get("cls", ""), wid, false, Color("#c9b07a"), 0, _weapon_family(d.get("oh")) if d.has("oh") else "?", "", _weapon_enh(d))
+		# e o que veste (D192): "eq"/"rf" do snapshot, ou a ficha para o próprio; sem "eq" (servidor antigo), o visual da classe
+		var oh_arg: String = (str(d["oh"]) if d.get("oh") != null and _weapon_family(d.get("oh")) != "" else "") if d.has("oh") else "?"
+		root = Art.character(d.get("cls", ""), wid, false, Color("#c9b07a"), 0, oh_arg, "", _weapon_enh(d), _gear_of(d))
 		# o próprio personagem com o contorno na cor da classe (os outros seguem com o escuro)
 		if _is_me(d["id"]) and Art.CLASS_OUTLINE.has(d.get("cls", "")):
 			Art.tint_outline(root, Art.CLASS_OUTLINE[d["cls"]])
@@ -560,7 +582,7 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	if _is_me(d["id"]):
 		_lp_render = Vector2(x, z)
 		_lp_offset = Vector2.ZERO
-	return {"node": root, "label": label, "data": d, "w": d.get("w"), "wenh": _weapon_enh(d) if d["k"] == "p" else 0, "oh": d.get("oh"), "track": track, "yaw": yaw, "speed": 0.0, "vel": Vector2.ZERO, "accel": 0.0, "turn": 0.0, "knock": Vector2.ZERO, "snd": _sound_profile(d)}
+	return {"node": root, "label": label, "data": d, "w": d.get("w"), "wenh": _weapon_enh(d) if d["k"] == "p" else 0, "oh": d.get("oh"), "gear": _gear_of(d) if d["k"] == "p" else {}, "track": track, "yaw": yaw, "speed": 0.0, "vel": Vector2.ZERO, "accel": 0.0, "turn": 0.0, "knock": Vector2.ZERO, "snd": _sound_profile(d)}
 
 ## Como a entidade soa: passos (arquivo, tom, volume) e voz ao apanhar/cair (tom pelo tamanho e família).
 ## Espíritos flutuam (sem passos); máquinas pisam pesado e rangem metal; bichos pequenos têm patas leves.

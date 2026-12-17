@@ -968,7 +968,7 @@ func show_chars(select_id := -1) -> void:
 			sb.content_margin_bottom = 4
 			b.add_theme_stylebox_override(sn, sb)
 		if cid == select_id:
-			menu_scene.show_character(c["classId"], _kit_weapon(c["classId"]))
+			menu_scene.show_character(c["classId"], _kit_weapon(c["classId"]), _kit_gear(c["classId"]))
 	box.add_child(HSeparator.new())
 	if _selected_char >= 0:
 		_button(box, "Jogar", func(): enter_world(_selected_char), true).grab_focus.call_deferred()  # D190
@@ -985,6 +985,10 @@ func show_chars(select_id := -1) -> void:
 	_status(box)
 
 ## A arma do kit inicial da classe (o id do item: a prévia a desenha pela skin, D192).
+## As peças do kit inicial da classe (mão secundária e armaduras), para a prévia (D192).
+func _kit_gear(class_id: String) -> Dictionary:
+	return MenuScene.Art.kit_of(class_id, defs.get("classes", {}), defs.get("items", {}))["gear"]
+
 func _kit_weapon(class_id: String) -> String:
 	var kit: Dictionary = defs.get("classes", {}).get(class_id, {}).get("startingKit", {})
 	for id in kit.get("equip", []):
@@ -1025,7 +1029,7 @@ func _build_create(name_text := "") -> void:
 				_build_create(_name_edit_text()), cid == _create_class)
 			b.custom_minimum_size = Vector2(184, 36)
 	var cls: Dictionary = defs.get("classes", {}).get(_create_class, {})
-	menu_scene.show_character(_create_class, _kit_weapon(_create_class))
+	menu_scene.show_character(_create_class, _kit_weapon(_create_class), _kit_gear(_create_class))
 	var info := Label.new()
 	var fams := []
 	for f in cls.get("weaponFamilies", []):
