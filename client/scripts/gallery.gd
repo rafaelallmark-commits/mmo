@@ -234,11 +234,34 @@ func _build_armor_sheets() -> void:
 				print("[gallery] desenhos de acessórios %s %s: %d" % [CLASSES[i][0], "kit" if nokit == 0 else "base", ch.accessory_draws()])
 		_extra.append(["classes_%s" % ("kit_t1" if nokit == 0 else "sem_peca"), Vector3(x3, 0.9, 0), 4.6])
 
+## Modo leve contra normal (D192, etapa 4): --gallery=pasta --leve monta tudo no modo leve (assado sem
+## microdetalhes, gume sem pulso, enfeites pequenos cortados além de 30 m). As tomadas "leve_perto" e "leve_longe"
+## mostram os mesmos 6 personagens de faixa 25 com arma +6 a 4,5 m e a 40 m (teleobjetiva), para comparar as duas
+## execuções lado a lado.
+func _build_light_sheets() -> void:
+	var x := ARMOR_X + _extra.size() * 20.0
+	for i in ARMOR_ROWS.size():
+		var row: Array = ARMOR_ROWS[i]
+		var g := _set_gear(row[2], row[3], "t25")
+		g["oh_enh"] = 6
+		var ch := Art.character(row[1], "%s_t25" % row[4], false, Color("#c9b07a"), 0, "?", "", 6, g)
+		ch.position = Vector3(x - 2.5 + i * 1.0, 0, 0)
+		add_child(ch)
+		if ch.has_method("accessory_draws"):
+			print("[gallery] desenhos de acessórios (leve=%s) %s t25: %d" % [Gear.light_mode, row[1], ch.accessory_draws()])
+	_extra.append(["leve_perto", Vector3(x, 0.95, 0), 0.0, Vector3(x, 1.6, 4.5), 40.0])
+	_extra.append(["leve_longe", Vector3(x, 0.95, 0), 0.0, Vector3(x, 14.0, 37.5), 9.0])
+
 func start(dir: String) -> void:
 	out_dir = dir
+	if "--leve" in OS.get_cmdline_user_args():
+		Gear.set_light_mode(true)
+		preload("res://scripts/vrm_character.gd").anim_max_dist = 30.0
+		print("[gallery] modo leve")
 	_load_items()
 	_build_weapon_sheets()
 	_build_armor_sheets()
+	_build_light_sheets()
 	var env := WorldEnvironment.new()
 	env.environment = Art.environment("estrada_velha")
 	add_child(env)
@@ -318,6 +341,13 @@ func _shot_pos(i: int) -> void:
 	if i >= 30 and i - 30 < _extra.size():
 		# armaduras (ortográficas, de frente, um pouco de cima)
 		var ex: Array = _extra[i - 30]
+		if ex.size() > 3:
+			# tomada em perspectiva (modo leve): posição e abertura próprias
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.fov = float(ex[4])
+			cam.position = ex[3]
+			cam.look_at(ex[1] as Vector3)
+			return
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		cam.size = float(ex[2])
 		cam.position = (ex[1] as Vector3) + Vector3(0, 0.5, 8.0)

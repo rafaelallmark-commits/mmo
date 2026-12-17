@@ -1919,3 +1919,33 @@ func apply_graphics(gfx: Dictionary) -> void:
 		scenery.set_light_mode(bool(gfx.get("light_mode", false)))
 	if sun_light:
 		sun_light.shadow_enabled = bool(gfx.get("shadows", true)) and not bool(gfx.get("light_mode", false))
+	var light := bool(gfx.get("light_mode", false))
+	if _gfx_light != light:
+		_refresh_detail()
+	_gfx_light = light
+
+## O modo leve com que os personagens deste mundo foram montados: o de quando o mundo nasceu (main.gd já aplicou as
+## opções antes), depois o da última apply_graphics.
+var _gfx_light: bool = Art.Gear.light_mode
+
+## O modo leve mudou (D192, etapa 4): personagens já montados trocam para o assado do modo novo (com ou sem
+## microdetalhes) — a arma pela malha do item e os acessórios pela camada de acessórios, sem refazer o modelo.
+func _refresh_detail() -> void:
+	for eid in entities.keys():
+		var e: Dictionary = entities[eid]
+		var d: Dictionary = e.get("data", {})
+		if not e.has("node") or not is_instance_valid(e["node"]) or str(d.get("k", "")) != "p":
+			continue
+		if e.get("w") is String and str(e["w"]) != "" and e["node"].has_method("swap_weapon"):
+			var nw: Node3D = Art.weapon_node(str(e["w"]), Art.Gear.GOLD, int(e.get("wenh", 0)))
+			if _is_me(eid) and Art.CLASS_OUTLINE.has(d.get("cls", "")):
+				Art.tint_outline(nw, Art.CLASS_OUTLINE[d["cls"]])
+			e["node"].swap_weapon(nw)
+	for n in get_tree().get_nodes_in_group("vrm_chars"):
+		if is_ancestor_of(n):
+			n.refresh_detail()
+	for eid in entities.keys():
+		var e: Dictionary = entities[eid]
+		var d: Dictionary = e.get("data", {})
+		if _is_me(eid) and e.has("node") and Art.CLASS_OUTLINE.has(d.get("cls", "")):
+			Art.tint_outline(e["node"], Art.CLASS_OUTLINE[d["cls"]])

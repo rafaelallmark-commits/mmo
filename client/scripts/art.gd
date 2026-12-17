@@ -789,7 +789,12 @@ static func _tinted_mat(src: Material, color: Color) -> Material:
 		return src
 	var key := "%d|%s" % [src.get_instance_id(), color.to_html()]
 	if _tinted.has(key):
-		return _tinted[key]
+		# o pulso do gume (refino +4..+6) segue o modo leve, que pode ter mudado depois da cópia (D192)
+		var c: ShaderMaterial = _tinted[key]
+		var pv = (src as ShaderMaterial).get_shader_parameter("pulse")
+		if pv != null:
+			c.set_shader_parameter("pulse", pv)
+		return c
 	var m2 := (src as ShaderMaterial).duplicate() as ShaderMaterial
 	var o2 := ShaderMaterial.new()
 	o2.shader = OUTLINE_SELF

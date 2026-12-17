@@ -191,7 +191,7 @@ mmo/
 │       ├── social.gd              troca, painel do clã, convites, aviso de duelo, ações sobre outro jogador
 │       ├── item_text.gd           descrição de itens com requisitos em vermelho e comparação
 │       ├── ui_theme.gd            paleta
-│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190; --aparencia=Outro, dois clientes que conferem o elmo um do outro, D192; --bolsa enche a bolsa, mede os ícones na primeira abertura e confere equipar, tirar, vender e descartar pela grade, D192), --navshots, --sceneshots (--scenefilter=trechos, --lightmode)
+│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190; --aparencia=Outro, dois clientes que conferem o elmo um do outro e a troca do modo leve sem refazer o modelo, D192; --bolsa enche a bolsa, mede os ícones na primeira abertura e confere equipar, tirar, vender e descartar pela grade, D192), --navshots, --sceneshots (--scenefilter=trechos, --lightmode)
 │                                  e --contastest (telas de conta: código, termos novos, baixar meus dados)
 └── docs/                          este conjunto de documentos
 ```
@@ -277,6 +277,35 @@ O servidor decide; o cliente só desenha bem (`client/scripts/motion.gd`, docs/0
 - **Interpolação de Hermite** com as velocidades do snapshot: curvas e frenagens saem redondas; teleporte (mais de 8 m entre amostras) não desliza pelo mapa.
 - **Previsão do próprio personagem**: a resposta do `move` traz o caminho; o personagem sai andando na hora com a mesma aceleração/frenagem do servidor (`stats.moveSpeed`, `accel`, `decel` na ficha). Se o servidor divergir (bloqueio, ataque, morte), a previsão para e o erro some em ~0,1 s, sem salto. A velocidade muda no meio do caminho com o evento `speed` (reforço, Desorientado, Atolado), e atordoamento ou puxão de monstro param a previsão na hora.
 - O movimento usa o relógio real do sistema, não o `delta` do quadro (ver DECISOES D49).
+
+## Aparência dos itens no cliente (D192)
+
+A aparência dos itens é **toda do cliente**: `data/items.json` não tem campo visual, e o servidor só conta aos outros o
+que cada um veste.
+
+- **Na rede**: `w` e `oh` (defIds da arma e da mão secundária) seguem como sempre; `eq` (`"head|body|hands|feet"`, vazio
+  onde não há peça) e `rf` (`"enhArma,enhSecundária"`) são calculados em `recalc` (`p.visEq`, `p.visRf`) e vão no
+  snapshot completo e no **grupo A** dos snapshots por diferença (`snapRecords`). Como o grupo A só volta quando a sua
+  string muda, o custo é de algumas dezenas de bytes por jogador ao entrar na visão ou ao trocar uma peça visível ou um
+  refino (anel e amuleto não contam). **Compatibilidade**: o cliente antigo ignora chaves que não conhece; o cliente novo
+  contra um servidor sem `eq`/`rf` desenha o visual da classe e o refino +0 nos outros (o próprio personagem vem da
+  ficha). Teste: `server/test/aparencia.test.js`.
+- **Skin**: `skins.gd` resolve o defId (ou `<família>_t<N>[_sufixo]`, sem as definições) por camadas faixa → família → id
+  especial; `gear.gd` monta a arma (`Gear.weapon_skin(defId, enh)`) e as peças (`Gear.piece`) e as **assa**
+  (`Gear.bake`): as partes viram uma `ArrayMesh` com a cor na cor de vértice (`toon_vc.gdshader` = toon × `COLOR.rgb`,
+  com o contorno de sempre; `COLOR.a` marca gume e brilho), em cache por peça, refino e modo leve. Arma: até 3
+  superfícies (com contorno, sem contorno, que brilha); peça de armadura: 1 superfície com contorno.
+- **No personagem**: `world.gd` compara `w`/`oh` (troca a arma: só a malha, se for da mesma família —
+  `VrmChar.swap_weapon`) e `eq`/`rf` (`VrmChar.apply_gear`: refaz só a camada de acessórios e retinge o pano, sem
+  instanciar o VRM de novo).
+- **Ícones**: `icons.gd` renderiza a mesma malha num `SubViewport` 128×128 (fundo transparente, câmera ortográfica 3/4,
+  `UPDATE_ONCE`), um por quadro, reduzido para 64×64 e guardado na memória e em `user://icon_cache/<versão>/`.
+- **Modo leve** (`main.gd _apply_graphics` → `Gear.set_light_mode`, `VrmChar.anim_max_dist = 30`): o assado pula as
+  partes marcadas como microdetalhe (rebites, gemas pequenas); o uniform `pulse` do gume (refino +4..+6, `TIME` no
+  shader) fica em 0; os enfeites pequenos do corpo (marcados com `_small` em `vrm_character.gd`) ganham
+  `visibility_range_end = anim_max_dist`, e o servidor de renderização os corta além dessa distância, sem custo de
+  script por quadro. Trocar o modo com o jogo aberto chama `world._refresh_detail`: cada personagem troca a arma e a
+  camada de acessórios para o assado do modo novo, sem refazer o modelo (conferido pelo `--autotest --aparencia`).
 
 ## Saque individual e idempotência
 

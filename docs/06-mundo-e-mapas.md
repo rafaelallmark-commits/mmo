@@ -226,6 +226,68 @@ Pátio de areia de 36 × 36 m cercado de muros, com braseiros nos cantos. Cada t
 - Objetos de missão com modelo próprio, parados no chão, de frente para a câmera inicial e com um losango pequeno flutuando em cima (dá para usar): marcos de rota, páginas do registro, caixas de fusíveis, cofre de ordens, medidores de pressão, pontos de medição térmica, válvulas (a principal, da defesa, maior), tubos de voz, a máquina do posto antigo, selos da Porta Funda, a carroça parada da escolta (que some, para quem é do grupo da escolta, enquanto a carroça dele está na rota; D183) e o quadro de missões das cidades. O cliente escolhe o modelo pelo `kind` ou pelo prefixo do id (`client/scripts/art.gd`, `quest_object`); objeto que não casa com nenhum continua com o cubo de antes.
 - Prova de classe: painel à esquerda, abaixo da vida e da mana, com objetivo, tempo, progresso e o aviso da vez (investida, jato de vapor, emboscada, fora do posto, a dica do cone da Ruptura); golpe que a peça recusa aparece como texto ("blindado", "apagado", "fora do posto"); aprendizes e peregrino com o nome e a vida em verde, clicáveis para curas e escudos.
 
+## Aparência dos itens (direção de arte, D192)
+
+Todo item que se veste tem a cara da sua **faixa de nível** — a maior de 1, 5, 9, 13, 17, 21 e 25 que não passa do nível do
+item —, com a mesma paleta na arma, na armadura, na mão secundária e no ícone da bolsa. Tudo é do cliente
+(`client/scripts/skins.gd` resolve faixa → família → id especial; `gear.gd` monta as malhas): os números, preços, níveis,
+chances de saque e a lista de itens em `data/items.json` não mudam. Arte procedural (malhas feitas em código, toon com
+contorno), sem modelos de fora.
+
+| Faixa | Nome | Metal | Couro | Pano | Gema e enfeites (acumulam) | Silhueta |
+|---|---|---|---|---|---|---|
+| 1 | Ferro Batido | ferro cinza-escuro fosco | cru, bege | linho cru | vidro turvo; amarras de corda | base |
+| 5 | Bronze de Eclusa | bronze com pátina verde nas bordas | de brejo, oliva | lã de fuligem, carvão | colarinho de bronze | guarda e pomo pequenos, 1 anel no cabo |
+| 9 | Ferro Frio | ferro azulado | rebitado, marrom | tecido de bomba, índigo com latão | rebites, canaleta na lâmina; cobre torcido nas mágicas | 1 ponta |
+| 13 | Aço da Vigília | aço claro, filete branco e dourado | escama de eco, azul-petróleo | seda do eco, lavanda | segunda gema (brilho leve), guarda gravada | guarda dupla, 2 anéis |
+| 17 | Liga Rubra | vermelho-escuro e ouro velho | oxblood | brocado carmim e ouro | gume serrilhado, gema rubra | 2 pontas |
+| 21 | Aço Fundo | azul-negro com turquesa | de toupeira, cinza-marrom | feltro de cisterna, ardósia | perfil pesado e anguloso; nas mágicas, basalto com brasas | cabeça larga (até 1,5×) |
+| 25 | Fundadores | negro e ouro ornamentado | marrom profundo | púrpura real | brasão, asas, gema clara que brilha | lâmina 1,24× mais longa, guarda alada, 3 pontas |
+
+A silhueta cresce com a faixa (comprimento e largura da lâmina ou cabeça, pontas, guarda, pomo, anéis), para que um item de
+faixa 25 se distinga de um de faixa 1 de longe, e não só pela cor.
+
+**Armaduras no corpo.** Cada família tem o seu jeito: **pesada** — elmo (casco, nasal, jugulares; crista ou pluma nas
+faixas altas), peitoral, duas ombreiras e saiote de lâminas, manoplas, grevas com joelheira; **leve** — capuz caído nas
+costas, correia cruzada com uma ombreira de couro (e saia de couro no modelo de menina), braçadeiras, botas de cano;
+**mágica** — diadema com a gema da faixa, manto curto com saia longa, saia ou tabardo, faixas finas nas mãos, sandálias. A
+peça do corpo tinge a roupa do modelo pelo pano ou couro da faixa. Sem peça no lugar, fica o visual da classe; com peça,
+ela substitui o acessório da classe daquele lugar, e o que marca a classe (cabelo, cachecol, cinto, olhos e a cor de
+guarnição nos detalhes) fica. Mão secundária: escudo e escudo leve pintados pela faixa (emblema nas altas), aljava de
+couro e flechas pela faixa, e o **foco** — um cristal com dois anéis que gira junto à mão esquerda.
+
+**Conjuntos do Custódio** (as peças de nível 20, todas com o motivo "meridiano" — metal branco-dourado, filete âmbar que
+brilha, disco solar ou engrenagem de eclusa):
+
+| Conjunto | Tipo | Cores e detalhe |
+|---|---|---|
+| de Meridiano | pesado (e o escudo) | branco-dourado com veio âmbar, disco solar no peito, crista no elmo |
+| do Vento Antigo | leve (escudo leve e aljava) | creme e azul-céu, penas no ombro, brilho turquesa |
+| de Tecido do Meridiano | mágico (e o foco) | branco com barra de runas douradas que brilham |
+
+Com as quatro peças do mesmo conjunto (cabeça, corpo, mãos e pés), a **capa do conjunto** entra no lugar da capa da classe.
+As 12 armas únicas têm desenho próprio por família (espada do disco solar, montante do juramento com runas, machado
+partido, machado de comporta, martelo de engrenagens, garra de comporta, pique da câmara, arco dos sinos, azagaia do vento
+contrário, varinha da faísca, cetro da resposta, cajado da câmara rubra). Dois itens comuns têm detalhe próprio: o
+Machado de Pedreira Lascado (faixa 5, lâmina lascada com veio verde) e o Cetro do Sino Mudo (raro, faixa 17, sino pendurado
+e gema azul).
+
+**Refino.** De +1 a +3, o metal clareia e ganha uma borda de luz na cor do "(+N)" da descrição; de +4 a +6, o gume acende
+em verde-água, mais forte a cada grau, e pulsa devagar (no modo leve, fica aceso sem pulsar). Os outros jogadores veem o
+refino da arma e da mão secundária (campo `rf` do snapshot).
+
+**Ícones.** O ícone de cada item é tirado da mesma malha que aparece no corpo (`client/scripts/icons.gd`): câmera
+ortográfica em 3/4, luz fixa, fundo transparente, 64×64 na bolsa. Joias, tônicos, materiais, itens de missão e o mapa
+têm desenhos próprios no mesmo estilo. A célula do item tem borda na cor da raridade (comum #d9d4c7 apagada, incomum
+#6fd06a, raro #5aa2ff com brilho leve, único #ffb347 com borda dupla e brilho), "+N" do refino num canto e a quantidade no
+outro. Enquanto o ícone não fica pronto, aparece a silhueta do encaixe. No chão, o saque é a própria malha deitada,
+girando devagar, com uma coluna de luz na cor da raridade.
+
+**Modo leve** (Opções → gráficos). As malhas são montadas sem microdetalhes (rebites, gemas pequenas), o gume do refino não
+pulsa e, além de 30 m da câmera, os enfeites pequenos do corpo (faixa ou diadema, braçadeiras e manoplas, cinto, cachecol,
+pé da bota, foco) somem; elmo, peitoral, ombreiras, capa, escudo e arma ficam, para a faixa e o conjunto ainda se lerem de
+longe.
+
 ## Interface (telas)
 
 | Tela | Conteúdo | Estado |
@@ -234,7 +296,7 @@ Pátio de areia de 36 × 36 m cercado de muros, com braseiros nos cantos. Cada t
 | Seleção e criação de personagem | lista; nome + classe (com origem e papel) | M1 (2 classes), M2 (8) |
 | Ficha (C) | atributos permanentes e com itens, pontos livres com "+", confirmar/desfazer, redistribuir; estatísticas derivadas; habilidades com graus; título mostrado acima do nome (entre os ganhos) | M1 |
 | Barra de habilidades | 6 habilidades (teclas 1–6) + 2 tônicos (7–8), com custo, recarga e nível de desbloqueio | M1 (2 + 2), pós-v1 (6 + 2) |
-| Inventário e equipamentos (I) | espaços equipados, bolsa 30, caixa de recuperação; descrição com dano/defesa, raridade, nível, classe, atributos, empunhadura e espaço, requisitos pendentes em vermelho e comparação com o equipado | M1 |
+| Inventário e equipamentos (I) | boneco com os 9 espaços equipados em volta da silhueta, bolsa 30 em grade de ícones (D192), caixa de recuperação; descrição com dano/defesa, raridade, nível, classe, atributos, empunhadura e espaço, requisitos pendentes em vermelho e comparação com o equipado | M1 |
 | Chat | canal local da zona | M1 |
 | Aviso de desconexão | motivo + "Reconectar" (refaz login e volta ao mesmo personagem) | M1 |
 | Diário de missões | missões ativas, objetivo, progresso; disponíveis (diárias marcadas); diárias feitas hoje e quando voltam | M2 |

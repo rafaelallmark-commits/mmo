@@ -229,7 +229,9 @@ static func vc_mat(kind: int, enh := 0, spin := false) -> ShaderMaterial:
 static func set_light_mode(on: bool) -> void:
 	light_mode = on
 	for m in _vc_mats.values():
-		if float((m as ShaderMaterial).get_shader_parameter("glow")) > 0.0:
+		# "glow" só existe nos materiais do gume aceso (+4..+6); nos outros vem nulo
+		var g = (m as ShaderMaterial).get_shader_parameter("glow")
+		if g != null and float(g) > 0.0:
 			(m as ShaderMaterial).set_shader_parameter("pulse", 0.0 if on else 1.0)
 
 ## Une as partes (MeshInstance3D com material toon) numa ArrayMesh com cor de vértice (COLOR.a = 1 no

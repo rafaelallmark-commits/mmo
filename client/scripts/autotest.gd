@@ -1970,8 +1970,45 @@ func _ap_tick() -> void:
 				fail("o elmo do outro não apareceu (nenhuma malha nova nos acessórios)")
 				return
 			say("vê o elmo %s do outro no mesmo modelo (%d → %d desenhos de acessórios); o próprio modelo também ficou" % [e["gear"]["head"], ap_draws, draws])
+			if not _ap_light_toggle(w):
+				return
 			say("OK")
 			get_tree().quit(0)
+
+## Modo leve ligado e desligado com o jogo aberto (D192, etapa 4): os dois modelos ficam (mesmo nó), os acessórios
+## trocam para o assado do modo (malhas novas), os enfeites pequenos ganham o corte de distância e o perdem na volta.
+func _ap_light_toggle(w) -> bool:
+	var before: Array = ap_other_node.accessory_meshes()
+	var was := bool(main.gfx["light_mode"])
+	for on in [true, false]:
+		main.gfx["light_mode"] = on
+		main._apply_graphics()
+		if w.entities[ap_other_eid]["node"] != ap_other_node or w.me()["node"] != ap_me_node:
+			fail("o modo leve refez um modelo em vez de trocar só os acessórios")
+			return false
+		var cut := 0
+		var total := 0
+		for gi in ap_other_node.find_children("*", "GeometryInstance3D", true, false):
+			total += 1
+			if (gi as GeometryInstance3D).visibility_range_end > 0.0:
+				cut += 1
+		if on and cut == 0:
+			fail("modo leve: nenhum enfeite pequeno do outro ganhou o corte de distância")
+			return false
+		if not on and cut != 0:
+			fail("modo normal: %d peças continuaram com o corte de distância" % cut)
+			return false
+		var fresh := 0
+		for m in ap_other_node.accessory_meshes():
+			if not before.has(m):
+				fresh += 1
+		if on and fresh == 0:
+			fail("modo leve: os acessórios do outro não trocaram para o assado leve")
+			return false
+		say("modo %s: %d de %d malhas do outro com corte de distância, %d malhas de acessório trocadas, sem refazer os modelos" % ["leve" if on else "normal", cut, total, fresh])
+	main.gfx["light_mode"] = was
+	main._apply_graphics()
+	return true
 
 const PERF_WARMUP := 60
 const PERF_SAMPLES := 600

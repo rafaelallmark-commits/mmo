@@ -147,6 +147,7 @@ static func _scene(path: String) -> PackedScene:
 
 func setup(p_model: String, p_look: Dictionary, p_weapon: String, p_accessories: Array, weapon_node: Node3D, p_gear := {}) -> void:
 	model_id = p_model
+	add_to_group("vrm_chars")
 	base_look = p_look.duplicate()
 	gear = p_gear.duplicate()
 	look = _look_for()
@@ -420,6 +421,38 @@ func apply_gear(g: Dictionary) -> void:
 	if had_fx:
 		_fx_last = Vector3(-1.0, -1.0, 0.0)
 
+## O modo leve mudou (main.gd _apply_graphics): refaz a camada de acessórios com o assado do modo atual (com ou
+## sem microdetalhes) e a distância dos enfeites pequenos. A arma é trocada por quem sabe o item (world.gd).
+func refresh_detail() -> void:
+	if skel == null:
+		return
+	var had_fx := not _fx_slots.is_empty()
+	if had_fx:
+		_fx_restore()
+	_build_accessories()
+	if had_fx:
+		_fx_last = Vector3(-1.0, -1.0, 0.0)
+
+## Enfeites pequenos (D192, etapa 4): faixa, diadema, braçadeiras e manoplas, cinto, cachecol, pé da bota, foco.
+## No modo leve somem além de anim_max_dist pela faixa de visibilidade do Godot (o corte é do servidor de
+## renderização, sem custo por quadro no script). Fora do modo leve, sempre visíveis.
+func _small(h: Node3D) -> Node3D:
+	if h != null:
+		h.set_meta("small", true)
+	return h
+
+func _apply_far() -> void:
+	var far := anim_max_dist
+	for n in _acc_nodes:
+		if not is_instance_valid(n):
+			continue
+		for h in (n as Node).get_children():
+			if not (h as Node).has_meta("small"):
+				continue
+			for node in (h as Node).find_children("*", "GeometryInstance3D", true, false):
+				(node as GeometryInstance3D).visibility_range_end = far
+				(node as GeometryInstance3D).visibility_range_end_margin = 2.0 if far > 0.0 else 0.0
+
 ## Prende uma peça (anexo de osso) e a guarda na camada de acessórios.
 func _attach_acc(key: String, offset_norm: Vector3, chain_idle: Quaternion, orient: Quaternion, offset_in_idle := false) -> Node3D:
 	var h := _attach(key, offset_norm, chain_idle, orient, offset_in_idle)
@@ -507,11 +540,11 @@ func _build_accessories() -> void:
 					var hc := outfit.darkened(0.35)
 					h.add_child(Gear.piece("hat|%s|%s" % [hc.to_html(), trim.to_html()], func(): return Gear.wizard_hat(hc, trim)))
 			"band":
-				var b2 := _attach_acc("head", Vector3(0, top * 0.55, -0.005), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var b2 := _small(_attach_acc("head", Vector3(0, top * 0.55, -0.005), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if b2:
 					b2.add_child(Gear.piece("band", func(): return Gear.headband(Color("#c03a2a"))))
 			"circlet":
-				var c := _attach_acc("head", Vector3(0, top * 0.6, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var c := _small(_attach_acc("head", Vector3(0, top * 0.6, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if c:
 					c.add_child(Gear.piece("circlet|%s" % trim.to_html(), func(): return Gear.circlet_base(trim)))
 			"cape":
@@ -542,7 +575,7 @@ func _build_accessories() -> void:
 						q.add_child(Gear.piece("quiverb|%s" % trim.to_html(), func(): return Gear.quiver_base(trim)))
 			"focus":
 				# junto à mão esquerda, à frente da palma; gira pelo shader
-				var fo := _attach_acc("l_hand", Vector3(0.04, 0.02, 0.13), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var fo := _small(_attach_acc("l_hand", Vector3(0.04, 0.02, 0.13), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if fo:
 					var fid := oh_id if not oh_skin.is_empty() and str(oh_skin.get("family", "")) == "focus" else "focus_t1"
 					var s4 := Skins.with_enh(Skins.of(fid), oh_enh)
@@ -560,12 +593,12 @@ func _build_accessories() -> void:
 					if bs:
 						var hh := shin * 0.55
 						bs.add_child(Gear.piece("bshaft|%s|%s|%s" % [leather.to_html(), trim.to_html(), snappedf(hh, 0.001)], func(): return Gear.boot_shaft(leather, trim, hh)))
-					var bf := _attach_acc(side + "_foot", Vector3(0, -0.005, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+					var bf := _small(_attach_acc(side + "_foot", Vector3(0, -0.005, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 					if bf:
 						bf.add_child(Gear.piece("bfoot|%s" % leather.to_html(), func(): return Gear.boot_foot(leather)))
 			"bracers":
 				for side in [["l_lower_arm", 1.0], ["r_lower_arm", -1.0]]:
-					var br := _attach_acc(side[0], Vector3(forearm * 0.62 * side[1], 0, 0), Quaternion.IDENTITY, Quaternion(Vector3.BACK, deg_to_rad(-90)))
+					var br := _small(_attach_acc(side[0], Vector3(forearm * 0.62 * side[1], 0, 0), Quaternion.IDENTITY, Quaternion(Vector3.BACK, deg_to_rad(-90))))
 					if br:
 						var bc := leather.lightened(0.1)
 						var ln := forearm * 0.5
@@ -576,7 +609,7 @@ func _build_accessories() -> void:
 					var cpc := trim.darkened(0.2)
 					ch.add_child(Gear.piece("chestb|%s|%s" % [cpc.to_html(), trim.to_html()], func(): return Gear.chestplate(cpc, trim)))
 			"belt":
-				var bt := _attach_acc("hips", Vector3(0, 0.035, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var bt := _small(_attach_acc("hips", Vector3(0, 0.035, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if bt:
 					var blc := base_look.get("boots", Color("#4a3428")) as Color
 					bt.add_child(Gear.piece("belt|%s|%s|%s" % [blc.to_html(), trim.to_html(), waist], func(): return Gear.belt(blc, trim, waist + 0.012)))
@@ -592,7 +625,7 @@ func _build_accessories() -> void:
 					_long_skirt = Gear.piece("lskirt|%s|%s|%s" % [lkc.to_html(), trim.to_html(), waist], func(): return Gear.skirt(lkc, trim, waist + 0.01, SKIRT_R, SKIRT_LEN))
 					lk.add_child(_long_skirt)
 			"scarf":
-				var sc := _attach_acc("neck", Vector3(0, 0.02, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var sc := _small(_attach_acc("neck", Vector3(0, 0.02, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if sc:
 					var scc: Color = look.get("scarf", trim)
 					sc.add_child(Gear.piece("scarf|%s" % scc.to_html(), func(): return Gear.scarf(scc)))
@@ -603,6 +636,7 @@ func _build_accessories() -> void:
 		if scp:
 			var ss: Dictionary = sk["body"]
 			scp.add_child(Gear.piece("setcape|%s" % full_set, func(): return Gear.set_cape(ss)))
+	_apply_far()
 
 func _tint_w(s: Dictionary) -> float:
 	return float(Skins.TINT.get(int(s.get("tier", 1)), 0.6))
@@ -623,7 +657,7 @@ func _build_gear_slot(slot: String, s: Dictionary, top: float, waist: float, shi
 					if hd:
 						hd.add_child(Gear.piece("hood|" + id, func(): return Gear.hood(s)))
 				_:
-					var c := _attach_acc("head", Vector3(0, top * 0.6, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+					var c := _small(_attach_acc("head", Vector3(0, top * 0.6, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 					if c:
 						c.add_child(Gear.piece("circ|" + id, func(): return Gear.circlet(s)))
 		"body":
@@ -675,7 +709,7 @@ func _build_gear_slot(slot: String, s: Dictionary, top: float, waist: float, shi
 			for side in [["l_lower_arm", 1.0], ["r_lower_arm", -1.0]]:
 				var sd: float = side[1]
 				# +Y da peça para o lado da mão nos dois braços
-				var br := _attach_acc(side[0], Vector3(forearm * 0.62 * sd, 0, 0), Quaternion.IDENTITY, Quaternion(Vector3.BACK, deg_to_rad(-90.0 * sd)))
+				var br := _small(_attach_acc(side[0], Vector3(forearm * 0.62 * sd, 0, 0), Quaternion.IDENTITY, Quaternion(Vector3.BACK, deg_to_rad(-90.0 * sd))))
 				if br:
 					var ln := forearm * 0.5
 					match kind:
@@ -690,7 +724,7 @@ func _build_gear_slot(slot: String, s: Dictionary, top: float, waist: float, shi
 				var bs := _attach_acc(side + "_lower_leg", Vector3(0, -shin * 0.7, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
 				if bs:
 					bs.add_child(Gear.piece("fshaft|%s|%s" % [id, snappedf(shin, 0.001)], func(): return Gear.boot_shaft_skin(s, kind, shin)))
-				var bf := _attach_acc(side + "_foot", Vector3(0, -0.005, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY)
+				var bf := _small(_attach_acc(side + "_foot", Vector3(0, -0.005, 0.0), Quaternion.IDENTITY, Quaternion.IDENTITY))
 				if bf:
 					bf.add_child(Gear.piece("ffoot|" + id, func(): return Gear.boot_foot_skin(s, kind)))
 
