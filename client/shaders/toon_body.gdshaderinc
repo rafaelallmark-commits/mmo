@@ -1,5 +1,7 @@
 // Sombreamento em faixas (cel shading) com sombra colorida e luz de borda. Corpo de toon.gdshader e de
-// toon_fx.gdshader (este com os efeitos do corpo de um personagem, FX_BODY: fx_body.gdshaderinc).
+// toon_fx.gdshader (este com os efeitos do corpo de um personagem, FX_BODY: fx_body.gdshaderinc). Com VERTEX_COLOR
+// (toon_vc.gdshader e toon_vc_fx.gdshader, D192), a cor vem da cor de vértice das peças assadas (Gear.bake),
+// multiplicada por albedo; COLOR.a marca o gume, que brilha com o refino +4..+6 (glow, glow_color).
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec4 shade_tint : source_color = vec4(0.50, 0.44, 0.64, 1.0);
@@ -9,22 +11,36 @@ uniform float softness = 0.03;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);
 uniform float rim_strength = 0.45;
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+#ifdef VERTEX_COLOR
+uniform float emit_gain = 0.0;     // superfície dos cristais: emissão = cor do vértice × ganho
+uniform vec4 glow_color : source_color = vec4(0.5, 0.91, 0.88, 1.0);
+uniform float glow = 0.0;          // brilho do gume (refino +4..+6), só onde COLOR.a = 1
+uniform float pulse = 0.0;         // 1: o brilho do gume pulsa (fora do modo leve)
+#endif
 
 #ifdef FX_BODY
 #include "res://shaders/fx_body.gdshaderinc"
 #endif
 
 void fragment() {
+#ifdef VERTEX_COLOR
+	vec3 base = albedo.rgb * COLOR.rgb;
+	float g = glow * COLOR.a * (1.0 - pulse * 0.35 * (0.5 + 0.5 * sin(TIME * 2.6)));
+	vec3 emit = emission.rgb + base * emit_gain + glow_color.rgb * g;
+#else
+	vec3 base = albedo.rgb;
+	vec3 emit = emission.rgb;
+#endif
 #ifdef FX_BODY
 	float fx_glow = fx_cut((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	if (fx_glow < 0.0) {
 		discard;
 	}
-	ALBEDO = fx_color(albedo.rgb) * (1.0 - fx_glow);
-	EMISSION = emission.rgb + fx_edge.rgb * fx_glow * 1.6;
+	ALBEDO = fx_color(base) * (1.0 - fx_glow);
+	EMISSION = emit + fx_edge.rgb * fx_glow * 1.6;
 #else
-	ALBEDO = albedo.rgb;
-	EMISSION = emission.rgb;
+	ALBEDO = base;
+	EMISSION = emit;
 #endif
 }
 

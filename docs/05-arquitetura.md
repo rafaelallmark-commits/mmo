@@ -170,7 +170,7 @@ mmo/
 │   ├── assets/icon/               ícone original: icon.svg e os PNG/.ico gerados (fora da importação: .gdignore)
 │   ├── scenes/main.tscn
 │   ├── audio/                     sfx/ (efeitos) e music/ (sinos, flauta, bordões, percussão), gerados
-│   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"
+│   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"; toon_vc (armas assadas com cor de vértice, D192)
 │   └── scripts/
 │       ├── net.gd                 WebSocketPeer, pedidos com rid e callbacks
 │       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música generativa por zona, barramentos com abaixamento da música (D190)
@@ -183,6 +183,7 @@ mmo/
 │       ├── terrain.gd             relevo visual, estradas, lagoas/leito escavados, cordilheira
 │       ├── vrm_character.gd       personagens VRM: materiais, animação no esqueleto, expressões
 │       ├── art.gd / gear.gd / rig.gd  monstros e NPCs procedurais, equipamento, animação dos monstros
+│       ├── skins.gd               aparência dos itens (D192): faixa pelo nível, paleta, ornamentos, silhueta e únicas por id
 │       ├── vfx.gd                 efeitos de combate: cortes, projéteis, áreas, curas, escudos, avisos
 │       ├── hud.gd                 interface em jogo (barras, atalhos, inventário, ficha, chat, avisos)
 │       ├── social.gd              troca, painel do clã, convites, aviso de duelo, ações sobre outro jogador

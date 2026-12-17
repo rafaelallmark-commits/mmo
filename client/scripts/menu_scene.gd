@@ -72,11 +72,11 @@ func clear_character() -> void:
 		preview.queue_free()
 		preview = null
 
-## Mostra (ou troca) o personagem da prévia.
-func show_character(class_id: String, weapon_family: String) -> void:
+## Mostra (ou troca) o personagem da prévia. weapon: o id do item da arma (ou só a família).
+func show_character(class_id: String, weapon: String) -> void:
 	if preview:
 		preview.queue_free()
-	preview = Art.character(class_id, weapon_family)
+	preview = Art.character(class_id, weapon)
 	preview.position = Vector3.ZERO
 	add_child(preview)
 	preview.visible = view in ["chars", "create"]

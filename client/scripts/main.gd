@@ -174,11 +174,14 @@ func _apply_settings() -> void:
 var gfx := {"shadows": true, "fps_cap": 0, "fullscreen": false, "light_mode": false}
 var _gfx_fullscreen_applied = null
 const VrmChar := preload("res://scripts/vrm_character.gd")
+const Skins := preload("res://scripts/skins.gd")
+const Gear := preload("res://scripts/gear.gd")
 
 func _apply_graphics() -> void:
 	Engine.max_fps = int(gfx["fps_cap"])
 	var light := bool(gfx["light_mode"])
 	VrmChar.anim_max_dist = 30.0 if light else 0.0
+	Gear.set_light_mode(light)   # armas assadas sem microdetalhes e sem o pulso do refino (D192)
 	get_viewport().scaling_3d_scale = 0.8 if light else 1.0
 	var fs := bool(gfx["fullscreen"])
 	if _gfx_fullscreen_applied != fs and DisplayServer.get_name() != "headless":
@@ -965,7 +968,7 @@ func show_chars(select_id := -1) -> void:
 			sb.content_margin_bottom = 4
 			b.add_theme_stylebox_override(sn, sb)
 		if cid == select_id:
-			menu_scene.show_character(c["classId"], _kit_weapon_family(c["classId"]))
+			menu_scene.show_character(c["classId"], _kit_weapon(c["classId"]))
 	box.add_child(HSeparator.new())
 	if _selected_char >= 0:
 		_button(box, "Jogar", func(): enter_world(_selected_char), true).grab_focus.call_deferred()  # D190
@@ -981,12 +984,13 @@ func show_chars(select_id := -1) -> void:
 		show_login())
 	_status(box)
 
-func _kit_weapon_family(class_id: String) -> String:
+## A arma do kit inicial da classe (o id do item: a prévia a desenha pela skin, D192).
+func _kit_weapon(class_id: String) -> String:
 	var kit: Dictionary = defs.get("classes", {}).get(class_id, {}).get("startingKit", {})
 	for id in kit.get("equip", []):
 		var d: Dictionary = defs["items"].get(id, {})
 		if d.get("slot", "") == "weapon":
-			return d.get("family", "")
+			return str(id)
 	return ""
 
 # ---------------- CRIAÇÃO ----------------
@@ -1021,7 +1025,7 @@ func _build_create(name_text := "") -> void:
 				_build_create(_name_edit_text()), cid == _create_class)
 			b.custom_minimum_size = Vector2(184, 36)
 	var cls: Dictionary = defs.get("classes", {}).get(_create_class, {})
-	menu_scene.show_character(_create_class, _kit_weapon_family(_create_class))
+	menu_scene.show_character(_create_class, _kit_weapon(_create_class))
 	var info := Label.new()
 	var fams := []
 	for f in cls.get("weaponFamilies", []):
@@ -1179,12 +1183,12 @@ func _maybe_play_intro(c: Dictionary) -> void:
 		return
 	cfg.set_value("abertura", key, true)
 	cfg.save(SETTINGS_PATH)
-	var fam := ""
+	var weapon := ""
 	for it in c.get("items", []):
-		if it.get("loc", "") == "equip" and it.get("slot", "") == "weapon":
-			fam = defs["items"].get(it.get("defId", ""), {}).get("family", "")
+		if it.get("loc", "") == "equip" and it.get("slot", "") == "weapon" and defs["items"].has(it.get("defId", "")):
+			weapon = str(it["defId"])   # o item (skin da faixa; D192)
 	intro = IntroScript.new()
-	intro.setup(str(c.get("classId", "")), fam)
+	intro.setup(str(c.get("classId", "")), weapon)
 	if forced and not (str(args["abertura"]) in ["", "true"]):
 		intro.shots_dir = str(args["abertura"])
 	add_child(intro)
@@ -1671,6 +1675,7 @@ func _on_message(m: Dictionary) -> void:
 				set_status(str(m.get("text", "")))
 		"defs":
 			defs = m
+			Skins.set_items(defs.get("items", {}))
 		"res":
 			if m.has("char") and in_world:
 				set_char(m["char"])

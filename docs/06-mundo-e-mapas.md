@@ -77,7 +77,7 @@ Clicar no quadro da praça abre a lista de tudo o que o personagem pode aceitar 
 
 ### Ferreiro (M3, refino até +6 no pós-v1)
 
-Refino de +0 a +6 (números em `data/formulas.json`, `enhance`). Cada grau soma **+8% no dano da arma** e **+10% na defesa e no poder mágico** da peça. A janela mostra **custo explícito** (ouro + material), **chance visível** e **prévia do efeito** antes de confirmar. Ouro e material são gastos sempre. Até +3, a falha mantém o grau; a partir de +3 → +4 a falha **derruba um grau**, a menos que se use um **Selo de Proteção** (vendido pelo ferreiro e raro em elites e chefes), que só é gasto quando segura uma falha.
+Refino de +0 a +6 (números em `data/formulas.json`, `enhance`). Cada grau soma **+8% no dano da arma** e **+10% na defesa e no poder mágico** da peça. A janela mostra **custo explícito** (ouro + material), **chance visível** e **prévia do efeito** antes de confirmar. Ouro e material são gastos sempre. Até +3, a falha mantém o grau; a partir de +3 → +4 a falha **derruba um grau**, a menos que se use um **Selo de Proteção** (vendido pelo ferreiro e raro em elites e chefes), que só é gasto quando segura uma falha. Na arma, o refino se vê: +1 a +3 clareiam o metal com um brilho de borda e +4 a +6 acendem o gume (D192).
 
 | Grau | Chance | Ouro (N = nível do item) | Material |
 |---|---|---|---|

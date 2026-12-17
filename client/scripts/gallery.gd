@@ -1,9 +1,13 @@
 extends Node3D
 ## Vitrine de arte: --gallery=pasta salva capturas das 8 classes, dos monstros, de NPCs, dos objetos de
 ## missão (art.gd quest_object, pelo kind ou pelo prefixo do id), das peças e dos aliados da prova de classe
-## e do contorno na cor da classe.
+## e do contorno na cor da classe. Armas por skin (D192): folhas "armas_faixas_N" (duas famílias por folha, as 7 faixas
+## comuns + a única do Custódio + a especial da família), "armas_unicas", "refino" (+0, +3, +6) e "armas_jogo"
+## (personagens com cada faixa na distância da câmera do jogo).
 
 const Art = preload("res://scripts/art.gd")
+const Gear = preload("res://scripts/gear.gd")
+const Skins = preload("res://scripts/skins.gd")
 var out_dir := ""
 var cam: Camera3D
 var _step := 0
@@ -45,18 +49,127 @@ const FIGHTERS := [
 	{"id": "trial_construct", "family": "machine", "level": 10, "rank": "normal", "aggro": "aggressive", "_name": "Construto"},
 ]
 
-func _tag(text: String, pos: Vector3) -> void:
+func _tag(text: String, pos: Vector3, px := 0.006) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
-	l.pixel_size = 0.006
+	l.pixel_size = px
 	l.outline_size = 8
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = pos
 	add_child(l)
 
+## Folhas de armas (D192): uma por família, colunas = faixas (+ a especial da família), enquadradas pela caixa das armas.
+const WEAPON_FAMILIES := ["sword_1h", "sword_2h", "axe_1h", "axe_2h", "hammer_1h", "claw", "spear_2h", "staff_2h", "bow", "javelin", "wand", "scepter"]
+const WEAPON_COLS := ["t1", "t5", "t9", "t13", "t17", "t20", "t21", "t25"]
+const UNIQUE_LABEL := {"sword_1h_t20": "espada", "axe_1h_t20": "machado", "hammer_1h_t20": "martelo", "claw_t20": "garra",
+	"javelin_t20": "dardo", "wand_t20": "varinha", "scepter_t20": "cetro", "axe_1h_t5_u": "machado f5", "scepter_t17": "cetro f17",
+	"sword_2h_t20": "montante", "axe_2h_t20": "machado 2m", "spear_2h_t20": "lança", "staff_2h_t20": "cajado", "bow_t20": "arco"}
+const WEAPON_EXTRA := {"axe_1h": "axe_1h_t5_u"}  # scepter_t17 já é a rara da faixa 17 (coluna t17)
+const SHEET_X := 200.0   # as folhas ficam longe do resto, em x = 200 + 30·n
+const SHEET_Y := 30.0
+var _sheets := []       # [centro, tamanho ortográfico] de cada folha, na ordem das tomadas
+
+func _load_items() -> void:
+	var f := FileAccess.open(ProjectSettings.globalize_path("res://").path_join("../data/items.json"), FileAccess.READ)
+	if f != null:
+		var d = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			Skins.set_items(d.get("items", {}))
+
+## Caixa (no espaço da arma) das malhas de um nó.
+func _box(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var b: AABB = m.transform * m.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+## Uma fileira de armas de pé (gume para a direita), centrada em x0; devolve [centro, altura, largura].
+func _weapon_row(ids: Array, labels: Array, enhs: Array, x0: float, y0: float) -> Array:
+	var ws := []
+	var boxes := []
+	var top := -INF
+	var bottom := INF
+	var width := 0.0
+	for i in ids.size():
+		var w := Gear.weapon_skin(str(ids[i]), int(enhs[i]))
+		# lança e dardo têm a ponta achatada em XY: mostra de frente (sem girar) para ver o desenho da ponta
+		if Skins.family_of(str(ids[i])) in ["spear_2h", "javelin"]:
+			w.set_meta("front", true)
+		var b := _box(w)
+		if w.has_meta("front"):
+			b = AABB(Vector3(b.position.x, b.position.y, b.position.x), Vector3(b.size.x, b.size.y, b.size.x))
+		# largura mínima por coluna, para os rótulos não se sobreporem
+		var minw := maxf(0.16, b.size.y * 0.3)
+		if b.size.z < minw:
+			b = AABB(Vector3(b.position.x, b.position.y, b.get_center().z - minw * 0.5), Vector3(b.size.x, b.size.y, minw))
+		ws.append(w)
+		boxes.append(b)
+		top = maxf(top, b.end.y)
+		bottom = minf(bottom, b.position.y)
+		width += b.size.z + 0.12
+	var x := x0 - width * 0.5
+	for i in ws.size():
+		var w: Node3D = ws[i]
+		var b: AABB = boxes[i]
+		# girada 90° em Y: o z da arma (gume) vira x na tela
+		if w.has_meta("front"):
+			w.position = Vector3(x + 0.06 + b.size.z * 0.5 - b.get_center().z, y0, 0.0)
+		else:
+			w.rotation_degrees = Vector3(0, 90, 0)
+			w.position = Vector3(x + 0.06 + b.size.z * 0.5 + b.get_center().z, y0, 0.0)
+		add_child(w)
+		_tag(str(labels[i]), Vector3(x + 0.06 + b.size.z * 0.5, y0 + bottom - 0.06, 0.4), 0.0016 * maxf(1.0, (top - bottom)))
+		x += b.size.z + 0.12
+	return [Vector3(x0, y0 + (top + bottom) * 0.5 - 0.05, 0.0), top - bottom + 0.3, width]
+
+func _sheet(center: Vector3, h: float, wdt: float) -> void:
+	_sheets.append([center, maxf(h, wdt / (16.0 / 9.0)) * 1.08])
+
+func _build_weapon_sheets() -> void:
+	var n := 0
+	for fam in WEAPON_FAMILIES:
+		var ids := []
+		var lbl := []
+		for c in WEAPON_COLS:
+			ids.append("%s_%s" % [fam, c])
+			lbl.append("única" if c == "t20" else "faixa " + c.substr(1))
+		if WEAPON_EXTRA.has(fam):
+			ids.append(WEAPON_EXTRA[fam])
+			lbl.append("rara" if fam == "scepter" else "incomum")
+		var r := _weapon_row(ids, lbl, ids.map(func(_x): return 0), SHEET_X + n * 30.0, SHEET_Y)
+		_sheet(r[0], r[1], r[2])
+		n += 1
+	# únicas do Custódio + as duas especiais: 1 mão e 2 mãos em folhas separadas
+	var one := ["sword_1h_t20", "axe_1h_t20", "hammer_1h_t20", "claw_t20", "javelin_t20", "wand_t20", "scepter_t20", "axe_1h_t5_u", "scepter_t17"]
+	var two := ["sword_2h_t20", "axe_2h_t20", "spear_2h_t20", "staff_2h_t20", "bow_t20"]
+	for grp in [one, two]:
+		var lb := []
+		for id in grp:
+			lb.append(UNIQUE_LABEL.get(id, str(Skins.parse(id)["family"])))
+		var r2 := _weapon_row(grp, lb, grp.map(func(_x): return 0), SHEET_X + n * 30.0, SHEET_Y)
+		_sheet(r2[0], r2[1], r2[2])
+		n += 1
+	# refino: +0, +3, +6 lado a lado
+	var ref := ["sword_1h_t13", "sword_1h_t13", "sword_1h_t13", "axe_1h_t21", "axe_1h_t21", "axe_1h_t21", "wand_t9", "wand_t9", "wand_t9", "claw_t5", "claw_t5", "claw_t5"]
+	var r3 := _weapon_row(ref, ["+0", "+3", "+6", "+0", "+3", "+6", "+0", "+3", "+6", "+0", "+3", "+6"], [0, 3, 6, 0, 3, 6, 0, 3, 6, 0, 3, 6], SHEET_X + n * 30.0, SHEET_Y)
+	_sheet(r3[0], r3[1], r3[2])
+	# na escala do jogo: duas fileiras de personagens, cada um com uma faixa
+	var rows := [["dawnshield", "sword_1h"], ["pikeman", "spear_2h"]]
+	for rr in rows.size():
+		for c in WEAPON_COLS.size():
+			var ch := Art.character(rows[rr][0], "%s_%s" % [rows[rr][1], WEAPON_COLS[c]])
+			ch.position = Vector3(-5.6 + c * 1.6, 0, 72.0 + rr * 2.2)
+			add_child(ch)
+
 func start(dir: String) -> void:
 	out_dir = dir
+	_load_items()
+	_build_weapon_sheets()
 	var env := WorldEnvironment.new()
 	env.environment = Art.environment("estrada_velha")
 	add_child(env)
@@ -133,6 +246,14 @@ func start(dir: String) -> void:
 	_until = Time.get_ticks_msec() + 800
 
 func _shot_pos(i: int) -> void:
+	if i >= 13 and i - 13 < _sheets.size():
+		# folhas de armas (ortográficas, de frente)
+		var sh: Array = _sheets[i - 13]
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = float(sh[1])
+		cam.position = (sh[0] as Vector3) + Vector3(0, 0, 8.0)
+		cam.look_at(cam.position + Vector3(0, 0, -1))
+		return
 	match i:
 		0:
 			cam.position = Vector3(0, 2.0, 8.0)
@@ -174,11 +295,21 @@ func _shot_pos(i: int) -> void:
 			# o contorno de longe, na distância da câmera do jogo
 			cam.position = Vector3(0.0, 11.0, 60.0)
 			cam.look_at(Vector3(0.0, 1.0, 46.0))
+		28:
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.position = Vector3(0.0, 11.0, 88.0)
+			cam.look_at(Vector3(0.0, 1.0, 73.0))
+		29:
+			cam.position = Vector3(0.0, 2.6, 79.0)
+			cam.look_at(Vector3(0.0, 1.0, 73.0))
 
 func _process(_d: float) -> void:
 	if Time.get_ticks_msec() < _until:
 		return
-	var names := ["classes", "classes_esq", "classes_dir", "monstros", "visao_de_jogo", "rosto_menino", "rosto_menina", "objetos_missao_1", "objetos_missao_2", "pecas_prova", "prova_lutadores_aliados", "contorno_classe", "contorno_classe_longe"]
+	var names := ["classes", "classes_esq", "classes_dir", "monstros", "visao_de_jogo", "rosto_menino", "rosto_menina", "objetos_missao_1", "objetos_missao_2", "pecas_prova", "prova_lutadores_aliados", "contorno_classe", "contorno_classe_longe",
+		"armas_sword_1h", "armas_sword_2h", "armas_axe_1h", "armas_axe_2h", "armas_hammer_1h", "armas_claw", "armas_spear_2h", "armas_staff_2h",
+		"armas_bow", "armas_javelin", "armas_wand", "armas_scepter", "armas_unicas_1m", "armas_unicas_2m", "refino",
+		"armas_jogo", "armas_jogo_perto"]
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out_dir, names[_step]])
 	print("[gallery] ", names[_step])
 	_step += 1

@@ -326,6 +326,21 @@ func _weapon_family(def_id) -> String:
 		return ""
 	return main.defs["items"].get(def_id, {}).get("family", "")
 
+## Refino da arma de um jogador (D192): o próprio pela ficha (main.ch.items, a arma equipada); os outros pelo campo
+## "rf" do snapshot ("enhArma,enhSecundária"), quando o servidor o mandar; sem ele, 0.
+func _weapon_enh(d: Dictionary) -> int:
+	if d.get("w") == null:
+		return 0
+	if _is_me(str(d.get("id", ""))):
+		for it in main.ch.get("items", []):
+			if str(it.get("loc", "")) == "equip" and str(it.get("slot", "")) == "weapon" and str(it.get("defId", "")) == str(d["w"]):
+				return int(it.get("enh", 0))
+		return 0
+	var rf := str(d.get("rf", ""))
+	if rf != "":
+		return clampi(int(rf.get_slice(",", 0)), 0, 6)
+	return 0
+
 func _is_me(eid: String) -> bool:
 	return eid == main.ch.get("eid", "")
 
@@ -341,6 +356,15 @@ func apply_snapshot(snap: Dictionary) -> void:
 		if e.is_empty() and not d.has("k"):
 			continue
 		seen[eid] = true
+		if not e.is_empty() and d["k"] == "p" and (e.get("w") != d.get("w") or e.get("wenh", 0) != _weapon_enh(d)) and e.get("oh") == d.get("oh") \
+				and _weapon_family(e.get("w")) == _weapon_family(d.get("w")) and _weapon_family(d.get("w")) != "" and e["node"].has_method("swap_weapon"):
+			# outra arma da mesma família ou outro refino (D192): troca só a malha da arma, sem refazer o personagem
+			e["w"] = d.get("w")
+			e["wenh"] = _weapon_enh(d)
+			var nw: Node3D = Art.weapon_node(str(d["w"]), Art.Gear.GOLD, int(e["wenh"]))
+			if _is_me(eid) and Art.CLASS_OUTLINE.has(d.get("cls", "")):
+				Art.tint_outline(nw, Art.CLASS_OUTLINE[d["cls"]])
+			e["node"].swap_weapon(nw)
 		if not e.is_empty() and d["k"] == "p" and (e.get("w") != d.get("w") or e.get("oh") != d.get("oh")):
 			# trocou de arma ou de mão secundária: refaz o modelo no mesmo lugar (caído, o novo já aparece deitado)
 			var keep: Motion.Track = e["track"]
@@ -497,7 +521,9 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	var root: Node3D
 	var person: bool = d["k"] == "e" and PEOPLE.has(str(d.get("def", "")))
 	if d["k"] == "p":
-		root = Art.character(d.get("cls", ""), _weapon_family(d.get("w")), false, Color("#c9b07a"), 0, _weapon_family(d.get("oh")) if d.has("oh") else "?")
+		# a arma pelo item (skin da faixa, das únicas e do refino; D192), não só pela família
+		var wid: String = str(d["w"]) if d.get("w") != null and _weapon_family(d.get("w")) != "" else ""
+		root = Art.character(d.get("cls", ""), wid, false, Color("#c9b07a"), 0, _weapon_family(d.get("oh")) if d.has("oh") else "?", "", _weapon_enh(d))
 		# o próprio personagem com o contorno na cor da classe (os outros seguem com o escuro)
 		if _is_me(d["id"]) and Art.CLASS_OUTLINE.has(d.get("cls", "")):
 			Art.tint_outline(root, Art.CLASS_OUTLINE[d["cls"]])
@@ -534,7 +560,7 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	if _is_me(d["id"]):
 		_lp_render = Vector2(x, z)
 		_lp_offset = Vector2.ZERO
-	return {"node": root, "label": label, "data": d, "w": d.get("w"), "oh": d.get("oh"), "track": track, "yaw": yaw, "speed": 0.0, "vel": Vector2.ZERO, "accel": 0.0, "turn": 0.0, "knock": Vector2.ZERO, "snd": _sound_profile(d)}
+	return {"node": root, "label": label, "data": d, "w": d.get("w"), "wenh": _weapon_enh(d) if d["k"] == "p" else 0, "oh": d.get("oh"), "track": track, "yaw": yaw, "speed": 0.0, "vel": Vector2.ZERO, "accel": 0.0, "turn": 0.0, "knock": Vector2.ZERO, "snd": _sound_profile(d)}
 
 ## Como a entidade soa: passos (arquivo, tom, volume) e voz ao apanhar/cair (tom pelo tamanho e família).
 ## Espíritos flutuam (sem passos); máquinas pisam pesado e rangem metal; bichos pequenos têm patas leves.

@@ -49,9 +49,9 @@ const SHOTS := [
 	[40.0, Vector3(0.5, 10.0, 12.5), Vector3(-1, 0.8, 0)],
 ]
 
-## class_id/weapon_family: o personagem do jogador, de pé no meio da caravana.
-func setup(class_id: String, weapon_family: String) -> void:
-	_hero = Art.character(class_id, weapon_family)
+## class_id/weapon: o personagem do jogador (weapon: o id do item da arma ou a família), de pé no meio da caravana.
+func setup(class_id: String, weapon: String) -> void:
+	_hero = Art.character(class_id, weapon)
 	_hero.position = Vector3(0, 0, 1.5)
 	_hero.rotation.y = PI
 	add_child(_hero)

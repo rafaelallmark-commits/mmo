@@ -11,6 +11,7 @@ const WATER := preload("res://shaders/water.gdshader")
 const Rig := preload("res://scripts/rig.gd")
 const VrmChar := preload("res://scripts/vrm_character.gd")
 const Gear := preload("res://scripts/gear.gd")
+const Skins := preload("res://scripts/skins.gd")
 
 ## Modelo, acessórios e cores extras por classe (personagens VRM).
 const CLASS_VRM := {
@@ -223,13 +224,24 @@ const TWO_HANDED := ["axe_2h", "spear_2h", "staff_2h", "sword_2h"]
 const OFFHAND_ACC := {"shield": "shield", "light_shield": "small_shield", "quiver": "quiver"}
 
 ## gender: força o corpo do morador ("man"/"boy" ou "woman"/"girl"; vazio = sorteado pela semente).
-static func character(class_id: String, weapon_family := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "") -> Node3D:
+## weapon: o id do item da arma ("sword_1h_t13": desenho pela skin, D192) ou só a família ("sword_1h": a arma comum
+## de faixa 1, com o pomo na cor da classe); enh: o refino da arma (borda e brilho do gume).
+static func character(class_id: String, weapon := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", enh := 0) -> Node3D:
+	var weapon_family := Skins.family_of(weapon)
 	if VrmChar.available():
-		return vrm_character(class_id, weapon_family, is_npc, npc_color, seed, offhand, gender)
+		return vrm_character(class_id, weapon_family, is_npc, npc_color, seed, offhand, gender, weapon, enh)
 	return proc_character(class_id, weapon_family, is_npc, npc_color, seed, gender)
 
+## A arma desenhada pelo item (ou pela família, na faixa 1 com o pomo da classe).
+static func weapon_node(weapon: String, accent := Gear.GOLD, enh := 0) -> Node3D:
+	if weapon == "":
+		return null
+	if Skins.is_item_id(weapon):
+		return Gear.weapon_skin(weapon, enh)
+	return Gear.weapon(weapon, accent)
+
 ## Personagem de anime (modelo VRM) com cores e acessórios da classe.
-static func vrm_character(class_id: String, weapon_family := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "") -> Node3D:
+static func vrm_character(class_id: String, weapon_family := "", is_npc := false, npc_color := Color("#c9b07a"), seed := 0, offhand := "?", gender := "", weapon := "", enh := 0) -> Node3D:
 	var look: Dictionary
 	var model_id := "girl"
 	var acc: Array = []
@@ -277,7 +289,7 @@ static func vrm_character(class_id: String, weapon_family := "", is_npc := false
 	elif class_id == "pikeman":
 		look["scarf"] = Color("#8a2a2a")
 	var c = VrmChar.new()
-	c.setup(model_id, look, weapon_family, acc, Gear.weapon(weapon_family, look.get("trim", Gear.GOLD)) if weapon_family != "" else null)
+	c.setup(model_id, look, weapon_family, acc, weapon_node(weapon if weapon != "" else weapon_family, look.get("trim", Gear.GOLD), enh) if weapon_family != "" else null)
 	if is_npc:
 		# moradores variam a pose parada: braços soltos, mãos juntas à frente ou para trás
 		c.npc_variant = int(abs(seed)) % 3

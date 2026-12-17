@@ -919,6 +919,27 @@ func _attach_weapon(w: Node3D) -> void:
 			seg.visible = false
 			string_parts.append(seg)
 
+## Troca só a malha da arma, sem refazer o personagem (D192): outro item da mesma família ou outro refino. A
+## empunhadura é a da família, então a mão, a pose e os golpes seguem iguais. Arma caída: a nova também fica
+## escondida até levantar (a do chão segue a de antes).
+func swap_weapon(w: Node3D) -> void:
+	if grip_node == null or weapon_mesh == null or w == null:
+		if w != null:
+			w.free()
+		return
+	var vis := weapon_mesh.visible
+	grip_node.remove_child(weapon_mesh)
+	weapon_mesh.queue_free()
+	grip_node.add_child(w)
+	weapon_mesh = w
+	w.visible = vis
+	if weapon_family == "bow":
+		string_rest = null
+		for ch in w.get_children():
+			if ch is MeshInstance3D and (ch as Node3D).position.distance_to(Vector3(0, 0, -0.115)) < 0.002:
+				string_rest = ch
+	_fx_refresh()
+
 # ---------------- controle externo ----------------
 func set_moving(m: bool) -> void:
 	moving = m
@@ -1415,6 +1436,7 @@ const FX_SHADERS := {
 	"res://shaders/toon_tex.gdshader": preload("res://shaders/toon_tex_fx.gdshader"),
 	"res://shaders/toon_tex_2s.gdshader": preload("res://shaders/toon_tex_2s_fx.gdshader"),
 	"res://shaders/toon.gdshader": preload("res://shaders/toon_fx.gdshader"),
+	"res://shaders/toon_vc.gdshader": preload("res://shaders/toon_vc_fx.gdshader"),
 	"res://shaders/outline.gdshader": preload("res://shaders/outline_fx.gdshader"),
 	"res://shaders/outline_self.gdshader": preload("res://shaders/outline_self_fx.gdshader"),
 }
