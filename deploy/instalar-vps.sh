@@ -238,7 +238,7 @@ clientes() {
   modelos=/root/.local/share/godot/export_templates/4.3.stable
   saida="$PASTA/deploy/site/baixar"
   say "Gerando o cliente para Windows e macOS (a primeira vez baixa o Godot: ~1 GB, alguns minutos)"
-  apt-get install -y -qq unzip zip libfontconfig1 </dev/null >/dev/null
+  apt-get -o DPkg::Lock::Timeout=600 install -y -qq unzip zip libfontconfig1 </dev/null >/dev/null
   if [ ! -x "$godot" ] || [ ! -f "$modelos/macos.zip" ]; then
     local base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSAO" tmp
     tmp="$(mktemp -d)"
@@ -288,8 +288,8 @@ main() {
   case "${ID:-}" in ubuntu|debian) ;; *) falha "este instalador é para Ubuntu ou Debian (achei: ${PRETTY_NAME:-?})" ;; esac
   say "Pacotes básicos"
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq </dev/null
-  apt-get install -y -qq git curl openssl ufw ca-certificates </dev/null >/dev/null
+  apt-get -o DPkg::Lock::Timeout=600 update -qq </dev/null
+  apt-get -o DPkg::Lock::Timeout=600 install -y -qq git curl openssl ufw ca-certificates </dev/null >/dev/null
   firewall
   docker_instalado
   codigo
