@@ -58,3 +58,26 @@ static func focus_style() -> StyleBoxFlat:
 	s.set_corner_radius_all(6)
 	s.set_expand_margin_all(2)
 	return s
+
+## Moldura da célula de item (D192, etapa 3): fundo escuro e borda na cor da raridade; o comum fica discreto, o único
+## ganha borda mais grossa e brilho (a borda de dentro é um fio à parte, Icons.cell). state: normal, hover, pressed,
+## disabled.
+static func item_slot_style(col: Color, rarity: String, state := "normal") -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("#2a231d") if state != "hover" else Color("#3a3027")
+	if state == "pressed":
+		s.bg_color = Color("#45382c")
+	if state == "disabled":
+		s.bg_color = Color("#2a231d", 0.6)
+	var a := 0.55 if rarity == "common" else 0.95
+	s.border_color = Color(col, a if state != "hover" else 1.0)
+	s.set_border_width_all(2 if rarity != "unique" else 2)
+	s.set_corner_radius_all(4)
+	s.set_content_margin_all(0)
+	if rarity == "unique":
+		s.shadow_color = Color(col, 0.55 if state != "hover" else 0.8)
+		s.shadow_size = 5
+	elif rarity == "rare" or rarity == "uncommon":
+		s.shadow_color = Color(col, 0.18)
+		s.shadow_size = 2
+	return s

@@ -5,6 +5,7 @@ extends Node3D
 ## Visual: cel shading + contorno (ver art.gd e docs/07-navegacao.md).
 
 const Art = preload("res://scripts/art.gd")
+const Skins = preload("res://scripts/skins.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Vfx = preload("res://scripts/vfx.gd")
@@ -812,6 +813,11 @@ func _process(delta: float) -> void:
 			Net.request("pickup", {"loot": lid}, func(r): _on_pickup(lid, r))
 	for l in loots.values():
 		var gem: Node3D = l["node"].get_child(0)
+		if l.get("flat", false):
+			# item deitado: gira devagar e sobe um pouco, sem sair do chão
+			gem.rotation.y += delta * 0.7
+			gem.position.y = 0.04 + sin(_t * 2.2 + float(hash(l["data"]["id"]) % 100)) * 0.03
+			continue
 		gem.rotation.y += delta * 1.5
 		gem.position.y = sin(_t * 2.2 + float(hash(l["data"]["id"]) % 100)) * 0.08
 	for o in object_nodes.values():
@@ -1613,21 +1619,59 @@ func on_drink(m: Dictionary) -> void:
 func _sparks_at(at: Vector3) -> void:
 	vfx._sparks(at, Color(0.85, 0.75, 1.0), 22, 2.0, 1.0, 0.7)
 
+## Saque no chão (D192, etapa 3): o item é a própria malha dele (a mesma do personagem e do ícone, Icons.model),
+## deitada e girando devagar, com uma coluna de luz na cor da raridade (mais alta e forte quanto mais rara). O ouro
+## continua sendo a moeda (a esfera dourada) de sempre.
+const LootBeam := preload("res://shaders/loot_beam.gdshader")
+const Icons := preload("res://scripts/icons.gd")
+const BEAM := {"common": [0.4, 1.4], "uncommon": [0.75, 2.2], "rare": [0.95, 2.6], "unique": [1.3, 3.4]}
+static var _beam_mats := {}
+
 func add_loot(l: Dictionary) -> void:
 	if loots.has(l["id"]):
 		return
 	var color := Color("#ffd84a")
 	var name := "%d de ouro" % int(l["gold"])
+	var def_id := ""
+	var rarity := "common"
 	if l.get("defId", null) != null:
-		var d: Dictionary = main.defs["items"].get(l["defId"], {})
-		color = Color(main.defs["rarities"].get(d.get("rarity", "common"), {}).get("color", "#ffffff"))
+		def_id = str(l["defId"])
+		var d: Dictionary = main.defs["items"].get(def_id, {})
+		rarity = str(d.get("rarity", "common"))
+		color = Color(main.defs["rarities"].get(rarity, {}).get("color", "#ffffff"))
 		name = d.get("name", "?")
 		if int(l.get("qty", 1)) > 1:
 			name += " x%d" % int(l["qty"])
 	var root := Node3D.new()
 	var gem := Node3D.new()
 	root.add_child(gem)
-	Art.part(gem, Art.sphere(0.22, 6), Art.toon(color, true, color * 0.5), Vector3(0, 0.45, 0), Vector3(1, 1.4, 1))
+	var flat: bool = def_id != "" and main.defs["items"].has(def_id)
+	if flat:
+		gem.add_child(_loot_model(def_id))
+		var bc: Array = BEAM.get(rarity, BEAM["common"])
+		var beam := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.2
+		cm.bottom_radius = 0.26
+		cm.height = float(bc[1])
+		cm.radial_segments = 12
+		cm.rings = 1
+		cm.cap_top = false
+		cm.cap_bottom = false
+		beam.mesh = cm
+		beam.position.y = float(bc[1]) * 0.5
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var key := "%s|%s" % [color.to_html(), bc[0]]
+		if not _beam_mats.has(key):
+			var m := ShaderMaterial.new()
+			m.shader = LootBeam
+			m.set_shader_parameter("color", color)
+			m.set_shader_parameter("strength", float(bc[0]))
+			_beam_mats[key] = m
+		beam.material_override = _beam_mats[key]
+		root.add_child(beam)
+	else:
+		Art.part(gem, Art.sphere(0.22, 6), Art.toon(color, true, color * 0.5), Vector3(0, 0.45, 0), Vector3(1, 1.4, 1))
 	var lab := _label(name, 30, color)
 	lab.position.y = 1.1
 	root.add_child(lab)
@@ -1637,7 +1681,29 @@ func add_loot(l: Dictionary) -> void:
 	gem.scale = Vector3.ONE * 0.2
 	var tw := create_tween()
 	tw.tween_property(gem, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	loots[l["id"]] = {"node": root, "data": l}
+	loots[l["id"]] = {"node": root, "data": l, "flat": flat}
+
+## A malha do item deitada no chão, centrada e num tamanho que se vê de longe (anel e tônico aumentados, montante
+## diminuído), sem encostar no chão.
+func _loot_model(def_id: String) -> Node3D:
+	var m := Icons.model(def_id)
+	var lay := Node3D.new()
+	lay.add_child(m)
+	match Icons.kind_of(def_id):
+		"weapon", "hands", "feet", "offhand":
+			lay.basis = Basis(Vector3.RIGHT, deg_to_rad(-90.0)) * Basis(Vector3.UP, deg_to_rad(90.0))
+			if Skins.family_of(def_id) in ["shield", "light_shield"]:
+				lay.basis = Basis.IDENTITY
+		"ring", "amulet", "map", "quest":
+			lay.basis = Basis(Vector3.RIGHT, deg_to_rad(-70.0))
+	var box := Icons._box_in(m, lay.basis)
+	var ext := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	var k := clampf(ext, 0.55, 1.1) / maxf(ext, 0.001)
+	var holder := Node3D.new()
+	holder.add_child(lay)
+	holder.scale = Vector3.ONE * k
+	lay.position = -box.get_center() + Vector3(0, box.size.y * 0.5 + 0.08 / k, 0)
+	return holder
 
 ## Saque que acabou de cair (mensagem "loot"): tilinta no chão onde caiu.
 func on_loot_drop(l: Dictionary) -> void:

@@ -106,6 +106,12 @@ func _ready() -> void:
 		add_child(g)
 		g.start(args["gallery"])
 		return
+	if args.has("iconsheet"):
+		# folha de contato dos ícones dos itens (D192, etapa 3): todos do zero, com o tempo de cada um
+		var isheet = preload("res://scripts/icon_sheet.gd").new()
+		add_child(isheet)
+		isheet.start(args["iconsheet"])
+		return
 	if args.has("poseprobe"):
 		var pp = preload("res://scripts/pose_probe.gd").new()
 		add_child(pp)
@@ -176,6 +182,7 @@ var _gfx_fullscreen_applied = null
 const VrmChar := preload("res://scripts/vrm_character.gd")
 const Skins := preload("res://scripts/skins.gd")
 const Gear := preload("res://scripts/gear.gd")
+const Icons := preload("res://scripts/icons.gd")
 
 func _apply_graphics() -> void:
 	Engine.max_fps = int(gfx["fps_cap"])
@@ -1163,6 +1170,11 @@ func _enter_ok(r: Dictionary) -> void:
 		hud.system("Você voltou ao posto de guarda depois de cair.")
 	hud.system("Local: %s." % map_def().get("name", "?"))
 	in_world = true
+	# aquecimento dos ícones (D192, etapa 3): os itens do personagem entram na fila ainda com a tela Carregando
+	var ids := []
+	for it in r["char"].get("items", []):
+		ids.append(str(it.get("defId", "")))
+	Icons.warm(ids)
 	hide_loading(0.5)
 	_maybe_play_intro(r["char"])
 

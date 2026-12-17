@@ -4,6 +4,7 @@ extends RefCounted
 
 const Theme_ = preload("res://scripts/ui_theme.gd")
 const ItemText = preload("res://scripts/item_text.gd")
+const Icons = preload("res://scripts/icons.gd")
 const BuildInfo = preload("res://scripts/build_info.gd")
 const RANK_NAME := {"leader": "líder", "officer": "oficial", "member": "membro"}
 
@@ -316,23 +317,25 @@ func _my_items() -> Array:
 func _send_offer(items: Array) -> void:
 	Net.request("trade_offer", {"items": items, "gold": int(trade_gold.value)}, _err)
 
-func _side_text(side: Dictionary, who: String) -> String:
-	var s := "[b]%s[/b]" % who
+## Um lado da troca: travada/confirmou, cada item com o ícone (D192, etapa 3) e o ouro.
+func _fill_side(r: RichTextLabel, side: Dictionary, who: String) -> void:
+	r.clear()
+	var head := "[b]%s[/b]" % who
 	if side.get("locked", false):
-		s += "  [color=#6fd06a]travada[/color]"
+		head += "  [color=#6fd06a]travada[/color]"
 	if side.get("confirmed", false):
-		s += "  [color=#6fd06a]✓ confirmou[/color]"
-	s += "\n"
+		head += "  [color=#6fd06a]✓ confirmou[/color]"
+	r.append_text(head + "\n")
 	var any := false
 	for it in side.get("items", []):
 		if it.get("gone", false):
 			continue
-		s += "• %s\n" % ItemText.item_name(main.defs, it)
+		r.add_image(Icons.texture(str(it.get("defId", ""))), 22, 22)
+		r.append_text(" " + ItemText.item_name(main.defs, it) + "\n")
 		any = true
 	if not any:
-		s += "[color=#9a927f](nenhum item)[/color]\n"
-	s += "Ouro: %d" % int(side.get("gold", 0))
-	return s
+		r.append_text("[color=#9a927f](nenhum item)[/color]\n")
+	r.append_text("Ouro: %d" % int(side.get("gold", 0)))
 
 func _on_trade(t: Dictionary) -> void:
 	var before: Dictionary = trade.get("them", {})
@@ -340,8 +343,8 @@ func _on_trade(t: Dictionary) -> void:
 	trade = t
 	trade_panel.visible = true
 	trade_title.text = "Troca com %s" % t.get("other", "?")
-	trade_mine.text = _side_text(t["me"], "Sua oferta")
-	trade_theirs.text = _side_text(t["them"], "Oferta de %s" % t.get("other", "?"))
+	_fill_side(trade_mine, t["me"], "Sua oferta")
+	_fill_side(trade_theirs, t["them"], "Oferta de %s" % t.get("other", "?"))
 	trade_gold.max_value = float(main.ch.get("gold", 0))
 	if not trade_gold.get_line_edit().has_focus():
 		trade_gold.value = float(t["me"].get("gold", 0))
@@ -356,6 +359,7 @@ func _on_trade(t: Dictionary) -> void:
 		var on: bool = it["id"] in mine
 		b.text = ("✓ " if on else "") + ItemText.item_name(main.defs, it)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		Icons.on_button(b, str(it["defId"]), 24)
 		b.custom_minimum_size = Vector2(280, 0)
 		b.clip_text = true
 		var iid: String = it["id"]

@@ -170,7 +170,7 @@ mmo/
 │   ├── assets/icon/               ícone original: icon.svg e os PNG/.ico gerados (fora da importação: .gdignore)
 │   ├── scenes/main.tscn
 │   ├── audio/                     sfx/ (efeitos) e music/ (sinos, flauta, bordões, percussão), gerados
-│   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"; toon_vc (armas e peças de armadura assadas com cor de vértice, D192), toon_vc_spin (o foco que gira)
+│   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"; toon_vc (armas e peças de armadura assadas com cor de vértice, D192), toon_vc_spin (o foco que gira); loot_beam (coluna de luz do saque, D192)
 │   └── scripts/
 │       ├── net.gd                 WebSocketPeer, pedidos com rid e callbacks
 │       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música generativa por zona, barramentos com abaixamento da música (D190)
@@ -184,12 +184,14 @@ mmo/
 │       ├── vrm_character.gd       personagens VRM: materiais, animação no esqueleto, expressões; apply_gear troca só a camada de acessórios (D192)
 │       ├── art.gd / gear.gd / rig.gd  monstros e NPCs procedurais, equipamento, animação dos monstros
 │       ├── skins.gd               aparência dos itens (D192): faixa pelo nível, paleta, ornamentos, silhueta, únicas por id e conjuntos do Custódio
+│       ├── icons.gd               ícones dos itens tirados das mesmas malhas (D192): SubViewport 128×128, um por quadro, cache na memória (64×64) e em disco por versão, silhuetas provisórias, célula com borda de raridade e "+N"
+│       ├── icon_sheet.gd          --iconsheet=pasta: folha de contato com os ícones de todos os itens
 │       ├── vfx.gd                 efeitos de combate: cortes, projéteis, áreas, curas, escudos, avisos
-│       ├── hud.gd                 interface em jogo (barras, atalhos, inventário, ficha, chat, avisos)
+│       ├── hud.gd                 interface em jogo (barras, atalhos, inventário em grade com boneco de equipamento, ficha, chat, avisos)
 │       ├── social.gd              troca, painel do clã, convites, aviso de duelo, ações sobre outro jogador
 │       ├── item_text.gd           descrição de itens com requisitos em vermelho e comparação
 │       ├── ui_theme.gd            paleta
-│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190; --aparencia=Outro, dois clientes que conferem o elmo um do outro, D192), --navshots, --sceneshots (--scenefilter=trechos, --lightmode)
+│       └── autotest.gd            modos --autotest (headless; --transfer cruza para outra zona; com --dev, luta de verdade contra a investida de um Javali; --perf mede 600 quadros, D190; --aparencia=Outro, dois clientes que conferem o elmo um do outro, D192; --bolsa enche a bolsa, mede os ícones na primeira abertura e confere equipar, tirar, vender e descartar pela grade, D192), --navshots, --sceneshots (--scenefilter=trechos, --lightmode)
 │                                  e --contastest (telas de conta: código, termos novos, baixar meus dados)
 └── docs/                          este conjunto de documentos
 ```

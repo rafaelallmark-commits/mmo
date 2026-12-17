@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const Theme_ = preload("res://scripts/ui_theme.gd")
 const ItemText = preload("res://scripts/item_text.gd")
+const Icons = preload("res://scripts/icons.gd")
 const Social = preload("res://scripts/social.gd")
 const MapPanel = preload("res://scripts/map_panel.gd")
 
@@ -28,7 +29,7 @@ var msg_box: VBoxContainer
 var chat_log: RichTextLabel
 var chat_input: LineEdit
 var inv_panel: PanelContainer
-var inv_equip: VBoxContainer
+var inv_equip: Control
 var inv_bag: GridContainer
 var inv_tip: RichTextLabel
 var inv_title: Label
@@ -322,41 +323,82 @@ func _build_chat(root: Control) -> void:
 			chat_input.release_focus()
 			chat_input.accept_event())
 
+## Bolsa e equipamento (D192, etapa 3): o boneco com os 9 espaços em volta da silhueta, a bolsa em grade de
+## quadrados com o ícone de cada item (borda na cor da raridade, selo do refino, quantidade) e a dica à direita, com o
+## ícone no topo.
+const BAG_COLS := 5
+const BAG_CELL := 52
+const DOLL_CELL := 56
+## Espaço do boneco -> posição (esquerda: cabeça, corpo, mãos, pés; direita: amuleto e anéis; embaixo: arma e mão
+## secundária, dos dois lados da silhueta).
+const DOLL := {"head": Vector2(0, 0), "body": Vector2(0, 64), "hands": Vector2(0, 128), "feet": Vector2(0, 192),
+	"amulet": Vector2(176, 0), "ring1": Vector2(176, 64), "ring2": Vector2(176, 128),
+	"weapon": Vector2(44, 268), "offhand": Vector2(132, 268)}
+const SLOT_KIND := {"weapon": "weapon", "offhand": "offhand", "head": "head", "body": "body", "hands": "hands", "feet": "feet", "ring1": "ring", "ring2": "ring", "amulet": "amulet"}
+const SLOT_NAMES := {"weapon": "Arma", "offhand": "Mão secundária", "head": "Cabeça", "body": "Corpo", "hands": "Mãos", "feet": "Pés", "ring1": "Anel", "ring2": "Anel", "amulet": "Amuleto"}
+
+## Silhueta do corpo no meio do boneco.
+class DollFigure extends Control:
+	func _draw() -> void:
+		var c := Color(0.85, 0.78, 0.66, 0.1)
+		var line := Color(0.85, 0.78, 0.66, 0.22)
+		var w := size.x
+		var cx := w * 0.5
+		draw_circle(Vector2(cx, 34), 20, c)
+		var body := PackedVector2Array([Vector2(cx - 34, 62), Vector2(cx + 34, 62), Vector2(cx + 40, 74), Vector2(cx + 52, 150), Vector2(cx + 40, 154),
+			Vector2(cx + 30, 100), Vector2(cx + 26, 150), Vector2(cx + 30, 250), Vector2(cx + 8, 250), Vector2(cx, 166), Vector2(cx - 8, 250),
+			Vector2(cx - 30, 250), Vector2(cx - 26, 150), Vector2(cx - 30, 100), Vector2(cx - 40, 154), Vector2(cx - 52, 150), Vector2(cx - 40, 74)])
+		draw_colored_polygon(body, c)
+		var closed := body.duplicate()
+		closed.append(body[0])
+		draw_polyline(closed, line, 1.0, true)
+		draw_arc(Vector2(cx, 34), 20, 0, TAU, 32, line, 1.0, true)
+
 func _build_inventory(root: Control) -> void:
 	inv_panel = PanelContainer.new()
 	inv_panel.add_theme_stylebox_override("panel", Theme_.panel_style())
 	inv_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	inv_panel.position = Vector2(-790, -260)
-	inv_panel.custom_minimum_size = Vector2(770, 520)
+	inv_panel.position = Vector2(-818, -260)
+	inv_panel.custom_minimum_size = Vector2(798, 520)
 	root.add_child(inv_panel)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	inv_panel.add_child(h)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(230, 0)
+	left.custom_minimum_size = Vector2(236, 0)
 	h.add_child(left)
 	var t1 := Label.new()
 	t1.text = "Equipamento (clique para guardar)"
 	t1.add_theme_color_override("font_color", Theme_.AMBER)
 	left.add_child(t1)
-	inv_equip = VBoxContainer.new()
+	inv_equip = Control.new()
+	inv_equip.custom_minimum_size = Vector2(236, 332)
 	left.add_child(inv_equip)
+	var fig := DollFigure.new()
+	fig.position = Vector2(60, 0)
+	fig.size = Vector2(116, 262)
+	fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inv_equip.add_child(fig)
 	var mid := VBoxContainer.new()
-	mid.custom_minimum_size = Vector2(225, 0)
+	mid.custom_minimum_size = Vector2(BAG_COLS * BAG_CELL + (BAG_COLS - 1) * 6 + 4, 0)
 	h.add_child(mid)
 	inv_title = Label.new()
 	inv_title.add_theme_color_override("font_color", Theme_.AMBER)
+	inv_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inv_title.custom_minimum_size = Vector2(mid.custom_minimum_size.x, 0)
 	mid.add_child(inv_title)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mid.add_child(sc)
 	inv_bag = GridContainer.new()
-	inv_bag.columns = 1
-	inv_bag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inv_bag.columns = BAG_COLS
+	inv_bag.add_theme_constant_override("h_separation", 6)
+	inv_bag.add_theme_constant_override("v_separation", 6)
 	sc.add_child(inv_bag)
 	inv_tip = RichTextLabel.new()
 	inv_tip.bbcode_enabled = true
-	inv_tip.custom_minimum_size = Vector2(250, 0)
+	inv_tip.custom_minimum_size = Vector2(210, 0)
 	inv_tip.fit_content = true
 	inv_tip.add_theme_font_size_override("normal_font_size", 12)
 	inv_tip.text = "Passe o mouse sobre um item."
@@ -1207,53 +1249,70 @@ func hide_disconnect() -> void:
 	disc_overlay.visible = false
 
 # ---------------- inventário ----------------
-func _item_button(inst: Dictionary, label_prefix := "") -> Button:
+## Célula de um item (bolsa ou boneco): ícone, borda da raridade, refino e quantidade; passar o mouse mostra a dica
+## com o ícone no topo (e a comparação com o que está equipado no mesmo espaço).
+func _item_cell(inst: Dictionary, px := BAG_CELL, note := "") -> Button:
 	var d: Dictionary = main.defs["items"].get(inst["defId"], {})
-	var b := Button.new()
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.text = label_prefix + ItemText.item_name(main.defs, inst)
-	var col := Color(ItemText.rarity_color(main.defs, d.get("rarity", "common")))
-	if d.get("slot", null) != null and not ItemText.missing_requirements(main.defs, d, main.ch).is_empty():
-		b.text += "  (requisitos)"
-		col = Theme_.RED.lerp(col, 0.4)
-	b.add_theme_color_override("font_color", col)
-	b.focus_mode = Control.FOCUS_NONE
+	var missing: bool = d.get("slot", null) != null and not ItemText.missing_requirements(main.defs, d, main.ch).is_empty()
+	var b := Icons.cell(str(inst["defId"]), main.defs, int(inst.get("enh", 0)), int(inst.get("qty", 1)), px, missing)
 	b.mouse_entered.connect(func():
 		var cmp = null
 		var slot := ItemText.slot_of(d)
 		if inst["loc"] != "equip" and slot != "":
 			cmp = main.equipped_in("ring1" if slot == "ring" else slot)
-		inv_tip.text = ItemText.describe(main.defs, inst, main.ch, cmp))
+		show_item_tip(inst, cmp, note))
 	return b
 
+## A dica do item na bolsa: o ícone grande no topo e a descrição.
+func show_item_tip(inst: Dictionary, cmp = null, note := "") -> void:
+	inv_tip.clear()
+	inv_tip.add_image(Icons.texture(str(inst.get("defId", ""))), 56, 56)
+	inv_tip.append_text("\n" + ("[color=#9fd3d1]%s[/color]\n" % note if note != "" else "") + ItemText.describe(main.defs, inst, main.ch, cmp))
+
 func _refresh_inventory() -> void:
+	# fora da árvore já agora (o nome "slot_<espaço>" fica livre para a célula nova)
 	for c in inv_equip.get_children():
-		c.queue_free()
+		if not c is DollFigure:
+			inv_equip.remove_child(c)
+			c.queue_free()
 	for c in inv_bag.get_children():
+		inv_bag.remove_child(c)
 		c.queue_free()
-	var slots := ["weapon", "offhand", "head", "body", "hands", "feet", "ring1", "ring2", "amulet"]
-	var names := {"weapon": "Arma", "offhand": "Mão sec.", "head": "Cabeça", "body": "Corpo", "hands": "Mãos", "feet": "Pés", "ring1": "Anel", "ring2": "Anel", "amulet": "Amuleto"}
 	var weapon: Dictionary = main.equipped_in("weapon")
 	var two_handed := not weapon.is_empty() and int(main.defs["items"][weapon["defId"]].get("hands", 1)) == 2
-	for s in slots:
+	for s in DOLL.keys():
 		var it: Dictionary = main.equipped_in(s)
+		var pos: Vector2 = DOLL[s]
+		var cell: Button
 		if it.is_empty():
-			var l := Label.new()
-			l.text = "%s: %s" % [names[s], "(ocupada pela arma de duas mãos)" if s == "offhand" and two_handed else "—"]
-			l.add_theme_color_override("font_color", Theme_.MUTED)
-			inv_equip.add_child(l)
+			# espaço vazio: a silhueta do tipo; a mão secundária mostra a arma de duas mãos apagada
+			if s == "offhand" and two_handed:
+				cell = Icons.cell(str(weapon["defId"]), main.defs, 0, 1, DOLL_CELL)
+				cell.modulate = Color(1, 1, 1, 0.35)
+			else:
+				cell = Icons.cell("", main.defs, 0, 1, DOLL_CELL)
+				(cell.get_node("Icon") as TextureRect).texture = ImageTexture.create_from_image(Icons.silhouette(SLOT_KIND[s]))
+			cell.add_theme_stylebox_override("normal", Theme_.item_slot_style(Theme_.BORDER, "common"))
+			cell.add_theme_stylebox_override("hover", Theme_.item_slot_style(Theme_.BORDER, "common", "hover"))
+			var label: String = SLOT_NAMES[s]
+			var occupied: bool = s == "offhand" and two_handed
+			cell.mouse_entered.connect(func():
+				inv_tip.text = "[color=#e3a548]%s[/color]\n%s" % [label, "Ocupada pela arma de duas mãos." if occupied else "Vazio. Clique num item da bolsa para equipar."])
 		else:
-			var b := _item_button(it, "%s: " % names[s])
+			cell = _item_cell(it, DOLL_CELL)
 			var slot: String = s
-			b.pressed.connect(func(): Net.request("unequip", {"slot": slot}, func(r):
+			cell.pressed.connect(func(): Net.request("unequip", {"slot": slot}, func(r):
 				if r.get("ok", false):
 					Sfx.ui("loot_item", -3.0)))
-			inv_equip.add_child(b)
+		cell.name = "slot_" + s
+		cell.position = pos
+		cell.size = Vector2(DOLL_CELL, DOLL_CELL)
+		inv_equip.add_child(cell)
 	var used := 0
 	for it in main.ch.get("items", []):
 		if it["loc"] == "bag":
 			used += 1
-			var b := _item_button(it)
+			var b := _item_cell(it)
 			var inst: Dictionary = it
 			b.pressed.connect(func(): _bag_click(inst))
 			# botão direito: usar/equipar, vender (com a loja aberta) ou descartar
@@ -1263,7 +1322,17 @@ func _refresh_inventory() -> void:
 			inv_bag.add_child(b)
 	for it in main.ch.get("items", []):
 		if it["loc"] == "recovery":
-			var b := _item_button(it, "[recuperação] ")
+			var b := _item_cell(it, BAG_CELL, "Recuperação: clique para trazer de volta à bolsa.")
+			b.modulate = Color(0.8, 0.95, 1.0, 0.75)
+			var r := Label.new()
+			r.text = "R"
+			r.add_theme_font_size_override("font_size", 11)
+			r.add_theme_color_override("font_color", Theme_.NACRE)
+			r.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			r.add_theme_constant_override("outline_size", 4)
+			r.position = Vector2(BAG_CELL - 12, 1)
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(r)
 			var iid: String = it["id"]
 			b.pressed.connect(func(): Net.request("claim_recovery", {"instance": iid}))
 			inv_bag.add_child(b)
@@ -1729,6 +1798,15 @@ func show_npc(r: Dictionary) -> void:
 		for item in r["shop"]:
 			var row := HBoxContainer.new()
 			npc_box.add_child(row)
+			# o ícone do item (com a borda da raridade); passar o mouse mostra a descrição na dica da bolsa
+			var ic := Icons.cell(str(item["defId"]), main.defs, 0, 1, 40)
+			ic.mouse_filter = Control.MOUSE_FILTER_PASS
+			var shop_inst := {"defId": str(item["defId"]), "loc": "shop", "enh": 0, "qty": 1}
+			ic.tooltip_text = str(main.defs["items"][item["defId"]].get("name", ""))
+			ic.mouse_entered.connect(func():
+				if inv_panel.visible:
+					show_item_tip(shop_inst))
+			row.add_child(ic)
 			var l := Label.new()
 			var d: Dictionary = main.defs["items"][item["defId"]]
 			if item.get("gear", false):
@@ -1913,6 +1991,7 @@ func _smith_ui(npc: Dictionary) -> void:
 		var b := Button.new()
 		b.text = "%s%s" % [ItemText.item_name(main.defs, it), "  (equipado)" if it["loc"] == "equip" else ""]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		Icons.on_button(b, str(it["defId"]))
 		var iid: String = it["id"]
 		b.pressed.connect(func(): _smith_quote(npc, iid, quote_box))
 		npc_box.add_child(b)
@@ -1978,6 +2057,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 			var b := Button.new()
 			b.text = "Pegar: %s%s  (guardado por %s)" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else "", it["owner"]]
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			Icons.on_button(b, str(it["defId"]))
 			var iid: String = it["id"]
 			b.pressed.connect(func():
 				Net.request("storage_take", {"npc": npc["id"], "instance": iid}, func(res):
@@ -1997,6 +2077,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 			var b2 := Button.new()
 			b2.text = "Guardar: %s%s" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else ""]
 			b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			Icons.on_button(b2, str(it["defId"]))
 			var iid2: String = it["id"]
 			b2.pressed.connect(func():
 				Net.request("storage_put", {"npc": npc["id"], "instance": iid2}, func(res):

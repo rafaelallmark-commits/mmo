@@ -38,6 +38,7 @@ extends Node
 
 const ItemText = preload("res://scripts/item_text.gd")
 const Art_ = preload("res://scripts/art.gd")
+const Icons_ = preload("res://scripts/icons.gd")
 
 var main
 var step := "connect"
@@ -230,6 +231,9 @@ func _process(_d: float) -> void:
 				if main.args.has("aparencia"):
 					step = "ap_wait_other"
 					return
+				if main.args.has("bolsa"):
+					_bolsa_begin()
+					return
 				Net.request("move", {"x": 30.0, "z": 50.0})
 				step = "moving"
 		"scene":
@@ -238,6 +242,8 @@ func _process(_d: float) -> void:
 			_perf_tick()
 		"ap_wait_other", "ap_helm", "ap_wait_helm":
 			_ap_tick()
+		_ when step.begins_with("bolsa_"):
+			_bolsa_tick()
 		"tr_prep":
 			# portal da Estrada para o Brejo (ou o contrário, se o personagem já estava lá)
 			tr_url = Net.url
@@ -2752,3 +2758,272 @@ func _social_tick() -> void:
 			return
 	social_step += 1
 	social_until = Time.get_ticks_msec() + wait
+
+# ---------------- bolsa com ícones (--bolsa, servidor --dev; D192, etapa 3) ----------------
+# Vai a Pedrâmbar, sobe ao nível 25, enche a bolsa (30) com itens variados e abre a bolsa pela primeira vez com o cache
+# de ícones vazio (memória e disco): mede o trabalho de abrir (montar as células) e o dos ícones a cada quadro, e o
+# tempo de parede de cada quadro. Depois usa a interface como o jogador: clique numa célula equipa, clique no boneco
+# guarda, botão direito → Vender ao armeiro e botão direito → Descartar (com a confirmação). Com --shots=pasta salva
+# as capturas da bolsa com a dica, da loja do armeiro e do saque no chão (este só no cliente: add_loot local).
+const BOLSA_ITEMS := ["heavy_armor_t25", "heavy_helm_t13", "heavy_gloves_t20", "heavy_boots_t9", "shield_t21", "ring_t13", "amulet_t20",
+	"ring_furrow", "amulet_second_toll", "sword_2h_t25", "bow_t20", "staff_2h_t13", "wand_t21", "scepter_t17", "axe_1h_t5_u", "axe_1h_t17",
+	"light_hood_t17", "light_armor_t9", "robe_t20", "robe_circlet_t25", "light_boots_t13", "focus_t13", "quiver_t25", "light_shield_t5",
+	"potion_hp_m", "mat_refine", "protect_seal", "spear_2h_t21", "claw_t9", "javelin_t5", "hammer_1h_t1", "robe_sandals_t17", "light_gloves_t21"]
+var bolsa_frames := PackedFloat64Array()
+var bolsa_work := 0.0
+var bolsa_last := 0
+var bolsa_base_max := 0.0
+var bolsa_inst := ""
+var bolsa_count := 0
+var bolsa_t := 0
+
+func _bolsa_begin() -> void:
+	step = "bolsa_wait"
+	deadline_ms = maxi(deadline_ms, Time.get_ticks_msec() - t0 + 300000)
+	Net.request("gm", {"cmd": "xp", "level": 25}, func(_r):
+		Net.request("gm", {"cmd": "teleport", "mapId": "pedrambar", "x": 13.0, "z": 45.5}, func(r2):
+			if not r2["ok"]:
+				fail("teleporte recusado: %s" % r2.get("reason", ""))
+				return
+			step = "bolsa_zone"))
+
+func _bag_ids() -> Array:
+	var out := []
+	for it in main.ch.get("items", []):
+		if it["loc"] == "bag":
+			out.append(it)
+	return out
+
+func _bolsa_fill(i: int) -> void:
+	var free := int(main.ch.get("bagCapacity", 30)) - _bag_ids().size()
+	if free <= 0 or i >= BOLSA_ITEMS.size():
+		say("bolsa cheia: %d/%d" % [_bag_ids().size(), int(main.ch.get("bagCapacity", 30))])
+		step = "bolsa_base"
+		bolsa_frames = PackedFloat64Array()
+		bolsa_last = Time.get_ticks_usec()
+		return
+	Net.request("gm", {"cmd": "give", "defId": BOLSA_ITEMS[i]}, func(r):
+		if r.has("char"):
+			main.set_char(r["char"])
+		else:
+			Net.request("char", {}, func(c):
+				main.set_char(c["char"]))
+		_bolsa_fill(i + 1))
+
+func _bag_cell(pred: Callable) -> Button:
+	var bag := _bag_ids()
+	var cells: Array = main.hud.inv_bag.get_children().filter(func(c): return not c.is_queued_for_deletion())
+	for k in mini(bag.size(), cells.size()):
+		if pred.call(bag[k]):
+			bolsa_inst = str(bag[k]["id"])
+			return cells[k]
+	return null
+
+func _right_click(b: Control) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_RIGHT
+	ev.pressed = true
+	b.gui_input.emit(ev)
+
+func _menu_press(prefix: String) -> bool:
+	if main.hud._bag_menu_node == null:
+		return false
+	for b in main.hud._bag_menu_node.find_children("*", "Button", true, false):
+		if str(b.text).begins_with(prefix) and not b.disabled:
+			b.pressed.emit()
+			return true
+	return false
+
+func _in_bag(iid: String) -> bool:
+	for it in _bag_ids():
+		if str(it["id"]) == iid:
+			return true
+	return false
+
+func _bolsa_tick() -> void:
+	var now := Time.get_ticks_usec()
+	var frame_ms := (now - bolsa_last) / 1000.0
+	bolsa_last = now
+	match step:
+		"bolsa_zone":
+			if main.map_def().get("id", "") == "pedrambar" and main.world and not main.world.me().is_empty():
+				step = "bolsa_filling"
+				Net.request("char", {}, func(c):
+					main.set_char(c["char"])
+					_bolsa_fill(0))
+		"bolsa_base":
+			# 60 quadros com a bolsa fechada: a referência do tempo de parede neste computador
+			bolsa_frames.append(frame_ms)
+			if bolsa_frames.size() >= 60:
+				var v := bolsa_frames.duplicate()
+				v.sort()
+				bolsa_base_max = v[v.size() - 1]
+				say("referência com a bolsa fechada: quadro médio %.1f ms, máx %.1f ms" % [_avg(v), bolsa_base_max])
+				# primeira vez: sem nenhum ícone na memória nem no disco
+				Icons_.reset(true)
+				Icons_.stats["frame_ms_max"] = 0.0
+				var t := Time.get_ticks_usec()
+				main.hud.inv_panel.visible = true
+				main.hud._refresh_inventory()
+				bolsa_work = (Time.get_ticks_usec() - t) / 1000.0
+				bolsa_frames = PackedFloat64Array()
+				bolsa_count = 0
+				step = "bolsa_open"
+		"bolsa_open":
+			bolsa_frames.append(frame_ms)
+			if Icons_.pending() > 0:
+				return
+			bolsa_count += 1
+			if bolsa_count < 5:
+				return
+			var v := bolsa_frames.duplicate()
+			v.sort()
+			var mx: float = v[v.size() - 1]
+			var icon_ms := float(Icons_.stats["frame_ms_max"])
+			say("bolsa aberta pela 1ª vez (%d itens, cache vazio): montar as células %.1f ms; ícones prontos em %d quadros, trabalho dos ícones por quadro máx %.1f ms (montagem máx %.1f ms, leitura máx %.1f ms); quadro de parede médio %.1f ms, máx %.1f ms (referência %.1f ms)" % [
+				main.hud.inv_bag.get_child_count(), bolsa_work, v.size(), icon_ms, float(Icons_.stats["build_ms_max"]), float(Icons_.stats["read_ms_max"]), _avg(v), mx, bolsa_base_max])
+			if bolsa_work + icon_ms > 33.0:
+				fail("abrir a bolsa custou mais de 33 ms num quadro (células %.1f + ícones %.1f)" % [bolsa_work, icon_ms])
+				return
+			if int(Icons_.stats["rendered"]) < 20:
+				fail("só %d ícones foram feitos" % int(Icons_.stats["rendered"]))
+				return
+			# a dica com o ícone no topo, sobre uma peça única
+			var uc := _bag_cell(func(it): return str(it["defId"]) == "amulet_t20")
+			if uc:
+				uc.mouse_entered.emit()
+			step = "bolsa_shot"
+			bolsa_t = Time.get_ticks_msec() + 400
+		"bolsa_shot":
+			if Time.get_ticks_msec() < bolsa_t:
+				return
+			_shot("bolsa_icones")
+			# 2ª vez: lido do cache em disco (memória limpa)
+			Icons_.reset(false)
+			Icons_.stats["frame_ms_max"] = 0.0
+			var t := Time.get_ticks_usec()
+			main.hud._refresh_inventory()
+			bolsa_work = (Time.get_ticks_usec() - t) / 1000.0
+			step = "bolsa_disk"
+		"bolsa_disk":
+			if Icons_.pending() > 0:
+				return
+			say("2ª abertura (ícones do disco): células %.1f ms, %d lidos do disco, trabalho por quadro máx %.1f ms" % [bolsa_work, int(Icons_.stats["loaded"]), float(Icons_.stats["frame_ms_max"])])
+			if int(Icons_.stats["loaded"]) < 20:
+				fail("o cache em disco não serviu (%d lidos)" % int(Icons_.stats["loaded"]))
+				return
+			# clique numa célula: equipa (mesmo caminho do mouse)
+			var c := _bag_cell(func(it):
+				var d: Dictionary = main.defs["items"].get(it["defId"], {})
+				# anel ou amuleto num espaço vazio: a bolsa cheia ganha um lugar e dá para guardar de volta
+				return str(d.get("slot", "")) in ["ring", "amulet"] and main.equipped_in("amulet" if str(d.get("slot")) == "amulet" else "ring2").is_empty() and ItemText.missing_requirements(main.defs, d, main.ch).is_empty())
+			if c == null:
+				fail("nenhum item equipável na bolsa")
+				return
+			bolsa_t = Time.get_ticks_msec() + 8000
+			c.pressed.emit()
+			step = "bolsa_equip"
+		"bolsa_equip":
+			var eq := false
+			for it in main.ch.get("items", []):
+				if str(it["id"]) == bolsa_inst and it["loc"] == "equip":
+					eq = true
+			if not eq:
+				if Time.get_ticks_msec() > bolsa_t:
+					fail("o clique na célula não equipou")
+				return
+			var slot := ""
+			for it in main.ch.get("items", []):
+				if str(it["id"]) == bolsa_inst:
+					slot = str(it.get("slot", ""))
+			say("clique na célula equipou %s (espaço %s)" % [bolsa_inst, slot])
+			main.hud._refresh_inventory()
+			# clique no boneco: guarda de volta
+			var sc = main.hud.inv_equip.get_node_or_null("slot_" + slot)
+			if sc == null:
+				fail("o boneco não tem o espaço %s" % slot)
+				return
+			bolsa_t = Time.get_ticks_msec() + 8000
+			sc.pressed.emit()
+			step = "bolsa_unequip"
+		"bolsa_unequip":
+			if not _in_bag(bolsa_inst):
+				if Time.get_ticks_msec() > bolsa_t:
+					fail("o clique no boneco não guardou a peça")
+				return
+			say("clique no boneco guardou a peça de volta na bolsa")
+			step = "bolsa_talk"
+			Net.request("talk", {"npc": "armorer_amaro"}, func(r):
+				if not r["ok"]:
+					fail("armeiro: %s" % r.get("reason", ""))
+					return
+				main.hud.show_npc(r)
+				bolsa_t = Time.get_ticks_msec() + 900
+				step = "bolsa_shop")
+		"bolsa_shop":
+			if Time.get_ticks_msec() < bolsa_t:
+				return
+			_shot("bolsa_loja_armeiro")
+			main.hud.npc_panel.visible = false
+			main.hud._refresh_inventory()
+			var c := _bag_cell(func(it): return not main.defs["items"].get(it["defId"], {}).get("questItem", false) and str(it["defId"]) != "amulet_t20")
+			_right_click(c)
+			if not _menu_press("Vender"):
+				fail("o botão direito não ofereceu Vender com o armeiro aberto")
+				return
+			bolsa_t = Time.get_ticks_msec() + 8000
+			step = "bolsa_sold"
+		"bolsa_sold":
+			if _in_bag(bolsa_inst):
+				if Time.get_ticks_msec() > bolsa_t:
+					fail("a venda pelo botão direito não tirou o item da bolsa")
+				return
+			say("botão direito → Vender: vendido")
+			main.hud._refresh_inventory()
+			var c := _bag_cell(func(it): return not main.defs["items"].get(it["defId"], {}).get("questItem", false) and str(it["defId"]) != "amulet_t20")
+			_right_click(c)
+			if not _menu_press("Descartar"):
+				fail("o botão direito não ofereceu Descartar")
+				return
+			var dlg: ConfirmationDialog = null
+			for ch in main.hud.get_children():
+				if ch is ConfirmationDialog and (ch as ConfirmationDialog).visible:
+					dlg = ch
+			if dlg == null:
+				fail("o Descartar não pediu confirmação")
+				return
+			dlg.confirmed.emit()
+			dlg.hide()
+			bolsa_t = Time.get_ticks_msec() + 8000
+			step = "bolsa_discarded"
+		"bolsa_discarded":
+			if _in_bag(bolsa_inst):
+				if Time.get_ticks_msec() > bolsa_t:
+					fail("o descarte não tirou o item da bolsa")
+				return
+			say("botão direito → Descartar → confirmar: descartado")
+			main.hud.inv_panel.visible = false
+			# saque no chão, só para ver (local): ouro, comum, incomum, raro e único em volta do personagem
+			var me: Node3D = main.world.me()["node"]
+			var ids := ["", "sword_2h_t9", "axe_1h_t5_u", "scepter_t17", "heavy_armor_t20", "ring_t20", "potion_hp_s"]
+			for i in ids.size():
+				var a := TAU * i / ids.size()
+				var l := {"id": "vitrine_%d" % i, "gold": 37, "x": me.position.x + cos(a) * 2.6, "z": me.position.z + sin(a) * 2.6}
+				if ids[i] != "":
+					l["defId"] = ids[i]
+				main.world.add_loot(l)
+			bolsa_t = Time.get_ticks_msec() + 1500
+			step = "bolsa_loot"
+		"bolsa_loot":
+			if Time.get_ticks_msec() < bolsa_t:
+				return
+			_shot("bolsa_saque_chao")
+			say("OK")
+			get_tree().quit(0)
+			step = "quitting"
+
+func _avg(v: PackedFloat64Array) -> float:
+	var t := 0.0
+	for x in v:
+		t += x
+	return t / maxf(1.0, v.size())
