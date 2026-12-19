@@ -21,6 +21,8 @@ name: Release
 on:
   push:
     tags: ['v*']
+    # cada push no branch de desenvolvimento publica uma release 1.0.<execução> (botão de download do site)
+    branches: ['claude/zen-ritchie-cwvvq3']
   workflow_dispatch:
 
 permissions:
@@ -61,6 +63,8 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             versao="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_REF" == refs/heads/claude/zen-ritchie-cwvvq3 ]]; then
+            versao="1.0.${GITHUB_RUN_NUMBER}"
           else
             versao="0.0.0-dev.${GITHUB_SHA::7}"
           fi
@@ -610,12 +614,12 @@ jobs:
     name: Publicar a release
     needs: [versao, ci, exportar, macos, imagem]
     if: >-
-      always() && startsWith(github.ref, 'refs/tags/v')
+      always() && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/claude/zen-ritchie-cwvvq3')
       && needs.versao.result == 'success'
       && needs.ci.result == 'success'
       && needs.exportar.result == 'success'
       && (needs.macos.result == 'success' || needs.macos.result == 'skipped')
-      && needs.imagem.result == 'success'
+      && (needs.imagem.result == 'success' || (needs.imagem.result == 'skipped' && !startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -652,7 +656,7 @@ jobs:
             jogar="Para jogar: abra o cliente e, no campo **Servidor** da tela de entrada, use o endereço \`wss://\` divulgado para o teste."
           fi
           # documentos desta versão (a tag), no repositório
-          docs="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs"
+          docs="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs"
           imagem="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cinzas-servidor:${VERSAO}"
           {
             echo "## CINZAS DO MERIDIANO ${VERSAO}"
@@ -682,6 +686,9 @@ jobs:
           name: CINZAS DO MERIDIANO ${{ needs.versao.outputs.versao }}
           body_path: notas.md
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          tag_name: v${{ needs.versao.outputs.versao }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ contains(needs.versao.outputs.versao, '-') }}
+          make_latest: ${{ !contains(needs.versao.outputs.versao, '-') }}
           files: dist/*
           fail_on_unmatched_files: true
