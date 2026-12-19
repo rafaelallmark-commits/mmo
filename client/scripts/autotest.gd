@@ -200,6 +200,49 @@ func _msg(m: Dictionary) -> void:
 	if step.begins_with("real_"):
 		_real_msg(m)
 
+## Andar pelo teclado (D201): W segurado 1,2 s anda para onde a câmera olha; soltando, para perto de onde está na
+## tela. Confere no snapshot do servidor (posição autoritativa) e o erro da previsão local.
+var _wasd_from := Vector2.ZERO
+var _wasd_dir := Vector2.ZERO
+func _wasd_tick() -> void:
+	var w = main.world
+	var now := Time.get_ticks_msec()
+	match step:
+		"wasd":
+			var ap: Vector3 = w.auth_pos()
+			_wasd_from = Vector2(ap.x, ap.z)
+			# W para o lado mais aberto do mapa (o centro), a câmera virada para lá
+			var to_mid: Vector2 = Vector2(30, 50) - _wasd_from
+			if to_mid.length() < 1.0:
+				to_mid = Vector2(1, 0)
+			w.cam_yaw = atan2(-to_mid.x, -to_mid.y)
+			_wasd_dir = w.MoveInput.camera_relative(Vector2(0, -1), w.cam_yaw)
+			Input.action_press(&"andar_frente")
+			wait_until = now + 1200
+			step = "wasd_go"
+		"wasd_go":
+			if now < wait_until:
+				return
+			Input.action_release(&"andar_frente")
+			wait_until = now + 1500
+			step = "wasd_stop"
+		"wasd_stop":
+			if now < wait_until:
+				return
+			var ap2: Vector3 = w.auth_pos()
+			var moved: Vector2 = Vector2(ap2.x, ap2.z) - _wasd_from
+			var along := moved.dot(_wasd_dir)
+			var err: float = w.my_pos().distance_to(Vector3(ap2.x, w.my_pos().y, ap2.z))
+			if w.move_input.sends < 2 or along < 2.0:
+				fail("andar com W: %d pedidos, andou %.2f m na direção da câmera (servidor)" % [w.move_input.sends, along])
+				return
+			if err > 0.6:
+				fail("andar com W: a tela parou a %.2f m da posição do servidor" % err)
+				return
+			say("andar com W: %d pedidos move_dir, %.1f m na direção da câmera (servidor), parada a %.2f m da posição do servidor" % [w.move_input.sends, along, err])
+			Net.request("move", {"x": 30.0, "z": 50.0})
+			step = "moving"
+
 func _process(_d: float) -> void:
 	if Time.get_ticks_msec() - t0 > deadline_ms:
 		fail("tempo esgotado no passo " + step)
@@ -234,8 +277,9 @@ func _process(_d: float) -> void:
 				if main.args.has("bolsa"):
 					_bolsa_begin()
 					return
-				Net.request("move", {"x": 30.0, "z": 50.0})
-				step = "moving"
+				step = "wasd"
+		"wasd", "wasd_go", "wasd_stop":
+			_wasd_tick()
 		"scene":
 			_scene_tick()
 		"perf":

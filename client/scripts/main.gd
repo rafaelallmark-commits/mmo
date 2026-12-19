@@ -42,7 +42,7 @@ var chars_cache := []
 var classes_cache := []
 # "server": último servidor digitado na tela Entrar ("" = o padrão da release; ver _remember_server)
 # "screen_shake": força do tremor da tela (0–1); "reduce_flash": a vinheta de dano vira uma tinta fixa (D189)
-var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "server": "", "screen_shake": 0.7, "reduce_flash": false}
+var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "server": "", "screen_shake": 0.7, "reduce_flash": false, "camera_follow": true}
 var snap_cache := {}   # entidades conhecidas (snapshots por diferença do servidor)
 const PROTOCOL := 3    # versão do protocolo que este cliente fala (o servidor manda no "hello")
 var server_hello := {}
@@ -1538,6 +1538,11 @@ func show_options() -> void:
 	flash.button_pressed = bool(settings.get("reduce_flash", false))
 	flash.toggled.connect(func(on): settings["reduce_flash"] = on)
 	v.add_child(flash)
+	var follow := CheckBox.new()  # D201: com W, a câmera vai para trás do personagem
+	follow.text = "Câmera segue o personagem (andando com W)"
+	follow.button_pressed = bool(settings.get("camera_follow", true))
+	follow.toggled.connect(func(on): settings["camera_follow"] = on)
+	v.add_child(follow)
 	var names := CheckBox.new()
 	names.text = "Mostrar nomes e vida acima de todos"
 	names.button_pressed = bool(settings["show_names"])

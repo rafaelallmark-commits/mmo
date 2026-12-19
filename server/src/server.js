@@ -28,6 +28,7 @@ import { totalAttributePoints, derivedStats } from './rules.js';
 import { WorldLink } from './worldlink.js';
 
 import { Metrics, startMetricsServer } from './metrics.js';
+import { cmdMoveDir } from './movedir.js';
 
 export const PROTOCOL_VERSION = 3; // 3: snapshots por diferença, login por token, escolta, canalização
 const SERVER_VERSION = JSON.parse(readFileSync(pathJoin(pathDirname(fileURLToPath(import.meta.url)), '../package.json'), 'utf8')).version;
@@ -682,6 +683,7 @@ export class GameServer {
     if (p.transferring && TRANSFER_BLOCKED.has(msg.t)) return { ok: false, code: 'busy', reason: 'Mudando de área...', cache: false };
     switch (msg.t) {
       case 'move': return this.nc(zone.cmdMove(p, msg.x, msg.z));
+      case 'move_dir': return this.nc(cmdMoveDir(zone, p, msg.dx, msg.dz, msg.len));
       case 'attack': return this.nc(zone.cmdAttack(p, msg.target));
       case 'stop': return this.nc(zone.cmdStop(p));
       case 'cast': { const r = zone.cmdCast(p, msg.skill, msg.target, msg.x, msg.z, msg.ally); r.skill = msg.skill; return this.withChar(p, r); }
