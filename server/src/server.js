@@ -777,7 +777,9 @@ export class GameServer {
     // própria das peças da prova de classe (pilar, boneco, alvo, sino, atirador, perseguidor)
     const monsters = Object.fromEntries(Object.entries(d.monsters).map(([id, m]) => [id, { name: m.name, level: m.level, family: m.family, rank: m.rank, aggro: m.aggro, description: m.description, mechanic: m.mechanic ? { id: m.mechanic.id, name: m.mechanic.name, kind: m.mechanic.kind } : null, ...(m.model ? { model: m.model } : {}) }]));
     const maps = Object.fromEntries(Object.entries(d.maps).filter(([, m]) => m.size).map(([id, m]) => [id, { id, ...m }]));
-    const quests = Object.fromEntries(Object.entries(d.quests).map(([id, q]) => [id, { title: q.title, chapter: q.chapter, level: q.level }]));
+    // goals: só o alvo de cada objetivo (NPC, monstro, objetos, mapa), para a linha guia do cliente (D197)
+    const goal = (o) => ({ type: o.type, npc: o.npc, monster: o.monster ?? o.drop, objects: o.objects, map: o.map });
+    const quests = Object.fromEntries(Object.entries(d.quests).map(([id, q]) => [id, { title: q.title, chapter: q.chapter, level: q.level, goals: q.objectives.map(goal) }]));
     return {
       t: 'defs', items: d.items, classes: d.classes, skills: d.skills, attributes: d.attributes, rarities: d.rarities, slots: d.slots,
       families: d.families, monsters, xp: d.xp.cumulative, levelCap: d.levelCap, skillRules: d.skillRules, origins: d.origins,

@@ -193,11 +193,22 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 
 ## 5. Controles
 
+**Para saber o que fazer agora** (D197):
+- **Rastreador à direita**: a missão seguida mostra o objetivo com a contagem e a distância. Clique noutra missão
+  para segui-la.
+- **Linha no chão e seta** em volta do personagem levam ao objetivo (ou ao NPC de entrega, ou ao portão do mapa onde ele está).
+- **Sobre os NPCs**: **!** amarelo = tem missão para você; **?** amarelo = missão pronta para entregar. O selo redondo
+  diz o papel: estrela = mestre de classe, bigorna = ferreiro, frasco = tônicos, baú = depósito, escudo = armeiro.
+- **Barra de habilidades**: ícone por tipo (lâmina = golpe, estrela = em área, cruz = cura, escudo = proteção, setas =
+  investida), tecla no canto, mana embaixo, recarga girando. Passe o mouse para ler o que a habilidade faz.
+- **Primeiros passos**: uma dica curta por vez à esquerda; some quando você faz aquilo, no **×** ou em "sem dicas".
+
 | Ação | Como |
 |---|---|
 | Andar | clique no chão (segurando o botão, o personagem segue o cursor) |
 | Atacar | clique no monstro (o personagem vai até ele e ataca sozinho) |
 | Falar com NPC, usar objeto, atravessar portal, coletar saque | clique neles (o losango que flutua em cima marca os objetos de missão) |
+| Interagir de perto | **F** — chegando perto aparece "[F] Falar com X" (ou "Usar", "Entrar"); F faz o mesmo que o clique |
 | Escolher aliado para curas e escudos | clique no outro jogador (ou, na prova de classe, no aprendiz ou no peregrino) |
 | Habilidades | **1–6** (a barra mostra a recarga; depois de cada habilidade há 1 s de recarga global; apertada um pouquinho antes do fim, ela sai sozinha quando a recarga acaba). Os atalhos valem pela posição da tecla, também em teclados AZERTY |
 | Tônicos | **7** vida, **8** mana (o mais forte que você pode usar) |
