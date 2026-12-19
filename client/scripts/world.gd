@@ -5,6 +5,7 @@ extends Node3D
 ## Visual: cel shading + contorno (ver art.gd e docs/07-navegacao.md).
 
 const Art = preload("res://scripts/art.gd")
+const NpcModels = preload("res://scripts/npc_models.gd")
 const Skins = preload("res://scripts/skins.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Motion = preload("res://scripts/motion.gd")
@@ -242,12 +243,19 @@ func _build_map(map: Dictionary) -> void:
 		add_child(gl)
 	for n in map.get("npcs", []):
 		var npc_col := Color("#e3a548") if n.get("role", "") == "master" else Color.from_hsv(float(hash(n["id"]) % 360) / 360.0, 0.35, 0.75)
-		var npc: Node3D
+		var npc: Node3D = null
 		if n.get("role", "") == "master" and n.has("classId"):
+			# modelo animado CC0 (D206) com a arma do kit na mão; sem o arquivo, o corpo VRM de antes
+			var mkit := Art.kit_of(n["classId"], main.defs.get("classes", {}), main.defs.get("items", {}))
+			var mw := str(mkit["weapon"]) if str(mkit["weapon"]) != "" else _kit_family(n["classId"])
+			npc = NpcModels.build(n, Art.weapon_node(mw) if mw != "" else null)
+		else:
+			npc = NpcModels.build(n)
+		if npc == null and n.get("role", "") == "master" and n.has("classId"):
 			# mestre de classe com o kit inicial da classe (arma, mão secundária e peças; D192)
 			var kit := Art.kit_of(n["classId"], main.defs.get("classes", {}), main.defs.get("items", {}))
 			npc = Art.character(n["classId"], str(kit["weapon"]) if str(kit["weapon"]) != "" else _kit_family(n["classId"]), false, Color("#c9b07a"), 0, "?", "", 0, kit["gear"])
-		else:
+		elif npc == null:
 			npc = Art.character("", "", true, npc_col, hash(n["id"]))
 		npc.position = _gpos(float(n["x"]), float(n["z"]))
 		npc.scale = Vector3.ONE * 1.3
@@ -570,7 +578,9 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 		# defesa: o NPC defendido (Joca na válvula), com a mesma aparência do NPC parado do mapa
 		var nid := str(d.get("npc", ""))
 		var col: Color = npc_nodes[nid]["color"] if npc_nodes.has(nid) else Color.from_hsv(float(hash(nid) % 360) / 360.0, 0.35, 0.75)
-		root = Art.character("", "", true, col, hash(nid))
+		root = NpcModels.build(npc_nodes[nid]["data"]) if npc_nodes.has(nid) else null
+		if root == null:
+			root = Art.character("", "", true, col, hash(nid))
 	elif person:
 		# Bento, Ligia, Caio: moradores com corpo e cor fixos pelo nome (sem a situação entre parênteses)
 		var base := str(d.get("n", "")).get_slice(" (", 0)
@@ -854,6 +864,8 @@ func _process(delta: float) -> void:
 			pending_action = {}
 			match pa["kind"]:
 				"npc":
+					if npc_nodes.has(pa["id"]) and (npc_nodes[pa["id"]]["node"] as Node3D).has_method("greet"):
+						npc_nodes[pa["id"]]["node"].greet()
 					Net.request("talk", {"npc": pa["id"]}, func(r):
 						if r["ok"]:
 							main.hud.show_npc(r))

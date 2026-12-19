@@ -101,6 +101,12 @@ func _ready() -> void:
 		add_child(vp)
 		vp.start(args["vrmprobe"])
 		return
+	if args.has("npcsheet"):
+		# vitrine dos NPCs dos mapas (D206); com --npc-antigo, os corpos VRM de antes
+		var ns = preload("res://scripts/npc_sheet.gd").new()
+		add_child(ns)
+		ns.start(args["npcsheet"])
+		return
 	if args.has("gallery"):
 		var g = preload("res://scripts/gallery.gd").new()
 		add_child(g)
