@@ -35,7 +35,7 @@ Cidade de pedra, madeira e rotas de superfície.
 - **Nível 1 com o kit inicial:** vida 111, mana 20, defesa 12, precisão 18, crítico 7,7%
 - **No tutorial (Três do Outro Lado):** classe corpo a corpo; a tecla 1 é Talho Profundo. Dicas: «Corpo a corpo: você precisa encostar no bicho para bater.» «Corpo a corpo: fique entre os bichos e o Caio e bata neles — quem apanha larga o menino e vem atrás de você.»
 - **Kit inicial (tutorial adapta à classe):** equipado Machado de Lasca, Couraça de Ferro Batido; na bolsa Machado de Lenhador, Tônico de Vida Pequeno ×5
-- **Prova de classe (nível 10, missão 3.3): Pilares Blindados.** Rompa os 3 pilares blindados antes que o teto ceda. Limite: 90 s. Só a Ruptura racha a blindagem, e de vez. A mana do nível 10 dá para duas: pare de frente para dois pilares e aponte entre eles — sem alvo selecionado (Esc tira a seleção), a Ruptura sai para onde o cursor aponta e o cone pega os dois. Saia das pedras que caem do teto. Ruptura fica emprestada no grau 1 durante a prova; vencer a libera de vez.
+- **Prova de classe (nível 10, missão 3.3): Pilares Blindados.** Rompa os 3 pilares blindados antes que o teto ceda. Limite: 180 s. Só a Ruptura racha a blindagem, e de vez. A mana do nível 10 dá para duas: pare de frente para dois pilares e aponte entre eles — sem alvo selecionado (Esc tira a seleção), a Ruptura sai para onde o cursor aponta e o cone pega os dois. Saia das pedras que caem do teto. Ruptura fica emprestada no grau 1 durante a prova; vencer a libera de vez.
 
 | Habilidade | Nível | Mana | Recarga | Alcance | Efeito | Valor principal nos graus 1–5 | Marco |
 |---|---|---|---|---|---|---|---|

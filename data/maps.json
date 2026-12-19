@@ -16308,7 +16308,7 @@
       "title": "Pilares Blindados",
       "objective": "Rompa os 3 pilares blindados antes que o teto ceda.",
       "hint": "Só a Ruptura racha a blindagem, e de vez. A mana do nível 10 dá para duas: pare de frente para dois pilares e aponte entre eles — sem alvo selecionado (Esc tira a seleção), a Ruptura sai para onde o cursor aponta e o cone pega os dois. Saia das pedras que caem do teto.",
-      "timeMs": 90000,
+      "timeMs": 180000,
       "monster": "trial_pillar",
       "pillars": [
        [

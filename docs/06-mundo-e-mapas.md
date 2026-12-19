@@ -197,7 +197,7 @@ Pátio de areia de 36 × 36 m cercado de muros, com braseiros nos cantos. Cada t
 
 | Classe | Prova | O que há na arena |
 |---|---|---|
-| Quebraferro | Pilares Blindados (90 s) | 3 pilares de pedra com placas rebitadas, perto o bastante para dois caberem no cone da Ruptura; pedras caem do teto com aviso |
+| Quebraferro | Pilares Blindados (180 s) | 3 pilares de pedra com placas rebitadas, perto o bastante para dois caberem no cone da Ruptura; pedras caem do teto com aviso |
 | Bastião | O Aprendiz no Centro (60 s) | o aprendiz Brás no meio; 6 construtos em duas levas; uma investida avisada |
 | Lanceiro | Duas Filas de Bonecos (120 s) | dois fossos de lado a lado da arena (só o Avanço do Fosso cruza) e uma fila de 4 bonecos depois de cada um |
 | Vigia | Alvos em Movimento (90 s) | o posto de tiro (faixa marcada perto da entrada; fora dele o tiro não vale e o painel avisa) e 4 filas de 8 alvos em trilhos no fundo |
