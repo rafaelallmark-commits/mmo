@@ -875,6 +875,31 @@ maior que o seu, e cada comando fica na auditoria (`mod_rename`, `mod_rename_cla
 | `/gm retirar Nome item [quantidade] [motivo]` | Retira o item (pelo identificador dos dados, ex.: `axe_1h_t1`) da bolsa, da caixa de recuperação, do equipamento e do que o personagem guardou no depósito da conta, nessa ordem; sem quantidade, todas as unidades. |
 | `/gm retirar_ouro Nome quantia [motivo]` | Retira ouro, até o que o personagem tem. |
 
+**Testes da equipe: travas, atalhos e painel de mestre** (D194). Travas e atalhos valem no próprio personagem e
+são só do papel `admin` (ou `--dev`); `ir_jogador` e `puxar` valem também para `gm`. Cada comando fica na auditoria
+(`gm`). As travas ligadas valem **só nesta sessão** (somem ao sair) e aparecem como selos azuis no alto da tela
+("MESTRE · Vida travada · …") e no campo `gm` da ficha.
+
+| Comando | Efeito |
+|---|---|
+| `/gm god` | Liga/desliga a vida travada: não perde vida nem cai. `/gm god on` ou `off` força. |
+| `/gm mana` | Mana infinita: habilidades não gastam mana (enche a barra ao ligar). |
+| `/gm recarga` | Habilidades sem recarga. |
+| `/gm invisivel` | Os monstros ignoram você (os que perseguiam esquecem). |
+| `/gm velocidade 2` | Corrida ×1 a ×3 (o servidor move o personagem; volta com `/gm velocidade 1`). |
+| `/gm matar` | Derruba o monstro selecionado (saque e XP como de costume). |
+| `/gm curar` · `/gm limpar` | Vida e mana cheias / tira atordoamento e efeitos negativos. |
+| `/gm ir_jogador Nome` · `/gm puxar Nome` | Vai até o jogador / traz o jogador até você (mesmo servidor de zonas). |
+| `/gm monstro id [n]` | Cria até 10 monstros perto de você (não renascem; ex.: `/gm monstro rust_hound 3`). |
+| `/gm nivel 25` · `/gm ouro 50000` · `/gm item id [n]` · `/gm ir mapa` · `/gm vida N` | Atalhos de cenário de antes (D138). |
+
+**GUIA do painel de mestre (F10)**: abre à direita da tela; para quem não é da equipe, o servidor recusa e o painel
+fecha. (1) *Travas*: quatro botões que ficam acesos quando ligados; *Velocidade ×* com Aplicar. (2) *Ações rápidas*:
+Curar, Limpar efeitos, Matar alvo (clique no monstro antes). (3) *Personagem*: nível e ouro. (4) *Item*: digite parte
+do nome (ou do identificador), escolha na lista, quantidade, "Dar item". (5) *Viagem*: lista de mapas com "Ir";
+nome do jogador com "Ir até" ou "Puxar". (6) *Monstros*: lista por nível, quantidade, "Criar perto". O resultado de
+cada botão aparece no chat e no rodapé do painel.
+
 Com várias zonas e o personagem fora desta zona, a zona pede ao mundo a posse dele antes de mudar o banco, como
 numa entrada: se ele está on-line em outra zona, ela o grava e o desconecta ("A equipe precisou revisar seu
 personagem. Entre de novo em instantes." ou, no renomear, o nome novo), e ninguém o carrega enquanto o banco muda;

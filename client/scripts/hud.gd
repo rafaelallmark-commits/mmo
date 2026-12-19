@@ -117,6 +117,7 @@ func _ready() -> void:
 	root.add_child(map_panel)
 	social = Social.new()
 	social.build(self, root)
+	preload("res://scripts/gm_panel.gd").new().build(self, root)  # painel de mestre, F10 (D194)
 	# o aviso de conexão perdida fica por cima de tudo (painéis de troca e convite não cobrem os botões)
 	disc_overlay.move_to_front()
 	refresh_char()
