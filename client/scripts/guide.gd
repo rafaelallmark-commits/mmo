@@ -487,9 +487,10 @@ func _build_tips() -> void:
 	st.set_content_margin_all(10)
 	st.border_color = Theme_.NACRE
 	_tip_panel.add_theme_stylebox_override("panel", st)
-	_tip_panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	# abaixo do quadro de vida e mana (o pai não ocupa a tela toda: âncora no canto, posição fixa)
+	_tip_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_tip_panel.offset_left = 12
-	_tip_panel.offset_top = -40
+	_tip_panel.offset_top = 134
 	_tip_panel.custom_minimum_size = Vector2(250, 0)
 	_tip_panel.visible = false
 	add_child(_tip_panel)
