@@ -798,11 +798,18 @@ func _process(_d: float) -> void:
 							main.hud.inv_tip.text = main.hud.ItemText.describe(main.defs, it, main.ch, main.equipped_in(slot))
 				step = "panels")
 		"panels":
-			# sem o Mapa da Estrada Velha (recompensa do tutorial), a tecla M só avisa
+			# D196: a tecla M abre o mapa grande mesmo sem o item de mapa; o minimapa já está na tela
 			main.hud.toggle_map()
-			if main.hud.map_panel.visible:
-				fail("o mapa abriu sem o item de mapa")
+			if not main.hud.map_panel.visible or not main.hud.minimap.visible:
+				fail("o mapa grande (M) ou o minimapa não apareceu")
 				return
+			step = "shot_mapa_grande"
+			settle_until = Time.get_ticks_msec() + 500
+		"shot_mapa_grande":
+			if Time.get_ticks_msec() < settle_until:
+				return
+			_shot("mapa_grande")
+			main.hud.toggle_map()
 			main.hud.inv_panel.visible = true
 			main.hud.sheet_panel.visible = true
 			main.hud.refresh_char()
