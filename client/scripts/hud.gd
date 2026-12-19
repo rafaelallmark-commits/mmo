@@ -6,7 +6,8 @@ const Theme_ = preload("res://scripts/ui_theme.gd")
 const ItemText = preload("res://scripts/item_text.gd")
 const Icons = preload("res://scripts/icons.gd")
 const Social = preload("res://scripts/social.gd")
-const MapPanel = preload("res://scripts/map_panel.gd")
+const MapPanel = preload("res://scripts/world_map.gd")  # mapa grande (D196)
+const Minimap = preload("res://scripts/minimap.gd")
 
 var main
 var name_label: Label
@@ -67,7 +68,8 @@ var _ping_in := 0.5
 var defense_label: Label     # cronômetro da defesa (Joca na válvula)
 var _defense_left := 0.0
 var _defense_on := false
-var map_panel                # mapa do lugar (tecla M, com o item de mapa na bolsa)
+var map_panel                # mapa grande do lugar (tecla M; D196)
+var minimap                  # minimapa no canto superior direito (D196)
 var tut_panel: PanelContainer
 var tut_title: Label
 var tut_hint: Label
@@ -95,8 +97,12 @@ func _ready() -> void:
 	_build_ping(root)
 	_build_channel(root)
 	_build_tutorial(root)
+	minimap = Minimap.new()
+	minimap.main = main
+	root.add_child(minimap)
 	map_panel = MapPanel.new()
 	map_panel.main = main
+	minimap.big = map_panel
 	root.add_child(map_panel)
 	social = Social.new()
 	social.build(self, root)
@@ -1152,10 +1158,7 @@ func toggle_map() -> void:
 	if map_panel.visible:
 		map_panel.visible = false
 		return
-	if not has_map_item():
-		system("Você ainda não tem um mapa.")
-		return
-	map_panel.open()
+	map_panel.open()  # D196: o mapa grande vale sempre, sem precisar do item
 
 ## Esc: fecha o painel aberto mais alto. Retorna false se não havia nenhum (o main abre o menu).
 func close_top_panel() -> bool:
@@ -1647,7 +1650,7 @@ func _build_m2(root: Control) -> void:
 	tracker.fit_content = true
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tracker.position = Vector2(-300, 12)
+	tracker.position = Vector2(-300, 250)  # abaixo do minimapa (D196)
 	tracker.custom_minimum_size = Vector2(288, 0)
 	tracker.add_theme_font_size_override("normal_font_size", 12)
 	root.add_child(tracker)

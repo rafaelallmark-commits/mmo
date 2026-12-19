@@ -7,6 +7,7 @@
 // grava o dia em progress._day.
 import { randomUUID } from 'node:crypto';
 import { bagCount, BAG_CAPACITY, equippedIn } from './equipment.js';
+import { questGoal } from './quest_goal.js';
 
 // dia (UTC) das missões diárias: o mesmo relógio das elites diárias (zone.js, dayKey)
 export const questDay = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -261,6 +262,7 @@ export class QuestEngine {
       turnInName: this.npcDisplay(char, q.turnIn, q.turnInLabel),
       ready: st.state === 'active' && objectives.every((o) => o.done), rewards: this.rewardsView(char, q), dialogue: this.dialogueFor(char, q),
       ...(daily ? { repeat: 'daily', ...(this.doneToday(char, id) ? { backInS: this.secondsToReset() } : {}) } : {}),
+      goal: questGoal(this.data, this, char, q, st, objectives), // ponto do minimapa (D196)
     };
   }
 
