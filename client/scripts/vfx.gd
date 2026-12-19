@@ -9,9 +9,12 @@ extends Node3D
 
 const Gear := preload("res://scripts/gear.gd")
 const Moves := preload("res://scripts/moves.gd")
+const SkillFx := preload("res://scripts/skill_fx.gd")
 
 var world # world.gd
 var _mats := {}
+var skill_fx: Node3D  # efeitos por fases das habilidades (D198, skill_fx.gd)
+var _mute := false  # true enquanto skill_fx já desenhou a habilidade: as formas antigas não saem, só os sons
 var _warns := {}  # id do aviso de monstro -> nó raiz da marcação (warn_cancel apaga)
 const WARN_SEE := 60.0  # avisos de monstro a mais disso do jogador não são desenhados nem soam
 
@@ -97,6 +100,7 @@ func warm_nodes() -> Array:
 		var sm := ShaderMaterial.new()
 		sm.shader = sh
 		mats.append(sm)
+	out.append_array(SkillFx.warm_nodes())   # D198
 	for mat in mats:
 		var mi := MeshInstance3D.new()
 		mi.mesh = ball
@@ -138,6 +142,14 @@ func _pos(eid) -> Variant:
 	if eid == null or not world.entities.has(eid):
 		return null
 	return world.entities[eid]["node"].position
+
+func _skill_fx() -> Node3D:
+	if skill_fx == null:
+		skill_fx = SkillFx.new()
+		skill_fx.vfx = self
+		skill_fx.world = world
+		add_child(skill_fx)
+	return skill_fx
 
 func _yaw_to(a: Vector3, b: Vector3) -> float:
 	return atan2(b.x - a.x, b.z - a.z)
@@ -195,6 +207,8 @@ func _impact_sound(att: String, at: Vector3, magic: bool, crit: bool, delay := 0
 # ---------------- primitivas ----------------
 ## Corte em arco (meia-lua) na frente de quem bate.
 func slash(at: Vector3, yaw: float, c: Color, size := 1.1) -> void:
+	if _mute:
+		return
 	var root := Node3D.new()
 	add_child(root)
 	root.position = at + Vector3(0, 1.0, 0)
@@ -211,6 +225,15 @@ func slash(at: Vector3, yaw: float, c: Color, size := 1.1) -> void:
 
 ## Projétil (bola de energia ou flecha) de a até b; chama on_arrive no impacto.
 func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, on_arrive := Callable()) -> void:
+	if _mute:   # skill_fx desenhou o projétil: só o que chega (som) sai na hora da chegada, ainda sem formas
+		var twm := create_tween()
+		twm.tween_interval(time)
+		twm.tween_callback(func():
+			_mute = true
+			if on_arrive.is_valid():
+				on_arrive.call()
+			_mute = false)
+		return
 	var from := a + Vector3(0, 1.2, 0)
 	var to := b + Vector3(0, 0.9, 0)
 	var node: MeshInstance3D
@@ -231,6 +254,8 @@ func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, 
 
 ## Clarão no ponto de impacto.
 func impact(at: Vector3, c: Color, big := false) -> void:
+	if _mute:
+		return
 	var mi := _mesh(_sph(0.25 if not big else 0.5, 10, 6), glow(c, 0.9), at + Vector3(0, 0.9, 0))
 	var tw := create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE * (2.2 if big else 1.6), 0.14)
@@ -240,6 +265,8 @@ func impact(at: Vector3, c: Color, big := false) -> void:
 
 ## Anel que se expande no chão.
 func ring(at: Vector3, radius: float, c: Color, time := 0.45, width := 0.25) -> void:
+	if _mute:
+		return
 	var t := _torus(maxf(0.05, 1.0 - width / maxf(radius, 0.1)), 1.0, 48, 4)
 	var mi := _mesh(t, glow(c, 0.8), at + Vector3(0, 0.12, 0))
 	mi.scale = Vector3(0.2, 0.05, 0.2) * radius
@@ -250,6 +277,8 @@ func ring(at: Vector3, radius: float, c: Color, time := 0.45, width := 0.25) -> 
 
 ## Leque no chão (cone) à frente.
 func cone(at: Vector3, yaw: float, range: float, angle_deg: float, c: Color) -> void:
+	if _mute:
+		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := 16
@@ -270,6 +299,8 @@ func cone(at: Vector3, yaw: float, range: float, angle_deg: float, c: Color) -> 
 
 ## Faixa reta (golpe em linha / investida).
 func line(at: Vector3, yaw: float, length: float, width: float, c: Color) -> void:
+	if _mute:
+		return
 	var mi := _mesh(Gear.box(Vector3(width, 0.04, length)), glow(c, 0.6), Vector3.ZERO)
 	mi.position = at + Vector3(sin(yaw), 0, cos(yaw)) * (length / 2.0) + Vector3(0, 0.15, 0)
 	mi.rotation.y = yaw
@@ -281,6 +312,8 @@ func line(at: Vector3, yaw: float, length: float, width: float, c: Color) -> voi
 
 ## Coluna de luz subindo (cura, bênção) presa à entidade.
 func column(eid, c: Color, time := 0.8) -> void:
+	if _mute:
+		return
 	if eid == null or not world.entities.has(eid):
 		return
 	var node: Node3D = world.entities[eid]["node"]
@@ -345,7 +378,7 @@ func on_cast_start(m: Dictionary) -> void:
 	var c: Color = COLORS["magic"] if eff.get("damageType", "") == "magic" or eff.get("kind", "") in ["delayed_aoe", "spell"] else (COLORS["sacred"] if eff.get("kind", "") == "resurrect" else COLORS["buff"])
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
 	var t := _torus(0.55, 0.62)
-	var mi := _mesh(t, glow(c, 0.75), Vector3(0, 0.06 * inv, 0), node)
+	var mi := _mesh(t, glow(c, 0.0 if _skill_fx().on_cast_start(m) else 0.75), Vector3(0, 0.06 * inv, 0), node)
 	mi.name = "VfxCast"
 	mi.scale = Vector3.ONE * inv * 1.4
 	var secs := maxf(0.2, float(m.get("ms", 1000)) / 1000.0)
@@ -712,6 +745,12 @@ func on_cast(m: Dictionary) -> void:
 	var rng = s.get("range", 3.0)
 	var reach: float = 3.0 if str(rng) == "weapon" else float(rng)
 	var fam := _attacker(m.get("eid"))
+	# efeito por fases da habilidade (D198); desenhado ali, o match abaixo só toca os sons
+	_mute = _skill_fx().on_cast(m, s, src, tgt, point, yaw, reach)
+	_cast_sounds(m, s, eff, kind, dtype, c, src, tgt, point, yaw, reach, fam)
+	_mute = false
+
+func _cast_sounds(m: Dictionary, s: Dictionary, eff: Dictionary, kind: String, dtype: String, c: Color, src: Vector3, tgt, point, yaw: float, reach: float, fam: String) -> void:
 	match kind:
 		"strike", "aoe_strike":
 			if tgt != null and src.distance_to(tgt) > 3.5:
@@ -805,6 +844,7 @@ func on_hit(m: Dictionary, src_family: String, contact := 0.0) -> void:
 	var dst = _pos(m.get("dst"))
 	if dst == null or m.get("skill", null) == "dot":
 		return
+	_skill_fx().on_skill_hit(m)   # D198: faísca da classe quando o efeito da habilidade chega
 	var src = _pos(m.get("src"))
 	var c: Color = COLORS["magic"] if m.get("magic", false) else COLORS["phys"]
 	var att := _attacker(m.get("src"))
