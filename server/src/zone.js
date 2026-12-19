@@ -1404,6 +1404,7 @@ export class Zone {
       permanent: s.permanent, attrs: s.attrs, hp: Math.ceil(c.hp), mp: Math.floor(c.mp), gold: c.gold, dead: c.dead,
       x: r2(c.x), z: r2(c.z), mapId: this.mapId, instance: this.instanceId,
       stats: { maxHp: s.maxHp, maxMp: s.maxMp, defense: s.defense, mres: s.mres, evasion: s.evasion, accuracy: s.accuracy, crit: s.crit, magicCrit: s.magicCrit, magicPower: s.magicPower, attackIntervalMs: s.attackIntervalMs, range: s.range, weapon: s.weapon.id, ccResistPct: s.ccResistPct,
+        absorbPct: s.absorbPct, attackPower: s.attackPower, attackSpeedPct: s.attackSpeedPct, moveSpeedPct: s.moveSpeedPct, // D193
         moveSpeed: this.moveSpeedOf(p), accel: this.mv.accel, decel: this.mv.decel },
       items: [...c.items.values()].map((it) => ({ id: it.id, defId: it.defId, qty: it.qty, enh: it.enh || 0, loc: it.loc, slot: it.slot })),
       bagCapacity: BAG_CAPACITY, bagUsed: bagCount(c),

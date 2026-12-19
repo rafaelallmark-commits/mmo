@@ -160,37 +160,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 ### Faixa 1
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado de Lasca | Machado (1 mão) | uma mão | 4–8 fís. | 1,1 s | 2.5 m | — | nv 1; For 14, Tal 9 | Quebraferro | comum |
-| Machado de Lenhador | Machado (2 mãos) | duas mãos | 6–12 fís. | 1,5 s | 2.5 m | — | nv 1; For 16, Tal 7 | Quebraferro | comum |
-| Garra de Arame | Garra mecânica | uma mão | 3–7 fís. | 1 s | 2.5 m | — | nv 1; For 12, Tal 12 | Bastião de Bronze | comum |
-| Martelo de Rebitar | Martelo (1 mão) | uma mão | 4–8 fís. | 1,2 s | 2.5 m | — | nv 1; For 14, Tal 9 | Bastião de Bronze | comum |
-| Lança de Freixo | Lança/pique (2 mãos) | duas mãos | 5–11 fís. | 1,3 s | 3.5 m | — | nv 1; For 14, Tal 9 | Lanceiro do Fosso | comum |
-| Arco de Vime | Arco | uma mão | 4–8 fís. | 1,2 s | 18 m | — | nv 1; Agi 14, Tal 9 | Vigia do Espinhal | comum |
-| Espada de Guarda | Espada (1 mão) | uma mão | 4–8 fís. | 1 s | 2.5 m | — | nv 1; For 14, Esp 9 | Escudeiro do Alvorecer | comum |
-| Montante de Guarda | Espada (2 mãos) | duas mãos | 6–12 fís. | 1,4 s | 2.5 m | — | nv 1; For 15, Esp 9 | Escudeiro do Alvorecer | comum |
-| Azagaia de Junco | Azagaia arremessável (1 mão) | uma mão | 4–8 fís. | 1,1 s | 14 m | — | nv 1; Agi 14, Tal 9 | Andarilha do Vento | comum |
-| Varinha de Vidro Bruto | Varinha | uma mão | 3–6 mág. | 1,2 s | 16 m | 4 | nv 1; Esp 15, Tal 9 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro de Latão | Cetro | uma mão | 3–7 mág. | 1,3 s | 14 m | 4 | nv 1; Esp 15, Tal 9 | Cantora do Véu | comum |
-| Cajado de Aprendiz | Cajado (2 mãos) | duas mãos | 5–9 mág. | 1,5 s | 18 m | 7 | nv 1; Esp 15, Tal 9 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado de Lasca | Machado (1 mão) | uma mão | 4–8 fís. | 1,1 s | 2.5 m | — | +1 For | nv 1; For 14, Tal 9 | Quebraferro | comum |
+| Machado de Lenhador | Machado (2 mãos) | duas mãos | 6–12 fís. | 1,5 s | 2.5 m | — | +1 For | nv 1; For 16, Tal 7 | Quebraferro | comum |
+| Garra de Arame | Garra mecânica | uma mão | 3–7 fís. | 1 s | 2.5 m | — | +1 For | nv 1; For 12, Tal 12 | Bastião de Bronze | comum |
+| Martelo de Rebitar | Martelo (1 mão) | uma mão | 4–8 fís. | 1,2 s | 2.5 m | — | +1 For | nv 1; For 14, Tal 9 | Bastião de Bronze | comum |
+| Lança de Freixo | Lança/pique (2 mãos) | duas mãos | 5–11 fís. | 1,3 s | 3.5 m | — | +1 For | nv 1; For 14, Tal 9 | Lanceiro do Fosso | comum |
+| Arco de Vime | Arco | uma mão | 4–8 fís. | 1,2 s | 18 m | — | +1 Agi | nv 1; Agi 14, Tal 9 | Vigia do Espinhal | comum |
+| Espada de Guarda | Espada (1 mão) | uma mão | 4–8 fís. | 1 s | 2.5 m | — | +1 For | nv 1; For 14, Esp 9 | Escudeiro do Alvorecer | comum |
+| Montante de Guarda | Espada (2 mãos) | duas mãos | 6–12 fís. | 1,4 s | 2.5 m | — | +1 For | nv 1; For 15, Esp 9 | Escudeiro do Alvorecer | comum |
+| Azagaia de Junco | Azagaia arremessável (1 mão) | uma mão | 4–8 fís. | 1,1 s | 14 m | — | +1 Agi | nv 1; Agi 14, Tal 9 | Andarilha do Vento | comum |
+| Varinha de Vidro Bruto | Varinha | uma mão | 3–6 mág. | 1,2 s | 16 m | 4 | +1 Esp | nv 1; Esp 15, Tal 9 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro de Latão | Cetro | uma mão | 3–7 mág. | 1,3 s | 14 m | 4 | +1 Esp | nv 1; Esp 15, Tal 9 | Cantora do Véu | comum |
+| Cajado de Aprendiz | Cajado (2 mãos) | duas mãos | 5–9 mág. | 1,5 s | 18 m | 7 | +1 Esp | nv 1; Esp 15, Tal 9 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Ferro Batido | Armadura pesada | Corpo | 6 | res. mág. 1 | nv 1; For 12 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Ferro Batido | Elmo pesado | Cabeça | 2 | — | nv 1; For 10 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Ferro Batido | Manoplas pesadas | Mãos | 2 | — | nv 1; For 9 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Ferro Batido | Grevas pesadas | Pés | 2 | — | nv 1; For 9 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro Cru | Armadura leve | Corpo | 4 | evasão +3, res. mág. 2 | nv 1; Agi 12, Tal 8 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro Cru | Capuz leve | Cabeça | 2 | evasão +1, res. mág. 1 | nv 1; Agi 10, Tal 6 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro Cru | Luvas leves | Mãos | 1 | evasão +1 | nv 1; Agi 9, Tal 5 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro Cru | Botas leves | Pés | 1 | evasão +1 | nv 1; Agi 9, Tal 5 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Linho | Veste mágica | Corpo | 3 | res. mág. 4 | nv 1; Esp 12 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Linho | Diadema mágico | Cabeça | 1 | res. mág. 1 | nv 1; Esp 11 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Linho | Mitenes mágicas | Mãos | 1 | res. mág. 1 | nv 1; Esp 10 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Linho | Sandálias mágicas | Pés | 1 | res. mág. 1 | nv 1; Esp 10 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Ferro Batido | Escudo | Mão secundária | 4 | bloqueio 8% | nv 1; For 12 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro Cru | Escudo leve | Mão secundária | 2 | evasão +2 | nv 1; Agi 12 | Andarilha do Vento |
+| Couraça de Ferro Batido | Armadura pesada | Corpo | 7 | res. mág. 1, absorção 3% | nv 1; For 12 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Ferro Batido | Elmo pesado | Cabeça | 2 | res. mág. 1, absorção 2% | nv 1; For 10 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Ferro Batido | Manoplas pesadas | Mãos | 2 | precisão +2, absorção 2% | nv 1; For 9 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Ferro Batido | Grevas pesadas | Pés | 2 | vel. movimento +2%, vel. ataque +1% | nv 1; For 9 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro Cru | Armadura leve | Corpo | 4 | evasão +4, res. mág. 2, absorção 2% | nv 1; Agi 12, Tal 8 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro Cru | Capuz leve | Cabeça | 2 | evasão +2, res. mág. 2, absorção 1% | nv 1; Agi 10, Tal 6 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro Cru | Luvas leves | Mãos | 1 | evasão +2, precisão +3, absorção 1%, crítico +1% | nv 1; Agi 9, Tal 5 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro Cru | Botas leves | Pés | 1 | evasão +2, vel. movimento +3%, vel. ataque +2% | nv 1; Agi 9, Tal 5 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Linho | Veste mágica | Corpo | 3 | res. mág. 4, poder mág. 1, absorção 1% | nv 1; Esp 12 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Linho | Diadema mágico | Cabeça | 1 | res. mág. 2, poder mág. 1, absorção 1% | nv 1; Esp 11 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Linho | Mitenes mágicas | Mãos | 1 | res. mág. 1, poder mág. 1, precisão +1, absorção 1% | nv 1; Esp 10 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Linho | Sandálias mágicas | Pés | 1 | res. mág. 1, vel. movimento +3%, vel. ataque +1% | nv 1; Esp 10 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Ferro Batido | Escudo | Mão secundária | 5 | bloqueio 8%, absorção 2% | nv 1; For 12 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro Cru | Escudo leve | Mão secundária | 2 | evasão +2, absorção 1% | nv 1; Agi 12 | Andarilha do Vento |
 | Foco de Vidro Bruto | Foco | Mão secundária | — | res. mág. 3, poder mág. 3 | nv 1; Esp 13 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro Cru | Aljava | Mão secundária | — | precisão +3 | nv 1; Agi 12 | Vigia do Espinhal |
 | Anel de Arame | Anel | Anel | — | +1 Vit | nv 1; — | todas |
@@ -198,37 +198,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 ### Faixa 5
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado de Pedreira | Machado (1 mão) | uma mão | 9–15 fís. | 1,1 s | 2.5 m | — | nv 5; For 22, Tal 14 | Quebraferro | comum |
-| Machado Duplo da Ponte | Machado (2 mãos) | duas mãos | 14–23 fís. | 1,5 s | 2.5 m | — | nv 5; For 24, Tal 12 | Quebraferro | comum |
-| Garra de Manivela | Garra mecânica | uma mão | 8–13 fís. | 1 s | 2.5 m | — | nv 5; For 18, Tal 18 | Bastião de Bronze | comum |
-| Martelo de Ferreiro da Ponte | Martelo (1 mão) | uma mão | 9–14 fís. | 1,2 s | 2.5 m | — | nv 5; For 22, Tal 14 | Bastião de Bronze | comum |
-| Lança do Fosso | Lança/pique (2 mãos) | duas mãos | 12–20 fís. | 1,3 s | 3.5 m | — | nv 5; For 22, Tal 14 | Lanceiro do Fosso | comum |
-| Arco de Teixo do Espinhal | Arco | uma mão | 9–15 fís. | 1,2 s | 18 m | — | nv 5; Agi 22, Tal 13 | Vigia do Espinhal | comum |
-| Espada da Ponte | Espada (1 mão) | uma mão | 9–15 fís. | 1 s | 2.5 m | — | nv 5; For 22, Esp 12 | Escudeiro do Alvorecer | comum |
-| Montante da Ponte | Espada (2 mãos) | duas mãos | 13–22 fís. | 1,4 s | 2.5 m | — | nv 5; For 24, Esp 12 | Escudeiro do Alvorecer | comum |
-| Azagaia de Vau | Azagaia arremessável (1 mão) | uma mão | 9–16 fís. | 1,1 s | 14 m | — | nv 5; Agi 22, Tal 14 | Andarilha do Vento | comum |
-| Varinha de Vidro Fosco | Varinha | uma mão | 6–10 mág. | 1,2 s | 16 m | 10 | nv 5; Esp 25, Tal 14 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro do Vau | Cetro | uma mão | 7–11 mág. | 1,3 s | 14 m | 9 | nv 5; Esp 25, Tal 14 | Cantora do Véu | comum |
-| Cajado de Fuligem | Cajado (2 mãos) | duas mãos | 9–15 mág. | 1,5 s | 18 m | 17 | nv 5; Esp 25, Tal 14 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado de Pedreira | Machado (1 mão) | uma mão | 9–15 fís. | 1,1 s | 2.5 m | — | +3 For, ataque +3, crítico +1% | nv 5; For 22, Tal 14 | Quebraferro | comum |
+| Machado Duplo da Ponte | Machado (2 mãos) | duas mãos | 14–23 fís. | 1,5 s | 2.5 m | — | +3 For, ataque +4, crítico +1% | nv 5; For 24, Tal 12 | Quebraferro | comum |
+| Garra de Manivela | Garra mecânica | uma mão | 8–13 fís. | 1 s | 2.5 m | — | +3 For, ataque +3, crítico +1% | nv 5; For 18, Tal 18 | Bastião de Bronze | comum |
+| Martelo de Ferreiro da Ponte | Martelo (1 mão) | uma mão | 9–14 fís. | 1,2 s | 2.5 m | — | +3 For, ataque +3, crítico +1% | nv 5; For 22, Tal 14 | Bastião de Bronze | comum |
+| Lança do Fosso | Lança/pique (2 mãos) | duas mãos | 12–20 fís. | 1,3 s | 3.5 m | — | +3 For, ataque +4, crítico +1% | nv 5; For 22, Tal 14 | Lanceiro do Fosso | comum |
+| Arco de Teixo do Espinhal | Arco | uma mão | 9–15 fís. | 1,2 s | 18 m | — | +3 Agi, ataque +3, crítico +1% | nv 5; Agi 22, Tal 13 | Vigia do Espinhal | comum |
+| Espada da Ponte | Espada (1 mão) | uma mão | 9–15 fís. | 1 s | 2.5 m | — | +3 For, ataque +3, crítico +1% | nv 5; For 22, Esp 12 | Escudeiro do Alvorecer | comum |
+| Montante da Ponte | Espada (2 mãos) | duas mãos | 13–22 fís. | 1,4 s | 2.5 m | — | +3 For, ataque +4, crítico +1% | nv 5; For 24, Esp 12 | Escudeiro do Alvorecer | comum |
+| Azagaia de Vau | Azagaia arremessável (1 mão) | uma mão | 9–16 fís. | 1,1 s | 14 m | — | +3 Agi, ataque +3, crítico +1% | nv 5; Agi 22, Tal 14 | Andarilha do Vento | comum |
+| Varinha de Vidro Fosco | Varinha | uma mão | 6–10 mág. | 1,2 s | 16 m | 10 | +3 Esp, ataque +2, crítico +1% | nv 5; Esp 25, Tal 14 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro do Vau | Cetro | uma mão | 7–11 mág. | 1,3 s | 14 m | 9 | +3 Esp, ataque +2, crítico +1% | nv 5; Esp 25, Tal 14 | Cantora do Véu | comum |
+| Cajado de Fuligem | Cajado (2 mãos) | duas mãos | 9–15 mág. | 1,5 s | 18 m | 17 | +3 Esp, ataque +2, crítico +1% | nv 5; Esp 25, Tal 14 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Bronze de Eclusa | Armadura pesada | Corpo | 13 | res. mág. 2 | nv 5; For 20 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Bronze de Eclusa | Elmo pesado | Cabeça | 5 | res. mág. 1 | nv 5; For 18 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Bronze de Eclusa | Manoplas pesadas | Mãos | 4 | res. mág. 1 | nv 5; For 17 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Bronze de Eclusa | Grevas pesadas | Pés | 4 | res. mág. 1 | nv 5; For 17 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro de Brejo | Armadura leve | Corpo | 9 | evasão +6, res. mág. 4 | nv 5; Agi 20, Tal 12 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro de Brejo | Capuz leve | Cabeça | 4 | evasão +2, res. mág. 1 | nv 5; Agi 18, Tal 10 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro de Brejo | Luvas leves | Mãos | 3 | evasão +2, res. mág. 1 | nv 5; Agi 17, Tal 9 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro de Brejo | Botas leves | Pés | 3 | evasão +2, res. mág. 1 | nv 5; Agi 17, Tal 9 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Lã de Fuligem | Veste mágica | Corpo | 6 | res. mág. 8 | nv 5; Esp 22 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Lã de Fuligem | Diadema mágico | Cabeça | 2 | res. mág. 3 | nv 5; Esp 20 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Lã de Fuligem | Mitenes mágicas | Mãos | 2 | res. mág. 3 | nv 5; Esp 19 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Lã de Fuligem | Sandálias mágicas | Pés | 2 | res. mág. 3 | nv 5; Esp 19 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Bronze de Eclusa | Escudo | Mão secundária | 8 | bloqueio 10% | nv 5; For 20 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro de Brejo | Escudo leve | Mão secundária | 5 | evasão +4 | nv 5; Agi 20 | Andarilha do Vento |
+| Couraça de Bronze de Eclusa | Armadura pesada | Corpo | 16 | res. mág. 2, absorção 4% | nv 5; For 20 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Bronze de Eclusa | Elmo pesado | Cabeça | 6 | res. mág. 3, absorção 2% | nv 5; For 18 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Bronze de Eclusa | Manoplas pesadas | Mãos | 4 | res. mág. 1, precisão +4, absorção 2% | nv 5; For 17 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Bronze de Eclusa | Grevas pesadas | Pés | 4 | res. mág. 1, vel. movimento +3%, vel. ataque +1% | nv 5; For 17 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro de Brejo | Armadura leve | Corpo | 10 | evasão +8, res. mág. 4, absorção 3% | nv 5; Agi 20, Tal 12 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro de Brejo | Capuz leve | Cabeça | 4 | evasão +4, res. mág. 3, absorção 1% | nv 5; Agi 18, Tal 10 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro de Brejo | Luvas leves | Mãos | 3 | evasão +4, res. mág. 1, precisão +5, absorção 1%, crítico +1% | nv 5; Agi 17, Tal 9 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro de Brejo | Botas leves | Pés | 3 | evasão +4, res. mág. 1, vel. movimento +4%, vel. ataque +3% | nv 5; Agi 17, Tal 9 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Lã de Fuligem | Veste mágica | Corpo | 6 | res. mág. 8, poder mág. 2, absorção 1% | nv 5; Esp 22 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Lã de Fuligem | Diadema mágico | Cabeça | 2 | res. mág. 5, poder mág. 1, absorção 1% | nv 5; Esp 20 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Lã de Fuligem | Mitenes mágicas | Mãos | 2 | res. mág. 3, poder mág. 2, precisão +2, absorção 1% | nv 5; Esp 19 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Lã de Fuligem | Sandálias mágicas | Pés | 2 | res. mág. 3, vel. movimento +4%, vel. ataque +2% | nv 5; Esp 19 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Bronze de Eclusa | Escudo | Mão secundária | 10 | bloqueio 10%, absorção 3% | nv 5; For 20 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro de Brejo | Escudo leve | Mão secundária | 6 | evasão +4, absorção 2% | nv 5; Agi 20 | Andarilha do Vento |
 | Foco de Lente de Bomba | Foco | Mão secundária | — | res. mág. 7, poder mág. 6 | nv 5; Esp 22 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro de Brejo | Aljava | Mão secundária | — | precisão +6 | nv 5; Agi 20 | Vigia do Espinhal |
 | Anel de Bronze | Anel | Anel | — | +2 Vit | nv 5; — | todas |
@@ -236,37 +236,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 ### Faixa 9
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado de Rebite | Machado (1 mão) | uma mão | 15–23 fís. | 1,1 s | 2.5 m | — | nv 9; For 30, Tal 20 | Quebraferro | comum |
-| Cutelo de Comporta | Machado (2 mãos) | duas mãos | 23–35 fís. | 1,5 s | 2.5 m | — | nv 9; For 32, Tal 18 | Quebraferro | comum |
-| Garra de Pistão | Garra mecânica | uma mão | 13–20 fís. | 1 s | 2.5 m | — | nv 9; For 25, Tal 25 | Bastião de Bronze | comum |
-| Martelo de Válvula | Martelo (1 mão) | uma mão | 14–22 fís. | 1,2 s | 2.5 m | — | nv 9; For 30, Tal 20 | Bastião de Bronze | comum |
-| Pique de Ferro Frio | Lança/pique (2 mãos) | duas mãos | 20–31 fís. | 1,3 s | 3.5 m | — | nv 9; For 30, Tal 20 | Lanceiro do Fosso | comum |
-| Arco de Freixo Negro | Arco | uma mão | 15–23 fís. | 1,2 s | 18 m | — | nv 9; Agi 30, Tal 18 | Vigia do Espinhal | comum |
-| Espada do Alvorecer Pálido | Espada (1 mão) | uma mão | 15–23 fís. | 1 s | 2.5 m | — | nv 9; For 30, Esp 16 | Escudeiro do Alvorecer | comum |
-| Montante da Aurora | Espada (2 mãos) | duas mãos | 22–33 fís. | 1,4 s | 2.5 m | — | nv 9; For 32, Esp 16 | Escudeiro do Alvorecer | comum |
-| Azagaia de Brejo | Azagaia arremessável (1 mão) | uma mão | 16–24 fís. | 1,1 s | 14 m | — | nv 9; Agi 30, Tal 19 | Andarilha do Vento | comum |
-| Varinha de Cobre Torcido | Varinha | uma mão | 9–15 mág. | 1,2 s | 16 m | 17 | nv 9; Esp 31, Tal 17 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro do Brejo Claro | Cetro | uma mão | 10–17 mág. | 1,3 s | 14 m | 15 | nv 9; Esp 31, Tal 17 | Cantora do Véu | comum |
-| Cajado de Bomba Antiga | Cajado (2 mãos) | duas mãos | 14–23 mág. | 1,5 s | 18 m | 29 | nv 9; Esp 31, Tal 17 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado de Rebite | Machado (1 mão) | uma mão | 15–23 fís. | 1,1 s | 2.5 m | — | +4 For, ataque +5, crítico +1% | nv 9; For 30, Tal 20 | Quebraferro | comum |
+| Cutelo de Comporta | Machado (2 mãos) | duas mãos | 23–35 fís. | 1,5 s | 2.5 m | — | +4 For, ataque +7, crítico +1% | nv 9; For 32, Tal 18 | Quebraferro | comum |
+| Garra de Pistão | Garra mecânica | uma mão | 13–20 fís. | 1 s | 2.5 m | — | +4 For, ataque +5, crítico +1% | nv 9; For 25, Tal 25 | Bastião de Bronze | comum |
+| Martelo de Válvula | Martelo (1 mão) | uma mão | 14–22 fís. | 1,2 s | 2.5 m | — | +4 For, ataque +5, crítico +1% | nv 9; For 30, Tal 20 | Bastião de Bronze | comum |
+| Pique de Ferro Frio | Lança/pique (2 mãos) | duas mãos | 20–31 fís. | 1,3 s | 3.5 m | — | +4 For, ataque +7, crítico +1% | nv 9; For 30, Tal 20 | Lanceiro do Fosso | comum |
+| Arco de Freixo Negro | Arco | uma mão | 15–23 fís. | 1,2 s | 18 m | — | +4 Agi, ataque +5, crítico +1% | nv 9; Agi 30, Tal 18 | Vigia do Espinhal | comum |
+| Espada do Alvorecer Pálido | Espada (1 mão) | uma mão | 15–23 fís. | 1 s | 2.5 m | — | +4 For, ataque +5, crítico +1% | nv 9; For 30, Esp 16 | Escudeiro do Alvorecer | comum |
+| Montante da Aurora | Espada (2 mãos) | duas mãos | 22–33 fís. | 1,4 s | 2.5 m | — | +4 For, ataque +7, crítico +1% | nv 9; For 32, Esp 16 | Escudeiro do Alvorecer | comum |
+| Azagaia de Brejo | Azagaia arremessável (1 mão) | uma mão | 16–24 fís. | 1,1 s | 14 m | — | +4 Agi, ataque +5, crítico +1% | nv 9; Agi 30, Tal 19 | Andarilha do Vento | comum |
+| Varinha de Cobre Torcido | Varinha | uma mão | 9–15 mág. | 1,2 s | 16 m | 17 | +4 Esp, ataque +3, crítico +1% | nv 9; Esp 31, Tal 17 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro do Brejo Claro | Cetro | uma mão | 10–17 mág. | 1,3 s | 14 m | 15 | +4 Esp, ataque +3, crítico +1% | nv 9; Esp 31, Tal 17 | Cantora do Véu | comum |
+| Cajado de Bomba Antiga | Cajado (2 mãos) | duas mãos | 14–23 mág. | 1,5 s | 18 m | 29 | +4 Esp, ataque +3, crítico +1% | nv 9; Esp 31, Tal 17 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Ferro Frio | Armadura pesada | Corpo | 21 | res. mág. 3 | nv 9; For 28 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Ferro Frio | Elmo pesado | Cabeça | 8 | res. mág. 1 | nv 9; For 26 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Ferro Frio | Manoplas pesadas | Mãos | 6 | res. mág. 1 | nv 9; For 25 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Ferro Frio | Grevas pesadas | Pés | 6 | res. mág. 1 | nv 9; For 25 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro Rebitado | Armadura leve | Corpo | 15 | evasão +9, res. mág. 6 | nv 9; Agi 27, Tal 16 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro Rebitado | Capuz leve | Cabeça | 6 | evasão +4, res. mág. 2 | nv 9; Agi 25, Tal 14 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro Rebitado | Luvas leves | Mãos | 4 | evasão +3, res. mág. 2 | nv 9; Agi 24, Tal 13 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro Rebitado | Botas leves | Pés | 4 | evasão +3, res. mág. 2 | nv 9; Agi 24, Tal 13 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Tecido de Bomba | Veste mágica | Corpo | 9 | res. mág. 13 | nv 9; Esp 29 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Tecido de Bomba | Diadema mágico | Cabeça | 4 | res. mág. 5 | nv 9; Esp 27 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Tecido de Bomba | Mitenes mágicas | Mãos | 3 | res. mág. 4 | nv 9; Esp 26 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Tecido de Bomba | Sandálias mágicas | Pés | 3 | res. mág. 4 | nv 9; Esp 26 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Ferro Frio | Escudo | Mão secundária | 13 | bloqueio 12% | nv 9; For 28 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro Rebitado | Escudo leve | Mão secundária | 7 | evasão +6 | nv 9; Agi 27 | Andarilha do Vento |
+| Couraça de Ferro Frio | Armadura pesada | Corpo | 25 | res. mág. 3, absorção 5% | nv 9; For 28 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Ferro Frio | Elmo pesado | Cabeça | 10 | res. mág. 4, absorção 3% | nv 9; For 26 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Ferro Frio | Manoplas pesadas | Mãos | 6 | res. mág. 1, precisão +5, absorção 3% | nv 9; For 25 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Ferro Frio | Grevas pesadas | Pés | 6 | res. mág. 1, vel. movimento +3%, vel. ataque +2% | nv 9; For 25 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro Rebitado | Armadura leve | Corpo | 17 | evasão +11, res. mág. 6, absorção 3% | nv 9; Agi 27, Tal 16 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro Rebitado | Capuz leve | Cabeça | 7 | evasão +6, res. mág. 4, absorção 2% | nv 9; Agi 25, Tal 14 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro Rebitado | Luvas leves | Mãos | 4 | evasão +5, res. mág. 2, precisão +7, absorção 2%, crítico +2% | nv 9; Agi 24, Tal 13 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro Rebitado | Botas leves | Pés | 4 | evasão +5, res. mág. 2, vel. movimento +5%, vel. ataque +4% | nv 9; Agi 24, Tal 13 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Tecido de Bomba | Veste mágica | Corpo | 9 | res. mág. 13, poder mág. 3, absorção 2% | nv 9; Esp 29 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Tecido de Bomba | Diadema mágico | Cabeça | 4 | res. mág. 8, poder mág. 2, absorção 1% | nv 9; Esp 27 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Tecido de Bomba | Mitenes mágicas | Mãos | 3 | res. mág. 4, poder mág. 3, precisão +3, absorção 1% | nv 9; Esp 26 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Tecido de Bomba | Sandálias mágicas | Pés | 3 | res. mág. 4, vel. movimento +4%, vel. ataque +2% | nv 9; Esp 26 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Ferro Frio | Escudo | Mão secundária | 16 | bloqueio 12%, absorção 4% | nv 9; For 28 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro Rebitado | Escudo leve | Mão secundária | 8 | evasão +6, absorção 2% | nv 9; Agi 27 | Andarilha do Vento |
 | Foco de Âmbar Fundido | Foco | Mão secundária | — | res. mág. 11, poder mág. 10 | nv 9; Esp 29 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro Rebitado | Aljava | Mão secundária | — | precisão +9 | nv 9; Agi 27 | Vigia do Espinhal |
 | Anel de Ferro Frio | Anel | Anel | — | +3 Vit | nv 9; — | todas |
@@ -274,37 +274,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 ### Faixa 13
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado da Galeria | Machado (1 mão) | uma mão | 21–31 fís. | 1,1 s | 2.5 m | — | nv 13; For 36, Tal 22 | Quebraferro | comum |
-| Fendedor do Eco | Machado (2 mãos) | duas mãos | 32–47 fís. | 1,5 s | 2.5 m | — | nv 13; For 38, Tal 20 | Quebraferro | comum |
-| Garra de Engrenagem Surda | Garra mecânica | uma mão | 18–26 fís. | 1 s | 2.5 m | — | nv 13; For 29, Tal 29 | Bastião de Bronze | comum |
-| Martelo de Galeria | Martelo (1 mão) | uma mão | 20–29 fís. | 1,2 s | 2.5 m | — | nv 13; For 36, Tal 22 | Bastião de Bronze | comum |
-| Pique da Galeria | Lança/pique (2 mãos) | duas mãos | 28–42 fís. | 1,3 s | 3.5 m | — | nv 13; For 36, Tal 22 | Lanceiro do Fosso | comum |
-| Arco de Eco Tenso | Arco | uma mão | 21–31 fís. | 1,2 s | 18 m | — | nv 13; Agi 36, Tal 22 | Vigia do Espinhal | comum |
-| Espada da Vigília | Espada (1 mão) | uma mão | 21–31 fís. | 1 s | 2.5 m | — | nv 13; For 35, Esp 20 | Escudeiro do Alvorecer | comum |
-| Montante da Vigília | Espada (2 mãos) | duas mãos | 30–45 fís. | 1,4 s | 2.5 m | — | nv 13; For 37, Esp 20 | Escudeiro do Alvorecer | comum |
-| Azagaia da Correnteza | Azagaia arremessável (1 mão) | uma mão | 22–33 fís. | 1,1 s | 14 m | — | nv 13; Agi 35, Tal 24 | Andarilha do Vento | comum |
-| Varinha do Eco | Varinha | uma mão | 13–20 mág. | 1,2 s | 16 m | 25 | nv 13; Esp 38, Tal 20 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro da Galeria | Cetro | uma mão | 14–22 mág. | 1,3 s | 14 m | 23 | nv 13; Esp 38, Tal 20 | Cantora do Véu | comum |
-| Cajado do Eco | Cajado (2 mãos) | duas mãos | 20–30 mág. | 1,5 s | 18 m | 43 | nv 13; Esp 38, Tal 20 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado da Galeria | Machado (1 mão) | uma mão | 21–31 fís. | 1,1 s | 2.5 m | — | +6 For, ataque +8, crítico +2% | nv 13; For 36, Tal 22 | Quebraferro | comum |
+| Fendedor do Eco | Machado (2 mãos) | duas mãos | 32–47 fís. | 1,5 s | 2.5 m | — | +6 For, ataque +10, crítico +2% | nv 13; For 38, Tal 20 | Quebraferro | comum |
+| Garra de Engrenagem Surda | Garra mecânica | uma mão | 18–26 fís. | 1 s | 2.5 m | — | +6 For, ataque +8, crítico +2% | nv 13; For 29, Tal 29 | Bastião de Bronze | comum |
+| Martelo de Galeria | Martelo (1 mão) | uma mão | 20–29 fís. | 1,2 s | 2.5 m | — | +6 For, ataque +8, crítico +2% | nv 13; For 36, Tal 22 | Bastião de Bronze | comum |
+| Pique da Galeria | Lança/pique (2 mãos) | duas mãos | 28–42 fís. | 1,3 s | 3.5 m | — | +6 For, ataque +10, crítico +2% | nv 13; For 36, Tal 22 | Lanceiro do Fosso | comum |
+| Arco de Eco Tenso | Arco | uma mão | 21–31 fís. | 1,2 s | 18 m | — | +6 Agi, ataque +8, crítico +2% | nv 13; Agi 36, Tal 22 | Vigia do Espinhal | comum |
+| Espada da Vigília | Espada (1 mão) | uma mão | 21–31 fís. | 1 s | 2.5 m | — | +6 For, ataque +8, crítico +2% | nv 13; For 35, Esp 20 | Escudeiro do Alvorecer | comum |
+| Montante da Vigília | Espada (2 mãos) | duas mãos | 30–45 fís. | 1,4 s | 2.5 m | — | +6 For, ataque +10, crítico +2% | nv 13; For 37, Esp 20 | Escudeiro do Alvorecer | comum |
+| Azagaia da Correnteza | Azagaia arremessável (1 mão) | uma mão | 22–33 fís. | 1,1 s | 14 m | — | +6 Agi, ataque +8, crítico +2% | nv 13; Agi 35, Tal 24 | Andarilha do Vento | comum |
+| Varinha do Eco | Varinha | uma mão | 13–20 mág. | 1,2 s | 16 m | 25 | +6 Esp, ataque +5, crítico +2% | nv 13; Esp 38, Tal 20 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro da Galeria | Cetro | uma mão | 14–22 mág. | 1,3 s | 14 m | 23 | +6 Esp, ataque +5, crítico +2% | nv 13; Esp 38, Tal 20 | Cantora do Véu | comum |
+| Cajado do Eco | Cajado (2 mãos) | duas mãos | 20–30 mág. | 1,5 s | 18 m | 43 | +6 Esp, ataque +5, crítico +2% | nv 13; Esp 38, Tal 20 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Aço da Vigília | Armadura pesada | Corpo | 30 | res. mág. 5 | nv 13; For 34 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Aço da Vigília | Elmo pesado | Cabeça | 12 | res. mág. 2 | nv 13; For 32 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Aço da Vigília | Manoplas pesadas | Mãos | 9 | res. mág. 1 | nv 13; For 31 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Aço da Vigília | Grevas pesadas | Pés | 9 | res. mág. 1 | nv 13; For 31 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Escama de Eco | Armadura leve | Corpo | 21 | evasão +12, res. mág. 8 | nv 13; Agi 33, Tal 20 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Escama de Eco | Capuz leve | Cabeça | 8 | evasão +5, res. mág. 3 | nv 13; Agi 31, Tal 18 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Escama de Eco | Luvas leves | Mãos | 6 | evasão +4, res. mág. 2 | nv 13; Agi 30, Tal 17 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Escama de Eco | Botas leves | Pés | 6 | evasão +4, res. mág. 2 | nv 13; Agi 30, Tal 17 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Seda do Eco | Veste mágica | Corpo | 14 | res. mág. 19 | nv 13; Esp 36 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Seda do Eco | Diadema mágico | Cabeça | 5 | res. mág. 8 | nv 13; Esp 34 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Seda do Eco | Mitenes mágicas | Mãos | 4 | res. mág. 6 | nv 13; Esp 33 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Seda do Eco | Sandálias mágicas | Pés | 4 | res. mág. 6 | nv 13; Esp 33 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Aço da Vigília | Escudo | Mão secundária | 18 | bloqueio 14% | nv 13; For 34 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Escama de Eco | Escudo leve | Mão secundária | 11 | evasão +8 | nv 13; Agi 33 | Andarilha do Vento |
+| Couraça de Aço da Vigília | Armadura pesada | Corpo | 36 | res. mág. 5, absorção 6% | nv 13; For 34 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Aço da Vigília | Elmo pesado | Cabeça | 14 | res. mág. 5, absorção 3% | nv 13; For 32 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Aço da Vigília | Manoplas pesadas | Mãos | 9 | res. mág. 1, precisão +7, absorção 3% | nv 13; For 31 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Aço da Vigília | Grevas pesadas | Pés | 9 | res. mág. 1, vel. movimento +4%, vel. ataque +2% | nv 13; For 31 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Escama de Eco | Armadura leve | Corpo | 23 | evasão +15, res. mág. 8, absorção 4% | nv 13; Agi 33, Tal 20 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Escama de Eco | Capuz leve | Cabeça | 9 | evasão +8, res. mág. 6, absorção 2% | nv 13; Agi 31, Tal 18 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Escama de Eco | Luvas leves | Mãos | 6 | evasão +7, res. mág. 2, precisão +9, absorção 2%, crítico +2% | nv 13; Agi 30, Tal 17 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Escama de Eco | Botas leves | Pés | 6 | evasão +7, res. mág. 2, vel. movimento +6%, vel. ataque +4% | nv 13; Agi 30, Tal 17 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Seda do Eco | Veste mágica | Corpo | 15 | res. mág. 19, poder mág. 4, absorção 2% | nv 13; Esp 36 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Seda do Eco | Diadema mágico | Cabeça | 5 | res. mág. 12, poder mág. 3, absorção 1% | nv 13; Esp 34 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Seda do Eco | Mitenes mágicas | Mãos | 4 | res. mág. 6, poder mág. 5, precisão +4, absorção 1% | nv 13; Esp 33 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Seda do Eco | Sandálias mágicas | Pés | 4 | res. mág. 6, vel. movimento +5%, vel. ataque +3% | nv 13; Esp 33 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Aço da Vigília | Escudo | Mão secundária | 22 | bloqueio 14%, absorção 4% | nv 13; For 34 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Escama de Eco | Escudo leve | Mão secundária | 12 | evasão +8, absorção 3% | nv 13; Agi 33 | Andarilha do Vento |
 | Foco do Eco Preso | Foco | Mão secundária | — | res. mág. 16, poder mág. 14 | nv 13; Esp 36 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Escama de Eco | Aljava | Mão secundária | — | precisão +12 | nv 13; Agi 33 | Vigia do Espinhal |
 | Anel de Eco | Anel | Anel | — | +4 Vit | nv 13; — | todas |
@@ -312,37 +312,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 ### Faixa 17
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado de Brasa Fria | Machado (1 mão) | uma mão | 28–40 fís. | 1,1 s | 2.5 m | — | nv 17; For 44, Tal 26 | Quebraferro | comum |
-| Machado de Liga Rubra | Machado (2 mãos) | duas mãos | 42–60 fís. | 1,5 s | 2.5 m | — | nv 17; For 46, Tal 24 | Quebraferro | comum |
-| Garra de Liga Rubra | Garra mecânica | uma mão | 24–34 fís. | 1 s | 2.5 m | — | nv 17; For 35, Tal 35 | Bastião de Bronze | comum |
-| Martelo de Liga Rubra | Martelo (1 mão) | uma mão | 27–38 fís. | 1,2 s | 2.5 m | — | nv 17; For 44, Tal 26 | Bastião de Bronze | comum |
-| Pique de Liga Rubra | Lança/pique (2 mãos) | duas mãos | 38–54 fís. | 1,3 s | 3.5 m | — | nv 17; For 44, Tal 26 | Lanceiro do Fosso | comum |
-| Arco de Liga Rubra | Arco | uma mão | 28–40 fís. | 1,2 s | 18 m | — | nv 17; Agi 44, Tal 25 | Vigia do Espinhal | comum |
-| Espada de Liga Rubra | Espada (1 mão) | uma mão | 28–40 fís. | 1 s | 2.5 m | — | nv 17; For 44, Esp 24 | Escudeiro do Alvorecer | comum |
-| Montante de Liga Rubra | Espada (2 mãos) | duas mãos | 41–58 fís. | 1,4 s | 2.5 m | — | nv 17; For 46, Esp 24 | Escudeiro do Alvorecer | comum |
-| Azagaia de Liga Rubra | Azagaia arremessável (1 mão) | uma mão | 29–42 fís. | 1,1 s | 14 m | — | nv 17; Agi 44, Tal 26 | Andarilha do Vento | comum |
-| Varinha de Liga Rubra | Varinha | uma mão | 17–26 mág. | 1,2 s | 16 m | 34 | nv 17; Esp 45, Tal 24 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro do Sino Mudo | Cetro | uma mão | 19–29 mág. | 1,3 s | 14 m | 31 | nv 17; Esp 45, Tal 24 | Cantora do Véu | raro |
-| Cajado de Liga Rubra | Cajado (2 mãos) | duas mãos | 26–39 mág. | 1,5 s | 18 m | 58 | nv 17; Esp 45, Tal 24 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado de Brasa Fria | Machado (1 mão) | uma mão | 28–40 fís. | 1,1 s | 2.5 m | — | +7 For, ataque +10, crítico +2% | nv 17; For 44, Tal 26 | Quebraferro | comum |
+| Machado de Liga Rubra | Machado (2 mãos) | duas mãos | 42–60 fís. | 1,5 s | 2.5 m | — | +7 For, ataque +13, crítico +2% | nv 17; For 46, Tal 24 | Quebraferro | comum |
+| Garra de Liga Rubra | Garra mecânica | uma mão | 24–34 fís. | 1 s | 2.5 m | — | +7 For, ataque +10, crítico +2% | nv 17; For 35, Tal 35 | Bastião de Bronze | comum |
+| Martelo de Liga Rubra | Martelo (1 mão) | uma mão | 27–38 fís. | 1,2 s | 2.5 m | — | +7 For, ataque +10, crítico +2% | nv 17; For 44, Tal 26 | Bastião de Bronze | comum |
+| Pique de Liga Rubra | Lança/pique (2 mãos) | duas mãos | 38–54 fís. | 1,3 s | 3.5 m | — | +7 For, ataque +13, crítico +2% | nv 17; For 44, Tal 26 | Lanceiro do Fosso | comum |
+| Arco de Liga Rubra | Arco | uma mão | 28–40 fís. | 1,2 s | 18 m | — | +7 Agi, ataque +10, crítico +2% | nv 17; Agi 44, Tal 25 | Vigia do Espinhal | comum |
+| Espada de Liga Rubra | Espada (1 mão) | uma mão | 28–40 fís. | 1 s | 2.5 m | — | +7 For, ataque +10, crítico +2% | nv 17; For 44, Esp 24 | Escudeiro do Alvorecer | comum |
+| Montante de Liga Rubra | Espada (2 mãos) | duas mãos | 41–58 fís. | 1,4 s | 2.5 m | — | +7 For, ataque +13, crítico +2% | nv 17; For 46, Esp 24 | Escudeiro do Alvorecer | comum |
+| Azagaia de Liga Rubra | Azagaia arremessável (1 mão) | uma mão | 29–42 fís. | 1,1 s | 14 m | — | +7 Agi, ataque +10, crítico +2% | nv 17; Agi 44, Tal 26 | Andarilha do Vento | comum |
+| Varinha de Liga Rubra | Varinha | uma mão | 17–26 mág. | 1,2 s | 16 m | 34 | +7 Esp, ataque +6, crítico +2% | nv 17; Esp 45, Tal 24 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro do Sino Mudo | Cetro | uma mão | 19–29 mág. | 1,3 s | 14 m | 31 | +10 Esp, ataque +8, crítico +3% | nv 17; Esp 45, Tal 24 | Cantora do Véu | raro |
+| Cajado de Liga Rubra | Cajado (2 mãos) | duas mãos | 26–39 mág. | 1,5 s | 18 m | 58 | +7 Esp, ataque +6, crítico +2% | nv 17; Esp 45, Tal 24 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Liga Rubra | Armadura pesada | Corpo | 40 | res. mág. 6 | nv 17; For 42 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Liga Rubra | Elmo pesado | Cabeça | 16 | res. mág. 3 | nv 17; For 40 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Liga Rubra | Manoplas pesadas | Mãos | 12 | res. mág. 2 | nv 17; For 39 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Liga Rubra | Grevas pesadas | Pés | 12 | res. mág. 2 | nv 17; For 39 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro de Liga Rubra | Armadura leve | Corpo | 28 | evasão +15, res. mág. 11 | nv 17; Agi 41, Tal 24 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro de Liga Rubra | Capuz leve | Cabeça | 11 | evasão +6, res. mág. 4 | nv 17; Agi 39, Tal 22 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro de Liga Rubra | Luvas leves | Mãos | 8 | evasão +5, res. mág. 3 | nv 17; Agi 38, Tal 21 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro de Liga Rubra | Botas leves | Pés | 8 | evasão +5, res. mág. 3 | nv 17; Agi 38, Tal 21 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Brocado Rubro | Veste mágica | Corpo | 18 | res. mág. 25 | nv 17; Esp 43 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Brocado Rubro | Diadema mágico | Cabeça | 7 | res. mág. 10 | nv 17; Esp 41 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Brocado Rubro | Mitenes mágicas | Mãos | 5 | res. mág. 8 | nv 17; Esp 40 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Brocado Rubro | Sandálias mágicas | Pés | 5 | res. mág. 8 | nv 17; Esp 40 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Liga Rubra | Escudo | Mão secundária | 24 | bloqueio 16% | nv 17; For 42 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro de Liga Rubra | Escudo leve | Mão secundária | 14 | evasão +10 | nv 17; Agi 41 | Andarilha do Vento |
+| Couraça de Liga Rubra | Armadura pesada | Corpo | 48 | res. mág. 6, absorção 7% | nv 17; For 42 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Liga Rubra | Elmo pesado | Cabeça | 19 | res. mág. 7, absorção 4% | nv 17; For 40 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Liga Rubra | Manoplas pesadas | Mãos | 12 | res. mág. 2, precisão +8, absorção 4% | nv 17; For 39 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Liga Rubra | Grevas pesadas | Pés | 12 | res. mág. 2, vel. movimento +4%, vel. ataque +3% | nv 17; For 39 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro de Liga Rubra | Armadura leve | Corpo | 31 | evasão +18, res. mág. 11, absorção 4% | nv 17; Agi 41, Tal 24 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro de Liga Rubra | Capuz leve | Cabeça | 12 | evasão +9, res. mág. 7, absorção 3% | nv 17; Agi 39, Tal 22 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro de Liga Rubra | Luvas leves | Mãos | 8 | evasão +8, res. mág. 3, precisão +11, absorção 2%, crítico +2% | nv 17; Agi 38, Tal 21 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro de Liga Rubra | Botas leves | Pés | 8 | evasão +8, res. mág. 3, vel. movimento +7%, vel. ataque +5% | nv 17; Agi 38, Tal 21 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Brocado Rubro | Veste mágica | Corpo | 19 | res. mág. 25, poder mág. 5, absorção 3% | nv 17; Esp 43 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Brocado Rubro | Diadema mágico | Cabeça | 7 | res. mág. 15, poder mág. 4, absorção 2% | nv 17; Esp 41 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Brocado Rubro | Mitenes mágicas | Mãos | 5 | res. mág. 8, poder mág. 6, precisão +5, absorção 2% | nv 17; Esp 40 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Brocado Rubro | Sandálias mágicas | Pés | 5 | res. mág. 8, vel. movimento +6%, vel. ataque +3% | nv 17; Esp 40 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Liga Rubra | Escudo | Mão secundária | 29 | bloqueio 16%, absorção 5% | nv 17; For 42 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro de Liga Rubra | Escudo leve | Mão secundária | 15 | evasão +10, absorção 3% | nv 17; Agi 41 | Andarilha do Vento |
 | Foco Rubro | Foco | Mão secundária | — | res. mág. 21, poder mág. 19 | nv 17; Esp 43 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro de Liga Rubra | Aljava | Mão secundária | — | precisão +15 | nv 17; Agi 41 | Vigia do Espinhal |
 | Anel de Liga Rubra | Anel | Anel | — | +5 Vit | nv 17; — | todas |
@@ -352,37 +352,37 @@ Faixas nos níveis 1, 5, 9, 13, 17, 21 e 25, com recompensas únicas no 20. Todo
 
 Tudo nesta faixa sai do **Custódio da Eclusa** (calabouço A Última Eclusa, grupo de 2 a 5), em saque individual. A **arma** (a da família da arma equipada, quando a classe usa mais de uma) e o **anel ou o amuleto** saem uma única vez por personagem (D60). A cada vitória sai também **uma peça de armadura ou de mão secundária** da classe que o personagem ainda não ganhou do Custódio, até fechar o conjunto (4 ou 5 vitórias, conforme a classe usa mão secundária); depois disso, só ouro e materiais (D160).
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado do Meridiano Partido | Machado (1 mão) | uma mão | 36–50 fís. | 1,1 s | 2.5 m | — | nv 20; For 50, Tal 28 | Quebraferro | único |
-| Grande Machado da Última Eclusa | Machado (2 mãos) | duas mãos | 54–75 fís. | 1,5 s | 2.5 m | — | nv 20; For 52, Tal 26 | Quebraferro | único |
-| Garra do Custódio | Garra mecânica | uma mão | 31–43 fís. | 1 s | 2.5 m | — | nv 20; For 39, Tal 39 | Bastião de Bronze | único |
-| Martelo da Comporta Selada | Martelo (1 mão) | uma mão | 34–48 fís. | 1,2 s | 2.5 m | — | nv 20; For 50, Tal 28 | Bastião de Bronze | único |
-| Pique da Câmara Fechada | Lança/pique (2 mãos) | duas mãos | 49–68 fís. | 1,3 s | 3.5 m | — | nv 20; For 50, Tal 28 | Lanceiro do Fosso | único |
-| Arco do Último Sinal | Arco | uma mão | 36–50 fís. | 1,2 s | 18 m | — | nv 20; Agi 50, Tal 28 | Vigia do Espinhal | único |
-| Espada do Meio-Dia Eterno | Espada (1 mão) | uma mão | 36–50 fís. | 1 s | 2.5 m | — | nv 20; For 50, Esp 28 | Escudeiro do Alvorecer | único |
-| Montante do Juramento Antigo | Espada (2 mãos) | duas mãos | 52–73 fís. | 1,4 s | 2.5 m | — | nv 20; For 52, Esp 28 | Escudeiro do Alvorecer | único |
-| Azagaia do Vento Contrário | Azagaia arremessável (1 mão) | uma mão | 38–53 fís. | 1,1 s | 14 m | — | nv 20; Agi 50, Tal 28 | Andarilha do Vento | único |
-| Varinha da Faísca Primeira | Varinha | uma mão | 22–32 mág. | 1,2 s | 16 m | 46 | nv 20; Esp 55, Tal 28 | Cantora do Véu, Tecelão da Brasa | único |
-| Cetro da Resposta | Cetro | uma mão | 24–35 mág. | 1,3 s | 14 m | 41 | nv 20; Esp 55, Tal 28 | Cantora do Véu | único |
-| Cajado da Câmara Rubra | Cajado (2 mãos) | duas mãos | 33–48 mág. | 1,5 s | 18 m | 78 | nv 20; Esp 55, Tal 28 | Tecelão da Brasa | único |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado do Meridiano Partido | Machado (1 mão) | uma mão | 36–50 fís. | 1,1 s | 2.5 m | — | +12 For, ataque +16, crítico +3% | nv 20; For 50, Tal 28 | Quebraferro | único |
+| Grande Machado da Última Eclusa | Machado (2 mãos) | duas mãos | 54–75 fís. | 1,5 s | 2.5 m | — | +12 For, ataque +21, crítico +3% | nv 20; For 52, Tal 26 | Quebraferro | único |
+| Garra do Custódio | Garra mecânica | uma mão | 31–43 fís. | 1 s | 2.5 m | — | +12 For, ataque +16, crítico +3% | nv 20; For 39, Tal 39 | Bastião de Bronze | único |
+| Martelo da Comporta Selada | Martelo (1 mão) | uma mão | 34–48 fís. | 1,2 s | 2.5 m | — | +12 For, ataque +16, crítico +3% | nv 20; For 50, Tal 28 | Bastião de Bronze | único |
+| Pique da Câmara Fechada | Lança/pique (2 mãos) | duas mãos | 49–68 fís. | 1,3 s | 3.5 m | — | +12 For, ataque +21, crítico +3% | nv 20; For 50, Tal 28 | Lanceiro do Fosso | único |
+| Arco do Último Sinal | Arco | uma mão | 36–50 fís. | 1,2 s | 18 m | — | +12 Agi, ataque +16, crítico +3% | nv 20; Agi 50, Tal 28 | Vigia do Espinhal | único |
+| Espada do Meio-Dia Eterno | Espada (1 mão) | uma mão | 36–50 fís. | 1 s | 2.5 m | — | +12 For, ataque +16, crítico +3% | nv 20; For 50, Esp 28 | Escudeiro do Alvorecer | único |
+| Montante do Juramento Antigo | Espada (2 mãos) | duas mãos | 52–73 fís. | 1,4 s | 2.5 m | — | +12 For, ataque +21, crítico +3% | nv 20; For 52, Esp 28 | Escudeiro do Alvorecer | único |
+| Azagaia do Vento Contrário | Azagaia arremessável (1 mão) | uma mão | 38–53 fís. | 1,1 s | 14 m | — | +12 Agi, ataque +16, crítico +3% | nv 20; Agi 50, Tal 28 | Andarilha do Vento | único |
+| Varinha da Faísca Primeira | Varinha | uma mão | 22–32 mág. | 1,2 s | 16 m | 46 | +12 Esp, ataque +9, crítico +3% | nv 20; Esp 55, Tal 28 | Cantora do Véu, Tecelão da Brasa | único |
+| Cetro da Resposta | Cetro | uma mão | 24–35 mág. | 1,3 s | 14 m | 41 | +12 Esp, ataque +9, crítico +3% | nv 20; Esp 55, Tal 28 | Cantora do Véu | único |
+| Cajado da Câmara Rubra | Cajado (2 mãos) | duas mãos | 33–48 mág. | 1,5 s | 18 m | 78 | +12 Esp, ataque +9, crítico +3% | nv 20; Esp 55, Tal 28 | Tecelão da Brasa | único |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Meridiano | Armadura pesada | Corpo | 52 | res. mág. 8 | nv 20; For 48 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Meridiano | Elmo pesado | Cabeça | 21 | res. mág. 3 | nv 20; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Meridiano | Manoplas pesadas | Mãos | 16 | res. mág. 3 | nv 20; For 45 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Meridiano | Grevas pesadas | Pés | 16 | res. mág. 3 | nv 20; For 45 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro do Vento Antigo | Armadura leve | Corpo | 36 | evasão +20, res. mág. 14 | nv 20; Agi 47, Tal 26 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro do Vento Antigo | Capuz leve | Cabeça | 15 | evasão +8, res. mág. 6 | nv 20; Agi 45, Tal 24 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro do Vento Antigo | Luvas leves | Mãos | 11 | evasão +6, res. mág. 4 | nv 20; Agi 44, Tal 23 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro do Vento Antigo | Botas leves | Pés | 11 | evasão +6, res. mág. 4 | nv 20; Agi 44, Tal 23 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Tecido do Meridiano | Veste mágica | Corpo | 23 | res. mág. 34 | nv 20; Esp 52 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Tecido do Meridiano | Diadema mágico | Cabeça | 9 | res. mág. 13 | nv 20; Esp 50 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Tecido do Meridiano | Mitenes mágicas | Mãos | 7 | res. mág. 10 | nv 20; Esp 49 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Tecido do Meridiano | Sandálias mágicas | Pés | 7 | res. mág. 10 | nv 20; Esp 49 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Meridiano | Escudo | Mão secundária | 31 | bloqueio 20% | nv 20; For 48 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro do Vento Antigo | Escudo leve | Mão secundária | 18 | evasão +13 | nv 20; Agi 47 | Andarilha do Vento |
+| Couraça de Meridiano | Armadura pesada | Corpo | 62 | res. mág. 8, absorção 11% | nv 20; For 48 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Meridiano | Elmo pesado | Cabeça | 25 | res. mág. 8, absorção 6% | nv 20; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Meridiano | Manoplas pesadas | Mãos | 16 | res. mág. 3, precisão +13, absorção 5% | nv 20; For 45 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Meridiano | Grevas pesadas | Pés | 16 | res. mág. 3, vel. movimento +6%, vel. ataque +4% | nv 20; For 45 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro do Vento Antigo | Armadura leve | Corpo | 40 | evasão +23, res. mág. 14, absorção 7% | nv 20; Agi 47, Tal 26 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro do Vento Antigo | Capuz leve | Cabeça | 17 | evasão +11, res. mág. 10, absorção 4% | nv 20; Agi 45, Tal 24 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro do Vento Antigo | Luvas leves | Mãos | 11 | evasão +9, res. mág. 4, precisão +18, absorção 3%, crítico +4% | nv 20; Agi 44, Tal 23 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro do Vento Antigo | Botas leves | Pés | 11 | evasão +9, res. mág. 4, vel. movimento +11%, vel. ataque +8% | nv 20; Agi 44, Tal 23 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Tecido do Meridiano | Veste mágica | Corpo | 24 | res. mág. 34, poder mág. 8, absorção 4% | nv 20; Esp 52 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Tecido do Meridiano | Diadema mágico | Cabeça | 9 | res. mág. 19, poder mág. 6, absorção 3% | nv 20; Esp 50 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Tecido do Meridiano | Mitenes mágicas | Mãos | 7 | res. mág. 10, poder mág. 9, precisão +8, absorção 3% | nv 20; Esp 49 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Tecido do Meridiano | Sandálias mágicas | Pés | 7 | res. mág. 10, vel. movimento +9%, vel. ataque +5% | nv 20; Esp 49 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Meridiano | Escudo | Mão secundária | 37 | bloqueio 20%, absorção 8% | nv 20; For 48 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro do Vento Antigo | Escudo leve | Mão secundária | 20 | evasão +13, absorção 5% | nv 20; Agi 47 | Andarilha do Vento |
 | Foco da Resposta | Foco | Mão secundária | — | res. mág. 28, poder mág. 26 | nv 20; Esp 52 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro do Vento Antigo | Aljava | Mão secundária | — | precisão +20 | nv 20; Agi 47 | Vigia do Espinhal |
 | Anel do Meridiano | Anel | Anel | — | +7 Vit | nv 20; — | todas |
@@ -390,37 +390,37 @@ Tudo nesta faixa sai do **Custódio da Eclusa** (calabouço A Última Eclusa, gr
 
 ### Faixa 21 — A Cava Primeira (pós-v1)
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado de Poceiro | Machado (1 mão) | uma mão | 35–49 fís. | 1,1 s | 2.5 m | — | nv 21; For 51, Tal 29 | Quebraferro | comum |
-| Talhador de Basalto | Machado (2 mãos) | duas mãos | 53–74 fís. | 1,5 s | 2.5 m | — | nv 21; For 53, Tal 27 | Quebraferro | comum |
-| Garra de Sineiro | Garra mecânica | uma mão | 30–42 fís. | 1 s | 2.5 m | — | nv 21; For 41, Tal 41 | Bastião de Bronze | comum |
-| Martelo de Badalo | Martelo (1 mão) | uma mão | 34–47 fís. | 1,2 s | 2.5 m | — | nv 21; For 51, Tal 29 | Bastião de Bronze | comum |
-| Pique de Aço Fundo | Lança/pique (2 mãos) | duas mãos | 49–67 fís. | 1,3 s | 3.5 m | — | nv 21; For 51, Tal 29 | Lanceiro do Fosso | comum |
-| Arco da Sentinela Antiga | Arco | uma mão | 35–49 fís. | 1,2 s | 18 m | — | nv 21; Agi 51, Tal 29 | Vigia do Espinhal | comum |
-| Espada de Aço Fundo | Espada (1 mão) | uma mão | 35–49 fís. | 1 s | 2.5 m | — | nv 21; For 51, Esp 28 | Escudeiro do Alvorecer | comum |
-| Montante da Cava | Espada (2 mãos) | duas mãos | 52–71 fís. | 1,4 s | 2.5 m | — | nv 21; For 53, Esp 28 | Escudeiro do Alvorecer | comum |
-| Azagaia de Vento Fundo | Azagaia arremessável (1 mão) | uma mão | 37–52 fís. | 1,1 s | 14 m | — | nv 21; Agi 51, Tal 29 | Andarilha do Vento | comum |
-| Varinha do Chamado | Varinha | uma mão | 21–32 mág. | 1,2 s | 16 m | 44 | nv 21; Esp 52, Tal 28 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro da Turma Funda | Cetro | uma mão | 23–34 mág. | 1,3 s | 14 m | 40 | nv 21; Esp 52, Tal 28 | Cantora do Véu | comum |
-| Cajado de Basalto Vivo | Cajado (2 mãos) | duas mãos | 32–48 mág. | 1,5 s | 18 m | 74 | nv 21; Esp 52, Tal 28 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado de Poceiro | Machado (1 mão) | uma mão | 35–49 fís. | 1,1 s | 2.5 m | — | +9 For, ataque +12, crítico +3% | nv 21; For 51, Tal 29 | Quebraferro | comum |
+| Talhador de Basalto | Machado (2 mãos) | duas mãos | 53–74 fís. | 1,5 s | 2.5 m | — | +9 For, ataque +16, crítico +3% | nv 21; For 53, Tal 27 | Quebraferro | comum |
+| Garra de Sineiro | Garra mecânica | uma mão | 30–42 fís. | 1 s | 2.5 m | — | +9 For, ataque +12, crítico +3% | nv 21; For 41, Tal 41 | Bastião de Bronze | comum |
+| Martelo de Badalo | Martelo (1 mão) | uma mão | 34–47 fís. | 1,2 s | 2.5 m | — | +9 For, ataque +12, crítico +3% | nv 21; For 51, Tal 29 | Bastião de Bronze | comum |
+| Pique de Aço Fundo | Lança/pique (2 mãos) | duas mãos | 49–67 fís. | 1,3 s | 3.5 m | — | +9 For, ataque +16, crítico +3% | nv 21; For 51, Tal 29 | Lanceiro do Fosso | comum |
+| Arco da Sentinela Antiga | Arco | uma mão | 35–49 fís. | 1,2 s | 18 m | — | +9 Agi, ataque +12, crítico +3% | nv 21; Agi 51, Tal 29 | Vigia do Espinhal | comum |
+| Espada de Aço Fundo | Espada (1 mão) | uma mão | 35–49 fís. | 1 s | 2.5 m | — | +9 For, ataque +12, crítico +3% | nv 21; For 51, Esp 28 | Escudeiro do Alvorecer | comum |
+| Montante da Cava | Espada (2 mãos) | duas mãos | 52–71 fís. | 1,4 s | 2.5 m | — | +9 For, ataque +16, crítico +3% | nv 21; For 53, Esp 28 | Escudeiro do Alvorecer | comum |
+| Azagaia de Vento Fundo | Azagaia arremessável (1 mão) | uma mão | 37–52 fís. | 1,1 s | 14 m | — | +9 Agi, ataque +12, crítico +3% | nv 21; Agi 51, Tal 29 | Andarilha do Vento | comum |
+| Varinha do Chamado | Varinha | uma mão | 21–32 mág. | 1,2 s | 16 m | 44 | +9 Esp, ataque +7, crítico +3% | nv 21; Esp 52, Tal 28 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro da Turma Funda | Cetro | uma mão | 23–34 mág. | 1,3 s | 14 m | 40 | +9 Esp, ataque +7, crítico +3% | nv 21; Esp 52, Tal 28 | Cantora do Véu | comum |
+| Cajado de Basalto Vivo | Cajado (2 mãos) | duas mãos | 32–48 mág. | 1,5 s | 18 m | 74 | +9 Esp, ataque +7, crítico +3% | nv 21; Esp 52, Tal 28 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça de Aço Fundo | Armadura pesada | Corpo | 51 | res. mág. 7 | nv 21; For 49 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo de Aço Fundo | Elmo pesado | Cabeça | 20 | res. mág. 3 | nv 21; For 47 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas de Aço Fundo | Manoplas pesadas | Mãos | 15 | res. mág. 2 | nv 21; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas de Aço Fundo | Grevas pesadas | Pés | 15 | res. mág. 2 | nv 21; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro de Toupeira | Armadura leve | Corpo | 35 | evasão +18, res. mág. 13 | nv 21; Agi 48, Tal 28 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro de Toupeira | Capuz leve | Cabeça | 14 | evasão +7, res. mág. 5 | nv 21; Agi 46, Tal 26 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro de Toupeira | Luvas leves | Mãos | 10 | evasão +6, res. mág. 4 | nv 21; Agi 45, Tal 25 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro de Toupeira | Botas leves | Pés | 10 | evasão +6, res. mág. 4 | nv 21; Agi 45, Tal 25 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Feltro de Cisterna | Veste mágica | Corpo | 22 | res. mág. 32 | nv 21; Esp 50 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Feltro de Cisterna | Diadema mágico | Cabeça | 8 | res. mág. 12 | nv 21; Esp 48 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Feltro de Cisterna | Mitenes mágicas | Mãos | 6 | res. mág. 10 | nv 21; Esp 47 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Feltro de Cisterna | Sandálias mágicas | Pés | 6 | res. mág. 10 | nv 21; Esp 47 | Cantora do Véu, Tecelão da Brasa |
-| Escudo de Aço Fundo | Escudo | Mão secundária | 30 | bloqueio 18% | nv 21; For 49 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro de Toupeira | Escudo leve | Mão secundária | 17 | evasão +12 | nv 21; Agi 48 | Andarilha do Vento |
+| Couraça de Aço Fundo | Armadura pesada | Corpo | 61 | res. mág. 7, absorção 8% | nv 21; For 49 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo de Aço Fundo | Elmo pesado | Cabeça | 24 | res. mág. 8, absorção 5% | nv 21; For 47 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas de Aço Fundo | Manoplas pesadas | Mãos | 15 | res. mág. 2, precisão +10, absorção 4% | nv 21; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas de Aço Fundo | Grevas pesadas | Pés | 15 | res. mág. 2, vel. movimento +5%, vel. ataque +3% | nv 21; For 46 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro de Toupeira | Armadura leve | Corpo | 39 | evasão +22, res. mág. 13, absorção 5% | nv 21; Agi 48, Tal 28 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro de Toupeira | Capuz leve | Cabeça | 15 | evasão +11, res. mág. 9, absorção 3% | nv 21; Agi 46, Tal 26 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro de Toupeira | Luvas leves | Mãos | 10 | evasão +10, res. mág. 4, precisão +13, absorção 3%, crítico +3% | nv 21; Agi 45, Tal 25 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro de Toupeira | Botas leves | Pés | 10 | evasão +10, res. mág. 4, vel. movimento +8%, vel. ataque +6% | nv 21; Agi 45, Tal 25 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Feltro de Cisterna | Veste mágica | Corpo | 23 | res. mág. 32, poder mág. 6, absorção 3% | nv 21; Esp 50 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Feltro de Cisterna | Diadema mágico | Cabeça | 8 | res. mág. 18, poder mág. 5, absorção 2% | nv 21; Esp 48 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Feltro de Cisterna | Mitenes mágicas | Mãos | 6 | res. mág. 10, poder mág. 7, precisão +6, absorção 2% | nv 21; Esp 47 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Feltro de Cisterna | Sandálias mágicas | Pés | 6 | res. mág. 10, vel. movimento +7%, vel. ataque +4% | nv 21; Esp 47 | Cantora do Véu, Tecelão da Brasa |
+| Escudo de Aço Fundo | Escudo | Mão secundária | 36 | bloqueio 18%, absorção 6% | nv 21; For 49 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro de Toupeira | Escudo leve | Mão secundária | 19 | evasão +12, absorção 4% | nv 21; Agi 48 | Andarilha do Vento |
 | Foco do Chamado | Foco | Mão secundária | — | res. mág. 26, poder mág. 24 | nv 21; Esp 50 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro de Toupeira | Aljava | Mão secundária | — | precisão +18 | nv 21; Agi 48 | Vigia do Espinhal |
 | Anel de Aço Fundo | Anel | Anel | — | +6 Vit | nv 21; — | todas |
@@ -428,37 +428,37 @@ Tudo nesta faixa sai do **Custódio da Eclusa** (calabouço A Última Eclusa, gr
 
 ### Faixa 25 — teto de nível (pós-v1)
 
-| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Requisitos | Classes | Raridade |
-|---|---|---|---|---|---|---|---|---|---|
-| Machado da Porta Funda | Machado (1 mão) | uma mão | 45–61 fís. | 1,1 s | 2.5 m | — | nv 25; For 58, Tal 32 | Quebraferro | comum |
-| Grande Machado dos Fundadores | Machado (2 mãos) | duas mãos | 65–89 fís. | 1,5 s | 2.5 m | — | nv 25; For 60, Tal 30 | Quebraferro | comum |
-| Garra da Porta Funda | Garra mecânica | uma mão | 39–53 fís. | 1 s | 2.5 m | — | nv 25; For 47, Tal 47 | Bastião de Bronze | comum |
-| Martelo dos Fundadores | Martelo (1 mão) | uma mão | 44–59 fís. | 1,2 s | 2.5 m | — | nv 25; For 58, Tal 32 | Bastião de Bronze | comum |
-| Pique da Passagem | Lança/pique (2 mãos) | duas mãos | 61–81 fís. | 1,3 s | 3.5 m | — | nv 25; For 58, Tal 32 | Lanceiro do Fosso | comum |
-| Arco dos Fundadores | Arco | uma mão | 45–61 fís. | 1,2 s | 18 m | — | nv 25; Agi 58, Tal 33 | Vigia do Espinhal | comum |
-| Espada da Primeira Manhã | Espada (1 mão) | uma mão | 45–61 fís. | 1 s | 2.5 m | — | nv 25; For 58, Esp 32 | Escudeiro do Alvorecer | comum |
-| Montante da Primeira Manhã | Espada (2 mãos) | duas mãos | 66–87 fís. | 1,4 s | 2.5 m | — | nv 25; For 60, Esp 32 | Escudeiro do Alvorecer | comum |
-| Azagaia dos Fundadores | Azagaia arremessável (1 mão) | uma mão | 46–63 fís. | 1,1 s | 14 m | — | nv 25; Agi 58, Tal 32 | Andarilha do Vento | comum |
-| Varinha do Primeiro Toque | Varinha | uma mão | 28–41 mág. | 1,2 s | 16 m | 55 | nv 25; Esp 59, Tal 32 | Cantora do Véu, Tecelão da Brasa | comum |
-| Cetro dos Fundadores | Cetro | uma mão | 29–43 mág. | 1,3 s | 14 m | 50 | nv 25; Esp 59, Tal 32 | Cantora do Véu | comum |
-| Cajado da Porta Funda | Cajado (2 mãos) | duas mãos | 41–60 mág. | 1,5 s | 18 m | 91 | nv 25; Esp 59, Tal 32 | Cantora do Véu, Tecelão da Brasa | comum |
+| Arma | Família | Empunhadura | Dano | Intervalo | Alcance | Poder mág. | Funções | Requisitos | Classes | Raridade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Machado da Porta Funda | Machado (1 mão) | uma mão | 45–61 fís. | 1,1 s | 2.5 m | — | +11 For, ataque +14, crítico +3% | nv 25; For 58, Tal 32 | Quebraferro | comum |
+| Grande Machado dos Fundadores | Machado (2 mãos) | duas mãos | 65–89 fís. | 1,5 s | 2.5 m | — | +11 For, ataque +18, crítico +3% | nv 25; For 60, Tal 30 | Quebraferro | comum |
+| Garra da Porta Funda | Garra mecânica | uma mão | 39–53 fís. | 1 s | 2.5 m | — | +11 For, ataque +14, crítico +3% | nv 25; For 47, Tal 47 | Bastião de Bronze | comum |
+| Martelo dos Fundadores | Martelo (1 mão) | uma mão | 44–59 fís. | 1,2 s | 2.5 m | — | +11 For, ataque +14, crítico +3% | nv 25; For 58, Tal 32 | Bastião de Bronze | comum |
+| Pique da Passagem | Lança/pique (2 mãos) | duas mãos | 61–81 fís. | 1,3 s | 3.5 m | — | +11 For, ataque +18, crítico +3% | nv 25; For 58, Tal 32 | Lanceiro do Fosso | comum |
+| Arco dos Fundadores | Arco | uma mão | 45–61 fís. | 1,2 s | 18 m | — | +11 Agi, ataque +14, crítico +3% | nv 25; Agi 58, Tal 33 | Vigia do Espinhal | comum |
+| Espada da Primeira Manhã | Espada (1 mão) | uma mão | 45–61 fís. | 1 s | 2.5 m | — | +11 For, ataque +14, crítico +3% | nv 25; For 58, Esp 32 | Escudeiro do Alvorecer | comum |
+| Montante da Primeira Manhã | Espada (2 mãos) | duas mãos | 66–87 fís. | 1,4 s | 2.5 m | — | +11 For, ataque +18, crítico +3% | nv 25; For 60, Esp 32 | Escudeiro do Alvorecer | comum |
+| Azagaia dos Fundadores | Azagaia arremessável (1 mão) | uma mão | 46–63 fís. | 1,1 s | 14 m | — | +11 Agi, ataque +14, crítico +3% | nv 25; Agi 58, Tal 32 | Andarilha do Vento | comum |
+| Varinha do Primeiro Toque | Varinha | uma mão | 28–41 mág. | 1,2 s | 16 m | 55 | +11 Esp, ataque +8, crítico +3% | nv 25; Esp 59, Tal 32 | Cantora do Véu, Tecelão da Brasa | comum |
+| Cetro dos Fundadores | Cetro | uma mão | 29–43 mág. | 1,3 s | 14 m | 50 | +11 Esp, ataque +8, crítico +3% | nv 25; Esp 59, Tal 32 | Cantora do Véu | comum |
+| Cajado da Porta Funda | Cajado (2 mãos) | duas mãos | 41–60 mág. | 1,5 s | 18 m | 91 | +11 Esp, ataque +8, crítico +3% | nv 25; Esp 59, Tal 32 | Cantora do Véu, Tecelão da Brasa | comum |
 
 | Item | Família | Espaço | Defesa | Outros | Requisitos | Classes |
 |---|---|---|---|---|---|---|
-| Couraça dos Fundadores | Armadura pesada | Corpo | 63 | res. mág. 9 | nv 25; For 56 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Elmo dos Fundadores | Elmo pesado | Cabeça | 25 | res. mág. 4 | nv 25; For 54 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Manoplas dos Fundadores | Manoplas pesadas | Mãos | 19 | res. mág. 3 | nv 25; For 53 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Grevas dos Fundadores | Grevas pesadas | Pés | 19 | res. mág. 3 | nv 25; For 53 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
-| Gibão de Couro dos Fundadores | Armadura leve | Corpo | 43 | evasão +21, res. mág. 16 | nv 25; Agi 55, Tal 32 | Vigia do Espinhal, Andarilha do Vento |
-| Capuz de Couro dos Fundadores | Capuz leve | Cabeça | 17 | evasão +9, res. mág. 6 | nv 25; Agi 53, Tal 30 | Vigia do Espinhal, Andarilha do Vento |
-| Luvas de Couro dos Fundadores | Luvas leves | Mãos | 12 | evasão +7, res. mág. 5 | nv 25; Agi 52, Tal 29 | Vigia do Espinhal, Andarilha do Vento |
-| Botas de Couro dos Fundadores | Botas leves | Pés | 12 | evasão +7, res. mág. 5 | nv 25; Agi 52, Tal 29 | Vigia do Espinhal, Andarilha do Vento |
-| Veste de Tecido dos Fundadores | Veste mágica | Corpo | 27 | res. mág. 40 | nv 25; Esp 57 | Cantora do Véu, Tecelão da Brasa |
-| Diadema de Tecido dos Fundadores | Diadema mágico | Cabeça | 10 | res. mág. 15 | nv 25; Esp 55 | Cantora do Véu, Tecelão da Brasa |
-| Mitenes de Tecido dos Fundadores | Mitenes mágicas | Mãos | 8 | res. mág. 12 | nv 25; Esp 54 | Cantora do Véu, Tecelão da Brasa |
-| Sandálias de Tecido dos Fundadores | Sandálias mágicas | Pés | 8 | res. mág. 12 | nv 25; Esp 54 | Cantora do Véu, Tecelão da Brasa |
-| Escudo dos Fundadores | Escudo | Mão secundária | 37 | bloqueio 21% | nv 25; For 56 | Bastião de Bronze, Escudeiro do Alvorecer |
-| Broquel de Couro dos Fundadores | Escudo leve | Mão secundária | 21 | evasão +15 | nv 25; Agi 55 | Andarilha do Vento |
+| Couraça dos Fundadores | Armadura pesada | Corpo | 76 | res. mág. 9, absorção 9% | nv 25; For 56 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Elmo dos Fundadores | Elmo pesado | Cabeça | 30 | res. mág. 10, absorção 5% | nv 25; For 54 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Manoplas dos Fundadores | Manoplas pesadas | Mãos | 19 | res. mág. 3, precisão +11, absorção 5% | nv 25; For 53 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Grevas dos Fundadores | Grevas pesadas | Pés | 19 | res. mág. 3, vel. movimento +5%, vel. ataque +3% | nv 25; For 53 | Quebraferro, Bastião de Bronze, Lanceiro do Fosso, Escudeiro do Alvorecer |
+| Gibão de Couro dos Fundadores | Armadura leve | Corpo | 47 | evasão +25, res. mág. 16, absorção 6% | nv 25; Agi 55, Tal 32 | Vigia do Espinhal, Andarilha do Vento |
+| Capuz de Couro dos Fundadores | Capuz leve | Cabeça | 19 | evasão +13, res. mág. 11, absorção 3% | nv 25; Agi 53, Tal 30 | Vigia do Espinhal, Andarilha do Vento |
+| Luvas de Couro dos Fundadores | Luvas leves | Mãos | 12 | evasão +11, res. mág. 5, precisão +15, absorção 3%, crítico +3% | nv 25; Agi 52, Tal 29 | Vigia do Espinhal, Andarilha do Vento |
+| Botas de Couro dos Fundadores | Botas leves | Pés | 12 | evasão +11, res. mág. 5, vel. movimento +9%, vel. ataque +7% | nv 25; Agi 52, Tal 29 | Vigia do Espinhal, Andarilha do Vento |
+| Veste de Tecido dos Fundadores | Veste mágica | Corpo | 28 | res. mág. 40, poder mág. 7, absorção 3% | nv 25; Esp 57 | Cantora do Véu, Tecelão da Brasa |
+| Diadema de Tecido dos Fundadores | Diadema mágico | Cabeça | 11 | res. mág. 22, poder mág. 5, absorção 2% | nv 25; Esp 55 | Cantora do Véu, Tecelão da Brasa |
+| Mitenes de Tecido dos Fundadores | Mitenes mágicas | Mãos | 8 | res. mág. 12, poder mág. 8, precisão +7, absorção 2% | nv 25; Esp 54 | Cantora do Véu, Tecelão da Brasa |
+| Sandálias de Tecido dos Fundadores | Sandálias mágicas | Pés | 8 | res. mág. 12, vel. movimento +7%, vel. ataque +4% | nv 25; Esp 54 | Cantora do Véu, Tecelão da Brasa |
+| Escudo dos Fundadores | Escudo | Mão secundária | 44 | bloqueio 21%, absorção 7% | nv 25; For 56 | Bastião de Bronze, Escudeiro do Alvorecer |
+| Broquel de Couro dos Fundadores | Escudo leve | Mão secundária | 23 | evasão +15, absorção 4% | nv 25; Agi 55 | Andarilha do Vento |
 | Foco da Escuta | Foco | Mão secundária | — | res. mág. 32, poder mág. 30 | nv 25; Esp 57 | Cantora do Véu, Tecelão da Brasa |
 | Aljava de Couro dos Fundadores | Aljava | Mão secundária | — | precisão +22 | nv 25; Agi 55 | Vigia do Espinhal |
 | Anel dos Fundadores | Anel | Anel | — | +8 Vit | nv 25; — | todas |
@@ -470,7 +470,7 @@ Tudo nesta faixa sai do **Custódio da Eclusa** (calabouço A Última Eclusa, gr
 |---|---|---|---|---|
 | Anel do Sulco | incomum | 3 | — | +2 For +1 Vit; O bônus de Força não conta para requisitos. |
 | Amuleto do Segundo Toque | raro | 5 | — | +3 Esp |
-| Machado de Pedreira Lascado | incomum | 5 | For 23, Tal 15 | dano 10–17 |
+| Machado de Pedreira Lascado | incomum | 5 | For 23, Tal 15 | dano 10–17; +3 For |
 
 ### O catálogo de exemplo da especificação
 
@@ -582,40 +582,40 @@ Começa com Força 7, Espírito 20, Talento 12, Agilidade 9, Vitalidade 12. Cada
 
 ### Exemplo 1 — ataque básico físico
 
-Quebraferro nível 5 (For 22, Tal 14, Agi 10, Vit 29) com **Machado de Pedreira** (9–15) contra **Javali de Cinza** (nível 5, defesa 14, evasão 17). Rolagens fixas para o exemplo: acerto 0,30; dano 0,50; crítico 0,95.
+Quebraferro nível 5 (For 25, Tal 14, Agi 10, Vit 29) com **Machado de Pedreira** (9–15) contra **Javali de Cinza** (nível 5, defesa 14, evasão 17). Rolagens fixas para o exemplo: acerto 0,30; dano 0,50; crítico 0,95.
 
 1. Precisão = Tal 14 × 1 + Agi 10 × 0,5 + nível 5 × 2 = **29**.
 2. Acerto = 80 + (29 − 17) × 0,4 + (5 − 5) × 2 = **84,8%**. Rolagem 30 < 84,8 → acerta.
-3. Rolagem da arma: 9 + ⌊0,50 × 7⌋ = **12**. Parte de atributos: ⌊22 × 0,30 + 14 × 0,10⌋ = **8**. Bruto = **20**.
-4. Crítico = arma 5 + Tal 14 × 0,15 + Agi 10 × 0,1 = **8,1%**; rolagem 95 → sem crítico.
-5. K = 40 + 8 × 5 = **80**. Final = round(20 × 80 / (80 + 14)) = **17**.
+3. Rolagem da arma: 9 + ⌊0,50 × 7⌋ = **12**. Parte de atributos: ⌊25 × 0,30 + 14 × 0,10⌋ = **8**. Bruto = **23**.
+4. Crítico = arma 5 + Tal 14 × 0,15 + Agi 10 × 0,1 = **9,1%**; rolagem 95 → sem crítico.
+5. K = 40 + 8 × 5 = **80**. Final = round(23 × 80 / (80 + 14)) = **20**.
 
 ### Exemplo 2 — habilidade física (Talho Profundo, grau 2) com crítico
 
 Mesmo atacante e alvo. Rolagens: acerto 0,30; dano 0,50; crítico 0,02.
 
 1. Acerto 84,8% (igual ao exemplo 1) → acerta.
-2. Bruto da arma = 12 + 8 = 20. Percentual do grau 2 = 150 + 12 × 1 = **162%** → ⌊20 × 162 / 100⌋ = **32**.
-3. Crítico 8,1%; rolagem 2 → **crítico**: ⌊32 × 1,6⌋ = **51**.
-4. Final = round(51 × 80 / (80 + 14)) = **43**.
+2. Bruto da arma = 12 + 8 = 20. Percentual do grau 2 = 150 + 12 × 1 = **162%** → ⌊20 × 162 / 100⌋ = **37**.
+3. Crítico 9,1%; rolagem 2 → **crítico**: ⌊37 × 1,6⌋ = **59**.
+4. Final = round(59 × 80 / (80 + 14)) = **50**.
 5. Sangramento do grau 2: 4 + 2 × 1 = **6 por segundo durante 3 s** (18 no total, sem mitigação), creditado ao Quebraferro para XP e saque.
 
 ### Exemplo 3 — magia (Faísca de Vidro, grau 2)
 
-Tecelão da Brasa nível 5 (Esp 25, Tal 14) com **Varinha de Vidro Fosco** (poder mágico 10) e **Foco de Lente de Bomba** (poder mágico 6) contra o mesmo Javali de Cinza (resistência mágica 9). Rolagens: acerto 0,40; crítico 0,90.
+Tecelão da Brasa nível 5 (Esp 28, Tal 14) com **Varinha de Vidro Fosco** (poder mágico 10) e **Foco de Lente de Bomba** (poder mágico 6) contra o mesmo Javali de Cinza (resistência mágica 9). Rolagens: acerto 0,40; crítico 0,90.
 
 1. Magia não usa evasão: acerto = clamp(100 + 4 × (5 − 5), 60, 100) = **100%** → acerta.
-2. Fixo do grau 2 = 14 + 6 × 1 = **20**. Espírito: ⌊25 × 0,35⌋ = **8**. Poder mágico: 30% de (arma + foco) = ⌊16 × 30 / 100⌋ = **4**. Bruto = **32**.
-3. Crítico mágico = 3 + 25 × 0,05 + 14 × 0,1 = **5,7%**; rolagem 90 → sem crítico.
-4. Final = round(32 × 80 / (80 + 9)) = **29** (custa 13 de mana no grau 2; recarga 4 s).
+2. Fixo do grau 2 = 14 + 6 × 1 = **20**. Espírito: ⌊28 × 0,35⌋ = **9**. Poder mágico: 30% de (arma + foco) = ⌊18 × 30 / 100⌋ = **5**. Bruto = **34**.
+3. Crítico mágico = 3 + 28 × 0,05 + 14 × 0,1 = **5,8%**; rolagem 90 → sem crítico.
+4. Final = round(34 × 80 / (80 + 9)) = **31** (custa 13 de mana no grau 2; recarga 4 s).
 
 ### Exemplo 4 — defesa e precisão do lado do monstro
 
 O Javali de Cinza (precisão 44, dano 8–10) ataca o Quebraferro do exemplo 1 (Couraça de Bronze de Eclusa 13 + Elmo de Ferro Batido 2, Vit 29).
 
-1. Defesa = ⌊13 + 2⌋ + ⌊29 × 0,3⌋ + 5 = **28**. Evasão = ⌊10 × 0,5⌋ + 5 = **10**.
+1. Defesa = ⌊13 + 2⌋ + ⌊29 × 0,3⌋ + 5 = **31**. Evasão = ⌊10 × 0,5⌋ + 5 = **10**.
 2. Acerto = 80 + (44 − 10) × 0,4 = **93,6%**; rolagem 30 → acerta.
 3. Rolagem de dano = **9**; crítico de monstro fixo em 5% (rolagem 99 → não).
-4. K = 40 + 8 × 5 = 80. Final = round(9 × 80 / (80 + 28)) = **7** de 183 de vida.
+4. K = 40 + 8 × 5 = 80. Final = round(9 × 80 / (80 + 31)) = **6** de 183 de vida.
 
-Os mesmos números saem de `server/src/rules.js`; o teste `rules.test.js` fixa rolagens e confere os resultados. Crítico físico do exemplo: 84,8% de acerto e 8,1% de crítico por golpe.
+Os mesmos números saem de `server/src/rules.js`; o teste `rules.test.js` fixa rolagens e confere os resultados. Crítico físico do exemplo: 84,8% de acerto e 9,1% de crítico por golpe.

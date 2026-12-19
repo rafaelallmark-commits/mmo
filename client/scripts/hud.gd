@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const Theme_ = preload("res://scripts/ui_theme.gd")
 const ItemText = preload("res://scripts/item_text.gd")
+const ItemFuncoes = preload("res://scripts/item_funcoes.gd")
 const Icons = preload("res://scripts/icons.gd")
 const Social = preload("res://scripts/social.gd")
 const MapPanel = preload("res://scripts/world_map.gd")  # mapa grande (D196)
@@ -1575,6 +1576,7 @@ func _refresh_sheet() -> void:
 	var s: Dictionary = c["stats"]
 	var st := Label.new()
 	st.text = "Vida %d · Mana %d\nDefesa %d · Resist. mágica %d · Evasão %d\nPrecisão %d · Crítico %.1f%% · Crítico mágico %.1f%%\nPoder mágico %d · Intervalo de ataque %.2f s · Alcance %s m" % [int(s["maxHp"]), int(s["maxMp"]), int(s["defense"]), int(s["mres"]), int(s["evasion"]), int(s["accuracy"]), float(s["crit"]), float(s["magicCrit"]), int(s["magicPower"]), float(s["attackIntervalMs"]) / 1000.0, str(s["range"])]
+	st.text += ItemFuncoes.ficha(s) # D193: totais das funções dos itens
 	st.add_theme_font_size_override("font_size", 12)
 	sheet_box.add_child(st)
 	sheet_box.add_child(HSeparator.new())

@@ -94,6 +94,10 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
    }
   },
   "axe_1h_t5": {
@@ -125,6 +129,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "axe_1h_t9": {
@@ -156,6 +166,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
    }
   },
   "axe_1h_t13": {
@@ -187,6 +203,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
    }
   },
   "axe_1h_t17": {
@@ -218,6 +240,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
    }
   },
   "axe_1h_t20": {
@@ -249,6 +277,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
    }
   },
   "axe_1h_t21": {
@@ -280,6 +314,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
    }
   },
   "axe_1h_t25": {
@@ -311,6 +351,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
    }
   },
   "axe_2h_t1": {
@@ -342,6 +388,10 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
    }
   },
   "axe_2h_t5": {
@@ -373,6 +423,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 4,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "axe_2h_t9": {
@@ -404,6 +460,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
    }
   },
   "axe_2h_t13": {
@@ -435,6 +497,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
    }
   },
   "axe_2h_t17": {
@@ -466,6 +534,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 13,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
    }
   },
   "axe_2h_t20": {
@@ -497,6 +571,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 21,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
    }
   },
   "axe_2h_t21": {
@@ -528,6 +608,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
    }
   },
   "axe_2h_t25": {
@@ -559,6 +645,12 @@
    "scaling": {
     "str": 0.35,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 18,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
    }
   },
   "claw_t1": {
@@ -591,7 +683,11 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 2
+   "defense": 2,
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
+   }
   },
   "claw_t5": {
    "id": "claw_t5",
@@ -623,7 +719,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 4
+   "defense": 4,
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
+   }
   },
   "claw_t9": {
    "id": "claw_t9",
@@ -655,7 +757,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 6
+   "defense": 6,
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
+   }
   },
   "claw_t13": {
    "id": "claw_t13",
@@ -687,7 +795,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 8
+   "defense": 8,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
+   }
   },
   "claw_t17": {
    "id": "claw_t17",
@@ -719,7 +833,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 10
+   "defense": 10,
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
+   }
   },
   "claw_t20": {
    "id": "claw_t20",
@@ -751,7 +871,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 13
+   "defense": 13,
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
+   }
   },
   "claw_t21": {
    "id": "claw_t21",
@@ -783,7 +909,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 12
+   "defense": 12,
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
+   }
   },
   "claw_t25": {
    "id": "claw_t25",
@@ -815,7 +947,13 @@
     "str": 0.25,
     "tal": 0.15
    },
-   "defense": 15
+   "defense": 15,
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
+   }
   },
   "hammer_1h_t1": {
    "id": "hammer_1h_t1",
@@ -847,7 +985,11 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 1
+   "defense": 1,
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
+   }
   },
   "hammer_1h_t5": {
    "id": "hammer_1h_t5",
@@ -879,7 +1021,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 2
+   "defense": 2,
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
+   }
   },
   "hammer_1h_t9": {
    "id": "hammer_1h_t9",
@@ -911,7 +1059,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 3
+   "defense": 3,
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
+   }
   },
   "hammer_1h_t13": {
    "id": "hammer_1h_t13",
@@ -943,7 +1097,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 4
+   "defense": 4,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
+   }
   },
   "hammer_1h_t17": {
    "id": "hammer_1h_t17",
@@ -975,7 +1135,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 5
+   "defense": 5,
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
+   }
   },
   "hammer_1h_t20": {
    "id": "hammer_1h_t20",
@@ -1007,7 +1173,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 7
+   "defense": 7,
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
+   }
   },
   "hammer_1h_t21": {
    "id": "hammer_1h_t21",
@@ -1039,7 +1211,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 6
+   "defense": 6,
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
+   }
   },
   "hammer_1h_t25": {
    "id": "hammer_1h_t25",
@@ -1071,7 +1249,13 @@
     "str": 0.3,
     "tal": 0.1
    },
-   "defense": 8
+   "defense": 8,
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
+   }
   },
   "spear_2h_t1": {
    "id": "spear_2h_t1",
@@ -1102,6 +1286,10 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
    }
   },
   "spear_2h_t5": {
@@ -1133,6 +1321,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 4,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "spear_2h_t9": {
@@ -1164,6 +1358,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
    }
   },
   "spear_2h_t13": {
@@ -1195,6 +1395,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
    }
   },
   "spear_2h_t17": {
@@ -1226,6 +1432,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 13,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
    }
   },
   "spear_2h_t20": {
@@ -1257,6 +1469,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 21,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
    }
   },
   "spear_2h_t21": {
@@ -1288,6 +1506,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
    }
   },
   "spear_2h_t25": {
@@ -1319,6 +1543,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.15
+   },
+   "funcoes": 1,
+   "attackPower": 18,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
    }
   },
   "bow_t1": {
@@ -1353,7 +1583,11 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "bonusAttrs": {
+    "agi": 1
+   }
   },
   "bow_t5": {
    "id": "bow_t5",
@@ -1387,7 +1621,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "agi": 3
+   }
   },
   "bow_t9": {
    "id": "bow_t9",
@@ -1421,7 +1661,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "agi": 4
+   }
   },
   "bow_t13": {
    "id": "bow_t13",
@@ -1455,7 +1701,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "agi": 6
+   }
   },
   "bow_t17": {
    "id": "bow_t17",
@@ -1489,7 +1741,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "agi": 7
+   }
   },
   "bow_t20": {
    "id": "bow_t20",
@@ -1523,7 +1781,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 12
+   }
   },
   "bow_t21": {
    "id": "bow_t21",
@@ -1557,7 +1821,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 9
+   }
   },
   "bow_t25": {
    "id": "bow_t25",
@@ -1591,7 +1861,13 @@
    },
    "offhandOnly": [
     "quiver"
-   ]
+   ],
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 11
+   }
   },
   "sword_1h_t1": {
    "id": "sword_1h_t1",
@@ -1622,6 +1898,10 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
    }
   },
   "sword_1h_t5": {
@@ -1653,6 +1933,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "sword_1h_t9": {
@@ -1684,6 +1970,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
    }
   },
   "sword_1h_t13": {
@@ -1715,6 +2007,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
    }
   },
   "sword_1h_t17": {
@@ -1746,6 +2044,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
    }
   },
   "sword_1h_t20": {
@@ -1777,6 +2081,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
    }
   },
   "sword_1h_t21": {
@@ -1808,6 +2118,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
    }
   },
   "sword_1h_t25": {
@@ -1839,6 +2155,12 @@
    "scaling": {
     "str": 0.3,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
    }
   },
   "sword_2h_t1": {
@@ -1870,6 +2192,10 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "str": 1
    }
   },
   "sword_2h_t5": {
@@ -1901,6 +2227,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 4,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "sword_2h_t9": {
@@ -1932,6 +2264,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 4
    }
   },
   "sword_2h_t13": {
@@ -1963,6 +2301,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 6
    }
   },
   "sword_2h_t17": {
@@ -1994,6 +2338,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 13,
+   "critPct": 2,
+   "bonusAttrs": {
+    "str": 7
    }
   },
   "sword_2h_t20": {
@@ -2025,6 +2375,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 21,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 12
    }
   },
   "sword_2h_t21": {
@@ -2056,6 +2412,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 9
    }
   },
   "sword_2h_t25": {
@@ -2087,6 +2449,12 @@
    "scaling": {
     "str": 0.35,
     "spi": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 18,
+   "critPct": 3,
+   "bonusAttrs": {
+    "str": 11
    }
   },
   "javelin_t1": {
@@ -2118,6 +2486,10 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "bonusAttrs": {
+    "agi": 1
    }
   },
   "javelin_t5": {
@@ -2149,6 +2521,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "agi": 3
    }
   },
   "javelin_t9": {
@@ -2180,6 +2558,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 1,
+   "bonusAttrs": {
+    "agi": 4
    }
   },
   "javelin_t13": {
@@ -2212,7 +2596,13 @@
     "agi": 0.3,
     "tal": 0.1
    },
-   "note": "Azagaia da família da Andarilha."
+   "note": "Azagaia da família da Andarilha.",
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 2,
+   "bonusAttrs": {
+    "agi": 6
+   }
   },
   "javelin_t17": {
    "id": "javelin_t17",
@@ -2243,6 +2633,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 10,
+   "critPct": 2,
+   "bonusAttrs": {
+    "agi": 7
    }
   },
   "javelin_t20": {
@@ -2274,6 +2670,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 16,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 12
    }
   },
   "javelin_t21": {
@@ -2305,6 +2707,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 12,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 9
    }
   },
   "javelin_t25": {
@@ -2336,6 +2744,12 @@
    "scaling": {
     "agi": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 14,
+   "critPct": 3,
+   "bonusAttrs": {
+    "agi": 11
    }
   },
   "wand_t1": {
@@ -2365,7 +2779,11 @@
     3,
     6
    ],
-   "magicPower": 4
+   "magicPower": 4,
+   "funcoes": 1,
+   "bonusAttrs": {
+    "spi": 1
+   }
   },
   "wand_t5": {
    "id": "wand_t5",
@@ -2394,7 +2812,13 @@
     6,
     10
    ],
-   "magicPower": 10
+   "magicPower": 10,
+   "funcoes": 1,
+   "attackPower": 2,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 3
+   }
   },
   "wand_t9": {
    "id": "wand_t9",
@@ -2423,7 +2847,13 @@
     9,
     15
    ],
-   "magicPower": 17
+   "magicPower": 17,
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 4
+   }
   },
   "wand_t13": {
    "id": "wand_t13",
@@ -2452,7 +2882,13 @@
     13,
     20
    ],
-   "magicPower": 25
+   "magicPower": 25,
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 2,
+   "bonusAttrs": {
+    "spi": 6
+   }
   },
   "wand_t17": {
    "id": "wand_t17",
@@ -2481,7 +2917,13 @@
     17,
     26
    ],
-   "magicPower": 34
+   "magicPower": 34,
+   "funcoes": 1,
+   "attackPower": 6,
+   "critPct": 2,
+   "bonusAttrs": {
+    "spi": 7
+   }
   },
   "wand_t20": {
    "id": "wand_t20",
@@ -2510,7 +2952,13 @@
     22,
     32
    ],
-   "magicPower": 46
+   "magicPower": 46,
+   "funcoes": 1,
+   "attackPower": 9,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 12
+   }
   },
   "wand_t21": {
    "id": "wand_t21",
@@ -2539,7 +2987,13 @@
     21,
     32
    ],
-   "magicPower": 44
+   "magicPower": 44,
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 9
+   }
   },
   "wand_t25": {
    "id": "wand_t25",
@@ -2568,7 +3022,13 @@
     28,
     41
    ],
-   "magicPower": 55
+   "magicPower": 55,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 11
+   }
   },
   "scepter_t1": {
    "id": "scepter_t1",
@@ -2597,7 +3057,11 @@
     7
    ],
    "magicPower": 4,
-   "healBonusPct": 5
+   "healBonusPct": 5,
+   "funcoes": 1,
+   "bonusAttrs": {
+    "spi": 1
+   }
   },
   "scepter_t5": {
    "id": "scepter_t5",
@@ -2626,7 +3090,13 @@
     11
    ],
    "magicPower": 9,
-   "healBonusPct": 8
+   "healBonusPct": 8,
+   "funcoes": 1,
+   "attackPower": 2,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 3
+   }
   },
   "scepter_t9": {
    "id": "scepter_t9",
@@ -2655,7 +3125,13 @@
     17
    ],
    "magicPower": 15,
-   "healBonusPct": 11
+   "healBonusPct": 11,
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 4
+   }
   },
   "scepter_t13": {
    "id": "scepter_t13",
@@ -2684,7 +3160,13 @@
     22
    ],
    "magicPower": 23,
-   "healBonusPct": 14
+   "healBonusPct": 14,
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 2,
+   "bonusAttrs": {
+    "spi": 6
+   }
   },
   "scepter_t17": {
    "id": "scepter_t17",
@@ -2713,7 +3195,13 @@
     29
    ],
    "magicPower": 31,
-   "healBonusPct": 18
+   "healBonusPct": 18,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 10
+   }
   },
   "scepter_t20": {
    "id": "scepter_t20",
@@ -2742,7 +3230,13 @@
     35
    ],
    "magicPower": 41,
-   "healBonusPct": 25
+   "healBonusPct": 25,
+   "funcoes": 1,
+   "attackPower": 9,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 12
+   }
   },
   "scepter_t21": {
    "id": "scepter_t21",
@@ -2771,7 +3265,13 @@
     34
    ],
    "magicPower": 40,
-   "healBonusPct": 22
+   "healBonusPct": 22,
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 9
+   }
   },
   "scepter_t25": {
    "id": "scepter_t25",
@@ -2800,7 +3300,13 @@
     43
    ],
    "magicPower": 50,
-   "healBonusPct": 27
+   "healBonusPct": 27,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 11
+   }
   },
   "staff_2h_t1": {
    "id": "staff_2h_t1",
@@ -2829,7 +3335,11 @@
     5,
     9
    ],
-   "magicPower": 7
+   "magicPower": 7,
+   "funcoes": 1,
+   "bonusAttrs": {
+    "spi": 1
+   }
   },
   "staff_2h_t5": {
    "id": "staff_2h_t5",
@@ -2858,7 +3368,13 @@
     9,
     15
    ],
-   "magicPower": 17
+   "magicPower": 17,
+   "funcoes": 1,
+   "attackPower": 2,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 3
+   }
   },
   "staff_2h_t9": {
    "id": "staff_2h_t9",
@@ -2887,7 +3403,13 @@
     14,
     23
    ],
-   "magicPower": 29
+   "magicPower": 29,
+   "funcoes": 1,
+   "attackPower": 3,
+   "critPct": 1,
+   "bonusAttrs": {
+    "spi": 4
+   }
   },
   "staff_2h_t13": {
    "id": "staff_2h_t13",
@@ -2916,7 +3438,13 @@
     20,
     30
    ],
-   "magicPower": 43
+   "magicPower": 43,
+   "funcoes": 1,
+   "attackPower": 5,
+   "critPct": 2,
+   "bonusAttrs": {
+    "spi": 6
+   }
   },
   "staff_2h_t17": {
    "id": "staff_2h_t17",
@@ -2945,7 +3473,13 @@
     26,
     39
    ],
-   "magicPower": 58
+   "magicPower": 58,
+   "funcoes": 1,
+   "attackPower": 6,
+   "critPct": 2,
+   "bonusAttrs": {
+    "spi": 7
+   }
   },
   "staff_2h_t20": {
    "id": "staff_2h_t20",
@@ -2974,7 +3508,13 @@
     48
    ],
    "magicPower": 78,
-   "note": "Exceção por item: só o Tecelão da Brasa."
+   "note": "Exceção por item: só o Tecelão da Brasa.",
+   "funcoes": 1,
+   "attackPower": 9,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 12
+   }
   },
   "staff_2h_t21": {
    "id": "staff_2h_t21",
@@ -3003,7 +3543,13 @@
     32,
     48
    ],
-   "magicPower": 74
+   "magicPower": 74,
+   "funcoes": 1,
+   "attackPower": 7,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 9
+   }
   },
   "staff_2h_t25": {
    "id": "staff_2h_t25",
@@ -3032,7 +3578,13 @@
     41,
     60
    ],
-   "magicPower": 91
+   "magicPower": 91,
+   "funcoes": 1,
+   "attackPower": 8,
+   "critPct": 3,
+   "bonusAttrs": {
+    "spi": 11
+   }
   },
   "heavy_armor_t1": {
    "id": "heavy_armor_t1",
@@ -3052,9 +3604,11 @@
    "req": {
     "str": 12
    },
-   "defense": 6,
+   "defense": 7,
    "value": 9,
-   "mres": 1
+   "mres": 1,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "heavy_armor_t5": {
    "id": "heavy_armor_t5",
@@ -3074,9 +3628,11 @@
    "req": {
     "str": 20
    },
-   "defense": 13,
+   "defense": 16,
    "value": 44,
-   "mres": 2
+   "mres": 2,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "heavy_armor_t9": {
    "id": "heavy_armor_t9",
@@ -3096,9 +3652,11 @@
    "req": {
     "str": 28
    },
-   "defense": 21,
+   "defense": 25,
    "value": 128,
-   "mres": 3
+   "mres": 3,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "heavy_armor_t13": {
    "id": "heavy_armor_t13",
@@ -3118,9 +3676,11 @@
    "req": {
     "str": 34
    },
-   "defense": 30,
+   "defense": 36,
    "value": 296,
-   "mres": 5
+   "mres": 5,
+   "funcoes": 1,
+   "absorbPct": 6
   },
   "heavy_armor_t17": {
    "id": "heavy_armor_t17",
@@ -3140,9 +3700,11 @@
    "req": {
     "str": 42
    },
-   "defense": 40,
+   "defense": 48,
    "value": 562,
-   "mres": 6
+   "mres": 6,
+   "funcoes": 1,
+   "absorbPct": 7
   },
   "heavy_armor_t20": {
    "id": "heavy_armor_t20",
@@ -3162,9 +3724,11 @@
    "req": {
     "str": 48
    },
-   "defense": 52,
+   "defense": 62,
    "value": 1402,
-   "mres": 8
+   "mres": 8,
+   "funcoes": 1,
+   "absorbPct": 11
   },
   "heavy_armor_t21": {
    "id": "heavy_armor_t21",
@@ -3184,9 +3748,11 @@
    "req": {
     "str": 49
    },
-   "defense": 51,
+   "defense": 61,
    "value": 912,
-   "mres": 7
+   "mres": 7,
+   "funcoes": 1,
+   "absorbPct": 8
   },
   "heavy_armor_t25": {
    "id": "heavy_armor_t25",
@@ -3206,9 +3772,11 @@
    "req": {
     "str": 56
    },
-   "defense": 63,
+   "defense": 76,
    "value": 1472,
-   "mres": 9
+   "mres": 9,
+   "funcoes": 1,
+   "absorbPct": 9
   },
   "heavy_helm_t1": {
    "id": "heavy_helm_t1",
@@ -3229,7 +3797,10 @@
     "str": 10
    },
    "defense": 2,
-   "value": 5
+   "value": 5,
+   "mres": 1,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "heavy_helm_t5": {
    "id": "heavy_helm_t5",
@@ -3249,9 +3820,11 @@
    "req": {
     "str": 18
    },
-   "defense": 5,
+   "defense": 6,
    "value": 19,
-   "mres": 1
+   "mres": 3,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "heavy_helm_t9": {
    "id": "heavy_helm_t9",
@@ -3271,9 +3844,11 @@
    "req": {
     "str": 26
    },
-   "defense": 8,
+   "defense": 10,
    "value": 52,
-   "mres": 1
+   "mres": 4,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "heavy_helm_t13": {
    "id": "heavy_helm_t13",
@@ -3293,9 +3868,11 @@
    "req": {
     "str": 32
    },
-   "defense": 12,
+   "defense": 14,
    "value": 120,
-   "mres": 2
+   "mres": 5,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "heavy_helm_t17": {
    "id": "heavy_helm_t17",
@@ -3315,9 +3892,11 @@
    "req": {
     "str": 40
    },
-   "defense": 16,
+   "defense": 19,
    "value": 226,
-   "mres": 3
+   "mres": 7,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "heavy_helm_t20": {
    "id": "heavy_helm_t20",
@@ -3337,9 +3916,11 @@
    "req": {
     "str": 46
    },
-   "defense": 21,
+   "defense": 25,
    "value": 562,
-   "mres": 3
+   "mres": 8,
+   "funcoes": 1,
+   "absorbPct": 6
   },
   "heavy_helm_t21": {
    "id": "heavy_helm_t21",
@@ -3359,9 +3940,11 @@
    "req": {
     "str": 47
    },
-   "defense": 20,
+   "defense": 24,
    "value": 366,
-   "mres": 3
+   "mres": 8,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "heavy_helm_t25": {
    "id": "heavy_helm_t25",
@@ -3381,9 +3964,11 @@
    "req": {
     "str": 54
    },
-   "defense": 25,
+   "defense": 30,
    "value": 590,
-   "mres": 4
+   "mres": 10,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "heavy_gloves_t1": {
    "id": "heavy_gloves_t1",
@@ -3404,7 +3989,10 @@
     "str": 9
    },
    "defense": 2,
-   "value": 4
+   "value": 4,
+   "accuracy": 2,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "heavy_gloves_t5": {
    "id": "heavy_gloves_t5",
@@ -3426,7 +4014,10 @@
    },
    "defense": 4,
    "value": 15,
-   "mres": 1
+   "mres": 1,
+   "accuracy": 4,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "heavy_gloves_t9": {
    "id": "heavy_gloves_t9",
@@ -3448,7 +4039,10 @@
    },
    "defense": 6,
    "value": 40,
-   "mres": 1
+   "mres": 1,
+   "accuracy": 5,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "heavy_gloves_t13": {
    "id": "heavy_gloves_t13",
@@ -3470,7 +4064,10 @@
    },
    "defense": 9,
    "value": 90,
-   "mres": 1
+   "mres": 1,
+   "accuracy": 7,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "heavy_gloves_t17": {
    "id": "heavy_gloves_t17",
@@ -3492,7 +4089,10 @@
    },
    "defense": 12,
    "value": 170,
-   "mres": 2
+   "mres": 2,
+   "accuracy": 8,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "heavy_gloves_t20": {
    "id": "heavy_gloves_t20",
@@ -3514,7 +4114,10 @@
    },
    "defense": 16,
    "value": 422,
-   "mres": 3
+   "mres": 3,
+   "accuracy": 13,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "heavy_gloves_t21": {
    "id": "heavy_gloves_t21",
@@ -3536,7 +4139,10 @@
    },
    "defense": 15,
    "value": 275,
-   "mres": 2
+   "mres": 2,
+   "accuracy": 10,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "heavy_gloves_t25": {
    "id": "heavy_gloves_t25",
@@ -3558,7 +4164,10 @@
    },
    "defense": 19,
    "value": 443,
-   "mres": 3
+   "mres": 3,
+   "accuracy": 11,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "heavy_boots_t1": {
    "id": "heavy_boots_t1",
@@ -3579,7 +4188,10 @@
     "str": 9
    },
    "defense": 2,
-   "value": 4
+   "value": 4,
+   "funcoes": 1,
+   "moveSpeedPct": 2,
+   "attackSpeedPct": 1
   },
   "heavy_boots_t5": {
    "id": "heavy_boots_t5",
@@ -3601,7 +4213,10 @@
    },
    "defense": 4,
    "value": 15,
-   "mres": 1
+   "mres": 1,
+   "funcoes": 1,
+   "moveSpeedPct": 3,
+   "attackSpeedPct": 1
   },
   "heavy_boots_t9": {
    "id": "heavy_boots_t9",
@@ -3623,7 +4238,10 @@
    },
    "defense": 6,
    "value": 40,
-   "mres": 1
+   "mres": 1,
+   "funcoes": 1,
+   "moveSpeedPct": 3,
+   "attackSpeedPct": 2
   },
   "heavy_boots_t13": {
    "id": "heavy_boots_t13",
@@ -3645,7 +4263,10 @@
    },
    "defense": 9,
    "value": 90,
-   "mres": 1
+   "mres": 1,
+   "funcoes": 1,
+   "moveSpeedPct": 4,
+   "attackSpeedPct": 2
   },
   "heavy_boots_t17": {
    "id": "heavy_boots_t17",
@@ -3667,7 +4288,10 @@
    },
    "defense": 12,
    "value": 170,
-   "mres": 2
+   "mres": 2,
+   "funcoes": 1,
+   "moveSpeedPct": 4,
+   "attackSpeedPct": 3
   },
   "heavy_boots_t20": {
    "id": "heavy_boots_t20",
@@ -3689,7 +4313,10 @@
    },
    "defense": 16,
    "value": 422,
-   "mres": 3
+   "mres": 3,
+   "funcoes": 1,
+   "moveSpeedPct": 6,
+   "attackSpeedPct": 4
   },
   "heavy_boots_t21": {
    "id": "heavy_boots_t21",
@@ -3711,7 +4338,10 @@
    },
    "defense": 15,
    "value": 275,
-   "mres": 2
+   "mres": 2,
+   "funcoes": 1,
+   "moveSpeedPct": 5,
+   "attackSpeedPct": 3
   },
   "heavy_boots_t25": {
    "id": "heavy_boots_t25",
@@ -3733,7 +4363,10 @@
    },
    "defense": 19,
    "value": 443,
-   "mres": 3
+   "mres": 3,
+   "funcoes": 1,
+   "moveSpeedPct": 5,
+   "attackSpeedPct": 3
   },
   "light_armor_t1": {
    "id": "light_armor_t1",
@@ -3754,8 +4387,10 @@
    },
    "defense": 4,
    "value": 9,
-   "evasion": 3,
-   "mres": 2
+   "evasion": 4,
+   "mres": 2,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "light_armor_t5": {
    "id": "light_armor_t5",
@@ -3774,10 +4409,12 @@
     "agi": 20,
     "tal": 12
    },
-   "defense": 9,
+   "defense": 10,
    "value": 44,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 8,
+   "mres": 4,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_armor_t9": {
    "id": "light_armor_t9",
@@ -3796,10 +4433,12 @@
     "agi": 27,
     "tal": 16
    },
-   "defense": 15,
+   "defense": 17,
    "value": 128,
-   "evasion": 9,
-   "mres": 6
+   "evasion": 11,
+   "mres": 6,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_armor_t13": {
    "id": "light_armor_t13",
@@ -3818,10 +4457,12 @@
     "agi": 33,
     "tal": 20
    },
-   "defense": 21,
+   "defense": 23,
    "value": 296,
-   "evasion": 12,
-   "mres": 8
+   "evasion": 15,
+   "mres": 8,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_armor_t17": {
    "id": "light_armor_t17",
@@ -3840,10 +4481,12 @@
     "agi": 41,
     "tal": 24
    },
-   "defense": 28,
+   "defense": 31,
    "value": 562,
-   "evasion": 15,
-   "mres": 11
+   "evasion": 18,
+   "mres": 11,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_armor_t20": {
    "id": "light_armor_t20",
@@ -3862,10 +4505,12 @@
     "agi": 47,
     "tal": 26
    },
-   "defense": 36,
+   "defense": 40,
    "value": 1402,
-   "evasion": 20,
-   "mres": 14
+   "evasion": 23,
+   "mres": 14,
+   "funcoes": 1,
+   "absorbPct": 7
   },
   "light_armor_t21": {
    "id": "light_armor_t21",
@@ -3884,10 +4529,12 @@
     "agi": 48,
     "tal": 28
    },
-   "defense": 35,
+   "defense": 39,
    "value": 912,
-   "evasion": 18,
-   "mres": 13
+   "evasion": 22,
+   "mres": 13,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "light_armor_t25": {
    "id": "light_armor_t25",
@@ -3906,10 +4553,12 @@
     "agi": 55,
     "tal": 32
    },
-   "defense": 43,
+   "defense": 47,
    "value": 1472,
-   "evasion": 21,
-   "mres": 16
+   "evasion": 25,
+   "mres": 16,
+   "funcoes": 1,
+   "absorbPct": 6
   },
   "light_hood_t1": {
    "id": "light_hood_t1",
@@ -3930,8 +4579,10 @@
    },
    "defense": 2,
    "value": 5,
-   "evasion": 1,
-   "mres": 1
+   "evasion": 2,
+   "mres": 2,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "light_hood_t5": {
    "id": "light_hood_t5",
@@ -3952,8 +4603,10 @@
    },
    "defense": 4,
    "value": 19,
-   "evasion": 2,
-   "mres": 1
+   "evasion": 4,
+   "mres": 3,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "light_hood_t9": {
    "id": "light_hood_t9",
@@ -3972,10 +4625,12 @@
     "agi": 25,
     "tal": 14
    },
-   "defense": 6,
+   "defense": 7,
    "value": 52,
-   "evasion": 4,
-   "mres": 2
+   "evasion": 6,
+   "mres": 4,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "light_hood_t13": {
    "id": "light_hood_t13",
@@ -3994,10 +4649,12 @@
     "agi": 31,
     "tal": 18
    },
-   "defense": 8,
+   "defense": 9,
    "value": 120,
-   "evasion": 5,
-   "mres": 3
+   "evasion": 8,
+   "mres": 6,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "light_hood_t17": {
    "id": "light_hood_t17",
@@ -4016,10 +4673,12 @@
     "agi": 39,
     "tal": 22
    },
-   "defense": 11,
+   "defense": 12,
    "value": 226,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 9,
+   "mres": 7,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_hood_t20": {
    "id": "light_hood_t20",
@@ -4038,10 +4697,12 @@
     "agi": 45,
     "tal": 24
    },
-   "defense": 15,
+   "defense": 17,
    "value": 562,
-   "evasion": 8,
-   "mres": 6
+   "evasion": 11,
+   "mres": 10,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_hood_t21": {
    "id": "light_hood_t21",
@@ -4060,10 +4721,12 @@
     "agi": 46,
     "tal": 26
    },
-   "defense": 14,
+   "defense": 15,
    "value": 366,
-   "evasion": 7,
-   "mres": 5
+   "evasion": 11,
+   "mres": 9,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_hood_t25": {
    "id": "light_hood_t25",
@@ -4082,10 +4745,12 @@
     "agi": 53,
     "tal": 30
    },
-   "defense": 17,
+   "defense": 19,
    "value": 590,
-   "evasion": 9,
-   "mres": 6
+   "evasion": 13,
+   "mres": 11,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_gloves_t1": {
    "id": "light_gloves_t1",
@@ -4106,7 +4771,11 @@
    },
    "defense": 1,
    "value": 4,
-   "evasion": 1
+   "evasion": 2,
+   "accuracy": 3,
+   "funcoes": 1,
+   "critPct": 1,
+   "absorbPct": 1
   },
   "light_gloves_t5": {
    "id": "light_gloves_t5",
@@ -4127,8 +4796,12 @@
    },
    "defense": 3,
    "value": 15,
-   "evasion": 2,
-   "mres": 1
+   "evasion": 4,
+   "mres": 1,
+   "accuracy": 5,
+   "funcoes": 1,
+   "critPct": 1,
+   "absorbPct": 1
   },
   "light_gloves_t9": {
    "id": "light_gloves_t9",
@@ -4149,8 +4822,12 @@
    },
    "defense": 4,
    "value": 40,
-   "evasion": 3,
-   "mres": 2
+   "evasion": 5,
+   "mres": 2,
+   "accuracy": 7,
+   "funcoes": 1,
+   "critPct": 2,
+   "absorbPct": 2
   },
   "light_gloves_t13": {
    "id": "light_gloves_t13",
@@ -4171,8 +4848,12 @@
    },
    "defense": 6,
    "value": 90,
-   "evasion": 4,
-   "mres": 2
+   "evasion": 7,
+   "mres": 2,
+   "accuracy": 9,
+   "funcoes": 1,
+   "critPct": 2,
+   "absorbPct": 2
   },
   "light_gloves_t17": {
    "id": "light_gloves_t17",
@@ -4193,8 +4874,12 @@
    },
    "defense": 8,
    "value": 170,
-   "evasion": 5,
-   "mres": 3
+   "evasion": 8,
+   "mres": 3,
+   "accuracy": 11,
+   "funcoes": 1,
+   "critPct": 2,
+   "absorbPct": 2
   },
   "light_gloves_t20": {
    "id": "light_gloves_t20",
@@ -4215,8 +4900,12 @@
    },
    "defense": 11,
    "value": 422,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 9,
+   "mres": 4,
+   "accuracy": 18,
+   "funcoes": 1,
+   "critPct": 4,
+   "absorbPct": 3
   },
   "light_gloves_t21": {
    "id": "light_gloves_t21",
@@ -4237,8 +4926,12 @@
    },
    "defense": 10,
    "value": 275,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 10,
+   "mres": 4,
+   "accuracy": 13,
+   "funcoes": 1,
+   "critPct": 3,
+   "absorbPct": 3
   },
   "light_gloves_t25": {
    "id": "light_gloves_t25",
@@ -4259,8 +4952,12 @@
    },
    "defense": 12,
    "value": 443,
-   "evasion": 7,
-   "mres": 5
+   "evasion": 11,
+   "mres": 5,
+   "accuracy": 15,
+   "funcoes": 1,
+   "critPct": 3,
+   "absorbPct": 3
   },
   "light_boots_t1": {
    "id": "light_boots_t1",
@@ -4281,7 +4978,10 @@
    },
    "defense": 1,
    "value": 4,
-   "evasion": 1
+   "evasion": 2,
+   "funcoes": 1,
+   "moveSpeedPct": 3,
+   "attackSpeedPct": 2
   },
   "light_boots_t5": {
    "id": "light_boots_t5",
@@ -4302,8 +5002,11 @@
    },
    "defense": 3,
    "value": 15,
-   "evasion": 2,
-   "mres": 1
+   "evasion": 4,
+   "mres": 1,
+   "funcoes": 1,
+   "moveSpeedPct": 4,
+   "attackSpeedPct": 3
   },
   "light_boots_t9": {
    "id": "light_boots_t9",
@@ -4324,8 +5027,11 @@
    },
    "defense": 4,
    "value": 40,
-   "evasion": 3,
-   "mres": 2
+   "evasion": 5,
+   "mres": 2,
+   "funcoes": 1,
+   "moveSpeedPct": 5,
+   "attackSpeedPct": 4
   },
   "light_boots_t13": {
    "id": "light_boots_t13",
@@ -4346,8 +5052,11 @@
    },
    "defense": 6,
    "value": 90,
-   "evasion": 4,
-   "mres": 2
+   "evasion": 7,
+   "mres": 2,
+   "funcoes": 1,
+   "moveSpeedPct": 6,
+   "attackSpeedPct": 4
   },
   "light_boots_t17": {
    "id": "light_boots_t17",
@@ -4368,8 +5077,11 @@
    },
    "defense": 8,
    "value": 170,
-   "evasion": 5,
-   "mres": 3
+   "evasion": 8,
+   "mres": 3,
+   "funcoes": 1,
+   "moveSpeedPct": 7,
+   "attackSpeedPct": 5
   },
   "light_boots_t20": {
    "id": "light_boots_t20",
@@ -4390,8 +5102,11 @@
    },
    "defense": 11,
    "value": 422,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 9,
+   "mres": 4,
+   "funcoes": 1,
+   "moveSpeedPct": 11,
+   "attackSpeedPct": 8
   },
   "light_boots_t21": {
    "id": "light_boots_t21",
@@ -4412,8 +5127,11 @@
    },
    "defense": 10,
    "value": 275,
-   "evasion": 6,
-   "mres": 4
+   "evasion": 10,
+   "mres": 4,
+   "funcoes": 1,
+   "moveSpeedPct": 8,
+   "attackSpeedPct": 6
   },
   "light_boots_t25": {
    "id": "light_boots_t25",
@@ -4434,8 +5152,11 @@
    },
    "defense": 12,
    "value": 443,
-   "evasion": 7,
-   "mres": 5
+   "evasion": 11,
+   "mres": 5,
+   "funcoes": 1,
+   "moveSpeedPct": 9,
+   "attackSpeedPct": 7
   },
   "robe_t1": {
    "id": "robe_t1",
@@ -4455,7 +5176,10 @@
    },
    "defense": 3,
    "value": 9,
-   "mres": 4
+   "mres": 4,
+   "magicPower": 1,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_t5": {
    "id": "robe_t5",
@@ -4475,7 +5199,10 @@
    },
    "defense": 6,
    "value": 44,
-   "mres": 8
+   "mres": 8,
+   "magicPower": 2,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_t9": {
    "id": "robe_t9",
@@ -4495,7 +5222,10 @@
    },
    "defense": 9,
    "value": 128,
-   "mres": 13
+   "mres": 13,
+   "magicPower": 3,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_t13": {
    "id": "robe_t13",
@@ -4513,9 +5243,12 @@
    "req": {
     "spi": 36
    },
-   "defense": 14,
+   "defense": 15,
    "value": 296,
-   "mres": 19
+   "mres": 19,
+   "magicPower": 4,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_t17": {
    "id": "robe_t17",
@@ -4533,9 +5266,12 @@
    "req": {
     "spi": 43
    },
-   "defense": 18,
+   "defense": 19,
    "value": 562,
-   "mres": 25
+   "mres": 25,
+   "magicPower": 5,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "robe_t20": {
    "id": "robe_t20",
@@ -4553,9 +5289,12 @@
    "req": {
     "spi": 52
    },
-   "defense": 23,
+   "defense": 24,
    "value": 1402,
-   "mres": 34
+   "mres": 34,
+   "magicPower": 8,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "robe_t21": {
    "id": "robe_t21",
@@ -4573,9 +5312,12 @@
    "req": {
     "spi": 50
    },
-   "defense": 22,
+   "defense": 23,
    "value": 912,
-   "mres": 32
+   "mres": 32,
+   "magicPower": 6,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "robe_t25": {
    "id": "robe_t25",
@@ -4593,9 +5335,12 @@
    "req": {
     "spi": 57
    },
-   "defense": 27,
+   "defense": 28,
    "value": 1472,
-   "mres": 40
+   "mres": 40,
+   "magicPower": 7,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "robe_circlet_t1": {
    "id": "robe_circlet_t1",
@@ -4615,7 +5360,10 @@
    },
    "defense": 1,
    "value": 5,
-   "mres": 1
+   "mres": 2,
+   "magicPower": 1,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_circlet_t5": {
    "id": "robe_circlet_t5",
@@ -4635,7 +5383,10 @@
    },
    "defense": 2,
    "value": 19,
-   "mres": 3
+   "mres": 5,
+   "magicPower": 1,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_circlet_t9": {
    "id": "robe_circlet_t9",
@@ -4655,7 +5406,10 @@
    },
    "defense": 4,
    "value": 52,
-   "mres": 5
+   "mres": 8,
+   "magicPower": 2,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_circlet_t13": {
    "id": "robe_circlet_t13",
@@ -4675,7 +5429,10 @@
    },
    "defense": 5,
    "value": 120,
-   "mres": 8
+   "mres": 12,
+   "magicPower": 3,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_circlet_t17": {
    "id": "robe_circlet_t17",
@@ -4695,7 +5452,10 @@
    },
    "defense": 7,
    "value": 226,
-   "mres": 10
+   "mres": 15,
+   "magicPower": 4,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_circlet_t20": {
    "id": "robe_circlet_t20",
@@ -4715,7 +5475,10 @@
    },
    "defense": 9,
    "value": 562,
-   "mres": 13
+   "mres": 19,
+   "magicPower": 6,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "robe_circlet_t21": {
    "id": "robe_circlet_t21",
@@ -4735,7 +5498,10 @@
    },
    "defense": 8,
    "value": 366,
-   "mres": 12
+   "mres": 18,
+   "magicPower": 5,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_circlet_t25": {
    "id": "robe_circlet_t25",
@@ -4753,9 +5519,12 @@
    "req": {
     "spi": 55
    },
-   "defense": 10,
+   "defense": 11,
    "value": 590,
-   "mres": 15
+   "mres": 22,
+   "magicPower": 5,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_gloves_t1": {
    "id": "robe_gloves_t1",
@@ -4775,7 +5544,11 @@
    },
    "defense": 1,
    "value": 4,
-   "mres": 1
+   "mres": 1,
+   "magicPower": 1,
+   "accuracy": 1,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_gloves_t5": {
    "id": "robe_gloves_t5",
@@ -4795,7 +5568,11 @@
    },
    "defense": 2,
    "value": 15,
-   "mres": 3
+   "mres": 3,
+   "magicPower": 2,
+   "accuracy": 2,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_gloves_t9": {
    "id": "robe_gloves_t9",
@@ -4815,7 +5592,11 @@
    },
    "defense": 3,
    "value": 40,
-   "mres": 4
+   "mres": 4,
+   "magicPower": 3,
+   "accuracy": 3,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_gloves_t13": {
    "id": "robe_gloves_t13",
@@ -4835,7 +5616,11 @@
    },
    "defense": 4,
    "value": 90,
-   "mres": 6
+   "mres": 6,
+   "magicPower": 5,
+   "accuracy": 4,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "robe_gloves_t17": {
    "id": "robe_gloves_t17",
@@ -4855,7 +5640,11 @@
    },
    "defense": 5,
    "value": 170,
-   "mres": 8
+   "mres": 8,
+   "magicPower": 6,
+   "accuracy": 5,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_gloves_t20": {
    "id": "robe_gloves_t20",
@@ -4875,7 +5664,11 @@
    },
    "defense": 7,
    "value": 422,
-   "mres": 10
+   "mres": 10,
+   "magicPower": 9,
+   "accuracy": 8,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "robe_gloves_t21": {
    "id": "robe_gloves_t21",
@@ -4895,7 +5688,11 @@
    },
    "defense": 6,
    "value": 275,
-   "mres": 10
+   "mres": 10,
+   "magicPower": 7,
+   "accuracy": 6,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_gloves_t25": {
    "id": "robe_gloves_t25",
@@ -4915,7 +5712,11 @@
    },
    "defense": 8,
    "value": 443,
-   "mres": 12
+   "mres": 12,
+   "magicPower": 8,
+   "accuracy": 7,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "robe_sandals_t1": {
    "id": "robe_sandals_t1",
@@ -4935,7 +5736,10 @@
    },
    "defense": 1,
    "value": 4,
-   "mres": 1
+   "mres": 1,
+   "funcoes": 1,
+   "moveSpeedPct": 3,
+   "attackSpeedPct": 1
   },
   "robe_sandals_t5": {
    "id": "robe_sandals_t5",
@@ -4955,7 +5759,10 @@
    },
    "defense": 2,
    "value": 15,
-   "mres": 3
+   "mres": 3,
+   "funcoes": 1,
+   "moveSpeedPct": 4,
+   "attackSpeedPct": 2
   },
   "robe_sandals_t9": {
    "id": "robe_sandals_t9",
@@ -4975,7 +5782,10 @@
    },
    "defense": 3,
    "value": 40,
-   "mres": 4
+   "mres": 4,
+   "funcoes": 1,
+   "moveSpeedPct": 4,
+   "attackSpeedPct": 2
   },
   "robe_sandals_t13": {
    "id": "robe_sandals_t13",
@@ -4995,7 +5805,10 @@
    },
    "defense": 4,
    "value": 90,
-   "mres": 6
+   "mres": 6,
+   "funcoes": 1,
+   "moveSpeedPct": 5,
+   "attackSpeedPct": 3
   },
   "robe_sandals_t17": {
    "id": "robe_sandals_t17",
@@ -5015,7 +5828,10 @@
    },
    "defense": 5,
    "value": 170,
-   "mres": 8
+   "mres": 8,
+   "funcoes": 1,
+   "moveSpeedPct": 6,
+   "attackSpeedPct": 3
   },
   "robe_sandals_t20": {
    "id": "robe_sandals_t20",
@@ -5035,7 +5851,10 @@
    },
    "defense": 7,
    "value": 422,
-   "mres": 10
+   "mres": 10,
+   "funcoes": 1,
+   "moveSpeedPct": 9,
+   "attackSpeedPct": 5
   },
   "robe_sandals_t21": {
    "id": "robe_sandals_t21",
@@ -5055,7 +5874,10 @@
    },
    "defense": 6,
    "value": 275,
-   "mres": 10
+   "mres": 10,
+   "funcoes": 1,
+   "moveSpeedPct": 7,
+   "attackSpeedPct": 4
   },
   "robe_sandals_t25": {
    "id": "robe_sandals_t25",
@@ -5075,7 +5897,10 @@
    },
    "defense": 8,
    "value": 443,
-   "mres": 12
+   "mres": 12,
+   "funcoes": 1,
+   "moveSpeedPct": 7,
+   "attackSpeedPct": 4
   },
   "shield_t1": {
    "id": "shield_t1",
@@ -5092,9 +5917,11 @@
    "req": {
     "str": 12
    },
-   "defense": 4,
+   "defense": 5,
    "blockPct": 8,
-   "value": 6
+   "value": 6,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "light_shield_t1": {
    "id": "light_shield_t1",
@@ -5112,7 +5939,9 @@
    },
    "defense": 2,
    "evasion": 2,
-   "value": 5
+   "value": 5,
+   "funcoes": 1,
+   "absorbPct": 1
   },
   "focus_t1": {
    "id": "focus_t1",
@@ -5131,7 +5960,8 @@
    },
    "magicPower": 3,
    "mres": 3,
-   "value": 5
+   "value": 5,
+   "funcoes": 1
   },
   "quiver_t1": {
    "id": "quiver_t1",
@@ -5149,7 +5979,8 @@
    },
    "accuracy": 3,
    "crit": 1,
-   "value": 4
+   "value": 4,
+   "funcoes": 1
   },
   "ring_t1": {
    "id": "ring_t1",
@@ -5195,9 +6026,11 @@
    "req": {
     "str": 20
    },
-   "defense": 8,
+   "defense": 10,
    "blockPct": 10,
-   "value": 36
+   "value": 36,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "light_shield_t5": {
    "id": "light_shield_t5",
@@ -5213,9 +6046,11 @@
    "req": {
     "agi": 20
    },
-   "defense": 5,
+   "defense": 6,
    "evasion": 4,
-   "value": 30
+   "value": 30,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "focus_t5": {
    "id": "focus_t5",
@@ -5234,7 +6069,8 @@
    },
    "magicPower": 6,
    "mres": 7,
-   "value": 30
+   "value": 30,
+   "funcoes": 1
   },
   "quiver_t5": {
    "id": "quiver_t5",
@@ -5252,7 +6088,8 @@
    },
    "accuracy": 6,
    "crit": 1,
-   "value": 24
+   "value": 24,
+   "funcoes": 1
   },
   "ring_t5": {
    "id": "ring_t5",
@@ -5298,9 +6135,11 @@
    "req": {
     "str": 28
    },
-   "defense": 13,
+   "defense": 16,
    "blockPct": 12,
-   "value": 108
+   "value": 108,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_shield_t9": {
    "id": "light_shield_t9",
@@ -5316,9 +6155,11 @@
    "req": {
     "agi": 27
    },
-   "defense": 7,
+   "defense": 8,
    "evasion": 6,
-   "value": 90
+   "value": 90,
+   "funcoes": 1,
+   "absorbPct": 2
   },
   "focus_t9": {
    "id": "focus_t9",
@@ -5337,7 +6178,8 @@
    },
    "magicPower": 10,
    "mres": 11,
-   "value": 90
+   "value": 90,
+   "funcoes": 1
   },
   "quiver_t9": {
    "id": "quiver_t9",
@@ -5355,7 +6197,8 @@
    },
    "accuracy": 9,
    "crit": 2,
-   "value": 72
+   "value": 72,
+   "funcoes": 1
   },
   "ring_t9": {
    "id": "ring_t9",
@@ -5401,9 +6244,11 @@
    "req": {
     "str": 34
    },
-   "defense": 18,
+   "defense": 22,
    "blockPct": 14,
-   "value": 252
+   "value": 252,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_shield_t13": {
    "id": "light_shield_t13",
@@ -5419,9 +6264,11 @@
    "req": {
     "agi": 33
    },
-   "defense": 11,
+   "defense": 12,
    "evasion": 8,
-   "value": 210
+   "value": 210,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "focus_t13": {
    "id": "focus_t13",
@@ -5440,7 +6287,8 @@
    },
    "magicPower": 14,
    "mres": 16,
-   "value": 210
+   "value": 210,
+   "funcoes": 1
   },
   "quiver_t13": {
    "id": "quiver_t13",
@@ -5458,7 +6306,8 @@
    },
    "accuracy": 12,
    "crit": 2,
-   "value": 168
+   "value": 168,
+   "funcoes": 1
   },
   "ring_t13": {
    "id": "ring_t13",
@@ -5504,9 +6353,11 @@
    "req": {
     "str": 42
    },
-   "defense": 24,
+   "defense": 29,
    "blockPct": 16,
-   "value": 480
+   "value": 480,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "light_shield_t17": {
    "id": "light_shield_t17",
@@ -5522,9 +6373,11 @@
    "req": {
     "agi": 41
    },
-   "defense": 14,
+   "defense": 15,
    "evasion": 10,
-   "value": 400
+   "value": 400,
+   "funcoes": 1,
+   "absorbPct": 3
   },
   "focus_t17": {
    "id": "focus_t17",
@@ -5543,7 +6396,8 @@
    },
    "magicPower": 19,
    "mres": 21,
-   "value": 400
+   "value": 400,
+   "funcoes": 1
   },
   "quiver_t17": {
    "id": "quiver_t17",
@@ -5561,7 +6415,8 @@
    },
    "accuracy": 15,
    "crit": 3,
-   "value": 320
+   "value": 320,
+   "funcoes": 1
   },
   "ring_t17": {
    "id": "ring_t17",
@@ -5607,9 +6462,11 @@
    "req": {
     "str": 48
    },
-   "defense": 31,
+   "defense": 37,
    "blockPct": 20,
-   "value": 1200
+   "value": 1200,
+   "funcoes": 1,
+   "absorbPct": 8
   },
   "shield_t21": {
    "id": "shield_t21",
@@ -5626,9 +6483,11 @@
    "req": {
     "str": 49
    },
-   "defense": 30,
+   "defense": 36,
    "blockPct": 18,
-   "value": 780
+   "value": 780,
+   "funcoes": 1,
+   "absorbPct": 6
   },
   "shield_t25": {
    "id": "shield_t25",
@@ -5645,9 +6504,11 @@
    "req": {
     "str": 56
    },
-   "defense": 37,
+   "defense": 44,
    "blockPct": 21,
-   "value": 1260
+   "value": 1260,
+   "funcoes": 1,
+   "absorbPct": 7
   },
   "light_shield_t20": {
    "id": "light_shield_t20",
@@ -5663,9 +6524,11 @@
    "req": {
     "agi": 47
    },
-   "defense": 18,
+   "defense": 20,
    "evasion": 13,
-   "value": 1000
+   "value": 1000,
+   "funcoes": 1,
+   "absorbPct": 5
   },
   "light_shield_t21": {
    "id": "light_shield_t21",
@@ -5681,9 +6544,11 @@
    "req": {
     "agi": 48
    },
-   "defense": 17,
+   "defense": 19,
    "evasion": 12,
-   "value": 650
+   "value": 650,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "light_shield_t25": {
    "id": "light_shield_t25",
@@ -5699,9 +6564,11 @@
    "req": {
     "agi": 55
    },
-   "defense": 21,
+   "defense": 23,
    "evasion": 15,
-   "value": 1050
+   "value": 1050,
+   "funcoes": 1,
+   "absorbPct": 4
   },
   "focus_t20": {
    "id": "focus_t20",
@@ -5720,7 +6587,8 @@
    },
    "magicPower": 26,
    "mres": 28,
-   "value": 1000
+   "value": 1000,
+   "funcoes": 1
   },
   "focus_t21": {
    "id": "focus_t21",
@@ -5739,7 +6607,8 @@
    },
    "magicPower": 24,
    "mres": 26,
-   "value": 650
+   "value": 650,
+   "funcoes": 1
   },
   "focus_t25": {
    "id": "focus_t25",
@@ -5758,7 +6627,8 @@
    },
    "magicPower": 30,
    "mres": 32,
-   "value": 1050
+   "value": 1050,
+   "funcoes": 1
   },
   "quiver_t20": {
    "id": "quiver_t20",
@@ -5776,7 +6646,8 @@
    },
    "accuracy": 20,
    "crit": 4,
-   "value": 800
+   "value": 800,
+   "funcoes": 1
   },
   "quiver_t21": {
    "id": "quiver_t21",
@@ -5794,7 +6665,8 @@
    },
    "accuracy": 18,
    "crit": 3,
-   "value": 520
+   "value": 520,
+   "funcoes": 1
   },
   "quiver_t25": {
    "id": "quiver_t25",
@@ -5812,7 +6684,8 @@
    },
    "accuracy": 22,
    "crit": 4,
-   "value": 840
+   "value": 840,
+   "funcoes": 1
   },
   "ring_t20": {
    "id": "ring_t20",
@@ -5964,6 +6837,12 @@
    "scaling": {
     "str": 0.3,
     "tal": 0.1
+   },
+   "funcoes": 1,
+   "attackPower": 4,
+   "critPct": 1,
+   "bonusAttrs": {
+    "str": 3
    }
   },
   "potion_hp_s": {

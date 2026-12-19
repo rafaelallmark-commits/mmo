@@ -405,6 +405,17 @@ export function validate(data, builds) {
   // coluna inteira (o SQLite guardaria calado) e o salvamento falharia em produção.
   const int = (where, v) => { if (v != null && !Number.isInteger(v)) errors.push(`${where}: ${v} não é inteiro (vai para coluna inteira no banco)`); };
   for (const [id, d] of Object.entries(items)) { int(`item ${id}: value`, d.value); int(`item ${id}: stack`, d.stack); }
+  // funções dos itens (D193): inteiros não negativos, e cada peça sozinha não passa dos tetos
+  for (const [id, d] of Object.entries(items)) {
+    for (const k of ['attackPower', 'critPct', 'absorbPct', 'moveSpeedPct', 'attackSpeedPct']) {
+      if (d[k] === undefined) continue;
+      if (!Number.isInteger(d[k]) || d[k] < 0) errors.push(`item ${id}: ${k} deve ser inteiro ≥ 0`);
+    }
+    if ((d.absorbPct || 0) > 40) errors.push(`item ${id}: absorbPct acima do teto de 40%`);
+    if ((d.moveSpeedPct || 0) > 25 || (d.attackSpeedPct || 0) > 25) errors.push(`item ${id}: velocidade acima do teto de 25%`);
+    if (d.slot === 'weapon' && d.level >= 5 && !(d.attackPower > 0)) errors.push(`item ${id}: arma sem poder de ataque (rode tools/funcoes-itens.mjs)`);
+    if (d.slot === 'feet' && !(d.moveSpeedPct > 0)) errors.push(`item ${id}: botas sem velocidade de movimento (rode tools/funcoes-itens.mjs)`);
+  }
   for (const [mid, m] of Object.entries(data.monsters)) int(`monstro ${mid}: xp`, m.xp);
   for (const [tid, t] of Object.entries(data.lootTables)) for (const e of t.entries) { int(`tabela ${tid}: min`, e.min); int(`tabela ${tid}: max`, e.max); }
   for (const [qid, q] of Object.entries(data.quests || {})) {

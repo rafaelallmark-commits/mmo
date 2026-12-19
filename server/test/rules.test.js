@@ -26,7 +26,9 @@ test('ataque básico físico com rolagens fixas', () => {
   const c = { classId: 'breaker', level: 1, alloc: {} };
   const st = derivedStats(c, equip('axe_1h_t1', 'heavy_armor_t1'), data);
   const rat = { level: 1, defense: 2, mres: 1, evasion: 5 };
-  // acerto (0.10 -> 10.0 < chance), dano 4 + floor(17*0.3+11*0.1)=6 -> 10, sem crítico (0.99)
+  // a arma de nível 1 soma só +1 de Força; o poder de ataque das armas começa no nível 5 (D193)
+  assert.equal(st.attrs.str, 18); assert.equal(st.attackPower, 0);
+  // acerto (0.10 -> 10.0 < chance), dano 4 + floor(18*0.3+11*0.1)=6 -> 10, sem crítico (0.99)
   const r = playerAttack(st, rat, data, seq(0.10, 0.0, 0.99));
   assert.equal(r.hit, true); assert.equal(r.roll, 4); assert.equal(r.attrPart, 6); assert.equal(r.raw, 10); assert.equal(r.crit, false);
   assert.equal(r.mitigationK, 48);
@@ -36,19 +38,20 @@ test('ataque básico físico com rolagens fixas', () => {
 test('magia ignora evasão e soma Espírito e poder mágico', () => {
   const c = { classId: 'emberweaver', level: 1, alloc: {} };
   const st = derivedStats(c, equip('wand_t1', 'focus_t1', 'robe_t1'), data);
-  assert.equal(st.magicPower, 7);
+  // varinha 4 + foco 3 + veste 1 (D193); a varinha soma +1 de Espírito
+  assert.equal(st.magicPower, 8); assert.equal(st.attrs.spi, 21);
   // Faísca de Vidro soma só a fração do poder mágico da habilidade (magicPowerPct)
   const gs = data.skills.glass_spark.effect;
   assert.ok(gs.magicPowerPct > 0 && gs.magicPowerPct < 100);
   const r = playerAttack(st, { level: 1, defense: 2, mres: 1, evasion: 999 }, data, seq(0.5, 0.99), { def: data.skills.glass_spark, rank: 1 });
   assert.equal(r.hit, true);
-  assert.equal(r.magicPower, Math.floor((7 * gs.magicPowerPct) / 100));
-  assert.equal(r.raw, gs.flat + Math.floor(20 * gs.spiCoef) + Math.floor((7 * gs.magicPowerPct) / 100));
+  assert.equal(r.magicPower, Math.floor((8 * gs.magicPowerPct) / 100));
+  assert.equal(r.raw, gs.flat + Math.floor(21 * gs.spiCoef) + Math.floor((8 * gs.magicPowerPct) / 100));
   // sem magicPowerPct, a magia soma o poder mágico inteiro (Coração da Fornalha)
   const fh = data.skills.furnace_heart.effect;
   assert.equal(fh.magicPowerPct, undefined);
   const f = playerAttack(st, { level: 1, defense: 2, mres: 1, evasion: 999 }, data, seq(0.5, 0.99), { def: data.skills.furnace_heart, rank: 1 });
-  assert.equal(f.raw, fh.flat + Math.floor(20 * fh.spiCoef) + 7);
+  assert.equal(f.raw, fh.flat + Math.floor(21 * fh.spiCoef) + 8);
 });
 
 test('mitigação mínima de 1 e teto de grau por nível', () => {

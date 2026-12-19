@@ -52,6 +52,8 @@ export function derivedStats(char, equipped, data, buffs = {}) {
   const perm = permanentAttrs(char, data);
   const attrs = { ...perm };
   let defense = 0, mres = 0, evasion = 0, accuracy = 0, critBonus = 0, magicPower = 0, bonusHp = 0, bonusMp = 0, healBonusPct = 0, blockPct = 0;
+  // funções dos itens (D193): poder de ataque plano, absorção %, velocidade de movimento e de ataque %
+  let attackPower = 0, absorbPct = 0, itemMovePct = 0, itemAtkSpeedPct = 0;
   let weapon = UNARMED, weaponEnh = 0;
   for (const { def, enh = 0 } of equipped) {
     const enhMul = 1 + (f.defense.enhancePct * enh) / 100;
@@ -65,6 +67,11 @@ export function derivedStats(char, equipped, data, buffs = {}) {
     if (def.bonusMp) bonusMp += def.bonusMp;
     if (def.healBonusPct) healBonusPct += def.healBonusPct;
     if (def.blockPct && def.slot === 'offhand') blockPct += def.blockPct;
+    if (def.attackPower) attackPower += def.attackPower;
+    if (def.absorbPct) absorbPct += def.absorbPct;
+    if (def.moveSpeedPct) itemMovePct += def.moveSpeedPct;
+    if (def.attackSpeedPct) itemAtkSpeedPct += def.attackSpeedPct;
+    if (def.critPct) critBonus += def.critPct;
     if (def.slot === 'weapon') { weapon = def; weaponEnh = enh; }
     else if (def.crit) critBonus += def.crit;
   }
@@ -79,21 +86,36 @@ export function derivedStats(char, equipped, data, buffs = {}) {
   accuracy += Object.entries(accCoef).reduce((s, [a, c]) => s + attrs[a] * c, 0) + L * f.accuracy.perLevel + (weapon.accuracy || 0);
   const crit = clamp((weapon.crit || 0) + critBonus + (buffs.critPct || 0) + attrs.tal * f.crit.talCoef + attrs.agi * f.crit.agiCoef, 0, f.crit.cap);
   const magicCrit = clamp(f.crit.magic.base + attrs.spi * f.crit.magic.spiCoef + attrs.tal * f.crit.magic.talCoef, 0, f.crit.cap);
+  const caps = f.itemCaps ?? ITEM_CAPS;
+  absorbPct = Math.min(absorbPct, caps.absorbPct);
+  itemMovePct = Math.min(itemMovePct, caps.moveSpeedPct);
+  itemAtkSpeedPct = Math.min(itemAtkSpeedPct, caps.attackSpeedPct);
+  const attackSpeedPct = itemAtkSpeedPct + (buffs.attackSpeedPct || 0);
   let attackIntervalMs = weapon.attackIntervalMs;
-  if (buffs.attackSpeedPct) attackIntervalMs = Math.round(attackIntervalMs / (1 + buffs.attackSpeedPct / 100));
+  if (attackSpeedPct) attackIntervalMs = Math.round(attackIntervalMs / (1 + attackSpeedPct / 100));
   return {
     level: L, attrs, permanent: perm, maxHp, maxMp, defense, mres, evasion, accuracy: Math.floor(accuracy),
     crit: round1(crit), magicCrit: round1(magicCrit), magicPower: Math.floor(magicPower), healBonusPct, blockPct,
     weapon, weaponEnh, attackIntervalMs, range: weapon.range, physDamagePct: buffs.physDamagePct || 0,
-    moveSpeedPct: buffs.moveSpeedPct || 0, regenPctMaxHpPerSec: buffs.regenPctMaxHpPerSec || 0,
+    moveSpeedPct: itemMovePct + (buffs.moveSpeedPct || 0), regenPctMaxHpPerSec: buffs.regenPctMaxHpPerSec || 0,
     // efeitos negativos de monstros (Desorientado): pontos a menos na chance de acerto, física ou mágica
     hitChancePct: buffs.hitChancePct || 0,
+    attackPower, absorbPct, attackSpeedPct, itemMoveSpeedPct: itemMovePct,
     // Vitalidade: resistência a controle (reduz duração de atordoamento/enraizamento de monstros, M3)
     ccResistPct: Math.min(50, Math.floor(attrs.vit * 0.5)),
   };
 }
 
 const round1 = (v) => Math.round(v * 10) / 10;
+
+// Tetos das funções dos itens (D193); data/formulas.json → itemCaps pode sobrescrever.
+export const ITEM_CAPS = { absorbPct: 40, moveSpeedPct: 25, attackSpeedPct: 25 };
+
+// Absorção: fatia percentual do dano que sobra depois da defesa (nunca abaixo de 1).
+export function absorb(amount, pct) {
+  if (!pct || amount <= 0) return amount;
+  return Math.max(1, Math.round(amount * (1 - Math.min(pct, ITEM_CAPS.absorbPct) / 100)));
+}
 
 // ---------- combate ----------
 // rng: função () => [0,1). Para exemplos documentados, passe um rng determinístico.
@@ -155,12 +177,13 @@ export function playerAttack(stats, target, data, rng, skill) {
   } else if (magic) {
     steps.roll = rollInt(rng, w.damage[0], w.damage[1]);
     steps.attrPart = Math.floor(stats.attrs.spi * f.magic.basicSpiCoef);
-    steps.raw = steps.roll + steps.attrPart;
+    steps.raw = steps.roll + steps.attrPart + (stats.attackPower || 0);
   } else {
     steps.roll = rollInt(rng, w.damage[0], w.damage[1]);
     if (stats.weaponEnh) steps.roll = Math.floor(steps.roll * (1 + ((f.enhance?.weaponDamagePct ?? 0) * stats.weaponEnh) / 100));
     steps.attrPart = Math.floor(Object.entries(w.scaling || {}).reduce((s, [a, c]) => s + stats.attrs[a] * c, 0));
-    steps.raw = steps.roll + steps.attrPart;
+    if (stats.attackPower) steps.attackPower = stats.attackPower;
+    steps.raw = steps.roll + steps.attrPart + (stats.attackPower || 0);
     if (eff && eff.pct) {
       steps.skillPct = eff.pct + (eff.pctPerRank || 0) * (rank - 1);
       steps.raw = Math.floor((steps.raw * steps.skillPct) / 100);
@@ -206,6 +229,8 @@ export function monsterAttack(mdef, targetStats, data, rng, mods = {}) {
   steps.afterCrit = steps.crit ? Math.floor(steps.roll * f.crit.physMult) : steps.roll;
   steps.targetDefense = mods.defensePiercePct ? Math.round(targetStats.defense * (1 - mods.defensePiercePct / 100)) : targetStats.defense;
   steps.damage = mitigate(steps.afterCrit, steps.targetDefense, mdef.level, data);
+  // absorção dos itens (D193): depois da defesa
+  if (targetStats.absorbPct) { steps.absorbPct = targetStats.absorbPct; steps.damage = absorb(steps.damage, targetStats.absorbPct); }
   return steps;
 }
 
