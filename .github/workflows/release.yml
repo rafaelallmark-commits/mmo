@@ -209,7 +209,7 @@ jobs:
         env:
           VERSAO: ${{ needs.versao.outputs.versao }}
           NUMERICA: ${{ needs.versao.outputs.numerica }}
-          SERVIDOR: ${{ vars.SERVIDOR_PADRAO }}
+          SERVIDOR: ${{ vars.SERVIDOR_PADRAO || 'wss://143-95-180-63.sslip.io' }}
           PAGINA: ${{ vars.PAGINA_DOWNLOAD }}
           RELEASES: ${{ github.server_url }}/${{ github.repository }}/releases
         run: |
@@ -631,7 +631,7 @@ jobs:
           VERSAO: ${{ needs.versao.outputs.versao }}
           MACOS_ASSINADO: ${{ needs.macos.result == 'success' }}
           WINDOWS_ASSINADO: ${{ needs.exportar.outputs.windows_assinado }}
-          SERVIDOR: ${{ vars.SERVIDOR_PADRAO }}
+          SERVIDOR: ${{ vars.SERVIDOR_PADRAO || 'wss://143-95-180-63.sslip.io' }}
         run: |
           mkdir dist
           cp artefatos/cliente-linux/* artefatos/cliente-windows/* dist/
@@ -640,6 +640,9 @@ jobs:
           else
             cp artefatos/cliente-macos/* dist/
           fi
+          # nomes fixos para a página do jogo (releases/latest/download/<nome>): o mesmo pacote sem a versão no nome
+          cp dist/*-windows-x86_64.zip dist/CinzasDoMeridiano-windows.zip
+          cp dist/*-macos-universal.zip dist/CinzasDoMeridiano-macos.zip
           (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           if [ "$WINDOWS_ASSINADO" = true ]; then win="assinado (Authenticode, com carimbo de tempo)"; else win="**sem assinatura**: o SmartScreen avisa; \"Mais informações\" > \"Executar assim mesmo\". Com o Controle Inteligente de Aplicativos (Smart App Control) do Windows 11 ligado não há essa opção: veja o guia"; fi
           if [ "$MACOS_ASSINADO" = true ]; then mac="assinado (Developer ID) e notarizado"; else mac="**sem notarização** (assinatura ad-hoc): o Gatekeeper bloqueia na primeira vez; veja o guia (no macOS 15: Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim)"; fi
