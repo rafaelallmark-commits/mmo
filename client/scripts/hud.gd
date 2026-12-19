@@ -7,6 +7,10 @@ const ItemText = preload("res://scripts/item_text.gd")
 const Icons = preload("res://scripts/icons.gd")
 const Social = preload("res://scripts/social.gd")
 const MapPanel = preload("res://scripts/map_panel.gd")
+const Guide = preload("res://scripts/guide.gd")
+const SkillBar = preload("res://scripts/skill_bar.gd")
+var guide  # rastreador, marcadores, F e primeiros passos (D197)
+var skill_bar  # ícones e recarga da barra (D197)
 
 var main
 var name_label: Label
@@ -95,6 +99,12 @@ func _ready() -> void:
 	_build_ping(root)
 	_build_channel(root)
 	_build_tutorial(root)
+	tracker.visible = false  # o rastreador do guia (D197) substitui o texto
+	skill_bar = SkillBar.new(self)
+	guide = Guide.new()
+	guide.hud = self
+	guide.main = main
+	root.add_child(guide)
 	map_panel = MapPanel.new()
 	map_panel.main = main
 	root.add_child(map_panel)
@@ -218,7 +228,7 @@ func _build_status(root: Control) -> void:
 	v.add_child(debuff_box)
 	var hint := Label.new()
 	# 12 px (D190); os números 1–8 já estão na barra de atalhos, e a linha não passa por baixo do quadro do alvo
-	hint.text = "I bolsa · C ficha · J missões · M mapa · Q/E gira · roda zoom"
+	hint.text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira"
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Theme_.MUTED)
 	v.add_child(hint)
@@ -902,6 +912,8 @@ func _refresh_hotbar() -> void:
 			var itip := str(main.defs["items"].get(a["id"], {}).get("name", ""))
 			if b.tooltip_text != itip:
 				b.tooltip_text = itip
+	if skill_bar:
+		skill_bar.apply(acts)
 
 var _cd_acc := 0.0
 
@@ -1887,6 +1899,8 @@ func refresh_quests() -> void:
 	if tracker == null:
 		return
 	refresh_tutorial()
+	if guide:
+		guide.refresh()
 	var j: Dictionary = main.journal
 	var t := ""
 	for q in j.get("active", []):
