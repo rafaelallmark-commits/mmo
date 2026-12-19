@@ -2114,6 +2114,7 @@ var scene_mode := false
 var scene_step := 0
 var scene_until := 0
 var scene_i := 0
+var scene_city_done := false
 const SCENE_SPOTS := [
 	["estrada_velha", 27.0, 53.5, "estrada_posto"],
 	["estrada_velha", 64.0, 60.0, "estrada_ruinas"],
@@ -2202,6 +2203,15 @@ func _scene_tick() -> void:
 			wait = 2200
 		4:
 			_scene_shot(tag + "_perto")
+			if sp[0] == "pedrambar" and scene_step == 4 and not scene_city_done:
+				# D204: vista alta da capital inteira (muralha, portões, ruas e praça)
+				scene_city_done = true
+				main.world.cam_dist = 50.0
+				main.world.cam_pitch = 0.95
+				main.world.cam_yaw -= 1.3
+				scene_step = 10
+				scene_until = Time.get_ticks_msec() + 2500
+				return
 			main.world.cam_dist = 13.0
 			main.world.cam_pitch = 0.62
 			if scene_i != 0:
@@ -2214,6 +2224,18 @@ func _scene_tick() -> void:
 			main.world.motion_log.clear()
 			main.world.log_motion = true
 			wait = 450
+		10:
+			_scene_shot(tag + "_cidade")
+			main.world.cam_dist = 50.0
+			main.world.cam_pitch = 0.55
+			main.world.cam_yaw += 2.4
+			wait = 2500
+		11:
+			_scene_shot(tag + "_cidade_lado")
+			main.world.cam_yaw -= 2.4
+			scene_step = 4
+			scene_until = Time.get_ticks_msec() + 300
+			return
 		5, 6, 7, 8, 9:
 			_scene_shot("%s_movimento_%d" % [tag, scene_step - 4])
 			wait = 260

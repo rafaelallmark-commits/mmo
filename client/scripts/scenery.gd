@@ -598,6 +598,8 @@ func _build_structures() -> void:
 	if map.get("city", false):
 		SceneryKit.city_walls(self, map) # D200 (antes: _city_walls)
 		SceneryKit.street_lamps(self, map)
+		if map.get("capital", false):
+			SceneryKit.capital_city(self, map) # D204: portões, estandartes e bosque em volta
 	if map.get("id", "") == "arena_prova":
 		_arena()
 	if map.get("id", "") == "ultima_eclusa":

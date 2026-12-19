@@ -24,6 +24,7 @@ const TYPES := {
 	"reeds": {"ids": ["nature/plant_flatTall", "nature/grass_leafsLarge"], "size": 1.2, "axis": "y", "sway": 0.06},
 	"mushroom": {"ids": ["nature/mushroom_redGroup", "nature/mushroom_tanGroup"], "size": 0.5, "axis": "y"},
 	"pillar": {"ids": ["nature/statue_column", "nature/statue_columnDamaged", "nature/statue_obelisk"], "size": 2.7, "axis": "y"},
+	"stall": {"ids": ["town/stall-red", "town/stall-green", "town/stall"], "size": 2.6, "axis": "xz"}, # D204: bancas do mercado
 	"rubble": {"ids": ["graveyard/rocks-tall", "nature/stone_tallC"], "size": 1.4, "axis": "xz"},
 }
 
@@ -144,8 +145,9 @@ static func house(sc: Node3D, s: Dictionary) -> void:
 	var fh := 2.4 # altura de um andar
 	var floors := 2 if style % 2 == 0 else 1
 	# telhado do kit é vermelho: estilo 0 fica vermelho-telha, 1 ardósia azulada, 2 palha parda
-	var roof_c: Color = [Color(0.9, 0.85, 0.82), Color(0.62, 0.72, 0.95), Color(1.0, 0.82, 0.6)][style % 3]
-	var roof_sat: float = [0.75, 0.0, 0.15][style % 3]
+	# D204: tons sóbrios (telha queimada, ardósia cinza, palha) em vez de vermelho e azul vivos
+	var roof_c: Color = [Color(0.74, 0.6, 0.54), Color(0.56, 0.58, 0.62), Color(0.86, 0.7, 0.48)][style % 3]
+	var roof_sat: float = [0.4, 0.0, 0.2][style % 3]
 	var stone := ["town/wall", "town/wall-window-shutters", "town/wall-window-glass"]
 	var wood := ["town/wall-wood", "town/wall-wood-window-shutters"]
 	var pieces := {} # id -> [transforms]
@@ -187,7 +189,7 @@ static func house(sc: Node3D, s: Dictionary) -> void:
 	for id in pieces.keys():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh(id, {}, Color.WHITE, 0.0, 0.0, 0.7)
+		mm.mesh = Kit.mesh(id, {}, Color(0.96, 0.9, 0.82), 0.0, 0.0, 0.45)
 		mm.instance_count = pieces[id].size()
 		for k in pieces[id].size():
 			mm.set_instance_transform(k, pieces[id][k])
@@ -262,7 +264,7 @@ static func street_lamps(sc: Node3D, map: Dictionary) -> void:
 				if int(acc) % 3 == 0:
 					var side := 1.0 if int(acc) % 2 == 0 else -1.0
 					var q := a + dir * t + nrm * side * (float(r["w"]) / 2.0 + 0.9)
-					if q.x > 3 and q.y > 3 and q.x < sc.terrain.w - 3 and q.y < sc.terrain.h - 3:
+					if q.x > 3 and q.y > 3 and q.x < sc.terrain.w - 3 and q.y < sc.terrain.h - 3 and sc.terrain.road_dist(q.x, q.y) > 0.3: # D204: nada de poste no meio de outra rua ou da praça
 						xs.append(Transform3D(Basis(Vector3.UP, atan2(nrm.x * side, nrm.y * side)).scaled(Vector3.ONE * 1.7), Vector3(q.x, sc.terrain.height(q.x, q.y), q.y)))
 				t += 4.0
 	sc._multimesh(Kit.mesh("town/lantern", {}, Color.WHITE, 0.0, 0.01), null, xs, true, 90.0)
@@ -282,6 +284,9 @@ static func city_walls(sc: Node3D, map: Dictionary) -> void:
 		gaps.append(Vector2(float(pt["x"]), float(pt["z"])))
 	var walls := []
 	var inset := 0.5
+	var capital: bool = map.get("capital", false)
+	var wall_h := 3.6 if capital else 2.0 # D204: muralha alta na capital
+	var wall_t := 1.8 if capital else 1.2
 	var sides := [[Vector2(inset, inset), Vector2(w - inset, inset)], [Vector2(w - inset, inset), Vector2(w - inset, h - inset)], [Vector2(w - inset, h - inset), Vector2(inset, h - inset)], [Vector2(inset, h - inset), Vector2(inset, inset)]]
 	for sd in sides:
 		var a: Vector2 = sd[0]
@@ -300,7 +305,7 @@ static func city_walls(sc: Node3D, map: Dictionary) -> void:
 			if near_gap:
 				continue
 			var ang := atan2(-dir.y, dir.x)
-			var bs := Basis(Vector3.UP, ang) * Basis.from_scale(Vector3(seg + 0.02, 2.0, 1.2))
+			var bs := Basis(Vector3.UP, ang) * Basis.from_scale(Vector3(seg + 0.02, wall_h, wall_t))
 			walls.append(Transform3D(bs, Vector3(c.x, sc.terrain.height(c.x, c.y) - 0.1, c.y)))
 	sc._multimesh(Kit.mesh("castle/wall", {}, tint, 0.0, 0.008, 0.15), null, walls)
 	var tbase := []
@@ -308,10 +313,11 @@ static func city_walls(sc: Node3D, map: Dictionary) -> void:
 	var troof := []
 	for corner in [Vector2(inset, inset), Vector2(w - inset, inset), Vector2(inset, h - inset), Vector2(w - inset, h - inset)]:
 		var y: float = sc.terrain.height(corner.x, corner.y)
-		var bs := Basis.from_scale(Vector3.ONE * 3.6)
+		var bs := Basis.from_scale(Vector3.ONE * (5.0 if capital else 3.6))
 		tbase.append(Transform3D(bs, Vector3(corner.x, y - 0.1, corner.y)))
-		ttop.append(Transform3D(bs, Vector3(corner.x, y - 0.1 + 1.31 * 3.6, corner.y)))
-		troof.append(Transform3D(bs, Vector3(corner.x, y - 0.1 + 1.44 * 3.6, corner.y)))
+		var cs := 5.0 if capital else 3.6
+		ttop.append(Transform3D(bs, Vector3(corner.x, y - 0.1 + 1.31 * cs, corner.y)))
+		troof.append(Transform3D(bs, Vector3(corner.x, y - 0.1 + 1.44 * cs, corner.y)))
 	var flags := []
 	for g in gaps:
 		var gp: Vector2 = g
@@ -321,12 +327,103 @@ static func city_walls(sc: Node3D, map: Dictionary) -> void:
 		for k in [-1.0, 1.0]:
 			var tp: Vector2 = Vector2(clampf(gp.x, inset, w - inset), clampf(gp.y, inset, h - inset)) + along * float(k) * 5.2
 			var y: float = sc.terrain.height(tp.x, tp.y)
-			var bs := Basis.from_scale(Vector3(2.4, 3.0, 2.4))
+			var ts := 4.4 if capital else 3.0
+			var bs := Basis.from_scale(Vector3(ts * 0.8, ts, ts * 0.8))
 			tbase.append(Transform3D(bs, Vector3(tp.x, y - 0.1, tp.y)))
-			ttop.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.31 * 3.0, tp.y)))
-			troof.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.31 * 3.0 + 0.13 * 3.0, tp.y)))
-			flags.append(Transform3D(Basis.from_scale(Vector3.ONE * 2.2), Vector3(tp.x, y + 1.31 * 3.0 + 0.13 * 3.0 + 0.8 * 3.0, tp.y)))
+			ttop.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.31 * ts, tp.y)))
+			troof.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.31 * ts + 0.13 * ts, tp.y)))
+			flags.append(Transform3D(Basis.from_scale(Vector3.ONE * 2.2), Vector3(tp.x, y + 1.31 * ts + 0.13 * ts + 0.8 * ts, tp.y)))
+	if capital:
+		# torres intermediárias a cada ~15 m ao longo dos lados (fora das passagens)
+		for sd in sides:
+			var a: Vector2 = sd[0]
+			var b: Vector2 = sd[1]
+			for f in [0.25, 0.75]:
+				var tp: Vector2 = a.lerp(b, f)
+				var free := true
+				for g in gaps:
+					if tp.distance_to(g) < 7.5:
+						free = false
+				if not free:
+					continue
+				var y: float = sc.terrain.height(tp.x, tp.y)
+				var bs := Basis.from_scale(Vector3(3.4, 4.0, 3.4))
+				tbase.append(Transform3D(bs, Vector3(tp.x, y - 0.1, tp.y)))
+				ttop.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.31 * 4.0, tp.y)))
+				troof.append(Transform3D(bs, Vector3(tp.x, y - 0.1 + 1.44 * 4.0, tp.y)))
 	sc._multimesh(Kit.mesh("castle/tower-hexagon-base", {}, tint, 0.0, 0.006, 0.15), null, tbase)
 	sc._multimesh(Kit.mesh("castle/tower-hexagon-top", {}, tint, 0.0, 0.006, 0.15), null, ttop)
-	sc._multimesh(Kit.mesh("castle/tower-hexagon-roof", {}, Color(1.0, 0.75, 0.65) if map.get("id", "") == "pedrambar" else Color(0.7, 0.8, 1.0), 0.0, 0.006, 0.5), null, troof)
+	sc._multimesh(Kit.mesh("castle/tower-hexagon-roof", {}, Color(0.62, 0.6, 0.62) if map.get("id", "") == "pedrambar" else Color(0.7, 0.8, 1.0), 0.0, 0.006, 0.0 if map.get("id", "") == "pedrambar" else 0.5), null, troof)
 	sc._multimesh(Kit.mesh("castle/flag", {}, Color.WHITE, 0.0, 0.0), null, flags, false)
+
+## Capital (D204): portões de pedra nas quatro saídas das ruas, estandartes e lanternas na face de
+## dentro da muralha e um bosque do lado de fora (as árvores ficam fora da área jogável). Só visual:
+## a colisão da cidade são as casas (structures) e peças com raio de data/maps.json.
+static func capital_city(sc: Node3D, map: Dictionary) -> void:
+	var w: float = sc.terrain.w
+	var h: float = sc.terrain.h
+	var tint := Color(1.0, 0.93, 0.82)
+	# portões: arco do castle-kit esticado sobre a largura da rua, na linha da muralha
+	var gate := Kit.mesh("castle/gate", {}, tint, 0.0, 0.008, 0.15)
+	var ga := gate.get_aabb()
+	var gates := []
+	for r in sc.terrain.roads:
+		for q in [r["pts"][0], r["pts"][r["pts"].size() - 1]]:
+			var gp: Vector2 = q
+			if gp.x > 1.5 and gp.x < w - 1.5 and gp.y > 1.5 and gp.y < h - 1.5:
+				continue
+			var gx := clampf(gp.x, 0.5, w - 0.5)
+			var gz := clampf(gp.y, 0.5, h - 0.5)
+			var across := gp.y <= 1.5 or gp.y >= h - 1.5 # muralha norte/sul: portão ao longo de X
+			var span := float(r["w"]) + 4.0
+			var sx := span / maxf(ga.size.x, 0.01)
+			var b := Basis(Vector3.UP, 0.0 if across else PI / 2.0) * Basis.from_scale(Vector3(sx, 4.6 / maxf(ga.size.y, 0.01), 2.0 / maxf(ga.size.z, 0.01)))
+			gates.append(Transform3D(b, Vector3(gx, sc.terrain.height(gx, gz) - 0.1, gz)))
+	sc._multimesh(gate, null, gates)
+	# estandartes e lanternas na face de dentro da muralha, alternados a cada 6 m
+	var banners_r := []
+	var banners_g := []
+	var lamps := []
+	var k := 0
+	for side in [[Vector2(0, 1.6), Vector2(1, 0), 0.0], [Vector2(0, h - 1.6), Vector2(1, 0), PI], [Vector2(1.6, 0), Vector2(0, 1), PI / 2.0], [Vector2(w - 1.6, 0), Vector2(0, 1), -PI / 2.0]]:
+		var o: Vector2 = side[0]
+		var dir: Vector2 = side[1]
+		var t := 6.0
+		while t < 56.0:
+			var p := o + dir * t
+			t += 6.0
+			if sc.terrain.road_dist(p.x, p.y) < 3.0:
+				continue
+			k += 1
+			var y: float = sc.terrain.height(p.x, p.y)
+			var xf := Transform3D(Basis(Vector3.UP, float(side[2]) - PI / 2.0).scaled(Vector3.ONE * 2.2), Vector3(p.x, y + 2.0, p.y))
+			if k % 2 == 0:
+				(banners_r if k % 4 == 0 else banners_g).append(xf)
+			else:
+				lamps.append(Transform3D(Basis.from_scale(Vector3.ONE * 1.9), Vector3(p.x, y + 3.75, p.y)))
+	sc._multimesh(Kit.mesh("town/banner-red", {}, Color(0.85, 0.7, 0.6), 0.03, 0.0, 0.7), null, banners_r, false)
+	sc._multimesh(Kit.mesh("town/banner-green", {}, Color(0.8, 0.75, 0.6), 0.03, 0.0, 0.6), null, banners_g, false)
+	sc._multimesh(Kit.mesh("town/lantern", {}, Color.WHITE, 0.0, 0.01), null, lamps, false)
+	# bosque do lado de fora da muralha (nada disso fica na área jogável)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("pedrambar|bosque")
+	var forest := {}
+	var ids := ["nature/tree_oak", "nature/tree_default", "nature/tree_pineRoundA", "nature/tree_pineTallA", "nature/tree_fat"]
+	var n := 0
+	while n < 170:
+		var x := rng.randf_range(-26.0, w + 26.0)
+		var z := rng.randf_range(-26.0, h + 26.0)
+		var out := maxf(maxf(-x, x - w), maxf(-z, z - h))
+		if out < 4.0:
+			continue
+		# deixa as estradas que saem pelos portões abertas
+		if absf(z - 30.0) < 6.0 or absf(x - 30.0) < 5.0:
+			continue
+		n += 1
+		var id: String = ids[rng.randi() % ids.size()]
+		if not forest.has(id):
+			forest[id] = []
+		var s := rng.randf_range(2.6, 4.2)
+		forest[id].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, sc.terrain.height(x, z) - 0.1, z)))
+	for id in forest.keys():
+		sc._multimesh(Kit.mesh(id, {"leafs": Color("#5f7f3e"), "leafsDark": Color("#3f6a44")}, Color(0.92, 0.95, 0.9), 0.01, 0.012, 0.8), null, forest[id])
