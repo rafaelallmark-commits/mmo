@@ -195,7 +195,7 @@ O **escudo** (Bastião e Escudeiro) tem chance de **bloqueio** contra golpes de 
 
 | Ação | Como |
 |---|---|
-| Andar | clique no chão (segurando o botão, o personagem segue o cursor) |
+| Andar | **WASD** ou **setas**, para onde a câmera olha (W em frente, S para trás, A/D para os lados; nada anda enquanto você digita no chat), ou clique no chão (segurando o botão, o personagem segue o cursor). Encostado numa parede, o personagem desliza ao longo dela. Andando com W, a câmera vai devagar para trás dele (desligue em Opções › «Câmera segue o personagem») |
 | Atacar | clique no monstro (o personagem vai até ele e ataca sozinho) |
 | Falar com NPC, usar objeto, atravessar portal, coletar saque | clique neles (o losango que flutua em cima marca os objetos de missão) |
 | Escolher aliado para curas e escudos | clique no outro jogador (ou, na prova de classe, no aprendiz ou no peregrino) |

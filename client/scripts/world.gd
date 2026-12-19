@@ -9,6 +9,7 @@ const Skins = preload("res://scripts/skins.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Vfx = preload("res://scripts/vfx.gd")
+const MoveInput = preload("res://scripts/move_input.gd")
 const STAFF_LABEL_COLOR := Color("#8fd0ff") # nome de quem é da equipe (a mesma cor da marca no chat)
 const PLAYER_LABEL_COLOR := Color("#f2ead8") # nome dos outros jogadores
 
@@ -66,6 +67,7 @@ var listener: AudioListener3D
 var _step_surface := "footstep_stone"
 var _boss_phase := 0
 var _gate_prog := {}
+var move_input: MoveInput # andar pelo teclado (D201)
 
 const ROLE_NAMES := {"quest": "missões", "master": "mestre de classe", "smith": "ferreiro", "shop": "tônicos", "storage": "depósito", "armorer": "armeiro"}
 ## Entidades "e" que são gente (resgatados do tutorial, só o dono os vê): o corpo de morador de cada um.
@@ -87,6 +89,7 @@ var _arrivals := {}   # eid -> instante (ms) do evento joined: a entidade nova c
 var _me_arrived := false
 
 func _ready() -> void:
+	move_input = MoveInput.new(self)
 	var map: Dictionary = main.map_def()
 	var env := WorldEnvironment.new()
 	env.environment = Scenery.environment(map.get("id", ""))
@@ -786,6 +789,7 @@ func _process(delta: float) -> void:
 			else:
 				n.set_look_target(Vector3.ZERO, 0.0)
 		_footstep(e, n, eid == my_eid, ear)
+	move_input.tick(delta)
 	_tick_hold_move()
 	var focus := my_pos()
 	_update_npcs(delta, focus)
