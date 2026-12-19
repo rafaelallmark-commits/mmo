@@ -538,6 +538,8 @@ func _build_water() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = WATER
 		m.set_shader_parameter("size", Vector2(sx, sz))
+		var sky_c: Dictionary = SKIES.get(str(map.get("id", "")), SKIES["estrada_velha"])
+		m.set_shader_parameter("sky_reflect", (sky_c["horizon"] as Color).lerp(sky_c["top"], 0.35))  # D199: reflexo do céu do mapa
 		var mi := MeshInstance3D.new()
 		mi.mesh = pm
 		mi.material_override = m

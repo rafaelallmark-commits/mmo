@@ -60,6 +60,7 @@ static func toon(color: Color, outline := true, emission := Color(0, 0, 0)) -> S
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission", emission)
 	if outline:
+		m.set_shader_parameter("pop_rim", 0.16)  # D199: personagens e monstros destacados do chão
 		var o = ShaderMaterial.new()
 		o.shader = OUTLINE
 		o.set_shader_parameter("thickness", 0.018)
