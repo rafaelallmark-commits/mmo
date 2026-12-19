@@ -265,6 +265,11 @@ Clique num monstro: o quadro do alvo, no alto da tela, diz numa linha o que ele 
 
 ## 7. Mapas
 
+**A capital é Pedrâmbar: tudo começa e volta para lá.** É a cidade dos estandartes âmbar, a oeste da Estrada Velha.
+Lá ficam depósito, ferreiro, armeiro, tônicos, quadro de missões, quatro mestres de classe e o **Portal da Capital**:
+fale com ele para viajar direto ao posto de qualquer mapa que seu nível já abre (cidades de graça, mapas de caça por
+poucas moedas) ou ao Vau de Nácar, onde estão os outros quatro mestres. No Vau, a Barqueira leva de volta à capital.
+
 Pedrâmbar e Vau de Nácar (cidades) → **A Estrada Velha** (níveis 1–5) → **Brejo das Bombas** (5–9) →
 **Oficina Soterrada** (9–12) → **Galerias do Eco** (12–16) → **Canais da Eclusa** (16–20), com o calabouço
 **A Última Eclusa** (2 a 5 jogadores) → no nível 20, o **Poço de Inspeção** dos Canais desce para **A Cava Primeira**

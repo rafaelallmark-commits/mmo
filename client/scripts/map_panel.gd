@@ -70,7 +70,7 @@ func refresh() -> void:
 	var lv := ""
 	if lr is Array and lr.size() == 2 and not m.get("city", false):
 		lv = "  ·  níveis %d–%d" % [int(lr[0]), int(lr[1])]
-	title.text = "%s%s" % [m.get("name", "Mapa"), lv]
+	title.text = "%s%s" % [m.get("title", m.get("name", "Mapa")), lv]
 	canvas.queue_redraw()
 
 func _process(delta: float) -> void:
@@ -175,7 +175,7 @@ func _draw_map() -> void:
 		_diamond(pc, 6.0, C_PORTAL)
 		var dest: Dictionary = main.defs.get("maps", {}).get(pt.get("to", ""), {})
 		var lvl := int(pt.get("minLevel", 1))
-		labels.append([3, pc, "→ %s%s" % [dest.get("name", pt.get("to", "?")), (" (nível %d)" % lvl) if lvl > 1 else ""], C_PORTAL, 12])
+		labels.append([3, pc, "→ %s%s" % [dest.get("title", dest.get("name", pt.get("to", "?"))), (" (nível %d)" % lvl) if lvl > 1 else ""], C_PORTAL, 12])
 	# NPCs com nome (sem o "o Condutor", "cartógrafa"...: só até a vírgula)
 	for n in m.get("npcs", []):
 		var nc := _p(n["x"], n["z"])

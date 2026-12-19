@@ -15152,6 +15152,13 @@
    ],
    "implementedIn": "M2",
    "city": true,
+   "capital": true,
+   "title": "Pedrâmbar — Capital",
+   "banners": [
+    { "x": 53, "z": 25, "text": "PEDRÂMBAR\nCapital do Meridiano", "yaw": 90 },
+    { "x": 53, "z": 35, "text": "PEDRÂMBAR\nCapital do Meridiano", "yaw": 90 },
+    { "x": 25, "z": 35, "text": "PEDRÂMBAR — CAPITAL\nTudo começa e volta aqui", "yaw": 45 }
+   ],
    "size": [
     60,
     60
@@ -15251,6 +15258,14 @@
      "x": 40,
      "z": 46,
      "role": "storage"
+    },
+    {
+     "id": "traveler_capital",
+     "name": "Portal da Capital",
+     "x": 35,
+     "z": 36,
+     "role": "traveler",
+     "travel": { "goldPerLevel": 2 }
     }
    ],
    "objects": [
@@ -15716,6 +15731,9 @@
    ],
    "implementedIn": "M2",
    "city": true,
+   "banners": [
+    { "x": 25, "z": 26, "text": "VAU DE NÁCAR\nPortal leva à Capital (Pedrâmbar)", "yaw": 0 }
+   ],
    "size": [
     60,
     60
@@ -15815,6 +15833,14 @@
      "x": 20,
      "z": 46,
      "role": "storage"
+    },
+    {
+     "id": "traveler_vau",
+     "name": "Barqueira do Vau",
+     "x": 35,
+     "z": 26,
+     "role": "traveler",
+     "travel": { "goldPerLevel": 2 }
     }
    ],
    "objects": [

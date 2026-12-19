@@ -67,7 +67,7 @@ var _step_surface := "footstep_stone"
 var _boss_phase := 0
 var _gate_prog := {}
 
-const ROLE_NAMES := {"quest": "missões", "master": "mestre de classe", "smith": "ferreiro", "shop": "tônicos", "storage": "depósito", "armorer": "armeiro"}
+const ROLE_NAMES := {"quest": "missões", "master": "mestre de classe", "smith": "ferreiro", "shop": "tônicos", "storage": "depósito", "armorer": "armeiro", "traveler": "viagem rápida"}
 ## Entidades "e" que são gente (resgatados do tutorial, só o dono os vê): o corpo de morador de cada um.
 const PEOPLE := {"man": 1.3, "woman": 1.25, "boy": 1.0}
 ## Som: passos só de quem está a até STEP_HEAR m do jogador; chão de terra nestes mapas, pedra nos demais
@@ -205,6 +205,7 @@ func _gpos(x: float, z: float) -> Vector3:
 	return Vector3(x, ground_y(x, z), z)
 
 func _build_map(map: Dictionary) -> void:
+	preload("res://scripts/capital.gd").build_banners(self, map)  # estandartes da capital (D195)
 	for b in map.get("blocked", []):
 		var sx := float(b["x1"]) - float(b["x0"])
 		var sz := float(b["z1"]) - float(b["z0"])
@@ -296,7 +297,7 @@ func _build_map(map: Dictionary) -> void:
 		pr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var dest: Dictionary = main.defs.get("maps", {}).get(pt["to"], {})
 		var lvl := int(pt.get("minLevel", 1))
-		var pl := _label("→ %s%s" % [dest.get("name", pt["to"]), (" (nível %d)" % lvl) if lvl > 1 else ""], 42, Color("#ffcf7a"))
+		var pl := _label("→ %s%s" % [dest.get("title", dest.get("name", pt["to"])), (" (nível %d)" % lvl) if lvl > 1 else ""], 42, Color("#ffcf7a"))
 		pl.position = pp + Vector3(0, 4.4, 0)
 		add_child(pl)
 		portal_nodes[pt["id"]] = {"pos": pp, "data": pt}

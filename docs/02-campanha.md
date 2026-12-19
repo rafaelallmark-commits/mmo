@@ -2,6 +2,8 @@
 
 ## Contexto
 
+> **Capital (D195):** Pedrâmbar é a cidade principal do jogo — tudo começa e volta para lá. O tutorial continua no Posto da Ponte (Estrada Velha, ao lado do portão da capital); o Vau de Nácar segue como segunda cidade, com os outros quatro mestres, e as duas se ligam pela Estrada e pela viagem rápida do Portal da Capital.
+
 Várdia foi construída em torno do **Meridiano**, rede subterrânea que levava luz, calor e água entre regiões. **Âmbar** cuidava da pedra, da madeira e das rotas de superfície; **Nacre**, dos condutores que atravessam montanhas e rios. Há dezessete anos, uma noite que deveria durar horas durou três dias: a rede foi desligada e as cidades perderam contato. Cada lado cresceu com uma versão própria sobre o culpado.
 
 Agora os condutores voltam a funcionar sozinhos: sinos tocam debaixo da terra, máquinas abandonadas retomam ordens antigas, criaturas saem quando o solo esquenta, e pessoas de aldeias diferentes sonham com a mesma estação subterrânea e acordam sabendo o caminho. O personagem começa como **voluntário que protege as caravanas** entre Pedrâmbar e Vau de Nácar.

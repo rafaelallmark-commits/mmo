@@ -49,6 +49,8 @@ Os demais monstros só perseguem e golpeiam; a matilha (acima) vale para todos o
 
 ## As duas cidades
 
+**A capital é Pedrâmbar: tudo começa e volta para lá (D195).** O mapa e a tela de entrada a chamam de "Pedrâmbar — Capital", estandartes âmbar marcam o portão leste e a praça, e o **Portal da Capital** (NPC de viagem rápida, ao lado da praça) leva ao posto de guarda de qualquer mapa aberto cujo nível de entrada você já tem (o mesmo dos portais), e de graça ao Vau de Nácar, cujos mestres de classe ele lista ("seu mestre: …"). Cidades são de graça; mapas de caça custam 2 de ouro por nível de entrada (Estrada 2, Brejo 10, Oficina 18…). Calabouço e arena ficam fora da rota. No Vau, a **Barqueira do Vau** faz a mesma viagem e põe a capital em primeiro. O servidor confere distância, estar de pé, nível, ouro e mapa aberto (`server/src/capital.js`, comando `travel`).
+
 Ambas têm os mesmos serviços para que nenhuma origem fique em desvantagem: **mestre(s) de classe**, **ferreiro** (refino até +6, Selo de Proteção), **armeiro** (peças comuns da faixa atual e da próxima, para a sua classe), **comerciante de tônicos** (qualquer comerciante compra itens da bolsa pela metade do valor), **depósito** (guarda-volumes compartilhado pelos personagens da conta, M3), **posto de guarda** (ponto de retorno) e **saída para a Estrada Velha**.
 
 ### Pedrâmbar (Âmbar) — oeste
@@ -208,6 +210,7 @@ Pátio de areia de 36 × 36 m cercado de muros, com braseiros nos cantos. Cada t
 
 ## Morte e resgate
 
+- Ao cair, o personagem volta ao posto de guarda do mapa onde caiu (o ponto mais perto); daí, a capital fica a um portal ou a uma viagem do Portal da Capital. No calabouço e na prova valem as regras deles; o tutorial (Posto da Ponte) não muda.
 - Ao cair, o personagem fica no chão. Opções: **voltar ao posto de guarda** do mapa (aparece com 50% de vida e mana) ou esperar **resgate por aliado**: qualquer jogador a até 3 m levanta um caído canalizando 5 s fora de combate, com 20% de vida (`revive_ally`; D154), e o Coro do Recomeço da Cantora (nível 20) levanta à distância. Sem resgate, o caído volta sozinho ao posto em 5 min (`death.corpseTimeoutMs`). Não há perda de XP; o custo é tempo e deslocamento.
 - **Queda de conexão durante a morte**: o servidor grava o estado "caído" imediatamente. Ao reconectar, o personagem reaparece no posto de guarda com 50% de vida (implementado no M1 em `Zone.addPlayer` e coberto pelo teste `server/test/death.test.js`).
 

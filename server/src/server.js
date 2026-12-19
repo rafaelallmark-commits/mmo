@@ -1,6 +1,7 @@
 // Servidor de jogo: WebSocket + JSON. Autentica, carrega personagens, hospeda as zonas
 // (mapas abertos e instâncias), grupos, chat e missões, e responde cada requisição
 // { rid } com { t:'res', rid, ok, ... }.
+import { handleTravel, travelDestinations } from './capital.js';
 import { WebSocketServer } from 'ws';
 import https from 'node:https';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -697,6 +698,7 @@ export class GameServer {
       case 'chat': return this.hChat(p, msg);
       case 'portal': return this.hPortal(s, p, msg);
       case 'talk': return this.hTalk(p, msg);
+      case 'travel': return handleTravel(this, p, msg); // viagem rápida da capital (D195)
       case 'interact': return this.hInteract(p, msg);
       case 'buy': return this.hBuy(p, msg);
       case 'sell': return this.hSell(p, msg);
@@ -1274,7 +1276,8 @@ export class GameServer {
       : (n.role === 'shop' || n.role === 'smith') && n.shop ? n.shop.map((defId) => ({ defId, price: this.priceOf(defId) })) : undefined;
     const trialAvailable = n.role === 'master' && n.classId === p.char.classId && p.char.quests.get('c3_trial')?.state === 'active' && !p.char.trialDone && p.char.level >= 10;
     const choice = this.quests.pendingChoice(p.char, n.id) ?? undefined;
-    return { ok: true, npc: { id: n.id, name: n.name, role: n.role, classId: n.classId ?? null }, quests: this.quests.npcQuests(p.char, n.id), shop, trialAvailable, trial: trialAvailable ? this.trialBrief(p.char.classId) : undefined, choice, cache: false };
+    const travel = n.role === 'traveler' ? travelDestinations(this.data, p.char, p.zone.mapId, n, (id) => this.zones.has(id) || !!this.world) : undefined;
+    return { ok: true, npc: { id: n.id, name: n.name, role: n.role, classId: n.classId ?? null }, quests: this.quests.npcQuests(p.char, n.id), shop, travel, trialAvailable, trial: trialAvailable ? this.trialBrief(p.char.classId) : undefined, choice, cache: false };
   }
 
   // O que o mestre conta da prova antes de começar (título, objetivo, dica, tempo e a habilidade emprestada).

@@ -1334,7 +1334,7 @@ func _on_zone(m: Dictionary) -> void:
 			hud.hide_trial()  # saiu da arena (vitória, derrota ou queda): o painel da prova não fica
 		if not m["char"].get("dead", false):
 			hud.hide_death()
-	show_loading(map_def().get("name", map_id))
+	show_loading(map_def().get("title", map_def().get("name", map_id)))
 	Sfx.ui("portal")
 	_rebuild_world()
 	Sfx.set_zone(map_id)
@@ -1342,7 +1342,7 @@ func _on_zone(m: Dictionary) -> void:
 	world.apply_snapshot(m["snapshot"])
 	for l in m.get("loot", []):
 		world.add_loot(l)
-	hud.system("Local: %s." % map_def().get("name", map_id))
+	hud.system("Local: %s." % map_def().get("title", map_def().get("name", map_id)))
 	hide_loading(0.4)
 
 ## Sai do mundo e volta para Personagens (login refeito) ou para o Título. keep_conn: a conexão atual fica

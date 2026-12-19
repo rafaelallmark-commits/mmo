@@ -1839,7 +1839,9 @@ func show_npc(r: Dictionary) -> void:
 		_smith_ui(npc)
 	elif role == "storage":
 		_storage_ui(npc)
-	if quests.get("active", []).is_empty() and quests.get("offer", []).is_empty() and r.get("shop", null) == null and not r.get("trialAvailable", false) and r.get("choice", null) == null and not role in ["smith", "storage"]:
+	elif role == "traveler":
+		preload("res://scripts/capital.gd").travel_ui(self, npc_box, npc, r)  # viagem rápida (D195)
+	if quests.get("active", []).is_empty() and quests.get("offer", []).is_empty() and r.get("shop", null) == null and not r.get("trialAvailable", false) and r.get("choice", null) == null and not role in ["smith", "storage", "traveler"]:
 		_text(npc_box, "Nada para você agora.", Theme_.MUTED)
 	var close := Button.new()
 	close.text = "Fechar"
