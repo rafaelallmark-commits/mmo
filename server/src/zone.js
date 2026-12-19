@@ -165,7 +165,7 @@ export class Zone {
 
   // Velocidade de caminhada do jogador (m/s) com reforços e efeitos negativos.
   moveSpeedOf(p) {
-    return r2(this.f.movement.playerSpeed * (1 + (p.stats.moveSpeedPct || 0) / 100));
+    return r2(this.f.movement.playerSpeed * (1 + (p.stats.moveSpeedPct || 0) / 100) * (p.char.gmState?.speed || 1)); // × velocidade de mestre (D194)
   }
 
   grantUnlockedSkills(char) {
@@ -525,9 +525,10 @@ export class Zone {
     // Selo do Selador da Porta Funda: sem habilidades enquanto durar
     const sealed = p.debuffs.find((d) => d.silence && d.until > this.now);
     if (sealed) return { ok: false, code: 'silenced', reason: `${sealed.name}: sem habilidades por ${((sealed.until - this.now) / 1000).toFixed(1)} s.` };
+    if (c.gmState?.cd) delete p.cooldowns[skillId]; // sem recarga (mestre, D194)
     const ready = p.cooldowns[skillId] || 0;
     if (this.now < ready) return { ok: false, code: 'cooldown', reason: `${s.name} em recarga (${((ready - this.now) / 1000).toFixed(1)} s).` };
-    const cost = s.mp + (s.mpPerRank || 0) * (rank - 1);
+    const cost = c.gmState?.mana ? 0 : s.mp + (s.mpPerRank || 0) * (rank - 1); // mana infinita (mestre, D194)
     if (c.mp < cost) return { ok: false, code: 'no_mana', reason: `Mana insuficiente: ${cost} necessária, você tem ${Math.floor(c.mp)}.` };
     const range = s.range === 'weapon' ? p.stats.range : s.range;
     const tol = this.f.movement.rangeTolerance;
@@ -855,7 +856,7 @@ export class Zone {
     if (p.guards.length) p.guards = p.guards.filter((g) => g.until > this.now);
     if (p.debuffs.length) this.tickDebuffs(p, dt);
     if (p.shield && p.shield.until <= this.now) p.shield = null;
-    const speed = this.f.movement.playerSpeed * (1 + (p.stats.moveSpeedPct || 0) / 100);
+    const speed = this.moveSpeedOf(p);
     const ox = c.x, oz = c.z;
     if (p.stunUntil > this.now) { brake(c, dt, this.mv.decel * 2); if (p.casting) this.cancelCast(p, 'Conjuração interrompida: você foi atordoado.'); return; } // atordoado (descarga do chefe)
     if (p.casting) { brake(c, dt, this.mv.decel * 2); return; } // conjurando: parado, sem ataque básico
@@ -1193,7 +1194,7 @@ export class Zone {
     const aggroR = m.def.aggroRadius > 0 ? m.def.aggroRadius : territoryRadius(m);
     if (!target && aggroR > 0) {
       for (const p of this.players.values()) {
-        if (!p.char.dead && !this.inSafeZone(p.char) && dist(p.char, m) <= aggroR) { target = p; m.targetId = p.eid; m.state = 'chase'; m.threat.set(p.char.id, this.f.threat.proximityAggro); break; }
+        if (!p.char.dead && !p.char.gmState?.invis && !this.inSafeZone(p.char) && dist(p.char, m) <= aggroR) { target = p; m.targetId = p.eid; m.state = 'chase'; m.threat.set(p.char.id, this.f.threat.proximityAggro); break; }
       }
     }
     if (!target) {
@@ -1283,6 +1284,7 @@ export class Zone {
   applyRawDamage(p, amount) {
     p.lastHitAt = this.now;
     if (amount <= 0 || p.char.dead) return;
+    if (p.char.gmState?.god) { p.lastCombatAt = this.now; return; } // vida travada (mestre, D194)
     p.char.hp -= amount;
     p.lastCombatAt = this.now;
     if (p.char.hp <= 0) { if (p.isAlly) p.die(); else this.killPlayer(p); }
@@ -1293,6 +1295,7 @@ export class Zone {
   // registra o comando; D187)
   killPlayer(p, { gm = false } = {}) {
     const c = p.char;
+    if (c.gmState?.god && !gm) { c.hp = Math.max(1, c.hp); return; } // vida travada (mestre, D194)
     const attackers = [...this.monsters.values()].filter((m) => m.state !== 'dead' && m.targetId === p.eid).length;
     c.hp = 0; c.dead = true; p.targetId = null; p.dest = null; p.buffs = []; p.debuffs = []; p.guards = []; p.shield = null; p.stunUntil = 0;
     this.recalc(p); // sem reforços nem efeitos negativos: quem volta ao posto (ou é levantado) volta sem eles
@@ -1401,6 +1404,7 @@ export class Zone {
       unspent: c.unspent, skillPoints: c.skillPoints, skills: p.trialSkill && !c.skills[p.trialSkill] ? { ...c.skills, [p.trialSkill]: 1 } : c.skills,
       trialSkill: p.trialSkill ?? null, alloc: c.alloc, trialDone: !!c.trialDone, title: c.title ?? null,
       titles: this.hooks.titlesOf?.(c) ?? (c.title ? [c.title] : []),
+      gm: c.gmState ? { ...c.gmState } : undefined, // selos de mestre (D194, só na sessão)
       permanent: s.permanent, attrs: s.attrs, hp: Math.ceil(c.hp), mp: Math.floor(c.mp), gold: c.gold, dead: c.dead,
       x: r2(c.x), z: r2(c.z), mapId: this.mapId, instance: this.instanceId,
       stats: { maxHp: s.maxHp, maxMp: s.maxMp, defense: s.defense, mres: s.mres, evasion: s.evasion, accuracy: s.accuracy, crit: s.crit, magicCrit: s.magicCrit, magicPower: s.magicPower, attackIntervalMs: s.attackIntervalMs, range: s.range, weapon: s.weapon.id, ccResistPct: s.ccResistPct,

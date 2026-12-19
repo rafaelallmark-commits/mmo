@@ -25,6 +25,7 @@ import { Trial } from './trial.js';
 import { checkEquip, applyEquip, checkUnequip, revalidateEquipment, bagCount, BAG_CAPACITY, EQUIP_SLOTS } from './equipment.js';
 import { totalAttributePoints, derivedStats } from './rules.js';
 import { WorldLink } from './worldlink.js';
+import { gmCheat, GM_CHEAT_SCENARIO } from './gm-cheats.js';
 
 import { Metrics, startMetricsServer } from './metrics.js';
 
@@ -32,7 +33,7 @@ export const PROTOCOL_VERSION = 3; // 3: snapshots por diferença, login por tok
 const SERVER_VERSION = JSON.parse(readFileSync(pathJoin(pathDirname(fileURLToPath(import.meta.url)), '../package.json'), 'utf8')).version;
 // (nomes de personagem: formato, prefixos da exclusão e palavras da equipe ficam em names.js)
 // comandos de mestre que criam ouro, itens, níveis, refino ou progresso: só admin ou --dev (D138)
-const GM_SCENARIO_CMDS = new Set(['give', 'xp', 'set_enh', 'gold', 'quest_progress', 'quest_done', 'hp']);
+const GM_SCENARIO_CMDS = new Set(['give', 'xp', 'set_enh', 'gold', 'quest_progress', 'quest_done', 'hp', ...GM_CHEAT_SCENARIO]); // D194: travas e atalhos de teste
 const GM_GOLD_MAX = 1_000_000;
 // senha conferida dentro do jogo (excluir conta ou personagem): no máximo 5 erradas por conta a cada 10 min (D144)
 const PW_FAIL_MAX = 5;
@@ -2385,6 +2386,8 @@ export class GameServer {
     if (GM_SCENARIO_CMDS.has(msg.cmd) && !this.opts.dev && s?.role !== 'admin') {
       return { ok: false, code: 'forbidden', reason: 'Comandos de cenário (itens, ouro, nível, refino, missões) são só para administradores.' };
     }
+    const cheat = gmCheat(this, p, msg); // D194: god, mana_inf, sem_recarga, velocidade, invisivel, matar, curar...
+    if (cheat) return cheat;
     const c = p.char;
     if (msg.cmd === 'give') {
       const def = this.data.items[msg.defId];

@@ -770,11 +770,40 @@ func _gm_command(rest: String) -> void:
 				hud.error("Use: /gm missao_feita id_da_missao [outra...]")
 			else:
 				Net.request("gm", {"cmd": "quest_done", "quests": ids}, _gm_feito.bind("Missão marcada como concluída."))
+		# travas e atalhos de teste (D194; só papel admin): liga/desliga sem argumento, "on"/"off" força
+		"god", "mana", "recarga", "invisivel":
+			var tcmd: String = {"god": "god", "mana": "mana_inf", "recarga": "sem_recarga", "invisivel": "invisivel"}[cmd]
+			var tp := {"cmd": tcmd}
+			if after in ["on", "off"]:
+				tp["on"] = after == "on"
+			Net.request("gm", tp, _gm_feito.bind(""))
+		"velocidade":
+			if not after.is_valid_float():
+				hud.error("Use: /gm velocidade 2  (de 1 a 3)")
+			else:
+				Net.request("gm", {"cmd": "velocidade", "value": after.to_float()}, _gm_feito.bind(""))
+		"matar", "curar", "limpar":
+			var mp := {"cmd": cmd}
+			if cmd == "matar" and main and main.world and str(main.world.get("selected")) != "":
+				mp["target"] = str(main.world.get("selected"))
+			Net.request("gm", mp, _gm_feito.bind(""))
+		"ir_jogador", "puxar":
+			if name == "":
+				hud.error("Use: /gm %s Nome" % cmd)
+			else:
+				Net.request("gm", {"cmd": cmd, "name": name}, _gm_feito.bind(""))
+		"monstro":
+			var mr: Array = split_name(after)
+			if str(mr[0]) == "":
+				hud.error("Use: /gm monstro id [quantidade]  (ex.: /gm monstro rust_hound 3)")
+			else:
+				var mq := str(mr[1]).to_int() if str(mr[1]).is_valid_int() else 1
+				Net.request("gm", {"cmd": "monstro", "id": str(mr[0]), "qty": mq}, _gm_feito.bind(""))
 		_:
-			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: nivel, ouro, item, ir, vida, missao_feita")
+			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: nivel, ouro, item, ir, vida, missao_feita, god, mana, recarga, velocidade, invisivel, matar, curar, limpar, ir_jogador, puxar, monstro; painel: F10")
 
 func _gm_feito(r, texto: String) -> void:
 	if not r["ok"]:
 		hud.error(r["reason"])
-	elif texto != "":
-		hud.system(texto)
+	elif str(r.get("message", texto)) != "":
+		hud.system(str(r.get("message", texto)))
