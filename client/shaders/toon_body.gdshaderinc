@@ -11,6 +11,10 @@ uniform float softness = 0.03;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);
 uniform float rim_strength = 0.45;
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// D199: contorno de leitura. Borda clara pelo ângulo de visão, também no lado da sombra, que
+// destaca personagens e monstros do chão (Art.toon liga em quem tem contorno; cenário fica em 0).
+uniform float pop_rim = 0.0;
+uniform vec4 pop_color : source_color = vec4(0.85, 0.88, 1.0, 1.0);
 #ifdef VERTEX_COLOR
 uniform float emit_gain = 0.0;     // superfície dos cristais: emissão = cor do vértice × ganho
 uniform vec4 glow_color : source_color = vec4(0.5, 0.91, 0.88, 1.0);
@@ -45,6 +49,7 @@ void fragment() {
 	vec3 base = albedo.rgb;
 	vec3 emit = emission.rgb;
 #endif
+	emit += pop_color.rgb * pop_rim * smoothstep(0.58, 0.78, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 #ifdef FX_BODY
 	float fx_glow = fx_cut((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	if (fx_glow < 0.0) {

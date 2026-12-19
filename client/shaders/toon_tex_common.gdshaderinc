@@ -20,6 +20,8 @@ uniform float softness = 0.05;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.95, 0.86, 1.0);
 uniform float rim_strength = 0.22;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// D199: contorno de leitura também no lado da sombra (destaca o personagem do chão), na cor do céu
+uniform float pop_rim = 0.14;
 
 #ifdef FX_BODY
 #include "res://shaders/fx_body.gdshaderinc"
@@ -50,7 +52,9 @@ void fragment() {
 	vec3 light = band * sun_color.rgb + ambient_tint.rgb;
 	float rim = 1.0 - clamp(dot(N, VIEW), 0.0, 1.0);
 	rim = smoothstep(0.66, 0.72, rim) * lit;
-	ALBEDO = c * light + rim * rim_color.rgb * rim_strength * sun_color.rgb + emission_color.rgb;
+	float pop = smoothstep(0.6, 0.8, 1.0 - clamp(dot(N, VIEW), 0.0, 1.0)) * (1.0 - lit);
+	ALBEDO = c * light + rim * rim_color.rgb * rim_strength * sun_color.rgb + emission_color.rgb
+		+ pop * pop_rim * (ambient_tint.rgb * 2.0 + vec3(0.25, 0.28, 0.36));
 #ifdef FX_BODY
 	ALBEDO = mix(fx_color(ALBEDO), fx_edge.rgb * 1.6, fx_glow);
 #endif

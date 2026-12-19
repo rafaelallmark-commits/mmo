@@ -14,6 +14,7 @@ const GRASS := preload("res://shaders/grass.gdshader")
 const TERRAIN_SH := preload("res://shaders/terrain.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
 const FLAG := preload("res://shaders/flag.gdshader")
+const SceneryKit := preload("res://scripts/scenery_kit.gd") # modelos prontos (D200)
 
 var map: Dictionary
 var terrain: Terrain
@@ -339,12 +340,13 @@ func _build_terrain(pal: Dictionary) -> void:
 
 func _build_props(pal: Dictionary) -> void:
 	var groups := {} # chave da malha|material -> [malha, material, [transforms], sombra]
+	var kit_done := SceneryKit.build_props(self, map, pal) # D200: peças com modelo pronto
 	var i := 0
 	for p in map.get("props", []):
 		i += 1
 		var t: String = p["t"]
 		var variant := i
-		if t == "monument":
+		if t == "monument" or kit_done.has(i):
 			continue
 		var meshes := _type_meshes(t, pal, variant)
 		var s := float(p["s"])
@@ -538,6 +540,8 @@ func _build_water() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = WATER
 		m.set_shader_parameter("size", Vector2(sx, sz))
+		var sky_c: Dictionary = SKIES.get(str(map.get("id", "")), SKIES["estrada_velha"])
+		m.set_shader_parameter("sky_reflect", (sky_c["horizon"] as Color).lerp(sky_c["top"], 0.35))  # D199: reflexo do céu do mapa
 		var mi := MeshInstance3D.new()
 		mi.mesh = pm
 		mi.material_override = m
@@ -586,12 +590,14 @@ func _build_structures() -> void:
 			_conveyor(x0, z0, x1, z1)
 	for s in map.get("structures", []):
 		if s["type"] == "house":
-			_house(s)
+			SceneryKit.house(self, s) # D200 (antes: _house)
 	for p in map.get("props", []):
 		if p["t"] == "monument":
 			_monument(p)
+			SceneryKit.fountain(self, p)
 	if map.get("city", false):
-		_city_walls()
+		SceneryKit.city_walls(self, map) # D200 (antes: _city_walls)
+		SceneryKit.street_lamps(self, map)
 	if map.get("id", "") == "arena_prova":
 		_arena()
 	if map.get("id", "") == "ultima_eclusa":
