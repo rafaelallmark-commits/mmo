@@ -587,7 +587,7 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	root.scale = Vector3.ONE * (1.3 if d["k"] in ["p", "a"] or str(d.get("def", "")) == "npc" else (float(PEOPLE[str(d["def"])]) if person else (1.0 if d["k"] == "e" else 1.15)))
 	add_child(root)
 	var label := _label("", 34, PLAYER_LABEL_COLOR if d["k"] == "p" else (Color("#ffe39a") if person else (Color("#9fe3ff") if d["k"] == "e" else (Color("#a8f0b0") if d["k"] == "a" else Color("#ffcf9a")))))
-	label.position.y = 2.1 if d["k"] in ["p", "a"] else (2.5 if d["k"] == "e" else (3.6 if root.has_meta("armor") else 1.8))
+	label.position.y = 2.1 if d["k"] in ["p", "a"] else (2.5 if d["k"] == "e" else (3.6 if root.has_meta("armor") else (float(root.get_meta("label_y")) if root.has_meta("label_y") else 1.8)))
 	root.add_child(label)
 	var x := float(d["x"])
 	var z := float(d["z"])

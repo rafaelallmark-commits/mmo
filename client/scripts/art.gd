@@ -9,6 +9,7 @@ const OUTLINE_SELF := preload("res://shaders/outline_self.gdshader")
 const GROUND := preload("res://shaders/ground.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
 const Rig := preload("res://scripts/rig.gd")
+const MonsterModels := preload("res://scripts/monster_models.gd")
 const VrmChar := preload("res://scripts/vrm_character.gd")
 const Gear := preload("res://scripts/gear.gd")
 const Skins := preload("res://scripts/skins.gd")
@@ -605,6 +606,18 @@ static func monster(def: Dictionary) -> Node3D:
 	var piece := trial_piece(model)
 	if piece != null:
 		return piece
+	# modelo 3D animado CC0 (monster_models.gd, D205); sem ele, o visual antigo por primitivas logo abaixo
+	var mm: Node3D = MonsterModels.build(def)
+	if mm != null:
+		var rk: String = def.get("rank", "normal")
+		if rk == "elite" or rk == "boss":
+			# coroa dourada de elite/chefe, acima da cabeça do modelo
+			var cs := 1.0 if rk == "elite" else 1.8
+			var crown = pivot(mm.get("body"), Vector3(0, float(mm.get_meta("top")) + 0.12, 0))
+			for i in 5:
+				var a = float(i) / 5.0 * TAU
+				part(crown, cyl(0.0, 0.07 * cs, 0.28 * cs, 5), toon(Color("#e3a548"), true, Color(0.4, 0.25, 0.05)), Vector3(cos(a) * 0.22 * cs, 0, sin(a) * 0.22 * cs))
+		return mm
 	var root: Node3D = Rig.new()
 	root.step_speed = 12.0
 	root.stride = 0.55
