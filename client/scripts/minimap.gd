@@ -8,7 +8,7 @@ extends Control
 const Draw := preload("res://scripts/map_draw.gd")
 const Theme_ = preload("res://scripts/ui_theme.gd")
 
-const SIZE := 196.0
+const SIZE := 176.0
 const ZOOMS := [1.0, 1.5, 2.2, 3.2, 4.5]   # pixels por metro
 
 var main
@@ -25,35 +25,43 @@ func _ready() -> void:
 	offset_right = -14.0
 	offset_top = 10.0
 	offset_bottom = 10.0 + SIZE + 26.0
-	var frame := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Draw.C_BG
-	sb.border_color = Theme_.AMBER.darkened(0.25)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(6)
-	sb.shadow_color = Color(0, 0, 0, 0.5)
-	sb.shadow_size = 6
-	frame.add_theme_stylebox_override("panel", sb)
-	frame.position = Vector2.ZERO
-	frame.size = Vector2(SIZE, SIZE)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(frame)
+	# minimapa redondo (D203): máscara circular (clip_children) e moldura de metal escuro com fio âmbar por cima
+	var mask := Control.new()
+	mask.size = Vector2(SIZE, SIZE)
+	mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mask.draw.connect(func(): mask.draw_circle(Vector2(SIZE, SIZE) / 2.0, SIZE / 2.0 - 3.0, Color.WHITE))
+	add_child(mask)
 	view = Control.new()
-	view.position = Vector2(3, 3)
-	view.size = Vector2(SIZE - 6, SIZE - 6)
-	view.clip_contents = true
+	view.position = Vector2.ZERO
+	view.size = Vector2(SIZE, SIZE)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.draw.connect(_draw_view)
-	frame.add_child(view)
+	mask.add_child(view)
+	var ring := Control.new()
+	ring.size = Vector2(SIZE, SIZE)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.draw.connect(func():
+		var c := Vector2(SIZE, SIZE) / 2.0
+		var r := SIZE / 2.0
+		ring.draw_arc(c, r - 4.0, 0, TAU, 96, Color("#141110"), 9.0, true)
+		ring.draw_arc(c, r - 1.0, 0, TAU, 96, Color("#4a4038"), 2.0, true)
+		ring.draw_arc(c, r - 7.5, 0, TAU, 96, Color("#8a6a3a"), 1.5, true)
+		# rebites nos quatro pontos cardeais
+		for i in 4:
+			var a := TAU * float(i) / 4.0 + PI / 4.0
+			ring.draw_circle(c + Vector2(cos(a), sin(a)) * (r - 4.0), 3.0, Color("#6b5a44")))
+	add_child(ring)
 	# botões de zoom e do mapa grande (o resto do minimapa deixa o clique passar para o mundo)
 	var col := VBoxContainer.new()
-	col.position = Vector2(-26, 4)
+	col.position = Vector2(-20, SIZE - 76)
 	col.add_theme_constant_override("separation", 2)
 	add_child(col)
 	for spec in [["+", func(): zoom(1)], ["−", func(): zoom(-1)], ["M", func(): if big: big.toggle()]]:
 		var b := Button.new()
 		b.text = spec[0]
 		b.custom_minimum_size = Vector2(22, 22)
+		b.add_theme_stylebox_override("normal", _round_btn())
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 12)
 		b.pressed.connect(spec[1])
@@ -123,12 +131,12 @@ func _draw_view() -> void:
 	var off := center - me * s
 	view.draw_rect(Rect2(Vector2.ZERO, area), Draw.C_BG)
 	Draw.terrain(view, m, off, s)
-	var inner := Rect2(Vector2(6, 6), area - Vector2(12, 12))
+	var inner := Rect2(Vector2(10, 10), area - Vector2(20, 20))
 	# portais: losango e o destino
 	for pt in m.get("portals", []):
 		var pc := Draw.P(off, s, pt["x"], pt["z"])
 		var dest: Dictionary = main.defs.get("maps", {}).get(pt.get("to", ""), {})
-		if inner.has_point(pc):
+		if _in(pc):
 			Draw.diamond(view, pc, 6.0, Draw.C_PORTAL)
 			Draw.text(view, pc + Vector2(0, -11), str(dest.get("name", pt.get("to", ""))), Draw.C_PORTAL, 10)
 		else:
@@ -137,7 +145,7 @@ func _draw_view() -> void:
 	var ready := Draw.turn_in_npcs(main)
 	for n in m.get("npcs", []):
 		var nc := Draw.P(off, s, n["x"], n["z"])
-		if not inner.has_point(nc):
+		if not _in(nc):
 			continue
 		var role: Array = Draw.ROLE.get(str(n.get("role", "")), ["•", Draw.C_PLAYER, ""])
 		if ready.has(str(n.get("id", ""))):
@@ -147,7 +155,7 @@ func _draw_view() -> void:
 	# monstros e outros jogadores
 	for e in Draw.live_entities(main):
 		var ec: Vector2 = center + (e["pos"] - me) * s
-		if not inner.has_point(ec):
+		if not _in(ec):
 			continue
 		if e["kind"] == "mon":
 			match e["rank"]:
@@ -164,7 +172,7 @@ func _draw_view() -> void:
 			view.draw_circle(ec, 2.6, Draw.C_PLAYER)
 	for pm in Draw.party_here(main):
 		var pc2: Vector2 = center + (pm["pos"] - me) * s
-		if inner.has_point(pc2):
+		if _in(pc2):
 			view.draw_circle(pc2, 4.6, Draw.C_EDGE)
 			view.draw_circle(pc2, 3.8, Draw.C_PARTY)
 		else:
@@ -172,7 +180,7 @@ func _draw_view() -> void:
 	# ponto marcado no mapa grande
 	if big != null and big.marker_map == main.map_id:
 		var mc: Vector2 = center + (big.marker - me) * s
-		if inner.has_point(mc):
+		if _in(mc):
 			Draw.flag(view, mc, 6.0)
 		else:
 			_edge_marker(center, mc, inner, Draw.C_MARK, false)
@@ -180,7 +188,7 @@ func _draw_view() -> void:
 	var g := Draw.quest_goal(main)
 	if not g.is_empty():
 		var gc: Vector2 = center + (g["pos"] - me) * s
-		if inner.has_point(gc):
+		if _in(gc):
 			var pulse := 1.0 + 0.12 * sin(Time.get_ticks_msec() / 180.0)
 			Draw.star(view, gc, 8.0 * pulse, Draw.C_GOAL)
 		else:
@@ -188,7 +196,7 @@ func _draw_view() -> void:
 	# você, por cima de tudo
 	Draw.arrow(view, center, float(main.world.me().get("yaw", 0.0)), 9.0, Draw.C_ME)
 	# rosa dos ventos: o norte
-	Draw.text(view, Vector2(area.x / 2.0, 10), "N", Theme_.AMBER, 11)
+	Draw.text(view, Vector2(area.x / 2.0, 20), "N", Theme_.AMBER, 11)
 
 ## Seta na borda do minimapa apontando para algo fora do alcance (o objetivo vai como estrela pequena).
 func _edge_marker(center: Vector2, target: Vector2, inner: Rect2, col: Color, is_goal: bool) -> void:
@@ -197,9 +205,7 @@ func _edge_marker(center: Vector2, target: Vector2, inner: Rect2, col: Color, is
 		return
 	d = d.normalized()
 	# até onde o raio sai do retângulo interno
-	var tx := (inner.size.x / 2.0) / maxf(absf(d.x), 0.001)
-	var tz := (inner.size.y / 2.0) / maxf(absf(d.y), 0.001)
-	var p := center + d * minf(tx, tz)
+	var p := center + d * (inner.size.x / 2.0 - 4.0)
 	var side := Vector2(-d.y, d.x)
 	var r := 8.0 if is_goal else 5.0
 	var tri := PackedVector2Array([p + d * r * 0.2, p - d * r * 1.2 + side * r * 0.7, p - d * r * 1.2 - side * r * 0.7])
@@ -208,3 +214,15 @@ func _edge_marker(center: Vector2, target: Vector2, inner: Rect2, col: Color, is
 	view.draw_polyline(tri, Draw.C_EDGE, 1.2, true)
 	if is_goal:
 		Draw.star(view, p - d * r * 2.2, 5.0, col)
+
+## Dentro do círculo visível (menos a moldura).
+func _in(p: Vector2) -> bool:
+	return p.distance_to(view.size / 2.0) <= view.size.x / 2.0 - 12.0
+
+func _round_btn() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#1d1916", 0.9)
+	sb.border_color = Color("#6b5a44")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(11)
+	return sb

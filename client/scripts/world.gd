@@ -447,6 +447,15 @@ func apply_snapshot(snap: Dictionary) -> void:
 		if d["k"] == "a" and int(d.get("sh", 0)) > 0:
 			e["label"].text += "  (+%d)" % int(d["sh"])
 		e["label"].visible = main.settings.get("show_names", true) or eid == selected or d["k"] == "a"
+		# HUD clássica (D203): sobre monstros, nome e vida só no alvo ou em quem está ferido; sobre você, nada (os
+		# orbes já mostram); outros jogadores com a vida cheia levam só o nome
+		var wounded := int(d["hp"]) < int(d["mhp"])
+		if d["k"] == "m":
+			e["label"].visible = eid == selected or (wounded and not d.get("dead", false))
+		elif _is_me(eid):
+			e["label"].visible = false
+		elif d["k"] == "p" and not wounded:
+			e["label"].text = name
 		if d["k"] == "m":
 			e["label"].modulate = Color("#ffcf9a").lerp(Color("#ff4a3a"), 1.0 - frac)
 			_trial_piece_state(e, d)
