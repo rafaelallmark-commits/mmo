@@ -231,7 +231,7 @@ async function gearUp(c, classId) {
   for (const id of KIT[classId]) for (const [k, v] of Object.entries(data.items[id].req || {})) need[k] = Math.max(need[k] || 0, v);
   const pts = {};
   let left = ch.unspent;
-  for (const [k, v] of Object.entries(need)) { const add = Math.max(0, v - (ch.attrs[k] || 0)); pts[k] = Math.min(add, left); left -= pts[k]; }
+  for (const [k, v] of Object.entries(need)) { const add = Math.max(0, v - (ch.permanent[k] || 0)); pts[k] = Math.min(add, left); left -= pts[k]; }
   pts.vit = (pts.vit || 0) + left;
   const al = await c.request('allocate', { points: pts });
   assert.equal(al.ok, true, al.reason);

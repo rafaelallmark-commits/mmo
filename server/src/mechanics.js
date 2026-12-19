@@ -7,7 +7,7 @@
 // explosão ao morrer (death_burst, também avisada), sanguessuga (leech), enxame (swarm), garras que atravessam
 // couraça (pierce), eco do último golpe (echo), invocação por limiar de vida (summon), pressão alternada
 // (pressure) e território de monstro passivo (territorial).
-import { mitigate, rollInt } from './rules.js';
+import { mitigate, rollInt, absorb } from './rules.js';
 
 export const MECHANIC_KINDS = ['telegraph', 'death_burst', 'leech', 'swarm', 'pierce', 'echo', 'summon', 'pressure', 'territorial'];
 export const TELEGRAPH_SHAPES = ['circle', 'target_circle', 'cone', 'line'];
@@ -215,7 +215,7 @@ export function tryEcho(zone, m, target) {
   const victim = author && !author.char.dead && dist(author.char, m) <= mech.range ? author : target;
   if (!victim || victim.char.dead) return false;
   const raw = Math.max(1, Math.min(Math.round((b.dmg * mech.pct) / 100), Math.round((m.def.damage[1] * mech.capPct) / 100)));
-  const dmg = mitigate(raw, b.magic ? victim.stats.mres : victim.stats.defense, m.def.level, zone.data);
+  const dmg = absorb(mitigate(raw, b.magic ? victim.stats.mres : victim.stats.defense, m.def.level, zone.data), victim.stats.absorbPct);
   st.echoAt = zone.now + mech.everyMs;
   st.blow = null;
   zone.broadcast({ t: 'mech', kind: 'echo', eid: m.eid, dst: victim.eid, magic: b.magic });
@@ -329,7 +329,7 @@ function resolveHazard(zone, h) {
   for (const p of victims) {
     if (s.damagePct > 0) {
       const raw = Math.max(1, Math.round((rollInt(zone.rng, h.def.damage[0], h.def.damage[1]) * s.damagePct) / 100));
-      const dmg = mitigate(raw, s.magic ? p.stats.mres : p.stats.defense, h.def.level, zone.data);
+      const dmg = absorb(mitigate(raw, s.magic ? p.stats.mres : p.stats.defense, h.def.level, zone.data), p.stats.absorbPct);
       zone.broadcast({ t: 'hit', src: h.src, dst: p.eid, dmg, crit: false, miss: false, skill: s.id, magic: !!s.magic });
       p.lastCombatAt = zone.now;
       zone.damagePlayer(p, dmg, m);

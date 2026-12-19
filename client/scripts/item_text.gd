@@ -5,6 +5,7 @@ extends RefCounted
 const RED := "#ff5a4f"
 const OK := "#cfc8b8"
 const ATTR_ORDER := ["str", "spi", "tal", "agi", "vit"]
+const ItemFuncoes = preload("res://scripts/item_funcoes.gd")
 
 static func rarity_color(defs: Dictionary, rarity: String) -> String:
 	return defs.get("rarities", {}).get(rarity, {}).get("color", "#ffffff")
@@ -93,7 +94,8 @@ static func describe(defs: Dictionary, inst: Dictionary, ch: Dictionary, compare
 		t += "Precisão: +%d\n" % int(d["accuracy"])
 	if d.has("bonusAttrs"):
 		for a in d["bonusAttrs"].keys():
-			t += "+%d %s (não conta para requisitos)\n" % [int(d["bonusAttrs"][a]), defs["attributes"][a]["name"]]
+			t += "%s: +%d (não conta para requisitos)\n" % [defs["attributes"][a]["name"], int(d["bonusAttrs"][a])]
+	t += ItemFuncoes.linhas(d)
 	if d.get("questItem", false):
 		# material de coleta das secundárias (só cai com a missão ativa e sai da bolsa na entrega) e o mapa, que fica
 		var fate := "fica na bolsa" if d.get("kind", "") == "map" else "sai da bolsa na entrega"
@@ -133,6 +135,7 @@ static func describe(defs: Dictionary, inst: Dictionary, ch: Dictionary, compare
 		t += _delta("Defesa", float(d.get("defense", 0)), float(e.get("defense", 0)))
 		t += _delta("Bloqueio (%)", float(d.get("blockPct", 0)), float(e.get("blockPct", 0)))
 		t += _delta("Poder mágico", float(d.get("magicPower", 0)), float(e.get("magicPower", 0)))
+		t += ItemFuncoes.deltas(d, e)
 	return t
 
 static func _delta(label: String, a: float, b: float) -> String:
