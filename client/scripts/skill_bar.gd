@@ -6,7 +6,7 @@ extends RefCounted
 
 const Glyphs = preload("res://scripts/glyphs.gd")
 const Icons = preload("res://scripts/icons.gd")
-const SLOT := 60.0
+const SLOT := 54.0
 
 var hud
 var _cd_total := {}   # índice -> maior recarga vista desde que começou (para a fração do setor)
@@ -61,7 +61,7 @@ func _init(h) -> void:
 	# a barra fica centrada embaixo (8 × 60 px), longe do chat no canto esquerdo
 	var p: Control = hud.hotbar.get_parent()
 	var w := (SLOT + 4.0) * float(hud.HOT_SLOTS) + 20.0
-	p.offset_left = -w / 2.0 + 60.0
+	p.offset_left = -w / 2.0  # centrada entre os orbes (D203)
 	p.offset_right = p.offset_left
 	for b in hud.hot_buttons:
 		var btn: Button = b

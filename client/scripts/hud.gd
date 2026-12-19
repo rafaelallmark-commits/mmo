@@ -11,6 +11,7 @@ const MapPanel = preload("res://scripts/world_map.gd")  # mapa grande (D196)
 const Minimap = preload("res://scripts/minimap.gd")
 const Guide = preload("res://scripts/guide.gd")
 const SkillBar = preload("res://scripts/skill_bar.gd")
+const Orbs = preload("res://scripts/hud_orbs.gd")
 var guide  # rastreador, marcadores, F e primeiros passos (D197)
 var skill_bar  # ícones e recarga da barra (D197)
 
@@ -105,6 +106,7 @@ func _ready() -> void:
 	minimap = Minimap.new()
 	minimap.main = main
 	root.add_child(minimap)
+	root.move_child(minimap, 1)  # atrás dos painéis grandes (bolsa, ficha), que o cobrem
 	tracker.visible = false  # o rastreador do guia (D197) substitui o texto
 	skill_bar = SkillBar.new(self)
 	guide = Guide.new()
@@ -215,54 +217,109 @@ func _overlay_label(bar: ProgressBar) -> Label:
 	bar.add_child(l)
 	return l
 
+## HUD clássica (D203): retrato compacto no alto à esquerda (nome, nível, classe, ouro e efeitos negativos), orbes de
+## vida e mana nos cantos de baixo. As barras antigas (hp_bar, mp_bar) continuam existindo fora da tela como fonte dos
+## valores (os orbes as leem), assim o resto do código não muda.
+var sub_label: Label
+var portrait: Control
+var hp_orb: Control
+var mp_orb: Control
+
 func _build_status(root: Control) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Theme_.panel_style(0.85))
-	p.position = Vector2(12, 12)
+	p.add_theme_stylebox_override("panel", Orbs.plate_style(0.72))
+	p.position = Vector2(10, 10)
+	p.tooltip_text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira · F10 mestre"
 	root.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	p.add_child(h)
+	portrait = Control.new()
+	portrait.custom_minimum_size = Vector2(46, 46)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.draw.connect(_draw_portrait)
+	h.add_child(portrait)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	v.add_theme_constant_override("separation", 0)
+	h.add_child(v)
 	name_label = Label.new()
 	name_label.add_theme_color_override("font_color", Theme_.AMBER)
+	name_label.add_theme_font_size_override("font_size", 15)
 	v.add_child(name_label)
-	hp_bar = _bar(v, Theme_.HP)
-	hp_text = _overlay_label(hp_bar)
-	mp_bar = _bar(v, Theme_.MP)
-	mp_text = _overlay_label(mp_bar)
+	sub_label = Label.new()
+	sub_label.add_theme_color_override("font_color", Theme_.MUTED)
+	sub_label.add_theme_font_size_override("font_size", 12)
+	v.add_child(sub_label)
 	# efeitos negativos dos monstros (Atordoado, Desorientado, Atolado, Sanguessuga, Selado)
 	debuff_box = HBoxContainer.new()
 	debuff_box.add_theme_constant_override("separation", 6)
 	debuff_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(debuff_box)
-	var hint := Label.new()
-	# 12 px (D190); os números 1–8 já estão na barra de atalhos, e a linha não passa por baixo do quadro do alvo
-	hint.text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira"
-	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", Theme_.MUTED)
-	v.add_child(hint)
-	# XP no rodapé
+	# barras antigas: fora da tela, só como fonte dos valores dos orbes
+	var legacy := VBoxContainer.new()
+	legacy.visible = false
+	root.add_child(legacy)
+	hp_bar = _bar(legacy, Theme_.HP)
+	hp_text = _overlay_label(hp_bar)
+	mp_bar = _bar(legacy, Theme_.MP)
+	mp_text = _overlay_label(mp_bar)
+	var sh: Shader = Orbs.shader()
+	hp_orb = Orbs.make(sh, Color("#b3201a"), hp_bar, "Vida")
+	hp_orb.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hp_orb.position = Vector2(14, -Orbs.ORB - 22)
+	root.add_child(hp_orb)
+	mp_orb = Orbs.make(sh, Color("#2357c4"), mp_bar, "Mana")
+	mp_orb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	mp_orb.position = Vector2(-Orbs.ORB - 14, -Orbs.ORB - 22)
+	root.add_child(mp_orb)
+	# XP: barra fina dentro da moldura da barra de atalhos (montada em _build_hotbar)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
+	xp_bar.custom_minimum_size = Vector2(0, 9)
 	xp_bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	xp_bar.add_theme_stylebox_override("background", Theme_.bar_bg())
-	xp_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	xp_bar.offset_top = -14  # 14 px: cabe o número de 12 px com contorno (D190)
-	root.add_child(xp_bar)
 	xp_text = _overlay_label(xp_bar)
+	xp_text.add_theme_font_size_override("font_size", 9)
+	xp_text.add_theme_constant_override("outline_size", 3)
+
+## Retrato: medalhão redondo com a inicial da classe (sem arte de personagem por enquanto).
+func _draw_portrait() -> void:
+	var c := Vector2(23, 23)
+	portrait.draw_circle(c, 22.0, Color("#17130f"))
+	portrait.draw_circle(c, 19.0, Color("#3a2c20"))
+	portrait.draw_arc(c, 21.0, 0, TAU, 48, Color("#8a6a3a"), 2.0, true)
+	var letter := "?"
+	var lvl := ""
+	if main and not main.ch.is_empty():
+		var cls: Dictionary = main.defs["classes"].get(main.ch["classId"], {})
+		letter = str(cls.get("name", "?")).substr(0, 1).to_upper()
+		lvl = str(int(main.ch["level"]))
+	var f := ThemeDB.fallback_font
+	var w := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	portrait.draw_string_outline(f, Vector2(c.x - w / 2.0, c.y + 8), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color.BLACK)
+	portrait.draw_string(f, Vector2(c.x - w / 2.0, c.y + 8), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Theme_.AMBER)
+	# selo do nível embaixo
+	portrait.draw_circle(Vector2(38, 38), 9.0, Color("#17130f"))
+	portrait.draw_arc(Vector2(38, 38), 9.0, 0, TAU, 24, Color("#8a6a3a"), 1.5, true)
+	var lw := f.get_string_size(lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	portrait.draw_string(f, Vector2(38 - lw / 2.0, 42), lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#f0e6d2"))
 
 func _build_target(root: Control) -> void:
 	target_box = PanelContainer.new()
-	target_box.add_theme_stylebox_override("panel", Theme_.panel_style(0.85))
+	target_box.add_theme_stylebox_override("panel", Orbs.plate_style(0.75))
 	target_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	target_box.position = Vector2(-230, 12)
-	target_box.custom_minimum_size = Vector2(460, 0)
+	target_box.position = Vector2(-170, 10)
+	target_box.custom_minimum_size = Vector2(340, 0)
 	root.add_child(target_box)
 	var v := VBoxContainer.new()
 	target_box.add_child(v)
 	target_label = Label.new()
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	target_label.add_theme_font_size_override("font_size", 14)
+	target_label.add_theme_color_override("font_color", Color("#f0d8b0"))
 	v.add_child(target_label)
-	target_bar = _bar(v, Theme_.HP, 436)
+	target_bar = _bar(v, Theme_.HP, 326)
+	target_bar.custom_minimum_size.y = 10
 	# a descrição do monstro (data/monsters.json) numa linha; o texto inteiro fica na dica
 	target_desc = Label.new()
 	target_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -270,27 +327,32 @@ func _build_target(root: Control) -> void:
 	target_desc.add_theme_color_override("font_color", Theme_.MUTED)
 	target_desc.clip_text = true
 	target_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	target_desc.custom_minimum_size = Vector2(436, 0)
+	target_desc.custom_minimum_size = Vector2(326, 0)
+	target_desc.add_theme_font_size_override("font_size", 11)
 	target_desc.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.add_child(target_desc)
 	target_box.visible = false
 
 func _build_hotbar(root: Control) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Theme_.panel_style(0.85))
+	p.add_theme_stylebox_override("panel", Orbs.frame_style())
 	p.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	# 8 botões de 104 × 60 px com texto de 12 px (D190: nome em até duas linhas e "grau N · NN mana" numa só); a barra
 	# começa um pouco à direita do centro para não encostar no chat (canto inferior esquerdo) e cresce para cima a
 	# partir do rodapé, acima da barra de XP
 	p.offset_left = -320
 	p.offset_right = -320
-	p.offset_top = -18
-	p.offset_bottom = -18
+	p.offset_top = -6
+	p.offset_bottom = -6
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 5)
+	p.add_child(col)
 	hotbar = HBoxContainer.new()
-	hotbar.add_theme_constant_override("separation", 2)
-	p.add_child(hotbar)
+	hotbar.add_theme_constant_override("separation", 3)
+	col.add_child(hotbar)
+	col.add_child(xp_bar)
 	for i in HOT_SLOTS:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(104, 60)
@@ -305,18 +367,25 @@ func _build_hotbar(root: Control) -> void:
 
 func _build_messages(root: Control) -> void:
 	msg_box = VBoxContainer.new()
-	msg_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	msg_box.position = Vector2(-300, 108)  # abaixo do quadro do alvo (com a linha da descrição)
-	msg_box.custom_minimum_size = Vector2(600, 0)
+	# acima da barra central (D203): nada flutua no meio da tela; cresce para cima
+	msg_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	msg_box.offset_left = -260
+	msg_box.offset_right = 260
+	msg_box.offset_top = -150
+	msg_box.offset_bottom = -150
+	msg_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	msg_box.alignment = BoxContainer.ALIGNMENT_END
 	msg_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(msg_box)
 
 func _build_chat(root: Control) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Theme_.panel_style(0.6))
+	var cs := Orbs.plate_style(0.22)
+	cs.border_color = Color("#4d4136", 0.0)
+	p.add_theme_stylebox_override("panel", cs)
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	p.position = Vector2(12, -230)
-	p.custom_minimum_size = Vector2(300, 200)
+	p.position = Vector2(10, -Orbs.ORB - 186)  # acima do orbe de vida (D203)
+	p.custom_minimum_size = Vector2(300, 150)
 	root.add_child(p)
 	var v := VBoxContainer.new()
 	p.add_child(v)
@@ -489,7 +558,9 @@ func refresh_char() -> void:
 	for k in c.get("cooldowns", {}).keys():
 		cd_until[k] = now + int(c["cooldowns"][k])
 	var ttl := str(c.get("title", "")) if c.get("title") != null else ""
-	name_label.text = "%s — %s, nível %d   ·   %d ouro%s" % [c["name"], cls.get("name", ""), int(c["level"]), int(c["gold"]), ("\n«%s»" % ttl) if ttl != "" else ""]
+	name_label.text = str(c["name"]) + (("  «%s»" % ttl) if ttl != "" else "")
+	sub_label.text = "Nível %d · %s · %d ouro" % [int(c["level"]), cls.get("name", ""), int(c["gold"])]
+	portrait.queue_redraw()
 	hp_bar.max_value = float(c["stats"]["maxHp"])
 	hp_bar.value = float(c["hp"])
 	hp_text.text = "Vida %d / %d" % [int(c["hp"]), int(c["stats"]["maxHp"])]
@@ -500,7 +571,7 @@ func refresh_char() -> void:
 		var start := float(c["xpLevelStart"])
 		xp_bar.max_value = float(c["xpNext"]) - start
 		xp_bar.value = float(c["xp"]) - start
-		xp_text.text = "XP %d / %d" % [int(c["xp"]), int(c["xpNext"])]
+		xp_text.text = "XP %d / %d  (%d%%)" % [int(c["xp"]), int(c["xpNext"]), int(100.0 * xp_bar.value / maxf(1.0, xp_bar.max_value))]
 	else:
 		xp_bar.value = xp_bar.max_value
 		xp_text.text = "Nível máximo desta versão"
@@ -517,9 +588,9 @@ func _build_ping(root: Control) -> void:
 	ping_label = Label.new()
 	ping_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ping_label.offset_left = -170.0
-	ping_label.offset_right = -10.0
-	ping_label.offset_top = -32.0
-	ping_label.offset_bottom = -12.0
+	ping_label.offset_right = -12.0
+	ping_label.offset_top = -Orbs.ORB - 44.0
+	ping_label.offset_bottom = -Orbs.ORB - 28.0
 	ping_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ping_label.add_theme_font_size_override("font_size", 12)
 	ping_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -533,8 +604,8 @@ func _build_channel(root: Control) -> void:
 	channel_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	channel_box.offset_left = -170.0
 	channel_box.offset_right = 170.0
-	channel_box.offset_top = -150.0
-	channel_box.offset_bottom = -104.0
+	channel_box.offset_top = -170.0
+	channel_box.offset_bottom = -124.0
 	channel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	channel_box.visible = false
 	root.add_child(channel_box)
@@ -563,13 +634,15 @@ func _build_channel(root: Control) -> void:
 ## progresso da missão (o servidor manda a dica de cada objetivo, com a dica da classe em "tip").
 func _build_tutorial(root: Control) -> void:
 	tut_panel = PanelContainer.new()
-	tut_panel.add_theme_stylebox_override("panel", Theme_.panel_style(0.88))
-	tut_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	tut_panel.offset_left = -280.0
-	tut_panel.offset_right = 280.0
-	tut_panel.offset_top = -250.0
-	tut_panel.offset_bottom = -160.0
-	tut_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var ts := Orbs.plate_style(0.72)
+	ts.border_color = Color("#8a6a3a", 0.7)
+	tut_panel.add_theme_stylebox_override("panel", ts)
+	# à direita, abaixo do minimapa e do rastreador de missões (D203; a posição segue o rastreador em _process)
+	tut_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	tut_panel.offset_left = -262.0
+	tut_panel.offset_right = -12.0
+	tut_panel.offset_top = 222.0
+	tut_panel.offset_bottom = 222.0
 	tut_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tut_panel.visible = false
 	root.add_child(tut_panel)
@@ -578,16 +651,18 @@ func _build_tutorial(root: Control) -> void:
 	tut_panel.add_child(v)
 	tut_title = Label.new()
 	tut_title.add_theme_color_override("font_color", Theme_.AMBER)
-	tut_title.add_theme_font_size_override("font_size", 13)
+	tut_title.add_theme_font_size_override("font_size", 12)
+	tut_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_title.custom_minimum_size = Vector2(238, 0)
 	v.add_child(tut_title)
 	tut_hint = Label.new()
 	tut_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tut_hint.custom_minimum_size = Vector2(540, 0)
-	tut_hint.add_theme_font_size_override("font_size", 14)
+	tut_hint.custom_minimum_size = Vector2(238, 0)
+	tut_hint.add_theme_font_size_override("font_size", 13)
 	v.add_child(tut_hint)
 	tut_tip = Label.new()
 	tut_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tut_tip.custom_minimum_size = Vector2(540, 0)
+	tut_tip.custom_minimum_size = Vector2(238, 0)
 	tut_tip.add_theme_font_size_override("font_size", 12)
 	tut_tip.add_theme_color_override("font_color", Color("#9fd3d1"))
 	v.add_child(tut_tip)
@@ -765,6 +840,13 @@ func _process(delta: float) -> void:
 	_tick_queued()
 	_tick_vignette(delta)
 	_tick_perf()
+	# a dica do tutorial fica logo abaixo do rastreador de missões (D203)
+	if tut_panel and tut_panel.visible and guide and guide._panel:
+		var y := 222.0
+		if guide._panel.visible:
+			y = guide._panel.position.y + guide._panel.size.y + 6.0
+		tut_panel.offset_top = y
+		tut_panel.offset_bottom = y
 	# mantém o inventário inteiro dentro da tela, qualquer que seja a largura do conteúdo
 	if inv_panel and inv_panel.visible:
 		var vw := get_viewport().get_visible_rect().size.x
@@ -1195,10 +1277,10 @@ func _flash(text: String, color: Color) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
-	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_font_size_override("font_size", 15)
 	msg_box.add_child(l)
-	if msg_box.get_child_count() > 4:
+	if msg_box.get_child_count() > 3:
 		msg_box.get_child(0).queue_free()
 	# tween preso ao rótulo: se ele sair antes (excesso de mensagens), o tween morre junto
 	var tw := l.create_tween()

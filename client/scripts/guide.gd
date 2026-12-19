@@ -52,6 +52,8 @@ var _tip_count: Label
 var _tips_done := {}
 var _tip_cur := ""
 var _tip_wait := 2.0
+var _tip_age := 0.0
+const TIP_SECS := 14.0
 var _start_pos := Vector3.INF
 const TIPS_FILE := "user://dicas.cfg"
 
@@ -74,15 +76,18 @@ func _ready() -> void:
 # ================= rastreador =================
 func _build_tracker() -> void:
 	_panel = PanelContainer.new()
-	var st := Theme_.panel_style(0.72)
-	st.set_content_margin_all(8)
+	var st := Theme_.panel_style(0.55)
+	st.bg_color = Color("#14110e", 0.55)
+	st.border_color = Color("#4d4136", 0.6)
+	st.set_content_margin_all(6)
 	_panel.add_theme_stylebox_override("panel", st)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	# abaixo do canto de cima à direita (onde fica o minimapa)
-	_panel.offset_left = -292
+	# compacto, logo abaixo do minimapa redondo (D203)
+	_panel.offset_left = -262
 	_panel.offset_right = -12
-	_panel.offset_top = 236
-	_panel.custom_minimum_size = Vector2(280, 0)
+	_panel.offset_top = 216
+	_panel.offset_bottom = 216
+	_panel.custom_minimum_size = Vector2(250, 0)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_list = VBoxContainer.new()
@@ -123,7 +128,7 @@ func _rebuild_tracker() -> void:
 	var shown := 0
 	for q in act:
 		shown += 1
-		if shown > 6:
+		if shown > 4:
 			break
 		var on := str(q["id"]) == _tracked
 		var row := Button.new()
@@ -133,8 +138,8 @@ func _rebuild_tracker() -> void:
 		row.text = ("▶ " if on else "   ") + str(q["title"]) + ("  ✔" if q.get("ready", false) else "")
 		row.tooltip_text = "Seguindo esta missão." if on else "Clique para seguir esta missão."
 		row.clip_text = true
-		row.custom_minimum_size = Vector2(264, 0)
-		row.add_theme_font_size_override("font_size", 14 if on else 12)
+		row.custom_minimum_size = Vector2(238, 0)
+		row.add_theme_font_size_override("font_size", 13 if on else 11)
 		row.add_theme_color_override("font_color", Theme_.AMBER if on else Theme_.TEXT)
 		row.add_theme_color_override("font_hover_color", Color("#ffcf7a"))
 		var qid := str(q["id"])
@@ -160,7 +165,7 @@ func _line(text: String, col: Color, fs: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(264, 0)
+	l.custom_minimum_size = Vector2(238, 0)
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_color_override("font_color", col)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -414,19 +419,20 @@ func _build_prompt() -> void:
 	st.border_color = Theme_.AMBER
 	st.set_content_margin_all(8)
 	_prompt.add_theme_stylebox_override("panel", st)
-	# logo abaixo do personagem (centro da tela), longe da dica do tutorial e da barra
-	_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	# acima da barra central (D203): nada no meio da tela
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.offset_left = -150
 	_prompt.offset_right = 150
-	_prompt.offset_top = 70
-	_prompt.offset_bottom = 70
+	_prompt.offset_top = -112
+	_prompt.offset_bottom = -112
+	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt.visible = false
 	add_child(_prompt)
 	_prompt_label = Label.new()
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.add_theme_font_size_override("font_size", 16)
+	_prompt_label.add_theme_font_size_override("font_size", 14)
 	_prompt_label.add_theme_color_override("font_color", Color("#ffe39a"))
 	_prompt.add_child(_prompt_label)
 
@@ -483,15 +489,17 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================= primeiros passos =================
 func _build_tips() -> void:
 	_tip_panel = PanelContainer.new()
-	var st := Theme_.panel_style(0.8)
-	st.set_content_margin_all(10)
-	st.border_color = Theme_.NACRE
+	var st := Theme_.panel_style(0.6)
+	st.bg_color = Color("#14110e", 0.6)
+	st.set_content_margin_all(6)
+	st.border_color = Color(Theme_.NACRE, 0.5)
 	_tip_panel.add_theme_stylebox_override("panel", st)
 	# abaixo do quadro de vida e mana (o pai não ocupa a tela toda: âncora no canto, posição fixa)
 	_tip_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_tip_panel.offset_left = 12
-	_tip_panel.offset_top = 134
-	_tip_panel.custom_minimum_size = Vector2(250, 0)
+	# pequena, abaixo do retrato (D203); some sozinha depois de TIP_SECS
+	_tip_panel.offset_left = 10
+	_tip_panel.offset_top = 82
+	_tip_panel.custom_minimum_size = Vector2(220, 0)
 	_tip_panel.visible = false
 	add_child(_tip_panel)
 	var v := VBoxContainer.new()
@@ -523,8 +531,8 @@ func _build_tips() -> void:
 	h.add_child(off)
 	_tip_label = Label.new()
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tip_label.custom_minimum_size = Vector2(250, 0)
-	_tip_label.add_theme_font_size_override("font_size", 14)
+	_tip_label.custom_minimum_size = Vector2(220, 0)
+	_tip_label.add_theme_font_size_override("font_size", 12)
 	v.add_child(_tip_label)
 
 func _load_tips() -> void:
@@ -578,7 +586,14 @@ func _tick_tips(delta: float) -> void:
 				_tip_cur = t[0]
 				_tip_label.text = t[1]
 				_tip_count.text = "PRIMEIROS PASSOS  %d/%d" % [n, TIPS.size()]
+				_tip_age = 0.0
 				break
+	# some sozinha (D203): sem cobrir a tela para sempre se o jogador não fizer a ação
+	if _tip_cur != "":
+		_tip_age += delta
+		if _tip_age > TIP_SECS:
+			_tip_done(_tip_cur)
+			return
 	# some quando um painel grande está aberto
 	var busy: bool = hud.npc_panel.visible or hud.inv_panel.visible or hud.sheet_panel.visible or hud.journal_panel.visible or main.menu_open()
 	_tip_panel.visible = _tip_cur != "" and not busy
