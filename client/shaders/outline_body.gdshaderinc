@@ -13,6 +13,8 @@ void vertex() {
 }
 
 void fragment() {
+	// D202: visual realista, sem contorno — a casca fica (materiais e Art.tint_outline seguem iguais), mas não desenha
+	discard;
 #ifdef FX_BODY
 	float fx_glow = fx_cut((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	if (fx_glow < 0.0) {

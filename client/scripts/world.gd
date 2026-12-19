@@ -19,11 +19,14 @@ var vfx: Vfx
 var cam_pivot: Node3D
 var camera: Camera3D
 var cam_yaw := -0.6        # alvo da rotação (teclas Q/E e botão direito)
-var cam_pitch := 0.8
-var cam_dist := 18.0       # alvo do zoom
+## D202: câmera de MMO clássico, alta e afastada (~46° de inclinação, 30 m; antes 18 m), com zoom de 8 a 60 m
+const CAM_PITCH_DEFAULT := 0.8
+const CAM_DIST_DEFAULT := 30.0
+var cam_pitch := CAM_PITCH_DEFAULT
+var cam_dist := CAM_DIST_DEFAULT       # alvo do zoom
 var _cam_yaw := -0.6
-var _cam_pitch := 0.8
-var _cam_dist := 18.0
+var _cam_pitch := CAM_PITCH_DEFAULT
+var _cam_dist := CAM_DIST_DEFAULT
 var _cam_vel := Vector3.ZERO
 var _cam_lead := Vector3.ZERO
 var _cam_cut := false      # o meu personagem chegou de um teleporte ou ao mapa: a câmera corta, sem atravessar o mapa
@@ -107,8 +110,8 @@ func _ready() -> void:
 	# padrão e a sombra do personagem mais nítida (D191)
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_split_1 = 0.3
-	sun.directional_shadow_max_distance = 50.0
-	sun.shadow_blur = 1.0
+	sun.directional_shadow_max_distance = 80.0   # D202: câmera mais longe
+	sun.shadow_blur = 1.6   # sombra de borda macia (visual realista)
 	add_child(sun)
 	publish_light()
 	scenery = Scenery.new()
@@ -1006,9 +1009,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		# zoom por passo proporcional: o mesmo efeito de perto e de longe (D189)
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			cam_dist = clampf(cam_dist * 0.88, 8.0, 50.0)
+			cam_dist = clampf(cam_dist * 0.88, 8.0, 60.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			cam_dist = clampf(cam_dist / 0.88, 8.0, 50.0)
+			cam_dist = clampf(cam_dist / 0.88, 8.0, 60.0)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_rotating = mb.pressed
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:

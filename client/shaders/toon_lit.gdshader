@@ -2,7 +2,7 @@
 // (diffuse_toon, recebe sombras), leve variação de tom por instância e "vazado" quando ficam
 // entre a câmera e o personagem.
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode specular_schlick_ggx;
 
 #include "res://shaders/fade.gdshaderinc"
 
@@ -12,8 +12,8 @@ uniform float var_amount = 0.08;
 uniform bool fade_enabled = true;
 uniform bool use_instance_color = false;
 // ver terrain.gdshader: albedo pela metade (luz com sombra em dobro) + sombra em tom frio
-uniform vec4 shadow_fill : source_color = vec4(0.40, 0.38, 0.52, 1.0);
-uniform float light_scale = 0.45;
+uniform vec4 shadow_fill : source_color = vec4(0.24, 0.25, 0.27, 1.0);
+uniform float light_scale = 0.5;
 
 varying vec3 inst_pos;
 varying vec3 wpos;
@@ -33,5 +33,6 @@ void fragment() {
 	ALBEDO = c * light_scale;
 	EMISSION = c * shadow_fill.rgb + emission.rgb;
 	// rugosidade baixa no modo toon = transição luz/sombra bem marcada
-	ROUGHNESS = 0.3;
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.3;
 }

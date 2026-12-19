@@ -15,6 +15,8 @@ void vertex() {
 }
 
 void fragment() {
+	// D202: visual realista, sem contorno — a casca fica (materiais e Art.tint_outline seguem iguais), mas não desenha
+	discard;
 	if (occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
 		discard;
 	}

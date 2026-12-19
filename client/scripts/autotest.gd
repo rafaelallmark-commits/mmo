@@ -2186,8 +2186,8 @@ func _scene_tick() -> void:
 		1:
 			if not main.in_world or main.world == null or main.map_def().get("id", "") != sp[0] or main.world.me().is_empty():
 				return
-			main.world.cam_dist = 18.0
-			main.world.cam_pitch = 0.8
+			main.world.cam_dist = main.world.CAM_DIST_DEFAULT
+			main.world.cam_pitch = main.world.CAM_PITCH_DEFAULT
 			wait = 3000
 		2:
 			_scene_shot(tag + "_jogo")

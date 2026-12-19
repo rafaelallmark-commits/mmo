@@ -19,6 +19,10 @@ O crédito do Seed-san aparece no rodapé da tela de título, na tela **Crédito
 
 As peças prontas do cenário (D200) vêm de quatro kits de **Kenney (kenney.nl)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Nature Kit**, **Fantasy Town Kit**, **Castle Kit** e **Graveyard Kit**. Ficam em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta `Textures/colormap.png` e o `License.txt` de cada kit). O jogo junta as partes de cada modelo numa malha só, troca os materiais pelo cel shading do cenário e recolore folhas e grama com a paleta de cada mapa. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
 
+## Texturas do terreno (ambientCG, CC0)
+
+As texturas do chão (D202) vêm de **ambientCG (https://ambientcg.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Grass004** (grama), **Ground037** (grama rala com terra), **Ground048** (terra e folhiço), **Ground054** (trilha de terra batida), **Rock030** (rocha) e **PavingStones070** (calçamento das cidades). Ficam em `client/assets/textures/terrain/`, só a cor e, para trilha, rocha e calçamento, o mapa de normais (NormalGL), reduzidas de 1K para 512 px. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+
 ## Ícone
 
 O ícone do jogo é **original**, desenhado para o Cinzas do Meridiano: o sino de bronze que volta a tocar debaixo da terra, rachado de alto a baixo pelo **sulco vermelho** que se abre entre as pedras na abertura, brilhando como brasa, sobre fundo de fuligem com cinzas no ar. A fonte é o vetor `client/assets/icon/icon.svg`; `tools/icone/gerar_icone.gd` desenha com o rasterizador SVG do próprio Godot as versões usadas pelo jogo e pelos pacotes:

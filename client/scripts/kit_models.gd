@@ -7,6 +7,8 @@ extends RefCounted
 const BASE := "res://assets/kenney/"
 const TOON_KIT := preload("res://shaders/toon_kit.gdshader")
 const OUTLINE := preload("res://shaders/outline_fade.gdshader")
+## D202: visual realista sem contorno (a casca não é montada no cenário)
+const OUTLINES := false
 
 ## Cores dos materiais lisos do Nature Kit trocadas pela paleta do jogo (o kit vem em tons de
 ## bala: pedra rosada, folha verde-água).
@@ -106,7 +108,7 @@ static func _material(src: Material, mname: String, recolor: Dictionary, tint: C
 		m.set_shader_parameter("sway", sway)
 	if lname == "water":
 		m.set_shader_parameter("emission", Color(0.08, 0.14, 0.18))
-	if outline > 0.0 and lname != "water":
+	if OUTLINES and outline > 0.0 and lname != "water":
 		var o := ShaderMaterial.new()
 		o.shader = OUTLINE
 		o.set_shader_parameter("thickness", outline)

@@ -2,7 +2,7 @@
 // cor vinda da textura-paleta do kit (colormap) ou da cor do material, um tom por mapa e balanço
 // leve de folhagem.
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode specular_schlick_ggx;
 
 #include "res://shaders/fade.gdshaderinc"
 
@@ -14,8 +14,8 @@ uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float var_amount = 0.07;
 uniform bool fade_enabled = true;
 uniform float sway = 0.0;
-uniform vec4 shadow_fill : source_color = vec4(0.40, 0.38, 0.52, 1.0);
-uniform float light_scale = 0.45;
+uniform vec4 shadow_fill : source_color = vec4(0.24, 0.25, 0.27, 1.0);
+uniform float light_scale = 0.5;
 
 varying vec3 inst_pos;
 varying vec3 wpos;
@@ -41,8 +41,10 @@ void fragment() {
 		base = texture(tex, UV).rgb;
 	}
 	base = mix(vec3(dot(base, vec3(0.3, 0.59, 0.11))), base, saturation) * albedo.rgb;
+	base = mix(vec3(dot(base, vec3(0.3, 0.59, 0.11))), base, 0.72); // D202: paleta sóbria
 	vec3 c = base * (1.0 - var_amount + v * var_amount * 2.0);
 	ALBEDO = c * light_scale;
 	EMISSION = c * shadow_fill.rgb + emission.rgb;
-	ROUGHNESS = 0.3;
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.3;
 }

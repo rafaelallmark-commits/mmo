@@ -49,7 +49,7 @@ void fragment() {
 	vec3 base = albedo.rgb;
 	vec3 emit = emission.rgb;
 #endif
-	emit += pop_color.rgb * pop_rim * smoothstep(0.58, 0.78, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	emit += pop_color.rgb * pop_rim * 0.0 * smoothstep(0.58, 0.78, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 #ifdef FX_BODY
 	float fx_glow = fx_cut((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	if (fx_glow < 0.0) {
@@ -64,20 +64,12 @@ void fragment() {
 }
 
 void light() {
-	float ndl = dot(NORMAL, LIGHT) * 0.5 + 0.5;
-	float lit = smoothstep(threshold - softness, threshold + softness, ndl);
-	// Sol: ATTENUATION é a sombra, e o degrau a deixa dura. Luz pontual (fogueira, alarme do Custódio): ATTENUATION
-	// é o decaimento com a distância; a contribuição inteira decai com ele em 3 faixas (D190). Antes o degrau virava
-	// um disco de luz cheia perto da lâmpada e uma lavagem de shade_tint igual no resto do alcance.
-	float fall = 1.0;
-	if (LIGHT_IS_DIRECTIONAL) {
-		lit *= step(0.35, ATTENUATION);
-	} else {
-		fall = ceil(clamp(ATTENUATION, 0.0, 1.0) * 3.0) / 3.0;
-	}
-	vec3 band = mix(shade_tint.rgb * lit_level, vec3(lit_level), lit);
-	DIFFUSE_LIGHT += ALBEDO * band * LIGHT_COLOR * fall / PI;
+	// D202: Lambert suave com sombra de borda macia (antes: cel shading em faixas)
+	float ndl = clamp(dot(NORMAL, LIGHT) * 0.85 + 0.15, 0.0, 1.0);
+	float fall = clamp(ATTENUATION, 0.0, 1.0);
+	vec3 amb = mix(vec3(0.5), shade_tint.rgb, 0.25) * 0.35 * lit_level * (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.0);
+	DIFFUSE_LIGHT += ALBEDO * (vec3(lit_level) * ndl * fall + amb) * LIGHT_COLOR / PI;
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	rim = smoothstep(0.62, 0.68, rim) * lit;
-	DIFFUSE_LIGHT += rim * rim_color.rgb * rim_strength * LIGHT_COLOR * fall / PI;
+	rim = smoothstep(0.6, 0.95, rim) * ndl * fall;
+	DIFFUSE_LIGHT += rim * rim_color.rgb * rim_strength * 0.3 * LIGHT_COLOR / PI;
 }

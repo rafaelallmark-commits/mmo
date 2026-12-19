@@ -32,6 +32,7 @@ void fragment() {
 	vec3 tip = mix(tip_color.rgb, dry_color.rgb, step(0.82, var));
 	vec3 c = mix(base_color.rgb, tip, smoothstep(0.0, 1.0, tipness));
 	// mesma conta do terreno iluminado (sol + preenchimento frio), ponta um pouco mais clara
+	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.7) * 0.82; // D202: menos saturado e mais escuro, junto do chão texturizado
 	float lit = 0.86 + 0.14 * tipness;
 	ALBEDO = c * (lit * sun_color.rgb + vec3(0.13, 0.12, 0.2) + ambient_tint.rgb * 0.3);
 }

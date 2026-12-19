@@ -12,6 +12,10 @@ const SKY := preload("res://shaders/sky.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const GRASS := preload("res://shaders/grass.gdshader")
 const TERRAIN_SH := preload("res://shaders/terrain.gdshader")
+## Texturas do chão por parâmetro do terrain.gdshader (D202).
+const TERRAIN_TEX := {"tex_grass": "Grass004_color", "tex_grass2": "Ground037_color", "tex_road": "Ground054_color",
+	"tex_dirt": "Ground048_color", "tex_rock": "Rock030_color", "tex_pave": "PavingStones070_color",
+	"nrm_road": "Ground054_normal", "nrm_rock": "Rock030_normal", "nrm_pave": "PavingStones070_normal"}
 const WATER := preload("res://shaders/water.gdshader")
 const FLAG := preload("res://shaders/flag.gdshader")
 const SceneryKit := preload("res://scripts/scenery_kit.gd") # modelos prontos (D200)
@@ -303,6 +307,9 @@ func _build_terrain(pal: Dictionary) -> void:
 	mi.mesh = terrain.build_mesh()
 	var m := ShaderMaterial.new()
 	m.shader = TERRAIN_SH
+	# D202: texturas CC0 do ambientCG (créditos em credits.gd e docs/CREDITOS.md)
+	for k in TERRAIN_TEX:
+		m.set_shader_parameter(k, load("res://assets/textures/terrain/%s.jpg" % TERRAIN_TEX[k]))
 	m.set_shader_parameter("grass_a", pal["grass_a"])
 	m.set_shader_parameter("grass_b", pal["grass_b"])
 	m.set_shader_parameter("grass_dry", pal["grass_dry"])
@@ -1251,13 +1258,13 @@ func _process(delta: float) -> void:
 
 # ---------------- céu e ambiente ----------------
 const SKIES := {
-	"estrada_velha": {"sun": Color("#fff0dc"), "top": Color("#5a63a8"), "horizon": Color("#f2b48a"), "ground": Color("#5a4a52"), "fog": Color("#d8b8a8"), "fog_density": 0.0035, "ambient": Color("#9a8fb0"), "cloud_lit": Color("#fff0dc"), "cloud_shade": Color("#b49ec4"), "cover": 0.48},
-	"brejo_bombas": {"sun": Color("#eef0e4"), "top": Color("#6a7a88"), "horizon": Color("#c8c8a8"), "ground": Color("#4a5048"), "fog": Color("#9aa894"), "fog_density": 0.0065, "ambient": Color("#8a9a98"), "cloud_lit": Color("#e8e8d8"), "cloud_shade": Color("#8a9298"), "cover": 0.62},
+	"estrada_velha": {"sun": Color("#fff2e0"), "top": Color("#4f7db8"), "horizon": Color("#c9d6e0"), "ground": Color("#5a5a50"), "fog": Color("#b8c2c8"), "fog_density": 0.0035, "ambient": Color("#a4a8a8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#a8b0bc"), "cover": 0.45},
+	"brejo_bombas": {"sun": Color("#eef0e4"), "top": Color("#6a7e8e"), "horizon": Color("#c4c8bc"), "ground": Color("#4a5048"), "fog": Color("#a0aa9c"), "fog_density": 0.0065, "ambient": Color("#9a9e98"), "cloud_lit": Color("#e8e8e0"), "cloud_shade": Color("#8a9298"), "cover": 0.62},
 	"oficina_soterrada": {"sun": Color("#ffd8b4"), "top": Color("#2a2438"), "horizon": Color("#a8603a"), "ground": Color("#3a2e2a"), "fog": Color("#6a5450"), "fog_density": 0.006, "ambient": Color("#8a7c88"), "cloud_lit": Color("#e0a078"), "cloud_shade": Color("#5a4050"), "cover": 0.55},
-	"pedrambar": {"sun": Color("#fff6e8"), "top": Color("#4a78c0"), "horizon": Color("#f8d8a8"), "ground": Color("#6a5a48"), "fog": Color("#c8b8a0"), "fog_density": 0.0022, "ambient": Color("#a898a8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#c0b0c8"), "cover": 0.4},
-	"vau_de_nacar": {"sun": Color("#fff8f0"), "top": Color("#5a8ac8"), "horizon": Color("#e0e8f0"), "ground": Color("#5a6068"), "fog": Color("#b0b8c4"), "fog_density": 0.0022, "ambient": Color("#a0a8b8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#b8c0d8"), "cover": 0.42},
+	"pedrambar": {"sun": Color("#fff4e4"), "top": Color("#4a80c0"), "horizon": Color("#d0dce4"), "ground": Color("#5e5a50"), "fog": Color("#bcc4c8"), "fog_density": 0.0022, "ambient": Color("#a8aaa8"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#b0b8c4"), "cover": 0.4},
+	"vau_de_nacar": {"sun": Color("#fff8f0"), "top": Color("#5088c4"), "horizon": Color("#d4dee8"), "ground": Color("#5a6068"), "fog": Color("#b8c2cc"), "fog_density": 0.0022, "ambient": Color("#a4a8b0"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#b0b8c8"), "cover": 0.42},
 	"galerias_eco": {"sun": Color("#d8e4ff"), "top": Color("#1e2438"), "horizon": Color("#5a6a9a"), "ground": Color("#2a2e3a"), "fog": Color("#4c5470"), "fog_density": 0.007, "ambient": Color("#8c90a8"), "cloud_lit": Color("#8a9ac8"), "cloud_shade": Color("#3a4060"), "cover": 0.6},
-	"canais_eclusa": {"sun": Color("#fff0d8"), "top": Color("#4a5a70"), "horizon": Color("#c8b89a"), "ground": Color("#3a4038"), "fog": Color("#a8a894"), "fog_density": 0.006, "ambient": Color("#9a9aa0"), "cloud_lit": Color("#f0e8dc"), "cloud_shade": Color("#8a8a98"), "cover": 0.65},
+	"canais_eclusa": {"sun": Color("#fff0dc"), "top": Color("#56687c"), "horizon": Color("#c4c4b8"), "ground": Color("#3a4038"), "fog": Color("#a8aaa0"), "fog_density": 0.006, "ambient": Color("#9c9c9c"), "cloud_lit": Color("#eeeae4"), "cloud_shade": Color("#8a8e98"), "cover": 0.65},
 	"cava_primeira": {"sun": Color("#ffd2a8"), "top": Color("#1e1618"), "horizon": Color("#7a3c26"), "ground": Color("#2c1e1a"), "fog": Color("#5e3a2c"), "fog_density": 0.008, "ambient": Color("#9c7e7a"), "cloud_lit": Color("#c8764e"), "cloud_shade": Color("#3e2420"), "cover": 0.62},
 	"ultima_eclusa": {"sun": Color("#ffc8a0"), "top": Color("#1a1418"), "horizon": Color("#6a3020"), "ground": Color("#2a1e1a"), "fog": Color("#4a2a24"), "fog_density": 0.01, "ambient": Color("#9a7a80"), "cloud_lit": Color("#c06040"), "cloud_shade": Color("#3a1a18"), "cover": 0.7},
 	"arena_prova": {"sun": Color("#ffd0a0"), "top": Color("#3a2a48"), "horizon": Color("#e87a4a"), "ground": Color("#4a3a38"), "fog": Color("#a87a64"), "fog_density": 0.003, "ambient": Color("#9a8090"), "cloud_lit": Color("#ffc890"), "cloud_shade": Color("#7a5068"), "cover": 0.5},
@@ -1337,11 +1344,13 @@ static func environment(map_id: String) -> Environment:
 	e.fog_height = lk["fog_height"]
 	e.fog_height_density = lk["fog_height_density"]
 	e.fog_sky_affect = 0.35
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 1.3
+	# D202: ACES (realista) e cores menos saturadas
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.1
+	e.tonemap_white = 2.0
 	e.adjustment_enabled = true
 	e.adjustment_contrast = lk["contrast"]
-	e.adjustment_saturation = lk["saturation"]
+	e.adjustment_saturation = lk["saturation"] * 0.88
 	# brilho só nos emissivos (cristais, lampiões, brasas); world.apply_graphics desliga no modo leve
 	e.glow_enabled = true
 	e.glow_intensity = lk["glow"]

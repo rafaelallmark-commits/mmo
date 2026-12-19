@@ -34,12 +34,13 @@ void fragment() {
 	}
 	float v = fract(sin(dot(inst_pos.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	vec3 base = albedo.rgb * (1.0 - var_amount + v * var_amount * 2.0);
+	base = mix(vec3(dot(base, vec3(0.3, 0.59, 0.11))), base, 0.75); // D202: paleta sóbria
 	vec3 L = normalize((VIEW_MATRIX * vec4(sun_direction, 0.0)).xyz);
 	float ndl = dot(normalize(NORMAL), L) * 0.5 + 0.5;
-	float lit = smoothstep(0.42, 0.52, ndl);
+	float lit = smoothstep(0.1, 0.95, ndl); // D202: sem degrau de cel shading
 	// copas mais escuras embaixo (oclusão simples pela altura dentro da peça)
 	float low = smoothstep(0.0, 1.0, (wpos.y - inst_pos.y) * 0.4);
 	vec3 c = mix(shade.rgb * base / max(albedo.rgb, vec3(0.01)), base, lit) * (0.82 + 0.18 * low);
 	float rim = smoothstep(0.62, 0.75, 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0)) * lit;
-	ALBEDO = c * (sun_color.rgb * 0.75) + ambient_tint.rgb * base + rim * rim_color.rgb * 0.18;
+	ALBEDO = c * (sun_color.rgb * 0.75) + ambient_tint.rgb * base + rim * rim_color.rgb * 0.0;
 }

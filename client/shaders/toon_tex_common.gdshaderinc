@@ -47,12 +47,14 @@ void fragment() {
 		N = -N;
 	}
 	float ndl = dot(N, L) * 0.5 + 0.5;
-	float lit = smoothstep(threshold - softness, threshold + softness, ndl);
-	vec3 band = mix(shade_tint.rgb, vec3(1.0), lit) * lit_level;
+	// D202: sombreamento suave (Lambert com leve envolvimento), sem faixas de cel shading
+	float lit = smoothstep(0.12, 0.92, ndl);
+	vec3 band = mix(vec3(0.5) * mix(vec3(1.0), shade_tint.rgb, 0.25), vec3(1.0), lit) * lit_level;
+	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86);
 	vec3 light = band * sun_color.rgb + ambient_tint.rgb;
 	float rim = 1.0 - clamp(dot(N, VIEW), 0.0, 1.0);
-	rim = smoothstep(0.66, 0.72, rim) * lit;
-	float pop = smoothstep(0.6, 0.8, 1.0 - clamp(dot(N, VIEW), 0.0, 1.0)) * (1.0 - lit);
+	rim = smoothstep(0.55, 0.95, rim) * lit * 0.35;
+	float pop = 0.0;
 	ALBEDO = c * light + rim * rim_color.rgb * rim_strength * sun_color.rgb + emission_color.rgb
 		+ pop * pop_rim * (ambient_tint.rgb * 2.0 + vec3(0.25, 0.28, 0.36));
 #ifdef FX_BODY

@@ -1,8 +1,11 @@
-// Terreno: mistura grama (duas cores), estrada de terra, terra/lama e pedra pelas cores dos
-// vértices (R estrada, G variação, B terra/pedra) + manchas por ruído. Iluminação do próprio
-// motor em modo cel (diffuse_toon), que recebe sombras corretamente.
+// Terreno texturizado (D202): texturas fotográficas CC0 (ambientCG) de grama, grama rala com terra,
+// trilha, terra/folhiço, pedra e calçamento, misturadas pelas cores dos vértices (R estrada,
+// G variação, B terra/pedra), pela inclinação (encostas viram rocha) e pela altura (cumes claros).
+// A cor de cada camada vem do detalhe da textura (textura ÷ sua média) vezes a cor da paleta do
+// mapa, então os mapas subterrâneos continuam frios/pardos. Anti-repetição: cada textura é lida em
+// duas escalas e com rotação, misturadas por ruído largo. Iluminação realista do motor (Lambert/GGX).
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode specular_schlick_ggx;
 
 uniform vec4 grass_a : source_color = vec4(0.47, 0.55, 0.29, 1.0);
 uniform vec4 grass_b : source_color = vec4(0.58, 0.60, 0.32, 1.0);
@@ -12,12 +15,22 @@ uniform vec4 road_edge : source_color = vec4(0.52, 0.42, 0.30, 1.0);
 uniform vec4 dirt : source_color = vec4(0.48, 0.38, 0.30, 1.0);
 uniform vec4 rock : source_color = vec4(0.50, 0.46, 0.48, 1.0);
 uniform vec4 peak : source_color = vec4(0.72, 0.68, 0.80, 1.0);
-// Sombra "de anime": em vez de quase preto, um tom frio. A luz direcional com sombra soma em
-// dobro no renderizador de compatibilidade (medido; ver docs/DECISOES.md), então o albedo vai
-// pela metade e o preenchimento entra como emissão.
-uniform vec4 shadow_fill : source_color = vec4(0.40, 0.38, 0.52, 1.0);
 uniform float paving = 0.0;   // 1 = ruas calçadas com pedras (cidades)
-uniform float light_scale = 0.45;
+// a luz direcional com sombra soma em dobro no renderizador de compatibilidade (D158/D199): o albedo
+// vai reduzido e uma luz de céu neutra entra como emissão (o lado da sombra não fica preto)
+uniform float light_scale = 0.56;
+uniform vec4 sky_fill : source_color = vec4(0.30, 0.31, 0.32, 1.0);
+uniform float saturation = 0.9;
+
+uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_grass2 : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_road : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_dirt : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_rock : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_pave : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_road : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_rock : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_pave : hint_normal, filter_linear_mipmap, repeat_enable;
 
 varying vec3 wpos;
 varying vec4 vcol;
@@ -30,59 +43,77 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// detalhe da textura: a cor dividida pela média (mip mais baixo), em duas escalas, a segunda girada
+vec3 detail2(sampler2D t, vec2 p, float scale, float mixk) {
+	vec3 avg = max(textureLod(t, vec2(0.5), 10.0).rgb, vec3(0.02));
+	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p;
+	vec3 a = texture(t, p * scale).rgb;
+	vec3 b = texture(t, q * scale * 0.43 + 0.37).rgb;
+	return mix(a, b, mixk) / avg;
+}
+
+vec3 desat(vec3 c, float s) {
+	return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, s);
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vcol = COLOR;
 }
 
 void fragment() {
-	// D199: menos ruído no chão de jogo. O grão fino some com a distância (nada de pontilhado
-	// cintilando a 30 m), as manchas são mais largas e o chão perto do personagem fica calmo,
-	// para personagens e monstros lerem por cima dele.
-	float cam_d = length(wpos - CAMERA_POSITION_WORLD);
-	float near = 1.0 - smoothstep(14.0, 40.0, cam_d);
-	float n1 = vnoise(wpos.xz * 0.06);
-	float n2 = vnoise(wpos.xz * 0.45);
-	float n3 = vnoise(wpos.xz * 2.4);
-	float grain = (smoothstep(0.4, 0.7, n3) - 0.5) * near;
-	// grama em manchas largas com duas faixas de cor (visual de anime)
-	float patch = smoothstep(0.44, 0.58, n1 * 0.75 + vcol.g * 0.25);
-	vec3 g = mix(grass_a.rgb, grass_b.rgb, patch);
-	g = mix(g, grass_dry.rgb, smoothstep(0.64, 0.82, n1) * 0.45);
-	g *= 1.0 + 0.05 * grain;
-	// estrada: centro claro, borda mais escura (faixa definida, para ler o caminho de longe)
+	vec2 p = wpos.xz;
+	float n1 = vnoise(p * 0.05);
+	float n2 = vnoise(p * 0.21 + 3.1);
+	float mk = smoothstep(0.3, 0.7, vnoise(p * 0.09 + 11.0));
+	// camadas
+	vec3 g1 = detail2(tex_grass, p, 0.42, mk);
+	vec3 g2 = detail2(tex_grass2, p, 0.22, mk);
+	float patch = smoothstep(0.42, 0.62, n1 * 0.75 + vcol.g * 0.25);
+	vec3 g = mix(grass_a.rgb * g1, grass_b.rgb * mix(g1, g2, 0.6), patch);
+	float dry = smoothstep(0.6, 0.85, n1 + (n2 - 0.5) * 0.3);
+	g = mix(g, grass_dry.rgb * g2, dry * 0.75);
+	// estrada de terra batida (ou calçada nas cidades)
 	float r = vcol.r;
-	vec3 rd = mix(road_edge.rgb, road.rgb, smoothstep(0.35, 0.75, r));
-	rd *= 1.0 + 0.07 * grain;
+	vec3 rd_t = detail2(tex_road, p, 0.3, mk);
+	vec3 rd = mix(road_edge.rgb, road.rgb, smoothstep(0.3, 0.8, r)) * rd_t;
+	vec3 nt = texture(nrm_road, p * 0.3).rgb * 2.0 - 1.0;
+	float nstr = 0.6;
 	if (paving > 0.5) {
-		// pedras assentadas em fiadas desencontradas, com rejunte escuro
-		vec2 q = wpos.xz * vec2(1.25, 1.6);
-		q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
-		vec2 f = fract(q);
-		float joint = max(1.0 - smoothstep(0.0, 0.07, min(f.x, 1.0 - f.x)), 1.0 - smoothstep(0.0, 0.09, min(f.y, 1.0 - f.y)));
-		// tom por pedra e por fiada; o rejunte some com a distância (fwidth), senão serrilha de longe
-		vec3 stone = rd * (0.88 + 0.16 * hash(floor(q)) + 0.05 * (hash(vec2(floor(q.y), 7.0)) - 0.5));
-		joint *= 1.0 - smoothstep(0.12, 0.35, fwidth(q.x) + fwidth(q.y));
-		rd = mix(stone, rd * 0.66, joint * smoothstep(0.45, 0.8, r));
+		vec3 pv = texture(tex_pave, p * 0.32).rgb / max(textureLod(tex_pave, vec2(0.5), 10.0).rgb, vec3(0.02));
+		rd = mix(rd, road.rgb * pv, smoothstep(0.4, 0.75, r));
+		nt = mix(nt, texture(nrm_pave, p * 0.32).rgb * 2.0 - 1.0, smoothstep(0.4, 0.75, r));
+		nstr = 1.0;
 	}
-	// meio-fio: uma linha um pouco mais escura onde a estrada encontra a grama
-	float edge_line = smoothstep(0.18, 0.3, r) * (1.0 - smoothstep(0.3, 0.45, r));
-	vec3 c = mix(g, rd, smoothstep(0.28, 0.5, r));
-	c *= 1.0 - 0.12 * edge_line;
-	// terra/lama do leito e pedra das colinas
-	vec3 ground = mix(dirt.rgb, rock.rgb, smoothstep(0.4, 0.7, n2));
-	c = mix(c, ground * (1.0 + 0.06 * grain), smoothstep(0.2, 0.6, vcol.b));
-	// D199: pedra pela inclinação (encostas e barrancos viram rocha em vez de grama esticada),
-	// com estrias horizontais por altura para ler o relevo
+	// a borda da trilha "come" a grama com ruído (sem faixa reta)
+	float rb = smoothstep(0.22, 0.55, r + (n2 - 0.5) * 0.25 + (g1.g - 1.0) * 0.15);
+	vec3 c = mix(g, rd, rb);
+	// terra/folhiço do leito e pedra das colinas
+	vec3 dt = dirt.rgb * detail2(tex_dirt, p, 0.35, mk);
+	vec3 rk_t = detail2(tex_rock, p, 0.18, mk);
+	vec3 ground = mix(dt, rock.rgb * rk_t, smoothstep(0.45, 0.75, n2));
+	float db = smoothstep(0.2, 0.6, vcol.b + (n2 - 0.5) * 0.2);
+	c = mix(c, ground, db);
+	// encostas íngremes viram rocha
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float slope = 1.0 - wn.y;
-	float cliff = smoothstep(0.28, 0.5, slope + (n2 - 0.5) * 0.12);
-	vec3 strata = rock.rgb * (0.86 + 0.14 * smoothstep(0.3, 0.7, vnoise(vec2(wpos.y * 1.7, (wpos.x + wpos.z) * 0.15))));
-	c = mix(c, strata, cliff * (1.0 - smoothstep(0.5, 0.8, r)));
-	// fundo dos vales um pouco mais escuro e cumes claros na cordilheira (leitura da altura)
-	c *= 0.93 + 0.07 * smoothstep(-2.0, 6.0, wpos.y);
-	c = mix(c, peak.rgb, smoothstep(30.0, 52.0, wpos.y + n2 * 6.0));
+	float cliff = smoothstep(0.26, 0.48, slope + (n2 - 0.5) * 0.14) * (1.0 - smoothstep(0.5, 0.8, r));
+	vec2 cp = vec2(wpos.x + wpos.z, wpos.y) * 0.22;
+	vec3 cliff_c = rock.rgb * texture(tex_rock, cp).rgb / max(textureLod(tex_rock, vec2(0.5), 10.0).rgb, vec3(0.02));
+	c = mix(c, cliff_c, cliff);
+	// fundo dos vales um pouco mais escuro e cumes claros na cordilheira
+	c *= 0.9 + 0.1 * smoothstep(-2.0, 6.0, wpos.y);
+	c = mix(c, peak.rgb * rk_t, smoothstep(30.0, 52.0, wpos.y + n2 * 6.0));
+	// variação larga de tom (manchas de luz/umidade vistas do alto)
+	c *= 0.9 + 0.2 * vnoise(p * 0.015 + 7.0);
+	c = desat(max(c, vec3(0.0)), saturation);
+	// relevo das texturas (aproximação em espaço do mundo, o chão é quase plano)
+	vec3 rn = texture(nrm_rock, p * 0.18).rgb * 2.0 - 1.0;
+	vec3 tn = mix(nt * nstr * rb, rn * 0.8, max(db * smoothstep(0.45, 0.75, n2), cliff));
+	vec3 pn = normalize(wn + vec3(tn.x, 0.0, -tn.y) * 0.55);
+	NORMAL = normalize((VIEW_MATRIX * vec4(pn, 0.0)).xyz);
 	ALBEDO = c * light_scale;
-	EMISSION = c * shadow_fill.rgb;
-	ROUGHNESS = 0.6;
+	EMISSION = c * sky_fill.rgb;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.25;
 }
