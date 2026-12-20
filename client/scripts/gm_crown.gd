@@ -7,25 +7,25 @@ const GOLD := Color("#f2c04a")
 const GOLD_DEEP := Color("#b9832a")
 const RADIUS := 0.2
 const BAND_H := 0.11
-const SPIN := 0.7       # rad/s
-const BOB := 0.035      # m, amplitude da flutuação
-const BOB_HZ := 0.45
+const SPIN := 0.45      # rad/s
+const BOB := 0.025      # m, amplitude da flutuação
+const BOB_HZ := 0.3
 
 var base_y := 0.0
 var _t := 0.0
 var _spin: Node3D
 
-static func gold_material(energy := 0.55, color := GOLD) -> StandardMaterial3D:
+static func gold_material(energy := 0.25, color := GOLD) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.metallic = 1.0
-	m.roughness = 0.22
+	m.roughness = 0.38
 	m.metallic_specular = 0.8
 	m.emission_enabled = true
 	m.emission = color
 	m.emission_energy_multiplier = energy
 	m.rim_enabled = true
-	m.rim = 0.6
+	m.rim = 0.3
 	m.rim_tint = 0.2
 	return m
 
@@ -38,21 +38,21 @@ func _init() -> void:
 	# letras "GM" em ouro maciço (texto extrudado), frente e verso iguais, girando sobre a cabeça
 	var fv := FontVariation.new()
 	fv.base_font = ThemeDB.fallback_font
-	fv.variation_embolden = 1.2
+	fv.variation_embolden = 0.6
 	var tm := TextMesh.new()
 	tm.text = "GM"
 	tm.font = fv
 	tm.font_size = 64
 	tm.pixel_size = 0.0055
 	tm.depth = 0.07
-	tm.curve_step = 0.5
+	tm.curve_step = 0.2
 	var letters := MeshInstance3D.new()
 	letters.mesh = tm
 	letters.material_override = gold
 	_spin.add_child(letters)
 	# centelhas douradas que sobem devagar em volta
 	var p := CPUParticles3D.new()
-	p.amount = 18
+	p.amount = 8
 	p.lifetime = 1.4
 	p.preprocess = 1.4
 	p.local_coords = false
@@ -74,7 +74,7 @@ func _init() -> void:
 	curve.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = curve
 	var q := QuadMesh.new()
-	q.size = Vector2(0.05, 0.05)
+	q.size = Vector2(0.035, 0.035)
 	var pm := StandardMaterial3D.new()
 	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
