@@ -266,11 +266,11 @@ func _build_status(root: Control) -> void:
 	var sh: Shader = Orbs.shader()
 	hp_orb = Orbs.make(sh, Color("#b3201a"), hp_bar, "Vida")
 	hp_orb.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	hp_orb.position = Vector2(14, -Orbs.ORB - 22)
+	hp_orb.position = Vector2(2, -Orbs.FH - 2)
 	root.add_child(hp_orb)
 	mp_orb = Orbs.make(sh, Color("#2357c4"), mp_bar, "Mana")
 	mp_orb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	mp_orb.position = Vector2(-Orbs.ORB - 14, -Orbs.ORB - 22)
+	mp_orb.position = Vector2(-Orbs.FW - 2, -Orbs.FH - 2)
 	root.add_child(mp_orb)
 	# XP: barra fina dentro da moldura da barra de atalhos (montada em _build_hotbar)
 	xp_bar = ProgressBar.new()
@@ -345,6 +345,7 @@ func _build_hotbar(root: Control) -> void:
 	p.offset_top = -6
 	p.offset_bottom = -6
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(Orbs.bar_frame(p))   # moldura trabalhada atrás do painel (D208)
 	root.add_child(p)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
@@ -384,7 +385,7 @@ func _build_chat(root: Control) -> void:
 	cs.border_color = Color("#4d4136", 0.0)
 	p.add_theme_stylebox_override("panel", cs)
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	p.position = Vector2(10, -Orbs.ORB - 186)  # acima do orbe de vida (D203)
+	p.position = Vector2(10, -Orbs.FH - 166)  # acima do orbe de vida com a moldura (D203, D208)
 	p.custom_minimum_size = Vector2(300, 150)
 	root.add_child(p)
 	var v := VBoxContainer.new()
@@ -589,8 +590,8 @@ func _build_ping(root: Control) -> void:
 	ping_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ping_label.offset_left = -170.0
 	ping_label.offset_right = -12.0
-	ping_label.offset_top = -Orbs.ORB - 44.0
-	ping_label.offset_bottom = -Orbs.ORB - 28.0
+	ping_label.offset_top = -Orbs.FH - 22.0
+	ping_label.offset_bottom = -Orbs.FH - 6.0
 	ping_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ping_label.add_theme_font_size_override("font_size", 12)
 	ping_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
