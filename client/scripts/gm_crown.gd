@@ -1,6 +1,6 @@
 extends Node3D
-## Coroa dourada da equipe (D209): aro com cinco pontas e gemas, letras "GM" na frente e atrás, girando devagar e
-## flutuando sobre a cabeça, com brilho emissivo e algumas centelhas douradas. Toda procedural (primitivas).
+## Marca dourada da equipe (D209): as letras "GM" em ouro maciço girando devagar e flutuando sobre a cabeça,
+## com brilho emissivo e centelhas douradas. Toda procedural (texto extrudado).
 ## Quem decide se aparece é world.gd (campo staff do servidor; some com gi, o mestre invisível).
 
 const GOLD := Color("#f2c04a")
@@ -35,83 +35,21 @@ func _init() -> void:
 	_spin = Node3D.new()
 	add_child(_spin)
 	var gold := gold_material()
-	var deep := gold_material(0.35, GOLD_DEEP)
-	# aro: tubo (fora e dentro) com dois frisos
-	var band := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = RADIUS
-	cyl.bottom_radius = RADIUS * 0.93
-	cyl.height = BAND_H
-	cyl.radial_segments = 28
-	cyl.rings = 1
-	cyl.cap_top = false
-	cyl.cap_bottom = false
-	band.mesh = cyl
-	band.material_override = gold
-	_spin.add_child(band)
-	var inner := MeshInstance3D.new()
-	var cin := cyl.duplicate() as CylinderMesh
-	cin.top_radius = RADIUS * 0.94
-	cin.bottom_radius = RADIUS * 0.87
-	cin.flip_faces = true
-	inner.mesh = cin
-	inner.material_override = deep
-	_spin.add_child(inner)
-	for y in [-BAND_H * 0.5, BAND_H * 0.5]:
-		var rim := MeshInstance3D.new()
-		var tor := TorusMesh.new()
-		var r: float = RADIUS * (0.93 if y < 0.0 else 1.0)
-		tor.inner_radius = r - 0.012
-		tor.outer_radius = r + 0.012
-		tor.rings = 28
-		tor.ring_segments = 8
-		rim.mesh = tor
-		rim.position.y = y
-		rim.material_override = deep
-		_spin.add_child(rim)
-	# cinco pontas (cones de quatro lados) com uma gema na ponta; as pontas ficam entre as letras
-	var gem_mat := gold_material(1.6, Color("#fff1b0"))
-	for i in 5:
-		var a := TAU * (float(i) + 0.5) / 5.0
-		var dir := Vector3(sin(a), 0.0, cos(a))
-		var spike := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.055
-		cone.height = 0.13
-		cone.radial_segments = 4
-		cone.rings = 1
-		spike.mesh = cone
-		spike.material_override = gold
-		spike.position = dir * RADIUS * 0.99 + Vector3.UP * (BAND_H * 0.5 + 0.06)
-		spike.rotation.y = a + PI * 0.25
-		spike.rotation.x = 0.0
-		_spin.add_child(spike)
-		var gem := MeshInstance3D.new()
-		var sph := SphereMesh.new()
-		sph.radius = 0.022
-		sph.height = 0.044
-		sph.radial_segments = 10
-		sph.rings = 5
-		gem.mesh = sph
-		gem.material_override = gem_mat
-		gem.position = dir * RADIUS * 0.99 + Vector3.UP * (BAND_H * 0.5 + 0.135)
-		_spin.add_child(gem)
-	# letras GM gravadas no aro, na frente e atrás (giram com a coroa)
-	for back in [false, true]:
-		var l := Label3D.new()
-		l.text = "GM"
-		l.font_size = 64
-		l.pixel_size = 0.0016
-		l.modulate = Color("#fff6d6")
-		l.outline_size = 14
-		l.outline_modulate = Color("#6a3e08")
-		l.double_sided = false
-		l.shaded = false
-		l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		l.position = Vector3(0.0, 0.0, (RADIUS + 0.004) * (-1.0 if back else 1.0))
-		l.rotation.y = PI if back else 0.0
-		_spin.add_child(l)
+	# letras "GM" em ouro maciço (texto extrudado), frente e verso iguais, girando sobre a cabeça
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.variation_embolden = 1.2
+	var tm := TextMesh.new()
+	tm.text = "GM"
+	tm.font = fv
+	tm.font_size = 64
+	tm.pixel_size = 0.0055
+	tm.depth = 0.07
+	tm.curve_step = 0.5
+	var letters := MeshInstance3D.new()
+	letters.mesh = tm
+	letters.material_override = gold
+	_spin.add_child(letters)
 	# centelhas douradas que sobem devagar em volta
 	var p := CPUParticles3D.new()
 	p.amount = 18

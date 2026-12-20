@@ -13,7 +13,7 @@ const Vfx = preload("res://scripts/vfx.gd")
 const MoveInput = preload("res://scripts/move_input.gd")
 const GmCrown = preload("res://scripts/gm_crown.gd")
 const STAFF_LABEL_COLOR := Color("#8fd0ff") # nome de quem é da equipe (a mesma cor da marca no chat)
-const CROWN_Y := 1.76    # coroa da equipe sobre a cabeça (espaço do modelo, antes da escala 1.3) (D209)
+const CROWN_Y := 1.92    # coroa da equipe sobre a cabeça (espaço do modelo, antes da escala 1.3) (D209)
 const CROWN_LABEL_Y := 2.2 # o nome sobe para não cobrir a coroa
 const PLAYER_LABEL_COLOR := Color("#f2ead8") # nome dos outros jogadores
 
