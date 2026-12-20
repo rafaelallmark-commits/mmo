@@ -22,6 +22,9 @@ As peças prontas do cenário (D200) vêm de quatro kits de **Kenney (kenney.nl)
 ## Modelos dos monstros (Quaternius, CC0)
 
 Os monstros (D205) usam modelos 3D animados de **Quaternius (quaternius.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia), baixados do OpenGameArt.org: **Animated Monster Pack** (https://opengameart.org/content/lowpoly-animated-monsters: Bat, Dragon, Skeleton, Slime) e **Cute Animated Monsters** (https://opengameart.org/content/textured-cute-monster-pack: Alien, Alien_Tall, Bat, Bee, Crab, Cthulhu, Cyclops, Deer, Demon, Ghost, Panda, Skull, YellowDragon, Yeti). Ficam em `client/assets/monsters/` (só os `.fbx` usados — os do primeiro pacote com o prefixo `Lp_` —, a textura de 512 px de cada modelo do segundo pacote e o `License_AnimatedMonsterPack.txt`). O jogo recolore cada modelo por monstro, ajusta a altura pelo nível e posto (elite, chefe) e toca as animações dos próprios arquivos (parado, andar/voar, mordida/ataque, dano, morte). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+## NPCs (Quaternius, CC0)
+
+Os NPCs dos mapas (D206) usam pessoas animadas do **Ultimate Animated Character Pack** de **Quaternius (quaternius.com)**, baixado do OpenGameArt (https://opengameart.org/content/animated-characters-pack), licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). Ficam em `client/assets/npcs/`, só os 21 `.fbx` usados (sem `.blend`, `.obj` nem texturas: as cores vêm dos materiais do próprio arquivo). O jogo escolhe o modelo pelo NPC (ferreiro, armeiro, boticária, barqueira, mestres pela classe...), põe a arma do kit na mão dos mestres, troca o tom de pele e toca as animações do pacote (parado, andando, acenando, apanhando, caindo). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
 
 ## Texturas do terreno (ambientCG, CC0)
 
