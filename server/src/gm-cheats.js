@@ -6,7 +6,7 @@
 // liga/desliga: comando -> chave em gmState
 export const GM_TOGGLES = { god: 'god', mana_inf: 'mana', sem_recarga: 'cd', invisivel: 'invis' };
 // comandos de cenário desta frente (entram em GM_SCENARIO_CMDS: só admin ou --dev)
-export const GM_CHEAT_SCENARIO = ['god', 'mana_inf', 'sem_recarga', 'velocidade', 'invisivel', 'matar', 'curar', 'monstro', 'limpar'];
+export const GM_CHEAT_SCENARIO = ['god', 'mana_inf', 'sem_recarga', 'velocidade', 'invisivel', 'matar', 'curar', 'monstro', 'limpar', 'marca_equipe'];
 const SPEED_MIN = 1, SPEED_MAX = 3;
 const SPAWN_MAX = 10;
 
@@ -45,6 +45,12 @@ export function gmCheat(srv, p, msg) {
     if (k === 'god' && st.god) c.hp = Math.max(c.hp, 1);
     const names = { god: 'Vida travada', mana: 'Mana infinita', cd: 'Sem recarga', invis: 'Invisível aos monstros' };
     return view(p, `${names[k]}: ${st[k] ? 'ligado' : 'desligado'}.`);
+  }
+  if (cmd === 'marca_equipe') {
+    // só --dev (autotest e capturas): liga/desliga a marca da equipe (coroa GM, D209) nesta sessão
+    if (!srv.opts.dev) return { ok: false, code: 'forbidden', reason: 'Só em servidor de desenvolvimento.' };
+    c.staff = typeof msg.on === 'boolean' ? msg.on : !c.staff;
+    return view(p, `Marca da equipe: ${c.staff ? 'ligada' : 'desligada'}.`);
   }
   if (cmd === 'velocidade') {
     const v = Number(msg.value);

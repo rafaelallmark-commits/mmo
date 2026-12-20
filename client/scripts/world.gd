@@ -11,7 +11,10 @@ const Scenery = preload("res://scripts/scenery.gd")
 const Motion = preload("res://scripts/motion.gd")
 const Vfx = preload("res://scripts/vfx.gd")
 const MoveInput = preload("res://scripts/move_input.gd")
+const GmCrown = preload("res://scripts/gm_crown.gd")
 const STAFF_LABEL_COLOR := Color("#8fd0ff") # nome de quem é da equipe (a mesma cor da marca no chat)
+const CROWN_Y := 1.92    # coroa da equipe sobre a cabeça (espaço do modelo, antes da escala 1.3) (D209)
+const CROWN_LABEL_Y := 2.2 # o nome sobe para não cobrir a coroa
 const PLAYER_LABEL_COLOR := Color("#f2ead8") # nome dos outros jogadores
 
 var main # main.gd
@@ -186,6 +189,20 @@ func _label(text: String, size := 40, color := Color.WHITE) -> Label3D:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	return l
+
+## Coroa da equipe (D209): cria na primeira vez, depois só mostra ou esconde; o nome sobe junto.
+func _set_crown(e: Dictionary, on: bool) -> void:
+	var c: Node3D = e.get("crown")
+	if on and not is_instance_valid(c):
+		c = GmCrown.new()
+		c.base_y = CROWN_Y
+		c.position.y = CROWN_Y
+		(e["node"] as Node3D).add_child(c)
+		e["crown"] = c
+	if is_instance_valid(c):
+		c.visible = on
+		c.set_process(on)
+	e["label"].position.y = CROWN_LABEL_Y if on else 2.1
 
 ## Altura do ponto mais alto das malhas do nó, acima da base dele (transformações locais até o nó, então vale
 ## também antes de ele entrar na árvore).
@@ -435,9 +452,10 @@ func apply_snapshot(snap: Dictionary) -> void:
 			if d.get("cl") != null and str(d.get("cl")) != "":
 				name = "[%s] %s" % [str(d["cl"]), name]
 			# marca da equipe (papel gm/admin), só pelo campo do servidor; nome e sigla não a imitam (D145)
+			# D209: em vez do texto "[Equipe]" no nome, a coroa dourada "GM" sobre a cabeça (para todos, inclusive
+			# o próprio mestre); some quando o mestre está invisível (gi). No chat a marca [Equipe] continua.
 			var staff: bool = d.get("staff", false) == true
-			if staff:
-				name = "[Equipe] %s" % name
+			_set_crown(e, staff and d.get("gi", false) != true)
 			e["label"].modulate = STAFF_LABEL_COLOR if staff else PLAYER_LABEL_COLOR
 			if d.get("ttl") != null and str(d.get("ttl")) != "":
 				name = "«%s»\n%s" % [str(d["ttl"]), name]

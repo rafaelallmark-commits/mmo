@@ -240,6 +240,37 @@ func _wasd_tick() -> void:
 				fail("andar com W: a tela parou a %.2f m da posição do servidor" % err)
 				return
 			say("andar com W: %d pedidos move_dir, %.1f m na direção da câmera (servidor), parada a %.2f m da posição do servidor" % [w.move_input.sends, along, err])
+			# coroa da equipe (D209): marca de teste (--dev) no próprio personagem, captura de perto, e some com /gm invisivel
+			Net.request("gm", {"cmd": "marca_equipe", "on": true})
+			w.cam_dist = 8.0
+			w.cam_pitch = 0.42
+			wait_until = now + 1500
+			step = "crown_on"
+		"crown_on":
+			if now < wait_until:
+				return
+			_shot("coroa_gm")
+			var ce: Dictionary = w.entities.get(main.ch.get("eid", ""), {})
+			if not (ce.has("crown") and is_instance_valid(ce["crown"]) and ce["crown"].visible):
+				fail("coroa da equipe: não apareceu sobre o próprio mestre (staff no snapshot)")
+				return
+			say("coroa da equipe sobre o próprio mestre")
+			Net.request("gm", {"cmd": "invisivel", "on": true})
+			wait_until = now + 1200
+			step = "crown_invis"
+		"crown_invis":
+			if now < wait_until:
+				return
+			_shot("coroa_gm_invisivel")
+			var ci: Dictionary = w.entities.get(main.ch.get("eid", ""), {})
+			if ci.has("crown") and is_instance_valid(ci["crown"]) and ci["crown"].visible:
+				fail("coroa da equipe: continuou com o mestre invisível")
+				return
+			say("coroa some com o mestre invisível")
+			Net.request("gm", {"cmd": "invisivel", "on": false})
+			Net.request("gm", {"cmd": "marca_equipe", "on": false})
+			w.cam_dist = w.CAM_DIST_DEFAULT
+			w.cam_pitch = w.CAM_PITCH_DEFAULT
 			Net.request("move", {"x": 30.0, "z": 50.0})
 			step = "moving"
 
@@ -278,7 +309,7 @@ func _process(_d: float) -> void:
 					_bolsa_begin()
 					return
 				step = "wasd"
-		"wasd", "wasd_go", "wasd_stop":
+		"wasd", "wasd_go", "wasd_stop", "crown_on", "crown_invis":
 			_wasd_tick()
 		"scene":
 			_scene_tick()
