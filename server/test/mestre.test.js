@@ -78,6 +78,9 @@ test('mestre: travas de teste, atalhos e permissão', async () => {
 
     // invisível: os monstros perdem o alvo
     assert.equal((await A.request('gm', { cmd: 'invisivel' })).gm.invis, true);
+    // a coroa da equipe some com o mestre invisível (D209): gi no snapshot que os outros recebem
+    await P.waitFor((m) => m.t === 'snap' && m.ents?.some((e) => e.id === `p${aId}` && e.staff === true && e.gi === true), 3000, 'mestre invisível sem coroa');
+    assert.equal((await A.request('gm', { cmd: 'marca_equipe' })).code, 'forbidden', 'marca de teste só com --dev');
 
     // monstros por perto e matar o alvo
     const monId = Object.keys(server.data.monsters).find((k) => server.data.monsters[k].hp > 0);
