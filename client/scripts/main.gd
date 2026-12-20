@@ -106,6 +106,12 @@ func _ready() -> void:
 		add_child(g)
 		g.start(args["gallery"])
 		return
+	if args.has("monstros"):
+		# vitrine dos monstros (D205): todos de data/monsters.json, o chefe em escala e os estados do corpo
+		var mg = preload("res://scripts/monster_gallery.gd").new()
+		add_child(mg)
+		mg.start(args["monstros"])
+		return
 	if args.has("iconsheet"):
 		# folha de contato dos ícones dos itens (D192, etapa 3): todos do zero, com o tempo de cada um
 		var isheet = preload("res://scripts/icon_sheet.gd").new()
