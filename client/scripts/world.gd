@@ -934,6 +934,11 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 			cam_yaw += delta * rot_speed
 		if Input.is_action_pressed("cam_girar_dir"):
 			cam_yaw -= delta * rot_speed
+		# Z aproxima e X afasta (para quem joga no trackpad, sem rodinha)
+		if Input.is_physical_key_pressed(KEY_Z):
+			cam_dist = clampf(cam_dist * pow(0.3, delta), 8.0, 60.0)
+		if Input.is_physical_key_pressed(KEY_X):
+			cam_dist = clampf(cam_dist / pow(0.3, delta), 8.0, 60.0)
 	var e := me()
 	var lead_target := Vector3.ZERO
 	if not e.is_empty():
@@ -1043,6 +1048,15 @@ func _on_pickup(lid: String, r: Dictionary) -> void:
 # ---------------- entrada ----------------
 func _unhandled_input(event: InputEvent) -> void:
 	if not main.in_world or main.menu_open():
+		return
+	# trackpad do Mac: pinça e rolagem com dois dedos aproximam/afastam; rolagem para os lados gira
+	if event is InputEventMagnifyGesture:
+		cam_dist = clampf(cam_dist / maxf((event as InputEventMagnifyGesture).factor, 0.01), 8.0, 60.0)
+		return
+	if event is InputEventPanGesture:
+		var d: Vector2 = (event as InputEventPanGesture).delta
+		cam_dist = clampf(cam_dist * pow(1.04, d.y), 8.0, 60.0)
+		cam_yaw -= d.x * 0.03 * float(main.settings.get("camera_sensitivity", 1.0))
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

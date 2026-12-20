@@ -229,7 +229,7 @@ func _build_status(root: Control) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Orbs.plate_style(0.72))
 	p.position = Vector2(10, 10)
-	p.tooltip_text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira · F10 mestre"
+	p.tooltip_text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira · Z/X zoom · F10 mestre"
 	root.add_child(p)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
