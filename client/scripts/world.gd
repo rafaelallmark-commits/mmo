@@ -62,6 +62,7 @@ var pending_action := {} # { kind: npc|object|portal, id, pos, range }
 var npc_nodes := {}
 var object_nodes := {}
 var portal_nodes := {}
+var _portal_auto_at := 0.0 # próxima vez que o portal automático (WASD) pode pedir viagem
 var clock: Motion.Clock = Motion.Clock.new()
 var pred: Motion.Predictor = Motion.Predictor.new()
 var _lp_offset := Vector2.ZERO
@@ -875,6 +876,17 @@ func _process(delta: float) -> void:
 		var on: Node3D = o["node"]
 		on.position.y = (o["pos"] as Vector3).y + 0.4 + sin(_t * 1.8 + (o["pos"] as Vector3).x) * 0.06
 		on.rotation.y += delta * 0.4
+	# andando pelo teclado (WASD), entrar no círculo do portal já viaja, sem clicar
+	if move_input.active and _t >= _portal_auto_at:
+		for pid in portal_nodes:
+			var pd: Dictionary = portal_nodes[pid]
+			var pp: Vector3 = pd["pos"]
+			if Vector2(pp.x, pp.z).distance_to(Vector2(ap_me.x, ap_me.z)) <= float(pd["data"].get("radius", 2.0)) + 0.5:
+				_portal_auto_at = _t + 2.0
+				Net.request("portal", {"portal": pid}, func(r):
+					if not r.get("ok", false):
+						main.hud.error(str(r.get("reason", ""))))
+				break
 	if not pending_action.is_empty():
 		var ap: Vector3 = pending_action["pos"]
 		if Vector2(ap.x, ap.z).distance_to(Vector2(ap_me.x, ap_me.z)) <= float(pending_action["range"]):

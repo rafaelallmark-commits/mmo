@@ -6,7 +6,7 @@
 // liga/desliga: comando -> chave em gmState
 export const GM_TOGGLES = { god: 'god', mana_inf: 'mana', sem_recarga: 'cd', invisivel: 'invis' };
 // comandos de cenário desta frente (entram em GM_SCENARIO_CMDS: só admin ou --dev)
-export const GM_CHEAT_SCENARIO = ['god', 'mana_inf', 'sem_recarga', 'velocidade', 'invisivel', 'matar', 'curar', 'monstro', 'limpar', 'marca_equipe'];
+export const GM_CHEAT_SCENARIO = ['master', 'god', 'mana_inf', 'sem_recarga', 'velocidade', 'invisivel', 'matar', 'curar', 'monstro', 'limpar', 'marca_equipe'];
 const SPEED_MIN = 1, SPEED_MAX = 3;
 const SPAWN_MAX = 10;
 
@@ -45,6 +45,14 @@ export function gmCheat(srv, p, msg) {
     if (k === 'god' && st.god) c.hp = Math.max(c.hp, 1);
     const names = { god: 'Vida travada', mana: 'Mana infinita', cd: 'Sem recarga', invis: 'Invisível aos monstros' };
     return view(p, `${names[k]}: ${st[k] ? 'ligado' : 'desligado'}.`);
+  }
+  if (cmd === 'master') {
+    // tudo de uma vez: vida travada, mana infinita, sem recarga e velocidade máxima (de novo desliga tudo)
+    const on = typeof msg.on === 'boolean' ? msg.on : !(st.god && st.mana && st.cd && st.speed >= SPEED_MAX);
+    st.god = on; st.mana = on; st.cd = on; st.speed = on ? SPEED_MAX : 1;
+    if (on) { p.cooldowns = {}; c.mp = p.stats.maxMp; c.hp = Math.max(c.hp, 1); }
+    if (z.players.get(c.id) === p) z.send(c.id, { t: 'speed', moveSpeed: z.moveSpeedOf(p) });
+    return view(p, on ? 'Modo mestre ligado: vida travada, mana infinita, sem recarga e velocidade ×' + SPEED_MAX + '.' : 'Modo mestre desligado.');
   }
   if (cmd === 'marca_equipe') {
     // só --dev (autotest e capturas): liga/desliga a marca da equipe (coroa GM, D209) nesta sessão

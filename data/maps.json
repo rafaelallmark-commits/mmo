@@ -43,36 +43,36 @@
      "monster": "furrow_rat",
      "x": 44,
      "z": 50,
-     "radius": 8,
-     "count": 6
+     "radius": 10,
+     "count": 9
     },
     {
      "monster": "ember_beetle",
      "x": 52,
      "z": 14,
-     "radius": 6,
-     "count": 5
+     "radius": 7,
+     "count": 8
     },
     {
      "monster": "rust_hound",
      "x": 92,
      "z": 84,
-     "radius": 8,
-     "count": 5
+     "radius": 10,
+     "count": 8
     },
     {
      "monster": "ballast_lizard",
      "x": 104,
      "z": 36,
-     "radius": 9,
-     "count": 4
+     "radius": 11,
+     "count": 6
     },
     {
      "monster": "ash_boar",
      "x": 122,
      "z": 84,
-     "radius": 7,
-     "count": 4
+     "radius": 8,
+     "count": 6
     },
     {
      "monster": "cracked_foreman",
@@ -2465,36 +2465,36 @@
      "monster": "pump_toad",
      "x": 44,
      "z": 36,
-     "radius": 10,
-     "count": 6
+     "radius": 12,
+     "count": 9
     },
     {
      "monster": "silt_eel",
      "x": 70,
      "z": 104,
-     "radius": 9,
-     "count": 5
+     "radius": 11,
+     "count": 8
     },
     {
      "monster": "errant_valve",
      "x": 108,
      "z": 36,
-     "radius": 9,
-     "count": 5
+     "radius": 11,
+     "count": 8
     },
     {
      "monster": "rust_heron",
      "x": 146,
      "z": 112,
-     "radius": 12,
-     "count": 4
+     "radius": 14,
+     "count": 6
     },
     {
      "monster": "boiling_leech",
      "x": 172,
      "z": 40,
-     "radius": 6,
-     "count": 7
+     "radius": 7,
+     "count": 11
     },
     {
      "monster": "master_pump",
@@ -5165,29 +5165,29 @@
      "monster": "digger_automaton",
      "x": 42,
      "z": 42,
-     "radius": 12,
-     "count": 6
+     "radius": 14,
+     "count": 9
     },
     {
      "monster": "gear_rat",
      "x": 88,
      "z": 62,
-     "radius": 12,
-     "count": 6
+     "radius": 14,
+     "count": 9
     },
     {
      "monster": "blind_welder",
      "x": 140,
      "z": 48,
-     "radius": 12,
-     "count": 5
+     "radius": 14,
+     "count": 8
     },
     {
      "monster": "belt_blade",
      "x": 124,
      "z": 140,
-     "radius": 10,
-     "count": 5
+     "radius": 12,
+     "count": 8
     },
     {
      "monster": "shift_supervisor",
@@ -9836,36 +9836,36 @@
      "monster": "echo_bat",
      "x": 60,
      "z": 40,
-     "radius": 10,
-     "count": 7
+     "radius": 12,
+     "count": 11
     },
     {
      "monster": "thermal_larva",
      "x": 72,
      "z": 124,
-     "radius": 12,
-     "count": 8
+     "radius": 14,
+     "count": 12
     },
     {
      "monster": "echoer",
      "x": 118,
      "z": 48,
-     "radius": 10,
-     "count": 5
+     "radius": 12,
+     "count": 8
     },
     {
      "monster": "gallery_guardian",
      "x": 182,
      "z": 40,
-     "radius": 10,
-     "count": 5
+     "radius": 12,
+     "count": 8
     },
     {
      "monster": "conduit_spider",
      "x": 186,
      "z": 124,
-     "radius": 10,
-     "count": 6
+     "radius": 12,
+     "count": 9
     },
     {
      "monster": "echo_mother",
@@ -12249,36 +12249,36 @@
      "monster": "gate_watcher",
      "x": 34,
      "z": 64,
-     "radius": 10,
-     "count": 6
+     "radius": 12,
+     "count": 9
     },
     {
      "monster": "gate_watcher",
      "x": 166,
      "z": 70,
-     "radius": 8,
-     "count": 4
+     "radius": 10,
+     "count": 6
     },
     {
      "monster": "living_dredge",
      "x": 172,
      "z": 112,
-     "radius": 10,
-     "count": 5
+     "radius": 12,
+     "count": 8
     },
     {
      "monster": "pressure_slag",
      "x": 100,
      "z": 112,
-     "radius": 10,
-     "count": 6
+     "radius": 12,
+     "count": 9
     },
     {
      "monster": "pressure_slag",
      "x": 30,
      "z": 150,
-     "radius": 10,
-     "count": 5
+     "radius": 12,
+     "count": 8
     },
     {
      "monster": "custodian_shard",
@@ -14929,36 +14929,36 @@
      "monster": "cistern_salamander",
      "x": 62,
      "z": 102,
-     "radius": 12,
-     "count": 8
+     "radius": 14,
+     "count": 12
     },
     {
      "monster": "bronze_bellringer",
      "x": 64,
      "z": 34,
-     "radius": 14,
-     "count": 7
+     "radius": 17,
+     "count": 11
     },
     {
      "monster": "buried_voice",
      "x": 124,
      "z": 32,
-     "radius": 12,
-     "count": 6
+     "radius": 14,
+     "count": 9
     },
     {
      "monster": "basalt_mole",
      "x": 184,
      "z": 122,
-     "radius": 12,
-     "count": 6
+     "radius": 14,
+     "count": 9
     },
     {
      "monster": "basalt_mole",
      "x": 118,
      "z": 130,
-     "radius": 11,
-     "count": 5
+     "radius": 13,
+     "count": 8
     },
     {
      "monster": "deep_sealer",

@@ -65,7 +65,10 @@ test('Cava Primeira: monstros 21–24 e a elite diária aparecem e dão XP pela 
   const count = {};
   for (const m of zone.monsters.values()) count[m.defId] = (count[m.defId] || 0) + 1;
   log('na Cava:', Object.entries(count).map(([k, v]) => `${data.monsters[k].name} ×${v}`).join(', '));
-  assert.deepEqual(count, { cistern_salamander: 8, bronze_bellringer: 7, buried_voice: 6, basalt_mole: 11, deep_sealer: 1 });
+  const want = {};
+  for (const sp of data.maps.cava_primeira.spawns) want[sp.monster] = (want[sp.monster] || 0) + sp.count;
+  assert.deepEqual(count, want);
+  assert.deepEqual(Object.keys(want).sort(), ['basalt_mole', 'bronze_bellringer', 'buried_voice', 'cistern_salamander', 'deep_sealer']);
   const levels = Object.keys(count).map((k) => data.monsters[k].level);
   assert.deepEqual([...new Set(levels)].sort(), [21, 22, 23, 24]);
   assert.equal(data.monsters.deep_sealer.rank, 'elite');

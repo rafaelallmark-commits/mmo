@@ -74,6 +74,11 @@ func _ready() -> void:
 	scroll.add_child(body)
 
 	_section(body, "Travas (liga/desliga)")
+	var mb := Button.new()
+	mb.text = "Modo mestre (tudo ligado / desligado)"
+	mb.focus_mode = Control.FOCUS_NONE
+	mb.pressed.connect(func(): _send({"cmd": "master"}))
+	body.add_child(mb)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	body.add_child(grid)

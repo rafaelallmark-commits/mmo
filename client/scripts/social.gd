@@ -777,6 +777,11 @@ func _gm_command(rest: String) -> void:
 			if after in ["on", "off"]:
 				tp["on"] = after == "on"
 			Net.request("gm", tp, _gm_feito.bind(""))
+		"master":
+			var mtp := {"cmd": "master"}
+			if after in ["on", "off"]:
+				mtp["on"] = after == "on"
+			Net.request("gm", mtp, _gm_feito.bind(""))
 		"velocidade":
 			if not after.is_valid_float():
 				hud.error("Use: /gm velocidade 2  (de 1 a 3)")
@@ -800,7 +805,7 @@ func _gm_command(rest: String) -> void:
 				var mq := str(mr[1]).to_int() if str(mr[1]).is_valid_int() else 1
 				Net.request("gm", {"cmd": "monstro", "id": str(mr[0]), "qty": mq}, _gm_feito.bind(""))
 		_:
-			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: nivel, ouro, item, ir, vida, missao_feita, god, mana, recarga, velocidade, invisivel, matar, curar, limpar, ir_jogador, puxar, monstro; painel: F10")
+			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: master, nivel, ouro, item, ir, vida, missao_feita, god, mana, recarga, velocidade, invisivel, matar, curar, limpar, ir_jogador, puxar, monstro; painel: F10")
 
 func _gm_feito(r, texto: String) -> void:
 	if not r["ok"]:

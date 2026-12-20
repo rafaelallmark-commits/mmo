@@ -57,6 +57,13 @@ test('mestre: travas de teste, atalhos e permissão', async () => {
     r = await A.request('gm', { cmd: 'god', on: false });
     assert.equal(r.gm.god, false);
 
+    // modo mestre: liga tudo de uma vez e, repetido, desliga tudo
+    const ms1 = await A.request('gm', { cmd: 'master' });
+    assert.equal(ms1.ok, true, ms1.reason);
+    assert.deepEqual([ms1.gm.god, ms1.gm.mana, ms1.gm.cd, ms1.gm.speed], [true, true, true, 3]);
+    const ms2 = await A.request('gm', { cmd: 'master' });
+    assert.deepEqual([ms2.gm.god, ms2.gm.mana, ms2.gm.cd, ms2.gm.speed], [false, false, false, 1]);
+
     // mana infinita e sem recarga: lança a mesma habilidade duas vezes sem gastar mana
     assert.equal((await A.request('gm', { cmd: 'mana_inf' })).gm.mana, true);
     assert.equal((await A.request('gm', { cmd: 'sem_recarga' })).gm.cd, true);
