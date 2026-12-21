@@ -9,6 +9,8 @@ const Icons = preload("res://scripts/icons.gd")
 const SLOT := 54.0
 
 var hud
+var _slot_skill := {}  # índice -> id da habilidade no espaço (a dica própria, skill_tip.gd)
+var _slot_extra := {}  # índice -> linha extra da dica (tecla, falta mana, nível)
 var _cd_total := {}   # índice -> maior recarga vista desde que começou (para a fração do setor)
 
 ## Desenho de um espaço: fica por cima do botão (o botão continua recebendo o clique).
@@ -63,8 +65,11 @@ func _init(h) -> void:
 	var w := (SLOT + 4.0) * float(hud.HOT_SLOTS) + 20.0
 	p.offset_left = -w / 2.0  # centrada entre os orbes (D203)
 	p.offset_right = p.offset_left
-	for b in hud.hot_buttons:
-		var btn: Button = b
+	for i in hud.hot_buttons.size():
+		var btn: Button = hud.hot_buttons[i]
+		var idx: int = i
+		if hud.skill_tip:
+			hud.skill_tip.attach(btn, func(): return str(_slot_skill.get(idx, "")), func(): return str(_slot_extra.get(idx, "")))
 		btn.custom_minimum_size = Vector2(SLOT, SLOT)
 		btn.autowrap_mode = TextServer.AUTOWRAP_OFF
 		var d := SlotDraw.new()
@@ -109,16 +114,18 @@ func apply(acts: Array) -> void:
 				_cd_total.erase(i)
 				d.red = rank > 0 and int(m.ch.get("mp", 0)) < mp
 			b.modulate = Color.WHITE
-			var tip := ""
-			if not s.is_empty():
-				tip = "%s  (tecla %d)\n%s\nMana %d · Recarga %s s" % [s.get("name", ""), i + 1, s.get("description", ""), mp, _secs(int(s.get("cooldownMs", 0)))]
-				if rank == 0:
-					tip += "\nLibera no nível %d." % int(s.get("unlockLevel", 1))
-				elif d.red:
-					tip += "\nFalta mana."
-			if b.tooltip_text != tip:
-				b.tooltip_text = tip
+			# a dica é o painel próprio (skill_tip.gd): sem a dica de texto do Godot
+			_slot_skill[i] = str(a["id"]) if not s.is_empty() else ""
+			var extra := "Tecla %d." % (i + 1)
+			if rank == 0:
+				extra = "Libera no nível %d." % int(s.get("unlockLevel", 1))
+			elif d.red:
+				extra = "Falta mana."
+			_slot_extra[i] = extra
+			if b.tooltip_text != "":
+				b.tooltip_text = ""
 		else:
+			_slot_skill[i] = ""
 			var count := 0
 			for it in m.ch.get("items", []):
 				if it["defId"] == a["id"] and it["loc"] == "bag":
