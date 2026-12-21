@@ -81,3 +81,62 @@ static func item_slot_style(col: Color, rarity: String, state := "normal") -> St
 		s.shadow_color = Color(col, 0.18)
 		s.shadow_size = 2
 	return s
+
+# ---------------- molduras das telas de personagem (seleção e criação) ----------------
+const GOLD := Color("#d9b26a")
+const BRONZE := Color("#8a6436")
+
+## Moldura externa: fundo de fuligem quase opaco, borda de bronze de 2 px e sombra larga.
+static func frame_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("#120e0b", 0.9)
+	s.border_color = BRONZE
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(3)
+	s.set_content_margin_all(4)
+	s.shadow_color = Color(0, 0, 0, 0.6)
+	s.shadow_size = 12
+	return s
+
+## Fio dourado de dentro da moldura (a segunda linha da borda dupla).
+static func frame_inner_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("#1e1712", 0.55)
+	s.border_color = Color(GOLD, 0.35)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(2)
+	s.set_content_margin_all(12)
+	return s
+
+## Cartão de escolha (classe ou personagem): faixa de cor à esquerda; o escolhido ganha borda dourada e brilho.
+static func card_style(_accent: Color, selected: bool, hover: bool) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	var base := Color("#2a2119") if not selected else Color("#4a321d")
+	s.bg_color = base.lightened(0.08) if hover else base
+	s.border_color = GOLD if selected else (Color(GOLD, 0.6) if hover else Color("#4d3d2b"))
+	s.set_border_width_all(1)
+	s.border_width_left = 5
+	s.set_corner_radius_all(3)
+	s.content_margin_left = 14
+	s.content_margin_right = 8
+	s.content_margin_top = 5
+	s.content_margin_bottom = 5
+	if selected:
+		s.shadow_color = Color(GOLD, 0.35)
+		s.shadow_size = 6
+	else:
+		s.shadow_color = Color(0, 0, 0, 0.4)
+		s.shadow_size = 2
+	return s
+
+## Botão grande dourado (Jogar, Criar personagem).
+static func big_button_style(hover: bool) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("#9c4a22").lightened(0.12 if hover else 0.0)
+	s.border_color = Color("#ffd58a") if hover else GOLD
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(4)
+	s.set_content_margin_all(10)
+	s.shadow_color = Color("#ff9a3a", 0.45 if hover else 0.25)
+	s.shadow_size = 8
+	return s

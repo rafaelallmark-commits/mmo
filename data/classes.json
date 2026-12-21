@@ -34,6 +34,8 @@
       "name": "Quebraferro",
       "origin": "amber",
       "role": "Dano físico corpo a corpo com golpes fortes.",
+      "resumo": "Luta de perto com machados pesados e bate muito forte. Aguenta bastante dano e é ótimo para quem está começando: chegue perto, use os golpes e não pare de atacar.",
+      "dificuldade": "Fácil",
       "weaponFamilies": [
         "axe_1h",
         "axe_2h"
@@ -83,6 +85,8 @@
       "name": "Bastião de Bronze",
       "origin": "amber",
       "role": "Defesa física, controle e proteção do grupo.",
+      "resumo": "O escudo do grupo: segura os monstros, puxa a atenção deles e protege os amigos. Bate menos, mas quase não cai. Bom para quem gosta de jogar em equipe.",
+      "dificuldade": "Média",
       "weaponFamilies": [
         "claw",
         "hammer_1h"
@@ -135,6 +139,8 @@
       "name": "Lanceiro do Fosso",
       "origin": "amber",
       "role": "Dano físico explosivo, alcance corpo a corpo e ataques em linha.",
+      "resumo": "Usa uma lança longa para atacar em linha e de um pouco mais longe. Seus golpes saem em rajadas fortes. Exige saber se posicionar para acertar vários monstros.",
+      "dificuldade": "Média",
       "weaponFamilies": [
         "spear_2h"
       ],
@@ -179,6 +185,8 @@
       "name": "Vigia do Espinhal",
       "origin": "amber",
       "role": "Dano físico à distância, precisão e vários alvos.",
+      "resumo": "Arqueiro que ataca de longe com flechas precisas e chuvas de espinhos em vários alvos. É frágil de perto: o segredo é manter distância e se mexer sempre.",
+      "dificuldade": "Difícil",
       "weaponFamilies": [
         "bow"
       ],
@@ -226,6 +234,8 @@
       "name": "Escudeiro do Alvorecer",
       "origin": "nacre",
       "role": "Dano físico com reforço sagrado, defesa e auxílio aos aliados próximos.",
+      "resumo": "Guerreiro de espada com força sagrada. Bate bem, se defende bem e ajuda os aliados por perto. Equilibrado e fácil de aprender.",
+      "dificuldade": "Fácil",
       "weaponFamilies": [
         "sword_1h",
         "sword_2h"
@@ -278,6 +288,8 @@
       "name": "Andarilha do Vento",
       "origin": "nacre",
       "role": "Dano físico à distância, mobilidade e fortalecimento ofensivo do grupo.",
+      "resumo": "Arremessa azagaias de longe, se esquiva rápido e deixa o grupo mais forte. Muito ágil, mas pede atenção para não ficar cercada.",
+      "dificuldade": "Difícil",
       "weaponFamilies": [
         "javelin"
       ],
@@ -325,6 +337,8 @@
       "name": "Cantora do Véu",
       "origin": "nacre",
       "role": "Cura, proteção e dano sagrado à distância.",
+      "resumo": "Cura e protege os aliados com cantos, e também ataca de longe com luz sagrada. Sozinha é mais lenta, mas em grupo é muito valiosa.",
+      "dificuldade": "Média",
       "weaponFamilies": [
         "wand",
         "scepter",
@@ -378,6 +392,8 @@
       "name": "Tecelão da Brasa",
       "origin": "nacre",
       "role": "Magia elemental, dano em área e controle de grupos de monstros.",
+      "resumo": "Mago do fogo: lança magias que atingem muitos monstros de uma vez e os atrapalham. Causa muito dano em área, mas tem pouca vida e precisa cuidar da mana.",
+      "dificuldade": "Média",
       "weaponFamilies": [
         "wand",
         "staff_2h"

@@ -7,12 +7,14 @@ const Art = preload("res://scripts/art.gd")
 var camera: Camera3D
 var preview: Node3D
 var view := "title"
+var stage: Node3D  # pedestal e luzes da prévia (só nas telas de personagem)
+var _spin := 0.5
 var _t := 0.0
 const VIEWS := {
 	"title": [Vector3(9, 4.5, 13), Vector3(0, 1.6, -4)],
 	"login": [Vector3(-7, 3.5, 9), Vector3(1, 1.4, 0)],
-	"chars": [Vector3(-0.35, 1.3, 4.1), Vector3(-0.85, 0.95, 0)],
-	"create": [Vector3(-0.35, 1.3, 4.1), Vector3(-0.85, 0.95, 0)],
+	"chars": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
+	"create": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
 }
 
 func _ready() -> void:
@@ -55,14 +57,82 @@ func _ready() -> void:
 		var prop: Node3D = Art.tree(rng, [Color("#6f8c3a"), Color("#a8743a"), Color("#8a9a3e")]) if rng.randf() < 0.55 else Art.rock(rng)
 		prop.position = p
 		add_child(prop)
+	_build_stage()
 	camera = Camera3D.new()
 	camera.fov = 40
 	add_child(camera)
 	camera.current = true
 	set_view("title")
 
+## Pedestal de pedra com anel de brasa, luz de frente quente, luz de contorno fria e brasas subindo: a prévia do
+## personagem fica destacada do fundo, como num salão de escolha de herói.
+func _build_stage() -> void:
+	stage = Node3D.new()
+	add_child(stage)
+	Art.part(stage, Art.cyl(0.78, 0.86, 0.16, 32), Art.toon(Color("#3b332d")), Vector3(0, 0.08, 0))
+	Art.part(stage, Art.cyl(0.68, 0.68, 0.02, 32), Art.toon(Color("#5a4c3e")), Vector3(0, 0.17, 0))
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.74
+	ring.outer_radius = 0.79
+	ring.rings = 48
+	Art.part(stage, ring, Art.toon(Color("#ffb24a"), false, Color(1.0, 0.55, 0.15)), Vector3(0, 0.16, 0))
+	var key := SpotLight3D.new()
+	key.position = Vector3(1.6, 3.2, 3.0)
+	key.light_color = Color("#ffe2b8")
+	key.light_energy = 2.2
+	key.spot_range = 9.0
+	key.spot_angle = 28.0
+	stage.add_child(key)
+	key.look_at_from_position(key.position, Vector3(0, 0.9, 0), Vector3.UP)
+	var rim := OmniLight3D.new()
+	rim.position = Vector3(-1.2, 2.0, -1.4)
+	rim.light_color = Color("#8fd0ff")
+	rim.light_energy = 2.5
+	rim.omni_range = 4.0
+	stage.add_child(rim)
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0, 0.45, 0.6)
+	glow.light_color = Color("#ff8a3a")
+	glow.light_energy = 0.8
+	glow.omni_range = 2.2
+	stage.add_child(glow)
+	var embers := CPUParticles3D.new()
+	embers.amount = 28
+	embers.lifetime = 3.5
+	embers.position = Vector3(0, 0.2, 0)
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	embers.emission_ring_axis = Vector3.UP
+	embers.emission_ring_radius = 0.78
+	embers.emission_ring_inner_radius = 0.6
+	embers.emission_ring_height = 0.05
+	embers.direction = Vector3.UP
+	embers.spread = 12.0
+	embers.gravity = Vector3(0, 0.15, 0)
+	embers.initial_velocity_min = 0.15
+	embers.initial_velocity_max = 0.4
+	embers.scale_amount_min = 0.5
+	embers.scale_amount_max = 1.0
+	var q := QuadMesh.new()
+	q.size = Vector2(0.018, 0.018)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = Color(1.0, 0.65, 0.25)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	embers.mesh = q
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 0.8, 0.4, 1))
+	ramp.set_color(1, Color(1, 0.3, 0.1, 0))
+	embers.color_ramp = ramp
+	stage.add_child(embers)
+	stage.visible = false
+
 func set_view(v: String) -> void:
 	view = v
+	if stage:
+		stage.visible = v in ["chars", "create"]
 	if preview:
 		preview.visible = v in ["chars", "create"]
 
@@ -78,7 +148,8 @@ func show_character(class_id: String, weapon: String, gear := {}) -> void:
 	if preview:
 		preview.queue_free()
 	preview = Art.character(class_id, weapon, false, Color("#c9b07a"), 0, "?", "", 0, gear)
-	preview.position = Vector3.ZERO
+	preview.position = Vector3(0, 0.18, 0)  # em cima do pedestal
+	preview.rotation.y = _spin
 	add_child(preview)
 	preview.visible = view in ["chars", "create"]
 
@@ -91,4 +162,6 @@ func _process(delta: float) -> void:
 	camera.position = camera.position.lerp(pos, 1.0 - exp(-5.0 * delta))  # igual em qualquer FPS (D189)
 	camera.look_at(target[1], Vector3.UP)
 	if preview:
-		preview.rotation.y = sin(_t * 0.4) * 0.6
+		# giro lento e contínuo (vitrine), guardado para o próximo personagem continuar do mesmo ângulo
+		_spin = wrapf(_spin + delta * 0.35, -PI, PI)
+		preview.rotation.y = _spin
