@@ -353,6 +353,7 @@ func _status(box: VBoxContainer) -> void:
 func set_status(text: String, bad := false) -> void:
 	if status_label:
 		status_label.text = text
+		status_label.visible = true  # as telas de personagem a escondem enquanto está vazia
 		status_label.add_theme_color_override("font_color", Theme_.RED if bad else Theme_.MUTED)
 	if bad:
 		Sfx.ui("ui_error")
@@ -960,49 +961,286 @@ func show_chars(select_id := -1) -> void:
 	VrmChar.preload_models()  # os dois modelos em segundo plano, antes do mundo (D190)
 	_ensure_menu_scene()
 	menu_scene.set_view("chars")
-	var box := _menu_panel("Personagens de %s" % account, "left", 340)
-	# 7 px entre as linhas do painel (10 nas outras telas): com 4 personagens, os cinco botões e um aviso de
-	# duas (ou três) linhas, tudo cabe na janela padrão de 1280×720, dentro da margem de 40 px (D183)
-	box.add_theme_constant_override("separation", 7)
-	if chars_cache.is_empty():
-		var l := Label.new()
-		l.text = "Nenhum personagem ainda.\nCrie um voluntário das caravanas."
-		l.add_theme_color_override("font_color", Theme_.MUTED)
-		box.add_child(l)
-		menu_scene.clear_character() # (o último acabou de ser excluído: a prévia dele sai)
+	_char_screen("Personagens de %s" % account)
 	if select_id < 0 and not chars_cache.is_empty():
 		select_id = int(chars_cache[0]["id"])
 	_selected_char = select_id
+	# ---- coluna da esquerda: os personagens da conta, em cartões
+	var left := _frame_box(Control.PRESET_LEFT_WIDE, 330.0)
+	_frame_header(left, "Seus personagens", "%d de 4 vagas usadas" % chars_cache.size())
+	var sel: Dictionary = {}
+	if chars_cache.is_empty():
+		var l := _col_note(left, "Nenhum personagem ainda.\nCrie um voluntário das caravanas.")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		menu_scene.clear_character() # (o último acabou de ser excluído: a prévia dele sai)
 	for c in chars_cache:
 		var cid := int(c["id"])
 		var cls_name: String = defs.get("classes", {}).get(c["classId"], {}).get("name", c["classId"])
 		var map_name: String = defs.get("maps", {}).get(c.get("mapId", ""), {}).get("name", "")
-		var b := _button(box, "%s\n%s · nível %d · %s" % [c["name"], cls_name, int(c["level"]), map_name], func(): show_chars(cid), cid == select_id)
-		b.custom_minimum_size = Vector2(0, 54)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		# cartão de duas linhas com 4 px de respiro em cima e embaixo (8 nos outros botões): fica nos 54 px
-		for sn in ["normal", "hover", "pressed"]:
-			var sb := Theme_.button_style(cid == select_id, sn != "normal")
-			sb.content_margin_top = 4
-			sb.content_margin_bottom = 4
-			b.add_theme_stylebox_override(sn, sb)
+		var b := _card(left, "%s\n%s · nível %d · %s" % [c["name"], cls_name, int(c["level"]), map_name], _origin_color(c["classId"]), cid == select_id, func(): show_chars(cid))
+		b.custom_minimum_size = Vector2(0, 58)
 		if cid == select_id:
+			sel = c
 			menu_scene.show_character(c["classId"], _kit_weapon(c["classId"]), _kit_gear(c["classId"]))
-	box.add_child(HSeparator.new())
-	if _selected_char >= 0:
-		_button(box, "Jogar", func(): enter_world(_selected_char), true).grab_focus.call_deferred()  # D190
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(fill)
 	if chars_cache.size() < 4:
-		_button(box, "Criar novo personagem", show_create)
-	_button(box, "Baixar meus dados", func(): show_export_data())
-	_button(box, "Excluir conta", func(): show_delete_account())
+		_button(left, "Criar novo personagem", show_create)
+	# ---- coluna da direita: a ficha do escolhido e as opções da conta
+	var right := _frame_box(Control.PRESET_RIGHT_WIDE, 330.0)
+	if sel.is_empty():
+		_frame_header(right, "Conta", account)
+	else:
+		var cls: Dictionary = defs.get("classes", {}).get(sel["classId"], {})
+		var od: Dictionary = defs.get("origins", {}).get(cls.get("origin", ""), {})
+		_frame_header(right, str(sel["name"]), "%s · nível %d" % [cls.get("name", sel["classId"]), int(sel["level"])])
+		var where := _col_note(right, "Está em: %s" % defs.get("maps", {}).get(sel.get("mapId", ""), {}).get("name", "?"))
+		where.add_theme_color_override("font_color", Theme_.TEXT)
+		var orl := _col_note(right, "Origem: %s — %s" % [od.get("name", ""), od.get("city", "")])
+		orl.add_theme_color_override("font_color", _origin_color(sel["classId"]))
+		var rs := _col_note(right, str(cls.get("resumo", cls.get("role", ""))))
+		rs.add_theme_font_size_override("font_size", 14)
+	var fill2 := Control.new()
+	fill2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(fill2)
+	_button(right, "Baixar meus dados", func(): show_export_data())
 	if _selected_char >= 0:
-		var sel := _selected_char
-		_button(box, "Excluir personagem", func(): show_delete_char(sel))
-	_back_button(box, "Voltar", func():
+		var sid := _selected_char
+		_button(right, "Excluir personagem", func(): show_delete_char(sid))
+	_button(right, "Excluir conta", func(): show_delete_account())
+	# ---- faixa de baixo, no centro: Jogar e Voltar
+	var bottom := _bottom_bar(440.0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	bottom.add_child(row)
+	if _selected_char >= 0:
+		var play := _big_button(row, "Jogar", func(): enter_world(_selected_char))
+		play.grab_focus.call_deferred()  # D190
+	var back := _back_button(row, "Voltar", func():
 		Net.close()
 		show_login())
-	_status(box)
+	back.custom_minimum_size = Vector2(120, 46)
+	_status(bottom)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.visible = false
 
+# ---------- peças das telas de personagem (D-telas: moldura dupla de bronze e ouro, prévia 3D no centro) ----------
+## Fundo da tela de personagens: escurece as bordas (a prévia no centro fica em destaque) e põe o nome do jogo no
+## alto. O primeiro rótulo é o nome do jogo e o segundo o subtítulo, como em _menu_panel (o autotest lê o subtítulo).
+func _char_screen(subtitle: String) -> void:
+	_clear_screen()
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen = root
+	ui.add_child(root)
+	for side in [0, 1, 2]:  # esquerda, direita, baixo
+		var g := Gradient.new()
+		g.set_color(0, Color(0.03, 0.02, 0.02, 0.85))
+		g.set_color(1, Color(0.03, 0.02, 0.02, 0.0))
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.width = 64
+		gt.height = 64
+		if side == 1:
+			gt.fill_from = Vector2(1, 0)
+			gt.fill_to = Vector2(0, 0)
+		elif side == 2:
+			gt.fill_from = Vector2(0, 1)
+			gt.fill_to = Vector2(0, 0)
+		var tr := TextureRect.new()
+		tr.texture = gt
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if side == 0:
+			tr.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+			tr.offset_right = 520
+		elif side == 1:
+			tr.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+			tr.offset_left = -520
+		else:
+			tr.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			tr.offset_top = -200
+		root.add_child(tr)
+	var top := Gradient.new()
+	top.set_color(0, Color(0.03, 0.02, 0.02, 0.9))
+	top.set_color(1, Color(0.03, 0.02, 0.02, 0.0))
+	var tt := GradientTexture2D.new()
+	tt.gradient = top
+	tt.fill_to = Vector2(0, 1)
+	var band := TextureRect.new()
+	band.texture = tt
+	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	band.offset_bottom = 120
+	root.add_child(band)
+	var head := VBoxContainer.new()
+	head.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	head.offset_left = -300
+	head.offset_right = 300
+	head.offset_top = 14
+	head.add_theme_constant_override("separation", 2)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(head)
+	var t := Label.new()
+	t.text = "CINZAS DO MERIDIANO"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 32)
+	t.add_theme_color_override("font_color", Theme_.GOLD)
+	t.add_theme_color_override("font_outline_color", Color("#1a0f08"))
+	t.add_theme_constant_override("outline_size", 8)
+	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	t.add_theme_constant_override("shadow_offset_y", 3)
+	head.add_child(t)
+	var sub := Label.new()
+	sub.text = subtitle
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_color_override("font_color", Color("#c8b896"))
+	sub.add_theme_color_override("font_outline_color", Color("#1a0f08"))
+	sub.add_theme_constant_override("outline_size", 4)
+	head.add_child(sub)
+	head.add_child(_ornament(260.0))
+
+## Linha dourada que some nas pontas, com um losango no meio (enfeite dos títulos).
+func _ornament(width: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(width, 12)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray([Color(Theme_.GOLD, 0.0), Color(Theme_.GOLD, 0.9), Color(Theme_.GOLD, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 128
+	gt.height = 2
+	var line := TextureRect.new()
+	line.texture = gt
+	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	line.stretch_mode = TextureRect.STRETCH_SCALE
+	line.position = Vector2(0, 5)
+	line.size = Vector2(width, 2)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(line)
+	var d := ColorRect.new()
+	d.color = Theme_.GOLD
+	d.size = Vector2(7, 7)
+	d.pivot_offset = Vector2(3.5, 3.5)
+	d.position = Vector2(width / 2.0 - 3.5, 2.5)
+	d.rotation_degrees = 45
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(d)
+	return c
+
+## Coluna com moldura dupla (bronze por fora, fio dourado por dentro), presa à esquerda ou à direita da tela.
+func _frame_box(preset: int, width: float, top := 108.0, bottom := 24.0) -> VBoxContainer:
+	var outer := PanelContainer.new()
+	outer.add_theme_stylebox_override("panel", Theme_.frame_style())
+	outer.set_anchors_preset(preset)
+	if preset == Control.PRESET_RIGHT_WIDE:
+		outer.offset_left = -width - 24
+		outer.offset_right = -24
+	else:
+		outer.offset_left = 24
+		outer.offset_right = 24 + width
+	outer.offset_top = top
+	outer.offset_bottom = -bottom
+	screen.add_child(outer)
+	var inner := PanelContainer.new()
+	inner.add_theme_stylebox_override("panel", Theme_.frame_inner_style())
+	outer.add_child(inner)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	inner.add_child(box)
+	return box
+
+## Cabeçalho de coluna: título dourado, linha menor e o enfeite.
+func _frame_header(box: VBoxContainer, title: String, line := "") -> void:
+	var t := Label.new()
+	t.text = title
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 20)
+	t.add_theme_color_override("font_color", Theme_.GOLD)
+	t.add_theme_color_override("font_outline_color", Color("#1a0f08"))
+	t.add_theme_constant_override("outline_size", 4)
+	box.add_child(t)
+	if line != "":
+		var l := Label.new()
+		l.text = line
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Theme_.MUTED)
+		box.add_child(l)
+	box.add_child(_ornament(240.0))
+
+## Faixa de baixo, no centro (entre as colunas, embaixo da prévia).
+func _bottom_bar(width: float) -> VBoxContainer:
+	var holder := PanelContainer.new()
+	holder.add_theme_stylebox_override("panel", Theme_.frame_style())
+	holder.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	holder.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	holder.offset_left = -width / 2.0
+	holder.offset_right = width / 2.0
+	holder.offset_bottom = -24
+	screen.add_child(holder)
+	var inner := PanelContainer.new()
+	inner.add_theme_stylebox_override("panel", Theme_.frame_inner_style())
+	holder.add_child(inner)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	inner.add_child(box)
+	return box
+
+## Cartão de escolha: um botão com uma faixa na cor da origem à esquerda.
+func _card(box: Container, text: String, accent: Color, selected: bool, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 48)
+	b.add_theme_stylebox_override("normal", Theme_.card_style(accent, selected, false))
+	b.add_theme_stylebox_override("hover", Theme_.card_style(accent, selected, true))
+	b.add_theme_stylebox_override("pressed", Theme_.card_style(accent, true, true))
+	b.add_theme_stylebox_override("focus", Theme_.focus_style())
+	b.add_theme_color_override("font_color", Theme_.GOLD.lightened(0.3) if selected else Theme_.TEXT)
+	b.add_theme_color_override("font_hover_color", Color("#fff2d6"))
+	b.add_theme_font_size_override("font_size", 15)
+	b.pressed.connect(cb)
+	var stripe := ColorRect.new()
+	stripe.color = accent if selected else Color(accent, 0.55)
+	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stripe.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	stripe.offset_left = 1
+	stripe.offset_right = 6
+	stripe.offset_top = 1
+	stripe.offset_bottom = -1
+	b.add_child(stripe)
+	box.add_child(b)
+	return b
+
+## Botão grande dourado (Jogar, Criar personagem).
+func _big_button(box: Container, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 46)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_stylebox_override("normal", Theme_.big_button_style(false))
+	b.add_theme_stylebox_override("hover", Theme_.big_button_style(true))
+	b.add_theme_stylebox_override("pressed", Theme_.big_button_style(true))
+	b.add_theme_stylebox_override("focus", Theme_.focus_style())
+	b.add_theme_font_size_override("font_size", 19)
+	b.add_theme_color_override("font_color", Color("#fff2d6"))
+	b.add_theme_color_override("font_outline_color", Color("#3a1606"))
+	b.add_theme_constant_override("outline_size", 4)
+	b.pressed.connect(cb)
+	box.add_child(b)
+	return b
+
+func _origin_color(class_id: String) -> Color:
+	return Theme_.NACRE if defs.get("classes", {}).get(class_id, {}).get("origin", "") == "nacre" else Theme_.AMBER
 ## A arma do kit inicial da classe (o id do item: a prévia a desenha pela skin, D192).
 ## As peças do kit inicial da classe (mão secundária e armaduras), para a prévia (D192).
 func _kit_gear(class_id: String) -> Dictionary:
@@ -1027,50 +1265,135 @@ func show_create() -> void:
 	_build_create()
 
 func _build_create(name_text := "") -> void:
-	var box := _menu_panel("Novo voluntário das caravanas", "left", 380)
+	_char_screen("Novo voluntário das caravanas")
+	# ---- coluna da esquerda: as classes, por origem
+	var left := _frame_box(Control.PRESET_LEFT_WIDE, 300.0)
+	_frame_header(left, "Escolha a classe")
 	for origin in ["amber", "nacre"]:
 		var ol := Label.new()
 		var od: Dictionary = defs.get("origins", {}).get(origin, {})
 		ol.text = "%s — %s" % [od.get("name", origin), od.get("city", "")]
+		ol.add_theme_font_size_override("font_size", 13)
 		ol.add_theme_color_override("font_color", Theme_.AMBER if origin == "amber" else Theme_.NACRE)
-		box.add_child(ol)
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 6)
-		grid.add_theme_constant_override("v_separation", 6)
-		box.add_child(grid)
+		left.add_child(ol)
 		for c in classes_cache:
 			if c["origin"] != origin:
 				continue
 			var cid: String = c["id"]
-			var b := _button(grid, c["name"], func():
+			var dif: String = str(defs.get("classes", {}).get(cid, {}).get("dificuldade", ""))
+			var b := _card(left, str(c["name"]), Theme_.AMBER if origin == "amber" else Theme_.NACRE, cid == _create_class, func():
 				_create_class = cid
-				_build_create(_name_edit_text()), cid == _create_class)
-			b.custom_minimum_size = Vector2(184, 36)
+				_build_create(_name_edit_text()))
+			b.custom_minimum_size = Vector2(0, 40)
+			if dif != "":
+				var tag := Label.new()
+				tag.text = dif
+				tag.add_theme_font_size_override("font_size", 12)
+				tag.add_theme_color_override("font_color", _dif_color(dif))
+				tag.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+				tag.offset_left = -70
+				tag.offset_right = -10
+				tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				b.add_child(tag)
 	var cls: Dictionary = defs.get("classes", {}).get(_create_class, {})
 	menu_scene.show_character(_create_class, _kit_weapon(_create_class), _kit_gear(_create_class))
-	var info := Label.new()
+	# ---- coluna da direita: a ficha da classe
+	var right := _frame_box(Control.PRESET_RIGHT_WIDE, 340.0)
+	var od2: Dictionary = defs.get("origins", {}).get(cls.get("origin", ""), {})
+	_frame_header(right, str(cls.get("name", _create_class)), "%s — %s" % [od2.get("name", ""), od2.get("city", "")])
+	var role := _col_note(right, str(cls.get("role", "")))
+	role.add_theme_color_override("font_color", _origin_color(_create_class))
+	role.add_theme_font_size_override("font_size", 14)
+	var info := _col_note(right, str(cls.get("resumo", "")))
+	info.add_theme_color_override("font_color", Theme_.TEXT)
+	info.add_theme_font_size_override("font_size", 14)
 	var fams := []
 	for f in cls.get("weaponFamilies", []):
 		fams.append(defs.get("families", {}).get(f, f))
-	info.text = "%s\nArmas: %s" % [cls.get("role", ""), ", ".join(fams)]
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD
-	info.custom_minimum_size = Vector2(370, 0)
-	info.add_theme_color_override("font_color", Theme_.TEXT)
-	box.add_child(info)
-	var e_name := _field(box, "Nome", name_text if name_text != "" else args.get("name", ""))
+	var armor: String = {"heavy": "pesada", "light": "leve", "robe": "manto"}.get(cls.get("armorWeight", ""), str(cls.get("armorWeight", "")))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 3)
+	right.add_child(grid)
+	for pair in [["Dificuldade", str(cls.get("dificuldade", "—"))], ["Armas", ", ".join(fams)], ["Armadura", armor]]:
+		var k := Label.new()
+		k.text = pair[0]
+		k.add_theme_font_size_override("font_size", 13)
+		k.add_theme_color_override("font_color", Theme_.MUTED)
+		grid.add_child(k)
+		var v := Label.new()
+		v.text = pair[1]
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.custom_minimum_size = Vector2(220, 0)
+		v.add_theme_font_size_override("font_size", 13)
+		v.add_theme_color_override("font_color", _dif_color(pair[1]) if pair[0] == "Dificuldade" else Theme_.TEXT)
+		grid.add_child(v)
+	# atributos iniciais em barras
+	var at := Label.new()
+	at.text = "Atributos iniciais"
+	at.add_theme_font_size_override("font_size", 13)
+	at.add_theme_color_override("font_color", Theme_.GOLD)
+	right.add_child(at)
+	var attrs: Dictionary = defs.get("attributes", {})
+	var start: Dictionary = cls.get("start", {})
+	var ag := GridContainer.new()
+	ag.columns = 3
+	ag.add_theme_constant_override("h_separation", 8)
+	ag.add_theme_constant_override("v_separation", 3)
+	right.add_child(ag)
+	for a in ["str", "spi", "tal", "agi", "vit"]:
+		var n := Label.new()
+		n.text = str(attrs.get(a, {}).get("name", a))
+		n.custom_minimum_size = Vector2(80, 0)
+		n.add_theme_font_size_override("font_size", 12)
+		n.add_theme_color_override("font_color", Theme_.TEXT)
+		ag.add_child(n)
+		var pb := ProgressBar.new()
+		pb.max_value = 20
+		pb.value = float(start.get(a, 0))
+		pb.show_percentage = false
+		pb.custom_minimum_size = Vector2(180, 10)
+		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pb.add_theme_stylebox_override("background", Theme_.bar_bg())
+		pb.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.GOLD.darkened(0.15)))
+		ag.add_child(pb)
+		var nv := Label.new()
+		nv.text = str(int(start.get(a, 0)))
+		nv.add_theme_font_size_override("font_size", 12)
+		nv.add_theme_color_override("font_color", Theme_.MUTED)
+		ag.add_child(nv)
+	# ---- faixa de baixo: nome e botões
+	var bottom := _bottom_bar(460.0)
+	var e_name := _field(bottom, "Nome do personagem", name_text if name_text != "" else args.get("name", ""))
 	e_name.name = "NameEdit"
-	_button(box, "Criar personagem", func():
+	e_name.placeholder_text = "Digite um nome"
+	e_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	bottom.add_child(row)
+	_big_button(row, "Criar personagem", func():
 		Net.request("create_char", {"name": e_name.text.strip_edges(), "classId": _create_class}, func(r):
 			if not r["ok"]:
 				set_status(r["reason"], true)
 				return
 			Net.request("list_chars", {}, func(r2):
 				chars_cache = r2["chars"]
-				show_chars(int(r["char"]["id"])))), true)
-	_back_button(box, "Voltar", func(): show_chars(_selected_char))
-	_status(box)
+				show_chars(int(r["char"]["id"])))))
+	var back := _back_button(row, "Voltar", func(): show_chars(_selected_char))
+	back.custom_minimum_size = Vector2(120, 46)
+	_status(bottom)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.visible = false
 
+func _dif_color(dif: String) -> Color:
+	match dif:
+		"Fácil": return Theme_.GREEN
+		"Média": return Color("#e8c25a")
+		"Difícil": return Color("#ff7a5a")
+	return Theme_.TEXT
 func _name_edit_text() -> String:
 	if screen == null:
 		return ""
@@ -1986,3 +2309,12 @@ func equipped_in(slot: String) -> Dictionary:
 
 func class_skills() -> Array:
 	return defs.get("classes", {}).get(ch.get("classId", ""), {}).get("skills", [])
+
+## Texto que quebra linha dentro das colunas das telas de personagem (sem a largura mínima de _note).
+func _col_note(box: Container, text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", Theme_.MUTED)
+	box.add_child(l)
+	return l
