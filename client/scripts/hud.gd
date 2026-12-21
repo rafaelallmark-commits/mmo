@@ -1676,6 +1676,8 @@ func _refresh_sheet() -> void:
 		var l := Label.new()
 		l.text = "%s — %s" % [sd["name"], ("grau %d" % rank) if rank > 0 else ("nível %d" % int(sd["unlockLevel"]))]
 		l.tooltip_text = sd["description"]
+		if rank > 0:
+			l.tooltip_text += "\n" + mastery_text(sid)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if rank == 0:
 			l.add_theme_color_override("font_color", Theme_.MUTED)
@@ -1686,6 +1688,16 @@ func _refresh_sheet() -> void:
 		var skill_id: String = sid
 		b.pressed.connect(func(): Net.request("learn_skill", {"skill": skill_id}))
 		row.add_child(b)
+		if rank > 0:  # maestria (D210): logo abaixo da habilidade, com os usos que faltam
+			var mt := mastery_text(sid)
+			var ml := Label.new()
+			ml.text = "    " + mt.get_slice("\n", 0) + " · " + mt.get_slice("\n", 1).get_slice(" (", 0).trim_suffix(".")
+			ml.tooltip_text = mt
+			ml.mouse_filter = Control.MOUSE_FILTER_PASS
+			ml.add_theme_font_size_override("font_size", 11)
+			ml.add_theme_color_override("font_color", Color("#9fc7ff"))
+			ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sheet_box.add_child(ml)
 
 
 # ---------------- M2: comandos de chat ----------------
@@ -2375,3 +2387,15 @@ func _rewards_text(rw: Dictionary) -> String:
 	if rw.get("title") != null and str(rw.get("title")) != "":
 		parts.append("título «%s»" % str(rw["title"]))
 	return ", ".join(parts) if not parts.is_empty() else "—"
+
+
+## Maestria (D210): "Maestria N/10 (-X% recarga)" e, na 2ª linha, quantos usos faltam para o próximo nível.
+func mastery_text(sid: String) -> String:
+	var ms: Dictionary = main.ch.get("mastery", {}).get(sid, {})
+	var lv := int(ms.get("level", 0))
+	var uses := int(ms.get("uses", 0))
+	var t := "Maestria %d/10 (-%d%% recarga)" % [lv, lv * 3]
+	if lv >= 10:
+		return t + "\nMaestria completa."
+	var nxt := int(ms.get("next", (lv + 1) * 25 - uses))
+	return t + "\nFaltam %d usos para o nível %d (%d usos até agora)." % [nxt, lv + 1, uses]

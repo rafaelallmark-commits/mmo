@@ -894,6 +894,15 @@ func _process(_d: float) -> void:
 			if Time.get_ticks_msec() < settle_until:
 				return
 			_shot("paineis")
+			# maestria (D210): a ficha mostra "Maestria N/10" nas habilidades já aprendidas
+			var mastery_seen := ""
+			for l in main.hud.sheet_box.get_children():
+				if l is Label and "Maestria" in (l as Label).text:
+					mastery_seen = (l as Label).text.strip_edges()
+			if mastery_seen == "":
+				fail("a ficha não mostrou a maestria das habilidades")
+				return
+			say("maestria na ficha: " + mastery_seen)
 			# a dica do tutorial não fica por cima da bolsa e da ficha (na janela padrão ela as cobria)
 			if main.hud.tut_panel.visible:
 				fail("a dica do tutorial ficou por cima da bolsa e da ficha")

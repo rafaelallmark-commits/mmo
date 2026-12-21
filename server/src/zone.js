@@ -544,10 +544,12 @@ export class Zone {
       if (dry) return { ok: true, dry: true };
       this.duels.attack(p, op, { def: s, rank }, skillId);
       c.mp -= cost;
-      p.cooldowns[skillId] = this.now + s.cooldownMs;
+      const cdMs = masteryCooldownMs(c, skillId, s.cooldownMs);
+      p.cooldowns[skillId] = this.now + cdMs;
+      addMasteryUse(c, skillId);
       p.targetId = op.eid;
       this.broadcast({ t: 'cast', eid: p.eid, skill: skillId, target: op.eid });
-      return { ok: true, mp: Math.floor(c.mp), cooldownMs: s.cooldownMs, hits: 1 };
+      return { ok: true, mp: Math.floor(c.mp), cooldownMs: cdMs, hits: 1, mastery: masteryView(c, skillId) };
     }
     if (needsEnemy) {
       target = this.monsters.get(targetId);
@@ -574,12 +576,14 @@ export class Zone {
     const res = executeSkill(this, p, s, rank, { target, x, z, ally });
     if (!res.ok) return res;
     c.mp -= cost;
-    p.cooldowns[skillId] = this.now + s.cooldownMs;
+    const cdMs = masteryCooldownMs(c, skillId, s.cooldownMs); // maestria encurta a recarga (D210)
+    p.cooldowns[skillId] = this.now + cdMs;
+    addMasteryUse(c, skillId);
     p.lastCombatAt = this.now;
     if (target && target.state !== 'dead' && needsEnemy) p.targetId = target.eid;
     this.broadcast({ t: 'cast', eid: p.eid, skill: skillId, target: target?.eid ?? ally?.eid ?? null, x: typeof x === 'number' ? r2(x) : undefined, z: typeof z === 'number' ? r2(z) : undefined });
     this.hooks.onCast?.(p, skillId);
-    return { ok: true, mp: Math.floor(c.mp), cooldownMs: s.cooldownMs, hits: res.hits };
+    return { ok: true, mp: Math.floor(c.mp), cooldownMs: cdMs, hits: res.hits, mastery: masteryView(c, skillId) };
   }
 
   cmdUseItem(p, instanceId) {
@@ -1402,6 +1406,7 @@ export class Zone {
       xpLevelStart: cum[c.level - 1], xpNext: c.level >= this.data.levelCap ? null : cum[c.level],
       // prova de classe: a habilidade do nível 10 emprestada aparece no grau 1 (trialSkill diz qual é)
       unspent: c.unspent, skillPoints: c.skillPoints, skills: p.trialSkill && !c.skills[p.trialSkill] ? { ...c.skills, [p.trialSkill]: 1 } : c.skills,
+      mastery: masteryAll(c), // maestria por habilidade (D210)
       trialSkill: p.trialSkill ?? null, alloc: c.alloc, trialDone: !!c.trialDone, title: c.title ?? null,
       titles: this.hooks.titlesOf?.(c) ?? (c.title ? [c.title] : []),
       gm: c.gmState ? { ...c.gmState } : undefined, // selos de mestre (D194, só na sessão)
@@ -1424,4 +1429,23 @@ export function lootView(row) {
 export function totalPointsCheck(char, data) {
   const spent = Object.values(char.alloc).reduce((s, v) => s + v, 0);
   return spent + char.unspent === totalAttributePoints(char.level, data);
+}
+
+// Maestria (D210): cada uso bem-sucedido de uma habilidade conta; a cada 25 usos sobe 1 nível (máx. 10),
+// e cada nível tira 3% da recarga daquela habilidade (até -30%). Fica em c.mastery e vai no flags_json.
+export const MASTERY_USES_PER_LEVEL = 25, MASTERY_MAX = 10, MASTERY_CD_PCT = 3;
+export const masteryLevel = (uses) => Math.min(MASTERY_MAX, Math.floor((uses || 0) / MASTERY_USES_PER_LEVEL));
+export function masteryCooldownMs(c, skillId, baseMs) {
+  return Math.round(baseMs * (1 - masteryLevel(c.mastery?.[skillId]) * MASTERY_CD_PCT / 100));
+}
+function addMasteryUse(c, skillId) {
+  c.mastery ??= {};
+  if ((c.mastery[skillId] || 0) < MASTERY_MAX * MASTERY_USES_PER_LEVEL) c.mastery[skillId] = (c.mastery[skillId] || 0) + 1;
+}
+function masteryView(c, skillId) {
+  const uses = c.mastery?.[skillId] || 0, level = masteryLevel(uses);
+  return { uses, level, max: MASTERY_MAX, cdPct: level * MASTERY_CD_PCT, next: level >= MASTERY_MAX ? 0 : (level + 1) * MASTERY_USES_PER_LEVEL - uses };
+}
+function masteryAll(c) {
+  return Object.fromEntries(Object.keys(c.mastery || {}).map((k) => [k, masteryView(c, k)]));
 }

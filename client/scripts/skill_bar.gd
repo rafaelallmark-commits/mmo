@@ -112,6 +112,8 @@ func apply(acts: Array) -> void:
 			var tip := ""
 			if not s.is_empty():
 				tip = "%s  (tecla %d)\n%s\nMana %d · Recarga %s s" % [s.get("name", ""), i + 1, s.get("description", ""), mp, _secs(int(s.get("cooldownMs", 0)))]
+				if rank > 0:
+					tip += "\n" + hud.mastery_text(str(a["id"]))
 				if rank == 0:
 					tip += "\nLibera no nível %d." % int(s.get("unlockLevel", 1))
 				elif d.red:
