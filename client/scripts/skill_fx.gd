@@ -331,8 +331,8 @@ func _bits(at: Vector3, st: Dictionary, amount: int, speed: float, up: float, li
 		p.gravity = Vector3(0, -9.0, 0) if shape in ["rock", "plate"] else (Vector3(0, 1.2, 0) if shape in ["ember", "note", "ray"] else Vector3(0, -2.5, 0))
 		p.damping_min = 1.0
 		p.damping_max = 3.0
-	var sm := 0.05
-	var sx := 0.11
+	var sm := 0.065
+	var sx := 0.14
 	match shape:
 		"rock":
 			sm = 0.07; sx = 0.16
@@ -533,6 +533,108 @@ func beam(a: Vector3, b: Vector3, st: Dictionary, t := 0.35, w := 0.12) -> void:
 	tw.tween_property(root, "scale", Vector3(0.2, 0.2, 1.0), t).set_ease(Tween.EASE_IN)
 	tw.tween_callback(root.queue_free)
 
+# --- peso do golpe (D211) --------------------------------------------------------------------------------------
+
+## Golpes com rastro da arma de verdade (a fita segue o gume pelo arco que o corpo faz).
+const RIBBON_KINDS := ["slash", "slash_heavy", "judgement", "thrust", "cone_thrust", "cone_quake", "cone_wave", "fissure", "spin", "slam", "charge", "taunt_burst"]
+## Golpes pesados: tremor curto da câmera (perto de quem joga, pela força da opção) e pausa no impacto.
+const HEAVY_KINDS := ["slash_heavy", "judgement", "cone_quake", "fissure", "slam", "spin", "charge"]
+## Fitas ativas ao mesmo tempo (os 25 bots também usam habilidades: além disso, só o rastro desenhado).
+const MAX_RIBBONS := 6
+var _ribbons := 0
+
+## Fita que segue a base e a ponta do gume (vrm_character.weapon_edge) de delay até delay + t, guardando os pontos
+## dos últimos ~0,12 s; um ImmediateMesh refeito por quadro, com cor da classe e núcleo claro, que some pela cauda.
+func weapon_ribbon(node: Node3D, st: Dictionary, delay: float, t: float, heavy: bool) -> void:
+	if not node.has_method("weapon_edge") or _ribbons >= (MAX_RIBBONS / 2 if _lite() else MAX_RIBBONS):
+		return
+	var r := Ribbon.new()
+	r.src = node
+	r.c = st["c"]
+	r.c2 = st["c2"]
+	r.life = t
+	r.delay = delay
+	r.keep = 0.14 if heavy else 0.1
+	r.fx = self
+	_ribbons += 1
+	add_child(r)
+
+class Ribbon extends MeshInstance3D:
+	var src: Node3D
+	var fx
+	var c := Color.WHITE
+	var c2 := Color.WHITE
+	var life := 0.3
+	var delay := 0.0
+	var keep := 0.1
+	var _t := 0.0
+	var _pts: Array = []  # [instante, base, ponta]
+	var _im := ImmediateMesh.new()
+
+	func _ready() -> void:
+		top_level = true
+		global_transform = Transform3D.IDENTITY
+		mesh = _im
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.vertex_color_use_as_albedo = true
+		m.no_depth_test = false
+		material_override = m
+
+	func _exit_tree() -> void:
+		if fx != null:
+			fx._ribbons -= 1
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t < delay:
+			return
+		if _t > delay + life + keep or not is_instance_valid(src):
+			queue_free()
+			return
+		if _t <= delay + life:
+			var e: Array = src.weapon_edge()
+			if e.size() == 2:
+				_pts.append([_t, e[0], e[1]])
+		while _pts.size() > 0 and _t - float(_pts[0][0]) > keep:
+			_pts.pop_front()
+		_im.clear_surfaces()
+		if _pts.size() < 2:
+			return
+		_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for p in _pts:
+			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
+			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
+			_im.surface_set_color(Color(c.r, c.g, c.b, 0.0))
+			_im.surface_add_vertex(p[1])
+			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.85 * a))
+			_im.surface_add_vertex(mid)
+		_im.surface_end()
+		_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for p in _pts:
+			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
+			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
+			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.85 * a))
+			_im.surface_add_vertex(mid)
+			_im.surface_set_color(Color(c.r, c.g, c.b, 0.7 * a))
+			_im.surface_add_vertex(p[2])
+		_im.surface_end()
+
+## Peso do golpe pesado: tremor (world.shake_near respeita a opção "Tremor da tela" e só mexe perto de quem joga),
+## pausa no impacto de quem golpeia (45 ms) e um clarão de poeira baixo no chão.
+func punch(eid, at: Vector3, st: Dictionary, amount: float) -> void:
+	if world != null and world.has_method("shake_near"):
+		world.shake_near(at, 8.0, amount)
+	if eid != null and world.entities.has(eid):
+		var n: Node3D = world.entities[eid]["node"]
+		if n.has_method("hit_stop"):
+			n.hit_stop(0.045)
+	var dust := {"c": st["c"].lerp(Color(0.55, 0.5, 0.42), 0.6), "c2": st["c2"], "shape": "ember"}
+	_bits(at + Vector3(0, 0.12, 0), dust, 10, 2.6, 0.15, 0.45, 85.0, 0.6)
+
 # --- entrada pelo vfx.gd --------------------------------------------------------------------------------------
 
 func _pos(eid) -> Variant:
@@ -566,8 +668,12 @@ func on_cast(m: Dictionary, s: Dictionary, src: Vector3, tgt, point, yaw: float,
 	var node: Node3D = world.entities[eid]["node"]
 	# o golpe sai quando o corpo chega ao ponto do disparo (mesma regra do ataque básico à distância)
 	var wait := 0.12
-	if node.has_method("release_in"):
+	if node.has_method("strike_in"):
+		wait = clampf(float(node.strike_in()), 0.08, 0.6)
+	elif node.has_method("release_in"):
 		wait = clampf(float(node.release_in()), 0.08, 0.4)
+	if kind in RIBBON_KINDS:
+		weapon_ribbon(node, st, maxf(0.0, wait - 0.12), 0.34, kind in HEAVY_KINDS)
 	var fwd := Vector3(sin(yaw), 0, cos(yaw))
 	var aim = tgt if tgt != null else point
 	var travel := 0.0
@@ -582,6 +688,12 @@ func on_cast(m: Dictionary, s: Dictionary, src: Vector3, tgt, point, yaw: float,
 	return true
 
 func _release(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vector3, tgt, point, yaw: float, fwd: Vector3, reach: float, travel: float, m: Dictionary) -> void:
+	_release_kind(kind, eid, st, eff, src, tgt, point, yaw, fwd, reach, travel, m)
+	if kind in HEAVY_KINDS:
+		var p = _pos(eid)
+		punch(eid, p if p != null else src, st, 0.45 if kind in ["slam", "cone_quake", "fissure", "judgement"] else 0.3)
+
+func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vector3, tgt, point, yaw: float, fwd: Vector3, reach: float, travel: float, m: Dictionary) -> void:
 	var cur = _pos(eid)
 	if cur != null:
 		src = cur
@@ -810,11 +922,16 @@ func on_skill_hit(m: Dictionary) -> void:
 		delay = clampf(float(int(_land[src]) - Time.get_ticks_msec()) / 1000.0, 0.0, 0.6)
 	var dst = m.get("dst")
 	var crit: bool = m.get("crit", false)
+	var heavy: bool = SKILL_FX[str(sid)] in HEAVY_KINDS
 	var fire := func():
 		var p = _pos(dst)
 		if p == null:
 			return
 		_bits(p + Vector3(0, 1.0, 0), st, 8 if not crit else 14, 3.0, 0.5, 0.4, 70.0)
+		if heavy or crit:
+			var dn: Node3D = world.entities[dst]["node"] if world.entities.has(dst) else null
+			if dn != null and dn.has_method("hit_stop"):
+				dn.hit_stop(0.05)
 		if crit:
 			shock(p, 1.6, st, 0.25)
 	if delay > 0.01:

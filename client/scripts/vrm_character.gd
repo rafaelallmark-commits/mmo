@@ -1367,6 +1367,46 @@ func release_in() -> float:
 		return 0.0
 	return maxf(0.0, r * float(_act["dur"]) - _act_t)
 
+## Segundos até o golpe da habilidade em curso chegar (efeitos de skill_fx.gd): o disparo marcado (corda, azagaia,
+## foco) ou, nos golpes corpo a corpo, a primeira chave depois da última pausa de preparo ("stop"). 0 sem movimento.
+func strike_in() -> float:
+	var r := release_in()
+	if r > 0.0 or _act.is_empty():
+		return r
+	var keys: Array = _act.get("keys", [])
+	var stop_t := -1.0
+	for key in keys:
+		if bool(key.get("stop", false)) and float(key["t"]) < 0.7:
+			stop_t = maxf(stop_t, float(key["t"]))
+	if stop_t < 0.0:
+		return 0.0
+	var hit_t := 2.0
+	for key in keys:
+		var t := float(key["t"])
+		if t > stop_t + 1e-4:
+			hit_t = minf(hit_t, t)
+	if hit_t > 1.0:
+		return 0.0
+	return maxf(0.0, hit_t * float(_act["dur"]) - _act_t)
+
+## Alcance de cada arma ao longo do eixo (y do modelo, gear.gd): onde começa e onde acaba o gume, para o rastro.
+const WEAPON_SPAN := {
+	"axe_1h": [0.3, 0.69], "axe_2h": [0.4, 0.9], "hammer_1h": [0.3, 0.64], "sword_1h": [0.12, 0.82],
+	"sword_2h": [0.15, 1.04], "spear_2h": [0.9, 1.69], "javelin": [0.5, 1.09], "wand": [0.2, 0.4],
+	"scepter": [0.25, 0.5], "staff_2h": [0.95, 1.35], "claw": [0.05, 0.28],
+}
+
+## Base e ponta do gume da arma agora (mundo), para o rastro do golpe; [] sem arma de corte ou longe da câmera.
+func weapon_edge() -> Array:
+	if not WEAPON_SPAN.has(weapon_family):
+		return []
+	var sp: Array = WEAPON_SPAN[weapon_family]
+	var a := _weapon_point_w(float(sp[0]))
+	var b := _weapon_point_w(float(sp[1]))
+	if a.is_empty() or b.is_empty():
+		return []
+	return [a[0], b[0]]
+
 func _skill_motion(kind: String, opts: Dictionary) -> Dictionary:
 	var o := opts.duplicate()
 	o["shield"] = has_shield

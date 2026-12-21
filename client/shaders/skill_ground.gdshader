@@ -2,9 +2,9 @@
 // mode 0 = círculo de conjuração (dois anéis, risquinhos e o polígono girando), mode 1 = decalque de rachaduras
 // ou brasa com ruído (o resíduo que fica), mode 2 = anel de choque (raio em "progress", borda quebrada pelo ruído),
 // mode 3 = faixa reta com fenda no meio (UV.y ao longo, revelada até "progress").
-// "half_angle" recorta um leque à frente (+Z local) para os golpes em cone. Luz somada, sem textura.
+// "half_angle" recorta um leque à frente (+Z local) para os golpes em cone. Mistura com cor cheia (não somada: no chão claro do dia a cor da classe não estoura em branco), sem textura.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0, 0.5, 0.2, 1.0);
 uniform vec4 tint2 : source_color = vec4(1.0, 0.9, 0.7, 1.0);
@@ -58,7 +58,7 @@ void fragment() {
 		float cr = smoothstep(0.05, 0.0, abs(n - 0.5));
 		float inside = 1.0 - smoothstep(progress * 0.8, progress, r);
 		float glow = 1.0 - smoothstep(0.0, max(progress, 0.01), r);
-		a = inside * (cr * 1.3 + glow * glow * 0.45 + n * 0.12);
+		a = inside * (cr * 1.3 + glow * glow * 0.3 + n * 0.08);
 		col = mix(tint.rgb, tint2.rgb, cr);
 	} else if (mode == 2) {
 		float n = vnoise(vec2(ang * 3.0 + seed, TIME * 2.0 + seed));
@@ -78,6 +78,9 @@ void fragment() {
 		amask = 1.0;
 		r = 0.0;
 	}
-	ALBEDO = col;
-	ALPHA = clamp(a * fade * amask * step(r, 1.0), 0.0, 1.0);
+	// cor saturada e um pouco acima de 1 no núcleo claro: lê como luz sem lavar o chão
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(lum), col, 1.35) * 1.15;
+	ALBEDO = clamp(col, 0.0, 1.6);
+	ALPHA = clamp(a * fade * amask * step(r, 1.0) * 0.9, 0.0, 1.0);
 }

@@ -137,6 +137,12 @@ func _ready() -> void:
 		add_child(ap)
 		ap.start(args["animprobe"], args.get("set", ""), args.get("only", ""), args.has("check"), args.has("states"), args.has("monsters"))
 		return
+	if args.has("skillshots"):
+		# fotos das habilidades no meio do golpe, de perto, com o corpo e o efeito juntos (skill_shots.gd)
+		var ss = preload("res://scripts/skill_shots.gd").new()
+		add_child(ss)
+		ss.start(args["skillshots"])
+		return
 	if args.has("sceneshots"):
 		autotest = preload("res://scripts/autotest.gd").new()
 		add_child(autotest)

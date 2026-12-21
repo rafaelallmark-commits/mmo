@@ -1,8 +1,8 @@
 // Rastro de golpe das habilidades (D198, skill_fx.gd): fita em arco ou reta com UV.x ao longo (0 = cauda, 1 = ponta)
 // e UV.y de través. A ponta avança com "head", a cauda some em "tail_len"; "dissolve" come a fita com ruído e
-// deixa a borda do recorte mais quente. Luz somada, sem sombra e sem textura (compatível com gl_compatibility).
+// deixa a borda do recorte mais quente. Cor cheia misturada (núcleo claro, borda saturada), sem sombra e sem textura (compatível com gl_compatibility).
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 uniform vec4 core : source_color = vec4(1.0, 0.95, 0.85, 1.0);
@@ -39,6 +39,8 @@ void fragment() {
 	float a = pow(along, 1.4) * smoothstep(0.0, 0.55, across);
 	vec3 col = mix(tint.rgb, core.rgb, clamp(hot * 1.4, 0.0, 1.0));
 	col += tint.rgb * (1.0 - edge) * 1.6 * step(0.001, dissolve);
-	ALBEDO = col * energy;
-	ALPHA = clamp(a * mix(1.0, edge, step(0.001, dissolve)), 0.0, 1.0);
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(lum), col, 1.3);
+	ALBEDO = clamp(col * energy, 0.0, 1.8);
+	ALPHA = clamp(a * 1.25 * mix(1.0, edge, step(0.001, dissolve)), 0.0, 1.0);
 }
