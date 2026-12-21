@@ -896,8 +896,8 @@ func _process(_d: float) -> void:
 			_shot("paineis")
 			# maestria (D210): a ficha mostra "Maestria N/10" nas habilidades já aprendidas
 			var mastery_seen := ""
-			for l in main.hud.sheet_box.get_children():
-				if l is Label and "Maestria" in (l as Label).text:
+			for l in main.hud.sheet_box.find_children("*", "Label", true, false):
+				if "Maestria" in (l as Label).text:
 					mastery_seen = (l as Label).text.strip_edges()
 			if mastery_seen == "":
 				fail("a ficha não mostrou a maestria das habilidades")
