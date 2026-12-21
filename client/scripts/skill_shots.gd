@@ -49,20 +49,24 @@ func start(dir: String) -> void:
 	w = MockWorld.new()
 	w.main = main
 	add_child(w)
+	# --skillshots-escuro: o mesmo palco embaixo da terra (Galerias do Eco, chão escuro, sol fraco)
+	var dark := "--skillshots-escuro" in OS.get_cmdline_user_args()
 	var env := WorldEnvironment.new()
-	env.environment = Scenery.environment("pedrambar")
+	env.environment = Scenery.environment("galerias_eco" if dark else "pedrambar")
 	env.environment.fog_enabled = false
 	w.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -35, 0)
 	sun.light_color = Color("#fff4e6")
+	if dark:
+		sun.light_energy = 0.35
 	sun.shadow_enabled = true
 	w.add_child(sun)
 	Art.publish_sun(sun)
 	var g := PlaneMesh.new()
 	g.size = Vector2(80, 80)
 	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color("#6f7d55")
+	gm.albedo_color = Color("#2a2622") if dark else Color("#6f7d55")
 	var gi := MeshInstance3D.new()
 	gi.mesh = g
 	gi.material_override = gm
@@ -119,6 +123,10 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	var m := {"eid": "a", "skill": sid}
 	var tgt = null
 	var point = null
+	# alvo na distância de verdade: corpo a corpo a 1,8 m (o golpe cai no corpo), à distância a 4 m
+	var rng0 = s.get("range", 3.0)
+	var melee := str(rng0) == "weapon" or float(rng0) <= 3.0
+	w.entities["b"]["node"].position = Vector3(0, 0, 1.8 if melee else 4.0)
 	match str(s.get("target", "")):
 		"enemy":
 			m["target"] = "b"
@@ -155,4 +163,9 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	var path := out_dir.path_join("%s_%s.png" % [cls, sid])
 	img.save_png(path)
 	print("[skillshots] ", path)
-	await _wait(1.8)
+	# segundo quadro logo depois do golpe: o rastro do gume e a poeira já correram
+	await _wait(0.07)
+	await RenderingServer.frame_post_draw
+	var img2 := get_viewport().get_texture().get_image()
+	img2.save_png(out_dir.path_join("%s_%s_b.png" % [cls, sid]))
+	await _wait(1.7)

@@ -16,6 +16,7 @@ uniform float spokes = 6.0;
 uniform float half_angle = 3.2;
 uniform float width = 0.08;
 uniform float spin = 1.0;
+uniform float glow = 1.0; // > 1 no escuro (D212): sem soma de luz, o núcleo passa de 1 para ainda brilhar
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -57,14 +58,16 @@ void fragment() {
 		float n = fbm(p * 3.2 + seed);
 		float cr = smoothstep(0.05, 0.0, abs(n - 0.5));
 		float inside = 1.0 - smoothstep(progress * 0.8, progress, r);
-		float glow = 1.0 - smoothstep(0.0, max(progress, 0.01), r);
-		a = inside * (cr * 1.3 + glow * glow * 0.3 + n * 0.08);
+		float glow0 = 1.0 - smoothstep(0.0, max(progress, 0.01), r);
+		// só as linhas da rachadura e uma borda; o miolo quase limpo (área grande não cobre a tela)
+		float rim = smoothstep(0.12, 0.0, abs(r - progress * 0.92));
+		a = inside * (cr * 1.2 + rim * 0.45 + glow0 * glow0 * 0.1 + n * 0.04);
 		col = mix(tint.rgb, tint2.rgb, cr);
 	} else if (mode == 2) {
 		float n = vnoise(vec2(ang * 3.0 + seed, TIME * 2.0 + seed));
 		float w = width * (0.5 + n);
 		float band = smoothstep(w, 0.0, abs(r - progress));
-		a = band * (0.6 + 0.7 * n) + (1.0 - smoothstep(0.0, max(progress, 0.01), r)) * 0.1;
+		a = band * (0.6 + 0.7 * n) + (1.0 - smoothstep(0.0, max(progress, 0.01), r)) * 0.04;
 		col = mix(tint.rgb, tint2.rgb, smoothstep(w * 0.6, 0.0, abs(r - progress)));
 	} else {
 		float along = UV.y;
@@ -80,7 +83,7 @@ void fragment() {
 	}
 	// cor saturada e um pouco acima de 1 no núcleo claro: lê como luz sem lavar o chão
 	float lum = dot(col, vec3(0.299, 0.587, 0.114));
-	col = mix(vec3(lum), col, 1.35) * 1.15;
-	ALBEDO = clamp(col, 0.0, 1.6);
+	col = mix(vec3(lum), col, 1.6) * 1.1 * glow;
+	ALBEDO = clamp(col, 0.0, 2.2);
 	ALPHA = clamp(a * fade * amask * step(r, 1.0) * 0.9, 0.0, 1.0);
 }

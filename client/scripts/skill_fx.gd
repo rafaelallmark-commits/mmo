@@ -13,6 +13,7 @@ extends Node3D
 const Gear := preload("res://scripts/gear.gd")
 const TRAIL_SHADER := preload("res://shaders/skill_trail.gdshader")
 const GROUND_SHADER := preload("res://shaders/skill_ground.gdshader")
+const GLOW_SHADER := preload("res://shaders/skill_glow.gdshader")
 
 var vfx  # vfx.gd (dono deste nó)
 var world  # world.gd
@@ -22,10 +23,10 @@ const CLASS_FX := {
 	"breaker": {"c": Color(1.0, 0.45, 0.12), "c2": Color(1.0, 0.85, 0.55), "shape": "rock", "spokes": 5.0},
 	"bastion": {"c": Color(0.9, 0.58, 0.22), "c2": Color(1.0, 0.88, 0.6), "shape": "plate", "spokes": 6.0},
 	"pikeman": {"c": Color(0.38, 0.6, 1.0), "c2": Color(0.88, 0.94, 1.0), "shape": "shard", "spokes": 4.0},
-	"warden": {"c": Color(0.4, 0.92, 0.3), "c2": Color(0.88, 1.0, 0.62), "shape": "thorn", "spokes": 7.0},
+	"warden": {"c": Color(0.3, 0.9, 0.18), "c2": Color(0.8, 1.0, 0.45), "shape": "thorn", "spokes": 7.0},
 	"dawnshield": {"c": Color(1.0, 0.78, 0.25), "c2": Color(1.0, 0.98, 0.82), "shape": "ray", "spokes": 8.0},
-	"windwalker": {"c": Color(0.3, 0.92, 1.0), "c2": Color(0.88, 1.0, 1.0), "shape": "streak", "spokes": 3.0},
-	"veilsinger": {"c": Color(0.8, 0.66, 1.0), "c2": Color(1.0, 0.98, 1.0), "shape": "note", "spokes": 5.0},
+	"windwalker": {"c": Color(0.1, 0.82, 1.0), "c2": Color(0.62, 0.98, 1.0), "shape": "streak", "spokes": 3.0},
+	"veilsinger": {"c": Color(0.66, 0.4, 1.0), "c2": Color(1.0, 0.86, 0.55), "shape": "note", "spokes": 5.0},
 	"emberweaver": {"c": Color(1.0, 0.34, 0.08), "c2": Color(1.0, 0.82, 0.35), "shape": "ember", "spokes": 6.0},
 }
 const DEFAULT_FX := {"c": Color(1.0, 0.9, 0.75), "c2": Color(1, 1, 1), "shape": "ember", "spokes": 6.0}
@@ -69,6 +70,26 @@ func _calm() -> bool:
 func _lite() -> bool:
 	return Gear.light_mode
 
+## Lugar escuro (embaixo da terra: fundo de cor, sem céu): lá a mistura normal fica opaca e sem luz, então as peças
+## pequenas voltam a somar luz e o brilho macio ganha núcleo acima de 1.
+func _dark() -> bool:
+	var w3 := get_world_3d()
+	var env: Environment = w3.environment if w3 != null else null
+	return env != null and env.background_mode == Environment.BG_COLOR
+
+## Perto e à vista da câmera (rastro da arma, tremor e pausa do golpe: os bots longe ou fora da tela não pagam isso).
+func _near_view(at: Vector3, max_d := 25.0) -> bool:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return true
+	return cam.global_position.distance_to(at) <= max_d and cam.is_position_in_frustum(at + Vector3(0, 1.0, 0))
+
+## Quem joga (ou nada, fora do mundo de verdade).
+func _me_eid():
+	if world == null or world.main == null or not ("ch" in world.main):
+		return null
+	return world.main.ch.get("eid", null)
+
 func _n(amount: int) -> int:
 	return maxi(2, amount / 2) if _lite() else amount
 
@@ -82,10 +103,29 @@ func _add_mat(c: Color, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	# somar luz só no escuro: no chão claro do dia a soma estoura em branco e as peças viram recortes chapados
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if _dark() else BaseMaterial3D.BLEND_MODE_MIX
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(c.r, c.g, c.b, alpha)
+	var cc := c
+	if not _dark():
+		cc = Color.from_hsv(c.h, minf(c.s * 1.3 + 0.08, 1.0), c.v)
+	m.albedo_color = Color(cc.r, cc.g, cc.b, alpha)
 	return m
+
+## Brilho macio (skill_glow.gdshader): borda some com o ângulo, núcleo claro; "alpha" anima o sumiço.
+func _glow_mat(st: Dictionary, alpha := 1.0, soft := 1.6) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GLOW_SHADER
+	m.set_shader_parameter("tint", st["c"])
+	m.set_shader_parameter("core", st["c2"])
+	m.set_shader_parameter("alpha", alpha)
+	m.set_shader_parameter("soft", soft)
+	m.set_shader_parameter("glow", 0.8 if _dark() and not _calm() else 0.0)
+	return m
+
+## Esfera lisa para o brilho (a "orb" das partículas tem 6 lados: grande, vira um losango chapado).
+func _orb_hi() -> Mesh:
+	return _cached("orb_hi", func(): return Gear.sphere(1.0, 16, 8))
 
 func _solid_mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -167,7 +207,7 @@ func _trail_mat(st: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("tint", st["c"])
 	m.set_shader_parameter("core", st["c2"])
 	m.set_shader_parameter("seed", randf() * 50.0)
-	m.set_shader_parameter("energy", 0.75 if _calm() else 1.15)
+	m.set_shader_parameter("energy", 0.75 if _calm() else (1.5 if _dark() else 1.15))
 	m.set_shader_parameter("head", 0.0)
 	return m
 
@@ -179,6 +219,8 @@ func _ground_mat(st: Dictionary, mode: int) -> ShaderMaterial:
 	m.set_shader_parameter("mode", mode)
 	m.set_shader_parameter("seed", randf() * 50.0)
 	m.set_shader_parameter("spokes", st.get("spokes", 6.0))
+	m.set_shader_parameter("glow", 1.4 if _dark() and not _calm() else 1.0)
+	m.render_priority = -1
 	return m
 
 ## Anima um parâmetro de shader de a até b.
@@ -190,11 +232,11 @@ func _tw_param(tw: Tween, m: ShaderMaterial, param: String, a: float, b: float, 
 ## Antecipação: brilho que cresce na mão e círculo de conjuração sob os pés.
 func charge_up(at: Vector3, yaw: float, st: Dictionary, t: float, circle := 1.6) -> void:
 	var hand := at + Vector3(0, 1.25, 0) + Vector3(sin(yaw), 0, cos(yaw)) * 0.45
-	var orb := _mi(_shape_mesh("orb"), _add_mat(st["c2"], 0.9), hand)
-	orb.scale = Vector3.ONE * 0.05
+	var orb := _mi(_orb_hi(), _glow_mat(st, 0.95), hand)
+	orb.scale = Vector3.ONE * 0.03
 	var tw := create_tween()
-	tw.tween_property(orb, "scale", Vector3.ONE * 0.32, maxf(t, 0.08)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(orb, "scale", Vector3.ONE * 0.05, 0.08)
+	tw.tween_property(orb, "scale", Vector3.ONE * 0.2, maxf(t, 0.08)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(orb, "scale", Vector3.ONE * 0.03, 0.08)
 	tw.tween_callback(orb.queue_free)
 	_bits(hand, st, 8, -1.6, 0.0, maxf(t, 0.15), 180.0, 0.5)   # partículas puxadas para a mão (velocidade negativa)
 	circle_at(at, circle, st, t + 0.35)
@@ -250,11 +292,12 @@ func straight_trail(a: Vector3, b: Vector3, st: Dictionary, w := 0.35, t := 0.12
 func burst(at: Vector3, st: Dictionary, big := false, ring_r := 1.4) -> void:
 	var p := at + Vector3(0, 0.9, 0)
 	if not _calm():
-		var fl := _mi(_shape_mesh("orb"), _add_mat(st["c2"], 0.95), p)
-		fl.scale = Vector3.ONE * (0.5 if big else 0.3)
+		var fm := _glow_mat(st, 0.9, 2.2)
+		var fl := _mi(_orb_hi(), fm, p)
+		fl.scale = Vector3.ONE * (0.3 if big else 0.18)
 		var tw := create_tween()
-		tw.tween_property(fl, "scale", Vector3.ONE * (1.6 if big else 1.0), 0.1).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(fl.material_override, "albedo_color:a", 0.0, 0.14)
+		tw.tween_property(fl, "scale", Vector3.ONE * (0.95 if big else 0.6), 0.1).set_ease(Tween.EASE_OUT)
+		_tw_param(tw.parallel(), fm, "alpha", 0.9, 0.0, 0.16)
 		tw.tween_callback(fl.queue_free)
 		if not _lite():
 			var l := OmniLight3D.new()
@@ -290,8 +333,10 @@ func decal(at: Vector3, radius: float, st: Dictionary, life := 1.6, yaw := 0.0, 
 	mi.rotation.y = yaw
 	var tw := create_tween()
 	_tw_param(tw, m, "progress", 0.2, 1.0, 0.16).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(life * 0.45)
-	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.55)
+	# área grande some mais cedo (não fica cobrindo a tela)
+	var k := clampf(2.5 / maxf(radius, 0.5), 0.55, 1.0)
+	tw.tween_interval(life * 0.4 * k)
+	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.45 * k)
 	tw.tween_callback(mi.queue_free)
 
 ## Faixa no chão com fenda que se abre de a até o comprimento (golpes em linha).
@@ -445,10 +490,10 @@ func missile(a: Vector3, b: Vector3, st: Dictionary, arrow: bool, t: float, on_a
 	root.position = from
 	if from.distance_to(to) > 0.05:
 		root.look_at_from_position(from, to + Vector3(0.001, 0, 0), Vector3.UP)
-	var core := _mi(_shape_mesh("orb"), _add_mat(st["c2"], 1.0), Vector3.ZERO, root)
-	core.scale = Vector3(0.12, 0.12, 0.7) if arrow else Vector3.ONE * 0.28
-	var halo := _mi(_shape_mesh("orb"), _add_mat(st["c"], 0.45), Vector3(0, 0, 0.25), root)
-	halo.scale = Vector3(0.3, 0.3, 1.4) if arrow else Vector3(0.55, 0.55, 1.3)
+	var core := _mi(_orb_hi(), _glow_mat(st, 1.0, 0.8), Vector3.ZERO, root)
+	core.scale = Vector3(0.07, 0.07, 0.42) if arrow else Vector3.ONE * 0.16
+	var halo := _mi(_orb_hi(), _glow_mat(st, 0.55, 2.0), Vector3(0, 0, 0.15), root)
+	halo.scale = Vector3(0.18, 0.18, 0.85) if arrow else Vector3(0.34, 0.34, 0.8)
 	var tail := CPUParticles3D.new()
 	tail.amount = _n(24)
 	tail.lifetime = 0.35
@@ -478,13 +523,31 @@ func missile(a: Vector3, b: Vector3, st: Dictionary, arrow: bool, t: float, on_a
 
 ## Coluna de luz (cura, bênção, sentença) presa ao chão.
 func pillar(at: Vector3, st: Dictionary, h := 3.0, r := 0.7, t := 0.7) -> void:
-	var mi := _mi(_cached("pillar", func(): return Gear.cyl(1.0, 1.0, 1.0, 16)), _add_mat(st["c"], 0.28 if not _calm() else 0.16), at + Vector3(0, h / 2.0, 0))
+	# luz da classe com borda macia (não um cilindro branco opaco): só as laterais, sem tampa
+	var a0 := 0.35 if not _calm() else 0.2
+	var pm := _glow_mat({"c": st["c"], "c2": st["c"].lerp(st["c2"], 0.5)}, a0, 1.2)
+	var mi := _mi(_cached("pillar_open", func(): return _tube_mesh()), pm, at)
 	mi.scale = Vector3(r * 0.2, h, r * 0.2)
 	var tw := create_tween()
 	tw.tween_property(mi, "scale", Vector3(r, h, r), 0.12).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mi, "scale", Vector3(r * 0.1, h, r * 0.1), t).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, t)
+	_tw_param(tw.parallel(), pm, "alpha", a0, 0.0, t)
 	tw.tween_callback(mi.queue_free)
+
+## Tubo aberto (raio 1, altura 0..1, sem tampas), com normais para fora: a coluna de luz.
+func _tube_mesh() -> Mesh:
+	var stt := SurfaceTool.new()
+	stt.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 20
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var d0 := Vector3(sin(a0), 0, cos(a0))
+		var d1 := Vector3(sin(a1), 0, cos(a1))
+		for v in [[d0, 0.0], [d1, 0.0], [d1, 1.0], [d0, 0.0], [d1, 1.0], [d0, 1.0]]:
+			stt.set_normal(v[0])
+			stt.add_vertex(v[0] + Vector3(0, v[1], 0))
+	return stt.commit()
 
 ## Peças da classe girando em volta da entidade (escudo, carapaça, véu).
 func orbit(eid, st: Dictionary, count := 5, t := 1.0, r := 0.9) -> void:
@@ -546,7 +609,9 @@ var _ribbons := 0
 ## Fita que segue a base e a ponta do gume (vrm_character.weapon_edge) de delay até delay + t, guardando os pontos
 ## dos últimos ~0,12 s; um ImmediateMesh refeito por quadro, com cor da classe e núcleo claro, que some pela cauda.
 func weapon_ribbon(node: Node3D, st: Dictionary, delay: float, t: float, heavy: bool) -> void:
-	if not node.has_method("weapon_edge") or _ribbons >= (MAX_RIBBONS / 2 if _lite() else MAX_RIBBONS):
+	if not node.has_method("weapon_edge") or _ribbons >= (MAX_RIBBONS >> 1 if _lite() else MAX_RIBBONS):
+		return
+	if not _near_view(node.global_position):
 		return
 	var r := Ribbon.new()
 	r.src = node
@@ -554,7 +619,7 @@ func weapon_ribbon(node: Node3D, st: Dictionary, delay: float, t: float, heavy: 
 	r.c2 = st["c2"]
 	r.life = t
 	r.delay = delay
-	r.keep = 0.14 if heavy else 0.1
+	r.keep = 0.2 if heavy else 0.15
 	r.fx = self
 	_ribbons += 1
 	add_child(r)
@@ -582,10 +647,11 @@ class Ribbon extends MeshInstance3D:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.vertex_color_use_as_albedo = true
 		m.no_depth_test = false
+		m.render_priority = 2   # por cima das marcas no chão (-1) e dos rastros fixos
 		material_override = m
 
 	func _exit_tree() -> void:
-		if fx != null:
+		if fx != null and is_instance_valid(fx):
 			fx._ribbons -= 1
 
 	func _process(delta: float) -> void:
@@ -608,26 +674,33 @@ class Ribbon extends MeshInstance3D:
 		for p in _pts:
 			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
 			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
-			_im.surface_set_color(Color(c.r, c.g, c.b, 0.0))
+			_im.surface_set_color(Color(c.r, c.g, c.b, 0.3 * a))
 			_im.surface_add_vertex(p[1])
-			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.85 * a))
+			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.9 * a))
 			_im.surface_add_vertex(mid)
 		_im.surface_end()
 		_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		for p in _pts:
 			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
 			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
-			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.85 * a))
+			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.9 * a))
 			_im.surface_add_vertex(mid)
-			_im.surface_set_color(Color(c.r, c.g, c.b, 0.7 * a))
+			_im.surface_set_color(Color(c.r, c.g, c.b, 0.8 * a))
 			_im.surface_add_vertex(p[2])
 		_im.surface_end()
 
-## Peso do golpe pesado: tremor (world.shake_near respeita a opção "Tremor da tela" e só mexe perto de quem joga),
-## pausa no impacto de quem golpeia (45 ms) e um clarão de poeira baixo no chão.
-func punch(eid, at: Vector3, st: Dictionary, amount: float) -> void:
+## Peso do golpe pesado: tremor (world.shake_near respeita a opção "Tremor da tela"), pausa no impacto de quem golpeia
+## (45 ms) e poeira baixa no ponto do golpe. Tremor cheio só quando quem joga golpeia ou é o alvo; golpe de outro
+## (os bots) treme 0,3x e só bem perto. Longe da câmera ou fora da tela, nada.
+func punch(eid, at: Vector3, st: Dictionary, amount: float, victim = null) -> void:
+	if not _near_view(at):
+		return
 	if world != null and world.has_method("shake_near"):
-		world.shake_near(at, 8.0, amount)
+		var me = _me_eid()
+		if me != null and (eid == me or victim == me):
+			world.shake_near(at, 8.0, amount)
+		else:
+			world.shake_near(at, 4.0, amount * 0.3)   # shake_near aceita até 1,5x o raio: 6 m
 	if eid != null and world.entities.has(eid):
 		var n: Node3D = world.entities[eid]["node"]
 		if n.has_method("hit_stop"):
@@ -673,7 +746,7 @@ func on_cast(m: Dictionary, s: Dictionary, src: Vector3, tgt, point, yaw: float,
 	elif node.has_method("release_in"):
 		wait = clampf(float(node.release_in()), 0.08, 0.4)
 	if kind in RIBBON_KINDS:
-		weapon_ribbon(node, st, maxf(0.0, wait - 0.12), 0.34, kind in HEAVY_KINDS)
+		weapon_ribbon(node, st, maxf(0.0, wait - 0.18), 0.4, kind in HEAVY_KINDS)
 	var fwd := Vector3(sin(yaw), 0, cos(yaw))
 	var aim = tgt if tgt != null else point
 	var travel := 0.0
@@ -691,7 +764,16 @@ func _release(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vector3, 
 	_release_kind(kind, eid, st, eff, src, tgt, point, yaw, fwd, reach, travel, m)
 	if kind in HEAVY_KINDS:
 		var p = _pos(eid)
-		punch(eid, p if p != null else src, st, 0.45 if kind in ["slam", "cone_quake", "fissure", "judgement"] else 0.3)
+		var base: Vector3 = p if p != null else src
+		var victim = m.get("target")
+		var vp = _pos(victim)
+		# a poeira sai onde o golpe bate: no alvo ao alcance, ou à frente na distância do golpe (área em volta: aos pés)
+		var hit_at: Vector3 = base
+		if vp != null and base.distance_to(vp) <= reach + 1.0:
+			hit_at = vp
+		elif kind in ["slash_heavy", "judgement", "cone_quake", "fissure", "charge"]:
+			hit_at = base + fwd * minf(reach, 3.0) * 0.6
+		punch(eid, hit_at, st, 0.45 if kind in ["slam", "cone_quake", "fissure", "judgement"] else 0.3, victim)
 
 func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vector3, tgt, point, yaw: float, fwd: Vector3, reach: float, travel: float, m: Dictionary) -> void:
 	var cur = _pos(eid)
@@ -755,9 +837,10 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				tw.tween_callback(func(): _bits(p + Vector3(0, 0.1, 0), st, 7, 4.5, 1.0, 0.7, 25.0))
 			residue(src + fwd * reach * 0.5, reach * 0.3, st, true)
 		"spin":
-			arc_trail(src, yaw, reach, TAU * 0.95, 0.0, st, 0.24, 0.3, 0.9)
-			shock(src, reach, st, 0.3)
-			decal(src, reach, st, 1.0)
+			var sr := minf(reach, float(s_range(m, reach)))
+			arc_trail(src, yaw, sr * 0.85, TAU * 0.95, 0.0, st, 0.24, 0.22, 0.9)
+			shock(src, sr, st, 0.3)
+			decal(src, sr, st, 0.8)
 			_bits(src + Vector3(0, 0.6, 0), st, 14, 4.0, 0.2, 0.4, 90.0, 1.0)
 		"charge", "dash":
 			var to: Vector3 = tgt if (kind == "charge" and tgt != null) else src
@@ -928,7 +1011,8 @@ func on_skill_hit(m: Dictionary) -> void:
 		if p == null:
 			return
 		_bits(p + Vector3(0, 1.0, 0), st, 8 if not crit else 14, 3.0, 0.5, 0.4, 70.0)
-		if heavy or crit:
+		var me = _me_eid()
+		if (heavy or crit) and (me == null or src == me or dst == me) and _near_view(p):
 			var dn: Node3D = world.entities[dst]["node"] if world.entities.has(dst) else null
 			if dn != null and dn.has_method("hit_stop"):
 				dn.hit_stop(0.05)
@@ -944,7 +1028,7 @@ func on_skill_hit(m: Dictionary) -> void:
 ## Peças de aquecimento dos dois shaders (vfx.warm_nodes).
 static func warm_nodes() -> Array:
 	var out := []
-	for sh in [TRAIL_SHADER, GROUND_SHADER]:
+	for sh in [TRAIL_SHADER, GROUND_SHADER, GLOW_SHADER]:
 		var sm := ShaderMaterial.new()
 		sm.shader = sh
 		var mi := MeshInstance3D.new()

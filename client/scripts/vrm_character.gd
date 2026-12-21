@@ -1370,9 +1370,10 @@ func release_in() -> float:
 ## Segundos até o golpe da habilidade em curso chegar (efeitos de skill_fx.gd): o disparo marcado (corda, azagaia,
 ## foco) ou, nos golpes corpo a corpo, a primeira chave depois da última pausa de preparo ("stop"). 0 sem movimento.
 func strike_in() -> float:
-	var r := release_in()
-	if r > 0.0 or _act.is_empty():
-		return r
+	if _act.is_empty():
+		return 0.0
+	if _act.has("arrow") or _act.has("throw") or _act.has("release"):
+		return release_in()   # à distância: o disparo marcado manda, mesmo já passado (não cai na busca do corpo a corpo)
 	var keys: Array = _act.get("keys", [])
 	var stop_t := -1.0
 	for key in keys:
@@ -1398,7 +1399,10 @@ const WEAPON_SPAN := {
 
 ## Base e ponta do gume da arma agora (mundo), para o rastro do golpe; [] sem arma de corte ou longe da câmera.
 func weapon_edge() -> Array:
-	if not WEAPON_SPAN.has(weapon_family):
+	if not WEAPON_SPAN.has(weapon_family) or not is_inside_tree():
+		return []
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and (cam.global_position.distance_to(global_position) > 25.0 or not cam.is_position_in_frustum(global_position + Vector3(0, 1.0, 0))):
 		return []
 	var sp: Array = WEAPON_SPAN[weapon_family]
 	var a := _weapon_point_w(float(sp[0]))
