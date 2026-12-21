@@ -907,6 +907,50 @@ func _process(_d: float) -> void:
 			if main.hud.tut_panel.visible:
 				fail("a dica do tutorial ficou por cima da bolsa e da ficha")
 				return
+			# habilidades com ícone e dica (D215): cartões na ficha e dica própria na ficha e na barra
+			main.hud.inv_panel.visible = false
+			var grid: Control = main.hud.sheet_box.find_child("SkillGrid", true, false)
+			if grid == null or grid.get_child_count() != main.class_skills().size():
+				fail("a ficha não mostrou os cartões das habilidades")
+				return
+			step = "shot_skills"
+			settle_until = Time.get_ticks_msec() + 300
+		"shot_skills":
+			if Time.get_ticks_msec() < settle_until:
+				return
+			var sc: ScrollContainer = main.hud.sheet_panel.get_child(0)
+			sc.scroll_vertical = 100000
+			var grid: Control = main.hud.sheet_box.find_child("SkillGrid", true, false)
+			var first: Control = grid.get_child(0)
+			main.hud.skill_tip.show_for(first, str(main.class_skills()[0]))
+			if not main.hud.skill_tip.visible or main.hud.skill_tip._simple.text == "":
+				fail("a dica da habilidade não apareceu na ficha")
+				return
+			main.hud.skill_tip.hide_tip()
+			step = "shot_skills2"
+			settle_until = Time.get_ticks_msec() + 400
+		"shot_skills2":
+			if Time.get_ticks_msec() < settle_until:
+				return
+			_shot("habilidades")
+			var grid: Control = main.hud.sheet_box.find_child("SkillGrid", true, false)
+			main.hud.skill_tip.show_for(grid.get_child(0), str(main.class_skills()[0]))
+			step = "shot_skills3"
+			settle_until = Time.get_ticks_msec() + 300
+		"shot_skills3":
+			if Time.get_ticks_msec() < settle_until:
+				return
+			_shot("tooltip")
+			main.hud.skill_tip.hide_tip()
+			main.hud.skill_tip.show_for(main.hud.hot_buttons[0], str(main.class_skills()[0]), "Tecla 1.")
+			step = "shot_skills4"
+			settle_until = Time.get_ticks_msec() + 300
+		"shot_skills4":
+			if Time.get_ticks_msec() < settle_until:
+				return
+			_shot("tooltip_barra")
+			main.hud.skill_tip.hide_tip()
+			say("habilidades com ícone e dica na ficha e na barra")
 			Net.request("char", {}, func(r):
 				var gold := int(r["char"]["gold"])
 				say("coleta concluída; nível %d, XP %d, ouro %d, itens na bolsa %d" % [int(r["char"]["level"]), int(r["char"]["xp"]), gold, int(r["char"]["bagUsed"])])

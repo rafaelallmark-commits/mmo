@@ -11,9 +11,12 @@ const MapPanel = preload("res://scripts/world_map.gd")  # mapa grande (D196)
 const Minimap = preload("res://scripts/minimap.gd")
 const Guide = preload("res://scripts/guide.gd")
 const SkillBar = preload("res://scripts/skill_bar.gd")
+const SkillTip = preload("res://scripts/skill_tip.gd")
+const Glyphs = preload("res://scripts/glyphs.gd")
 const Orbs = preload("res://scripts/hud_orbs.gd")
 var guide  # rastreador, marcadores, F e primeiros passos (D197)
 var skill_bar  # ícones e recarga da barra (D197)
+var skill_tip  # dica das habilidades (D215)
 
 var main
 var name_label: Label
@@ -108,6 +111,9 @@ func _ready() -> void:
 	root.add_child(minimap)
 	root.move_child(minimap, 1)  # atrás dos painéis grandes (bolsa, ficha), que o cobrem
 	tracker.visible = false  # o rastreador do guia (D197) substitui o texto
+	skill_tip = SkillTip.new()
+	skill_tip.main = main
+	root.add_child(skill_tip)
 	skill_bar = SkillBar.new(self)
 	guide = Guide.new()
 	guide.hud = self
@@ -501,6 +507,7 @@ func _build_sheet(root: Control) -> void:
 	sheet_panel.custom_minimum_size = Vector2(420, 540)
 	root.add_child(sheet_panel)
 	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED  # o conteúdo cabe na largura (cartões das habilidades)
 	sheet_panel.add_child(sc)
 	sheet_box = VBoxContainer.new()
 	sheet_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1662,42 +1669,84 @@ func _refresh_sheet() -> void:
 	st.text = "Vida %d · Mana %d\nDefesa %d · Resist. mágica %d · Evasão %d\nPrecisão %d · Crítico %.1f%% · Crítico mágico %.1f%%\nPoder mágico %d · Intervalo de ataque %.2f s · Alcance %s m" % [int(s["maxHp"]), int(s["maxMp"]), int(s["defense"]), int(s["mres"]), int(s["evasion"]), int(s["accuracy"]), float(s["crit"]), float(s["magicCrit"]), int(s["magicPower"]), float(s["attackIntervalMs"]) / 1000.0, str(s["range"])]
 	st.text += ItemFuncoes.ficha(s) # D193: totais das funções dos itens
 	st.add_theme_font_size_override("font_size", 12)
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sheet_box.add_child(st)
 	sheet_box.add_child(HSeparator.new())
 	var sk := Label.new()
 	sk.text = "Habilidades — pontos livres: %d" % int(c["skillPoints"])
 	sk.add_theme_color_override("font_color", Theme_.AMBER)
 	sheet_box.add_child(sk)
+	# habilidades com ícone (D215): um cartão por habilidade; passar o mouse mostra a dica (skill_tip.gd)
+	var grid := GridContainer.new()
+	grid.columns = 1
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.name = "SkillGrid"
+	sheet_box.add_child(grid)
+	var max_rank := int(main.defs.get("skillRules", {}).get("maxRank", 5))
 	for sid in main.class_skills():
 		var sd: Dictionary = main.defs["skills"][sid]
 		var rank := int(c["skills"].get(sid, 0))
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 54)
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		var cs := StyleBoxFlat.new()
+		cs.bg_color = Color("#2b231d") if rank > 0 else Color("#211c18")
+		cs.border_color = Color("#7a5a32") if rank > 0 else Color("#3e342b")
+		cs.set_border_width_all(1)
+		cs.set_corner_radius_all(5)
+		cs.set_content_margin_all(5)
+		card.add_theme_stylebox_override("panel", cs)
+		grid.add_child(card)
 		var row := HBoxContainer.new()
-		sheet_box.add_child(row)
-		var l := Label.new()
-		l.text = "%s — %s" % [sd["name"], ("grau %d" % rank) if rank > 0 else ("nível %d" % int(sd["unlockLevel"]))]
-		l.tooltip_text = sd["description"]
-		if rank > 0:
-			l.tooltip_text += "\n" + mastery_text(sid)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 7)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(row)
+		var ic := TextureRect.new()
+		ic.texture = Glyphs.skill_texture(sid, sd)
+		ic.custom_minimum_size = Vector2(44, 44)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if rank == 0:
-			l.add_theme_color_override("font_color", Theme_.MUTED)
-		row.add_child(l)
+			ic.modulate = Color(0.55, 0.55, 0.55, 0.8)
+		row.add_child(ic)
+		var tv := VBoxContainer.new()
+		tv.add_theme_constant_override("separation", 0)
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.alignment = BoxContainer.ALIGNMENT_CENTER
+		tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(tv)
+		var l := Label.new()
+		l.text = str(sd["name"])
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Color("#f1dcb0") if rank > 0 else Theme_.MUTED)
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.custom_minimum_size = Vector2(90, 0)
+		tv.add_child(l)
+		var g := Label.new()
+		g.add_theme_font_size_override("font_size", 11)
+		if rank > 0:
+			g.text = "grau " + "●".repeat(rank) + "○".repeat(maxi(0, max_rank - rank))
+			g.add_theme_color_override("font_color", Theme_.AMBER)
+			var mlv := int(c.get("mastery", {}).get(sid, {}).get("level", 0))
+			g.text += "   · Maestria %d/10" % mlv
+		else:
+			g.text = "libera no nível %d" % int(sd["unlockLevel"])
+			g.add_theme_color_override("font_color", Theme_.MUTED)
+		tv.add_child(g)
 		var b := Button.new()
 		b.text = "+"
+		b.tooltip_text = "Subir um grau (gasta 1 ponto de habilidade)"
+		b.custom_minimum_size = Vector2(28, 28)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.disabled = rank == 0 or int(c["skillPoints"]) <= 0
 		var skill_id: String = sid
 		b.pressed.connect(func(): Net.request("learn_skill", {"skill": skill_id}))
 		row.add_child(b)
-		if rank > 0:  # maestria (D210): logo abaixo da habilidade, com os usos que faltam
-			var mt := mastery_text(sid)
-			var ml := Label.new()
-			ml.text = "    " + mt.get_slice("\n", 0) + " · " + mt.get_slice("\n", 1).get_slice(" (", 0).trim_suffix(".")
-			ml.tooltip_text = mt
-			ml.mouse_filter = Control.MOUSE_FILTER_PASS
-			ml.add_theme_font_size_override("font_size", 11)
-			ml.add_theme_color_override("font_color", Color("#9fc7ff"))
-			ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sheet_box.add_child(ml)
+		if skill_tip:
+			skill_tip.attach(card, func(): return skill_id)
 
 
 # ---------------- M2: comandos de chat ----------------
@@ -2387,7 +2436,6 @@ func _rewards_text(rw: Dictionary) -> String:
 	if rw.get("title") != null and str(rw.get("title")) != "":
 		parts.append("título «%s»" % str(rw["title"]))
 	return ", ".join(parts) if not parts.is_empty() else "—"
-
 
 ## Maestria (D210): "Maestria N/10 (-X% recarga)" e, na 2ª linha, quantos usos faltam para o próximo nível.
 func mastery_text(sid: String) -> String:
