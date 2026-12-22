@@ -1,7 +1,7 @@
 # Integração contínua de CINZAS DO MERIDIANO (docs/08-operacao.md §8.8):
 #   servidor           - valida os dados do jogo e roda todas as suítes de teste (Node 22, SQLite)
 #   servidor-postgres  - as mesmas suítes no PostgreSQL 17 (contêiner de serviço do job)
-#   cliente   - importa o projeto Godot 4.3 em modo headless (falha com qualquer erro de script) e roda o
+#   cliente   - importa o projeto Godot 4.8 em modo headless (falha com qualquer erro de script) e roda o
 #               --autotest do cliente contra um servidor de verdade (critério 9 do Marco 1)
 #   pacotes   - exporta os pacotes do cliente para Windows e macOS como a release (mesmos modelos e presets)
 #   cliente-windows, cliente-macos - rodam o pacote exportado numa máquina Windows e numa macOS (Apple) do
@@ -43,12 +43,12 @@ defaults:
     shell: bash
 
 env:
-  GODOT_VERSION: 4.3-stable
-  # SHA-512 publicado pelo Godot em .../releases/download/4.3-stable/SHA512-SUMS.txt
-  GODOT_ZIP_SHA512: fd52bb4ba8acc30ca5accd1c566d470ad7282f891ccc0995dfafabcf92bcf76280ce182bf9d80ebd885f3ed2165d01e1fc3f2928436b15498dfbd98656c2a45a
+  GODOT_VERSION: 4.8-stable
+  # SHA-512 publicado pelo Godot em .../releases/download/4.8-stable/SHA512-SUMS.txt
+  GODOT_ZIP_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
   # modelos de exportação (pacotes testados no Windows e no macOS; os mesmos da release)
-  GODOT_TEMPLATES: 4.3.stable
-  GODOT_TPZ_SHA512: 476366caf0fd45a8f24136cf9cf1dc0bc2b96f7c82d53e5f82200b55aefd07b286d283fd6f1ce29e0de70648c5a51d3b12f96c6d4fafd4e8c4878ecda6406d6a
+  GODOT_TEMPLATES: 4.8.stable
+  GODOT_TPZ_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
 
 jobs:
   servidor:
@@ -348,7 +348,8 @@ jobs:
           }
           Write-Output 'Cliente no Windows: ok'
 
-      # Com o renderizador de verdade (sem --headless): a máquina do CI não tem placa de vídeo, então o Godot
+      # Com o renderizador de verdade (sem --headless): a máquina do CI não tem placa de vídeo. O jogo usa o Forward+
+      # (D213), que ali não tem Vulkan/D3D12 por hardware; --rendering-method gl_compatibility pede o OpenGL 3, que
       # cai no ANGLE (Direct3D por software). Não bloqueia o CI: as capturas ficam nos artefatos para conferir.
       - name: Capturas no Windows com renderizador (não bloqueia)
         continue-on-error: true
@@ -357,7 +358,7 @@ jobs:
           Start-Sleep -Seconds 5
           $dir = Join-Path $PWD 'capturas-windows'
           New-Item -ItemType Directory -Force $dir | Out-Null
-          $p = Start-Process -FilePath 'pacote\CinzasDoMeridiano.exe' -ArgumentList '--resolution','1280x720','--log-file',"$PWD\capturas-windows.log",'--','--server=ws://127.0.0.1:7778','--account=vitrine','--password=vitrine123',"--navshots=$dir" -PassThru
+          $p = Start-Process -FilePath 'pacote\CinzasDoMeridiano.exe' -ArgumentList '--resolution','1280x720','--rendering-method','gl_compatibility','--log-file',"$PWD\capturas-windows.log",'--','--server=ws://127.0.0.1:7778','--account=vitrine','--password=vitrine123',"--navshots=$dir" -PassThru
           if (-not $p.WaitForExit(240000)) { $p.Kill() }
           Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue
           Get-ChildItem $dir | Format-Table Name, Length
@@ -440,7 +441,8 @@ jobs:
       # as capturas ficam nos artefatos para conferir o visual no macOS. A máquina do GitHub não tem placa de vídeo
       # para o OpenGL da Apple (cai no "Apple Software Renderer", ~1 quadro por segundo): o roteiro --navshots
       # espera quadros desenhados entre os passos. Pelo Metal (ANGLE, --rendering-driver opengl3_angle) era ainda
-      # mais lento ali (um passo por minuto) e não chegava ao mundo; o jogo usa o OpenGL nativo.
+      # mais lento ali (um passo por minuto) e não chegava ao mundo; aqui o jogo roda no OpenGL nativo
+      # (--rendering-method gl_compatibility; o Forward+ do D213 iria pelo Metal, sem placa de vídeo).
       - name: Capturas no macOS com renderizador (não bloqueia)
         continue-on-error: true
         run: |
@@ -451,7 +453,7 @@ jobs:
           trap 'kill -INT "$servidor" 2> /dev/null || true' EXIT
           sleep 5
           mkdir -p capturas-macos
-          "$bin" --resolution 1280x720 -- --server=ws://127.0.0.1:7778 --account=vitrine --password=vitrine123 \
+          "$bin" --resolution 1280x720 --rendering-method gl_compatibility -- --server=ws://127.0.0.1:7778 --account=vitrine --password=vitrine123 \
             --navshots="$PWD/capturas-macos" > capturas-macos.log 2>&1 &
           cliente=$!
           for _ in $(seq 1 330); do kill -0 "$cliente" 2> /dev/null || break; sleep 1; done

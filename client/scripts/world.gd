@@ -103,7 +103,7 @@ func _ready() -> void:
 	env.environment = Scenery.environment(map.get("id", ""))
 	world_env = env.environment
 	var light_mode: bool = main != null and bool(main.gfx.get("light_mode", false))
-	world_env.glow_enabled = not light_mode
+	_apply_env_quality(light_mode)
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun_light = sun
@@ -116,7 +116,7 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_split_1 = 0.3
 	sun.directional_shadow_max_distance = 80.0   # D202: câmera mais longe
-	sun.shadow_blur = 1.6   # sombra de borda macia (visual realista)
+	sun.shadow_blur = 1.6   # sombra de borda macia (visual realista; filtro suave alto no project.godot, D213)
 	add_child(sun)
 	publish_light()
 	scenery = Scenery.new()
@@ -1984,10 +1984,19 @@ func publish_light() -> void:
 	if sun_light:
 		Art.publish_sun(sun_light, Scenery.char_ambient(str(main.map_def().get("id", "")) if main else ""))
 
+## Efeitos de tela do Environment (D213): brilho, SSAO, SSIL e névoa volumétrica; o modo leve desliga todos.
+func _apply_env_quality(light_mode: bool) -> void:
+	if world_env == null:
+		return
+	world_env.glow_enabled = not light_mode
+	world_env.ssao_enabled = not light_mode
+	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	world_env.ssil_enabled = fplus and not light_mode
+	world_env.volumetric_fog_enabled = fplus and not light_mode
+
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:
-	if world_env:
-		world_env.glow_enabled = not bool(gfx.get("light_mode", false))
+	_apply_env_quality(bool(gfx.get("light_mode", false)))
 	if scenery:
 		scenery.set_light_mode(bool(gfx.get("light_mode", false)))
 	if sun_light:

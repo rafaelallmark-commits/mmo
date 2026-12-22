@@ -224,18 +224,19 @@ FIM
   return 1
 }
 
-# Cliente para baixar (Windows e macOS), exportado aqui mesmo pelo Godot 4.3, com o campo "Servidor" já preenchido
+# Cliente para baixar (Windows e macOS), exportado aqui mesmo pelo Godot 4.8 (D213), com o campo "Servidor" já preenchido
 # com wss://DOMINIO. Os pacotes ficam em deploy/site/baixar/ e a página do jogo (https://DOMINIO/) aponta para eles.
-GODOT_VERSAO="4.3-stable"
-GODOT_ZIP_SHA512="fd52bb4ba8acc30ca5accd1c566d470ad7282f891ccc0995dfafabcf92bcf76280ce182bf9d80ebd885f3ed2165d01e1fc3f2928436b15498dfbd98656c2a45a"
-GODOT_TPZ_SHA512="476366caf0fd45a8f24136cf9cf1dc0bc2b96f7c82d53e5f82200b55aefd07b286d283fd6f1ce29e0de70648c5a51d3b12f96c6d4fafd4e8c4878ecda6406d6a"
+GODOT_VERSAO="4.8-stable"
+GODOT_ZIP_SHA512="3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b"
+GODOT_TPZ_SHA512="1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307"
 VERSAO_CLIENTE="${VERSAO_CLIENTE:-1.0.0}"
 
 clientes() {
   local dominio godot modelos obra saida
   dominio="$(do_env "$PASTA/deploy/.env" DOMINIO)"
-  godot=/root/godot/godot
-  modelos=/root/.local/share/godot/export_templates/4.3.stable
+  # um binário por versão: um VPS que já tinha o 4.3 em /root/godot/godot baixa o 4.8 ao lado
+  godot=/root/godot/godot-${GODOT_VERSAO}
+  modelos=/root/.local/share/godot/export_templates/${GODOT_VERSAO/-/.}
   saida="$PASTA/deploy/site/baixar"
   say "Gerando o cliente para Windows e macOS (a primeira vez baixa o Godot: ~1 GB, alguns minutos)"
   apt-get -o DPkg::Lock::Timeout=600 install -y -qq unzip zip libfontconfig1 </dev/null >/dev/null

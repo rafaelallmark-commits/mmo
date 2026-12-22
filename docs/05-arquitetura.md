@@ -164,7 +164,7 @@ mmo/
 ├── tools/poses/                   modelo do braço e gerador da tabela WPOSES (poses guiadas pela arma)
 ├── tools/audio/gerar_sons.py      síntese de todos os sons e blocos de música (Python + numpy, determinístico)
 ├── tools/icone/gerar_icone.gd     PNG e .ico do ícone a partir do SVG (rasterizador do Godot, determinístico)
-├── client/                        projeto Godot 4.3
+├── client/                        projeto Godot 4.8
 │   ├── project.godot              autoloads Net e Sfx; cena principal; ícone; a release grava a seção [cinzas]
 │   ├── export_presets.cfg         presets "Linux", "Windows Desktop" e "macOS" (saída em build/), com os ícones
 │   ├── assets/icon/               ícone original: icon.svg e os PNG/.ico gerados (fora da importação: .gdignore)
@@ -355,7 +355,7 @@ Critérios (todos cobertos por `server/test/acceptance.test.js`, exceto onde ind
 6. O servidor valida classe ("Classe exigida: Cantora do Véu ou Tecelão da Brasa. Sua classe é Quebraferro."), espaço ("Este item não pode ser equipado."), empunhadura (arma de duas mãos libera a mão secundária; foco recusado enquanto ela estiver equipada) e atributos permanentes (bônus de anel não libera requisito — teste unitário).
 7. Redistribuir atributos devolve à bolsa o equipamento que deixou de atender (ou à caixa de recuperação se a bolsa estiver cheia — teste unitário).
 8. Desconectar e reconectar mantém o equipamento; reiniciar o servidor com o mesmo banco também.
-9. Cliente Godot importa sem erros e completa o `--autotest` contra o servidor (Godot 4.3 headless; verificado a cada push pelo job `cliente` do CI e antes de cada release — antes era só manual; ver README).
+9. Cliente Godot importa sem erros e completa o `--autotest` contra o servidor (Godot 4.8 headless; verificado a cada push pelo job `cliente` do CI e antes de cada release — antes era só manual; ver README).
 
 ### Marco 2 — Oito classes e grupos (concluído)
 

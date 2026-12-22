@@ -7,8 +7,10 @@ do Marco 4 ([relatorio-carga.md](relatorio-carga.md), [relatorio-cenarios.md](re
 
 - **Servidor**: Node.js ≥ 22.13. Em desenvolvimento, nada mais (SQLite embutido, `node:sqlite`); em produção,
   **PostgreSQL** central (testado no 16; §8.11). Dependências: `ws` e `pg` (só carregado com PostgreSQL).
-- **Cliente**: Godot 4.3 (renderizador Compatibility). Roda pelo editor ou exportado; para jogar, um computador de
-  64 bits (Windows 10/11, macOS 10.13 ou mais novo, Linux x86_64) com placa de vídeo de OpenGL 3.3 ([GUIA.md](GUIA.md), §1).
+- **Cliente**: Godot 4.8 (renderizador Forward+, com queda automática para o OpenGL 3; D213). Roda pelo editor ou
+  exportado; para jogar, um computador de 64 bits (Windows 10/11, macOS 11 ou mais novo no Intel e 13 no Apple Silicon,
+  Linux x86_64) com placa de vídeo de Vulkan, Direct3D 12 ou Metal; só com OpenGL 3.3 roda com visual mais simples
+  ([GUIA.md](GUIA.md), §1).
 - **Implantação** (teste público, §8.8): Docker 25+ com Compose, ou systemd; um domínio com DNS para o TLS.
 
 ## 8.2 Subir o servidor
@@ -280,8 +282,8 @@ dispara de novo: a release chama este mesmo arquivo (`workflow_call`), com a ver
 |---|---|---|
 | `servidor` | Node 22 (cache do npm), `npm ci`, `npm run validate-data`, `npm test` (~3 min). | Dado inválido ou teste quebrado. |
 | `servidor-postgres` | A mesma suíte no PostgreSQL 17: contêiner de serviço do job (`postgres:17`, só em localhost) e `npm test` com `CINZAS_TEST_PG` apontando para ele, um esquema isolado por banco de teste (§8.11). | Teste quebrado no PostgreSQL (SQL que diverge do SQLite, migração que falta num dos bancos). |
-| `cliente` | Baixa o Godot 4.3 oficial (SHA-512 conferido, guardado em cache) e roda `--headless --import` em `client/`. Depois sobe o servidor (`node src/main.js --dev`, banco descartável, porta 7777) e roda o cliente headless com `--autotest` contra ele: conta, personagem, mundo, movimento, combate e saque pelo protocolo de verdade (critério 9 do Marco 1). Os registros da importação, do autotest e do servidor ficam como artefato (`registros-cliente`). | A saída tem `SCRIPT ERROR` ou `Parse Error` (o Godot sai com código 0 mesmo assim), o servidor não sobe em 60 s ou o autotest não termina com `[autotest] OK` e código 0 (o autotest desiste sozinho em 150 s; o passo, em 5 min). |
-| `pacotes` | Exporta os pacotes do cliente para Windows (`.exe`) e macOS (`.zip` com o `.app` universal, assinatura ad-hoc) do mesmo jeito que a release: Godot 4.3 e modelos de exportação oficiais (SHA-512 conferidos, em cache) e os presets do projeto. Os pacotes ficam como artefatos por 3 dias. | A importação ou a exportação falha, ou sai erro de script. |
+| `cliente` | Baixa o Godot 4.8 oficial (SHA-512 conferido, guardado em cache) e roda `--headless --import` em `client/`. Depois sobe o servidor (`node src/main.js --dev`, banco descartável, porta 7777) e roda o cliente headless com `--autotest` contra ele: conta, personagem, mundo, movimento, combate e saque pelo protocolo de verdade (critério 9 do Marco 1). Os registros da importação, do autotest e do servidor ficam como artefato (`registros-cliente`). | A saída tem `SCRIPT ERROR` ou `Parse Error` (o Godot sai com código 0 mesmo assim), o servidor não sobe em 60 s ou o autotest não termina com `[autotest] OK` e código 0 (o autotest desiste sozinho em 150 s; o passo, em 5 min). |
+| `pacotes` | Exporta os pacotes do cliente para Windows (`.exe`) e macOS (`.zip` com o `.app` universal, assinatura ad-hoc) do mesmo jeito que a release: Godot 4.8 e modelos de exportação oficiais (SHA-512 conferidos, em cache) e os presets do projeto. Os pacotes ficam como artefatos por 3 dias. | A importação ou a exportação falha, ou sai erro de script. |
 | `cliente-windows` · `cliente-macos` | Numa máquina Windows e numa macOS (Apple) do GitHub: sobe o servidor (`--dev`) e roda o **pacote exportado** — o mesmo que o jogador baixa — headless com `--autotest`, como o job `cliente`. Depois, sem `--headless`, roda o tour de navegação com o renderizador de verdade e guarda as capturas (`registros-cliente-windows` e `registros-cliente-macos`); esse passo não bloqueia o CI, porque as máquinas do GitHub não têm placa de vídeo (no Windows o Godot cai no ANGLE, Direct3D por software; no macOS, no "Apple Software Renderer" do OpenGL, a ~1 quadro por segundo, e o tour espera os quadros desenhados). O registro do job traz uma miniatura da captura do mundo em base64, entre as marcas `MINIATURA-WINDOWS` / `MINIATURA-MACOS`. | O cliente do Windows ou do macOS não termina o autotest com `[autotest] OK`, sai erro de script ou passa de 5 min. |
 | `docker` | `docker build -f deploy/Dockerfile .` (sem publicar; chamado pela release, com `CINZAS_VERSION` = versão da tag) e o teste rápido do contêiner, `deploy/teste-conteiner.sh`: saúde, usuário sem privilégios, `hello` no WebSocket com a versão esperada (a da tag ou a do `package.json`), backup, parada graciosa e a versão no registro de início. | A imagem não constrói ou o contêiner não passa no teste. |
 
@@ -300,7 +302,7 @@ nomes dos pacotes e nas notas (D150). O fluxo:
    versão — dados e testes no SQLite e no PostgreSQL, importação do cliente e autotest contra um servidor de verdade,
    imagem com o teste rápido do contêiner (o `hello` tem que trazer a versão da tag). Sem os quatro jobs verdes,
    nada é publicado: nem a imagem, nem a release.
-3. **exportar** (Ubuntu 24.04, em paralelo com o CI): baixa o Godot 4.3 e o `.tpz` de modelos de exportação (1 GB,
+3. **exportar** (Ubuntu 24.04, em paralelo com o CI): baixa o Godot 4.8 e o `.tpz` de modelos de exportação (1 GB,
    SHA-512 conferido), extrai só os de desktop (~240 MB, em cache) e grava no `project.godot` da cópia de trabalho
    (nada é commitado) a parte numérica da versão em `config/version` (vai para o `Info.plist` e para o recurso de
    versão do `.exe`) e a seção `[cinzas]`: `versao` (a inteira, que o título mostra e o `/bug` leva),
@@ -362,20 +364,20 @@ padrão: uma execução manual no `main` deixa o Godot e os modelos prontos para
   GlobalSign: o osslsigncode 2.8 do Ubuntu cai quando o servidor de carimbo responde com erro). Certificados de
   assinatura de código emitidos desde junho de 2023 precisam ficar em token/HSM, então um `.pfx` só existe para
   certificados antigos ou de teste; com assinatura em nuvem (Azure Trusted Signing, SSL.com eSigner, DigiCert
-  KeyLocker) troque esse passo pela ferramenta do provedor. O nome e a versão nas propriedades do `.exe` vêm do
-  `rcedit`, que o Godot 4.3 roda pelo Wine; o passo é opcional: se falhar, o `.exe` fica com os dados do Godot e
+  KeyLocker) troque esse passo pela ferramenta do provedor. O nome e a versão nas propriedades do `.exe` são gravados
+  pelo próprio Godot 4.8 na exportação (`application/modify_resources`; sem rcedit nem Wine desde o D213); se faltarem,
   o job avisa.
 - **macOS**: notarizar com Apple ID e senha de app exige o `xcrun notarytool` do Xcode (o `rcodesign` só notariza
   com chave de API do App Store Connect), por isso a exportação é no Linux e a assinatura num runner macOS. O app
   não precisa de *entitlements* (só GDScript, sem JIT nem bibliotecas externas).
 
-**Presets** (`client/export_presets.cfg`, versionado): formato do Godot 4.3, com os campos de assinatura vazios.
-No 4.3 as opções secretas ficam em `client/.godot/export_credentials.cfg` (fora do git) e o CI assina depois da
+**Presets** (`client/export_presets.cfg`, versionado): formato do Godot 4.8, com os campos de assinatura vazios.
+As opções secretas ficam em `client/.godot/export_credentials.cfg` (fora do git) e o CI assina depois da
 exportação: nunca ponha certificados ou senhas no preset. Linux e Windows saem como um executável só (PCK
 embutido); no macOS o `.pck` fica dentro do `.app` (`Contents/Resources`), como a assinatura exige. O preset macOS
 é universal (Intel e Apple Silicon), e o Godot recusa exportar assim sem `import_etc2_astc=true` no `project.godot`
-(já ligado). Exportar localmente (precisa dos modelos do 4.3: *Editor → Gerenciar Modelos de Exportação*, ou o
-`.tpz` extraído em `~/.local/share/godot/export_templates/4.3.stable/`):
+(já ligado). Exportar localmente (precisa dos modelos do 4.8: *Editor → Gerenciar Modelos de Exportação*, ou o
+`.tpz` extraído em `~/.local/share/godot/export_templates/4.8.stable/`):
 
 ```bash
 cd client
@@ -392,10 +394,10 @@ de licenças dos pacotes com `./build/linux/CinzasDoMeridiano.x86_64 --headless 
 **Ícone e metadados** (D151): o ícone é original (`client/assets/icon/icon.svg`, um sino com o sulco vermelho;
 [CREDITOS.md](CREDITOS.md)) e `tools/icone/gerar_icone.gd` gera, com o rasterizador do próprio Godot, o
 `icon_256.png` do projeto (`config/icon`: janela e barra de tarefas, também no Linux), o `icon_1024.png` do preset
-macOS (o Godot monta o `.icns`) e o `icon.ico` do preset Windows (16 a 256 px, os tamanhos que a exportação do 4.3
+macOS (o Godot monta o `.icns`) e o `icon.ico` do preset Windows (16 a 256 px, os tamanhos que a exportação do Godot
 lê). A pasta tem um `.gdignore`: o editor não importa esses arquivos, o ícone do projeto vai para o pacote como está
-e as exportações leem os outros do disco. No `.exe`, ícone, nome e versão são gravados pelo `rcedit` (passo opcional
-do release: sem ele o arquivo fica com o ícone do Godot, mas a janela do jogo usa o do projeto). **Empresa e
+e as exportações leem os outros do disco. No `.exe`, ícone, nome e versão são gravados pelo próprio Godot na exportação
+(D213; a janela do jogo usa o ícone do projeto de qualquer forma). **Empresa e
 copyright ficam vazios** (`application/company_name` e `application/copyright` do preset Windows,
 `application/copyright` do macOS) até existir o responsável legal que aparece nos [termos](TERMOS.md): preencha os
 três quando ele for definido; o nome do produto e a descrição já vêm preenchidos.

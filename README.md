@@ -49,7 +49,7 @@ Personagens: modelos VRM de anime — **Seed-san model by VirtualCast, Inc.** e 
 node --version
 ```
 
-- **Godot 4.3 ou mais novo** (versão padrão, não a .NET), em <https://godotengine.org/download>. No macOS, arraste `Godot.app` para `Aplicativos`.
+- **Godot 4.8 ou mais novo** (versão padrão, não a .NET), em <https://godotengine.org/download>. No macOS, arraste `Godot.app` para `Aplicativos`.
 
 ## 1. Rodar o servidor
 

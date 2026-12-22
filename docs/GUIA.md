@@ -18,7 +18,7 @@ pacote do seu sistema:
 | Sistema | Pacote |
 |---|---|
 | Windows 10 ou 11, 64 bits | `CinzasDoMeridiano-<versão>-windows-x86_64.zip` |
-| macOS 10.13 ou mais novo (Intel e Apple Silicon) | `CinzasDoMeridiano-<versão>-macos-universal.zip` |
+| macOS 11 ou mais novo no Intel, macOS 13 ou mais novo no Apple Silicon | `CinzasDoMeridiano-<versão>-macos-universal.zip` |
 | Linux, 64 bits (x86_64) | `CinzasDoMeridiano-<versão>-linux-x86_64.tar.gz` |
 
 O arquivo `SHA256SUMS.txt` da mesma página confere se o download chegou inteiro (opcional): com ele e o pacote na
@@ -29,8 +29,9 @@ Linux: `sha256sum -c --ignore-missing SHA256SUMS.txt` (diz `OK` para o pacote ba
 Cada pacote traz também este guia, os termos, a política de privacidade e as licenças de terceiros em texto
 (`GUIA.txt`, `TERMOS.txt`, `PRIVACIDADE.txt`, `LICENCAS-TERCEIROS.txt`).
 
-**Requisitos**: computador de 64 bits; placa de vídeo com **OpenGL 3.3** e o driver atualizado (o jogo usa o
-renderizador *Compatibility* do Godot, o mais leve); cerca de 200 MB livres em disco; conexão com a internet (o
+**Requisitos**: computador de 64 bits; placa de vídeo com **Vulkan**, **Direct3D 12** ou **Metal** para o visual
+completo (renderizador *Forward+* do Godot); placa só com **OpenGL 3.3** também roda, com o visual mais simples (o
+jogo troca sozinho); driver atualizado; cerca de 200 MB livres em disco; conexão com a internet (o
 jogo é online).
 
 **Windows**

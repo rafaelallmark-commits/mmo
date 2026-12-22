@@ -204,6 +204,7 @@ func _msg(m: Dictionary) -> void:
 ## tela. Confere no snapshot do servidor (posição autoritativa) e o erro da previsão local.
 var _wasd_from := Vector2.ZERO
 var _wasd_dir := Vector2.ZERO
+var _wasd_sends0 := 0
 func _wasd_tick() -> void:
 	var w = main.world
 	var now := Time.get_ticks_msec()
@@ -218,10 +219,14 @@ func _wasd_tick() -> void:
 			w.cam_yaw = atan2(-to_mid.x, -to_mid.y)
 			_wasd_dir = w.MoveInput.camera_relative(Vector2(0, -1), w.cam_yaw)
 			Input.action_press(&"andar_frente")
+			_wasd_sends0 = w.move_input.sends
 			wait_until = now + 1200
 			step = "wasd_go"
 		"wasd_go":
-			if now < wait_until:
+			# segura 1,2 s e até sair o 3º pedido (máx. +6 s): com janela e renderização por software (Xvfb), o
+			# primeiro quadro depois de virar a câmera compila sombras e materiais e podia levar mais que 1,2 s,
+			# e o W era solto com um pedido só (D213)
+			if now < wait_until or (w.move_input.sends - _wasd_sends0 < 3 and now < wait_until + 6000):
 				return
 			Input.action_release(&"andar_frente")
 			wait_until = now + 1500

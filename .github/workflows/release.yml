@@ -40,14 +40,13 @@ defaults:
     shell: bash
 
 env:
-  GODOT_VERSION: 4.3-stable
-  GODOT_TEMPLATES: 4.3.stable
-  # SHA-512 publicados pelo Godot em .../releases/download/4.3-stable/SHA512-SUMS.txt
-  GODOT_ZIP_SHA512: fd52bb4ba8acc30ca5accd1c566d470ad7282f891ccc0995dfafabcf92bcf76280ce182bf9d80ebd885f3ed2165d01e1fc3f2928436b15498dfbd98656c2a45a
-  GODOT_TPZ_SHA512: 476366caf0fd45a8f24136cf9cf1dc0bc2b96f7c82d53e5f82200b55aefd07b286d283fd6f1ce29e0de70648c5a51d3b12f96c6d4fafd4e8c4878ecda6406d6a
-  # rcedit (electron/rcedit): o Godot 4.3 o roda pelo Wine para gravar nome, descrição e versão no .exe
-  RCEDIT_VERSION: v2.0.0
-  RCEDIT_SHA256: 3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATES: 4.8.stable
+  # SHA-512 publicados pelo Godot em .../releases/download/4.8-stable/SHA512-SUMS.txt
+  GODOT_ZIP_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  GODOT_TPZ_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+  # Sem rcedit/Wine desde o Godot 4.8 (D213): o próprio Godot grava ícone, nome e versão no .exe
+  # (application/modify_resources do preset Windows).
 
 jobs:
   versao:
@@ -180,32 +179,6 @@ jobs:
           rm -rf "$RUNNER_TEMP/godot-dl"
           ls -la "$destino"
 
-      # Opcional: sem isto o .exe sai com o nome e a versão do Godot nas propriedades do arquivo
-      # (a exportação continua funcionando; o Godot só avisa). Falhas aqui não param a release.
-      - name: Wine e rcedit (nome e versão no .exe)
-        id: rcedit
-        continue-on-error: true
-        env:
-          WINEDEBUG: -all
-          WINEDLLOVERRIDES: mscoree,mshtml=
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends wine64
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/rcedit.exe" \
-            "https://github.com/electron/rcedit/releases/download/${RCEDIT_VERSION}/rcedit-x64.exe"
-          echo "${RCEDIT_SHA256}  $RUNNER_TEMP/rcedit.exe" | sha256sum -c -
-          # cria o prefixo do Wine antes da exportação (sem instalar Mono/Gecko)
-          timeout 300 /usr/lib/wine/wine64 wineboot --init
-          # configurações do editor do Godot 4.3: caminho do rcedit e do Wine (pacote wine64 do Ubuntu)
-          mkdir -p ~/.config/godot
-          {
-            echo '[gd_resource type="EditorSettings" format=3]'
-            echo
-            echo '[resource]'
-            echo "export/windows/rcedit = \"$RUNNER_TEMP/rcedit.exe\""
-            echo 'export/windows/wine = "/usr/lib/wine/wine64"'
-          } > ~/.config/godot/editor_settings-4.3.tres
-
       # Só nesta cópia de trabalho (nada é commitado; D150). O cliente lê a seção [cinzas] em
       # client/scripts/build_info.gd: a versão inteira (título e /bug), o servidor padrão do campo "Servidor" e
       # a página para baixar a versão nova (aviso de versão incompatível).
@@ -292,12 +265,12 @@ jobs:
           exportar "Windows Desktop" build/windows/CinzasDoMeridiano.exe
           exportar "macOS" build/macos/CinzasDoMeridiano.zip
           ls -la build/linux build/windows build/macos
-          # confere se o rcedit gravou o nome do produto no recurso de versão (texto UTF-16 do .exe)
+          # confere se o Godot gravou o nome do produto no recurso de versão (texto UTF-16 do .exe)
           if python3 -c 'import sys; d=open(sys.argv[1],"rb").read(); sys.exit(0 if "Cinzas do Meridiano".encode("utf-16-le") in d else 1)' \
                build/windows/CinzasDoMeridiano.exe; then
             echo "Recurso de versão do .exe: Cinzas do Meridiano"
           else
-            echo "::warning title=Windows::o .exe ficou com o nome e a versão do Godot nas propriedades (rcedit indisponível)"
+            echo "::warning title=Windows::o .exe ficou com o nome e a versão do Godot nas propriedades (application/modify_resources)"
           fi
 
       - name: Assinar o executável do Windows (osslsigncode)

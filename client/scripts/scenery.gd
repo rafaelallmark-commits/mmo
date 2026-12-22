@@ -1346,10 +1346,32 @@ static func environment(map_id: String) -> Environment:
 	e.fog_height = lk["fog_height"]
 	e.fog_height_density = lk["fog_height_density"]
 	e.fog_sky_affect = 0.35
-	# D202: ACES (realista) e cores menos saturadas
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 1.1
+	# D213 (Godot 4.8, Forward+): AgX no lugar do ACES do D202 — realce mais suave nas luzes fortes; cores menos saturadas
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	# o AgX escurece os meios-tons: 1,6 dá o brilho médio do ACES a 1,1 (medido no Forward+, Estrada Velha)
+	e.tonemap_exposure = 1.6
 	e.tonemap_white = 2.0
+	# D213: oclusão e luz indireta de tela e névoa volumétrica leve. Só existem no Forward+: no OpenGL 3 (fallback
+	# de GPU fraca) o Godot ignora. world.apply_graphics desliga no modo leve. Sem SDFGI (caro) e sem SSR (não há
+	# superfícies de espelho e o reflexo está desligado acima).
+	e.ssao_enabled = true
+	e.ssao_radius = 1.2
+	e.ssao_intensity = 1.6
+	e.ssao_power = 1.5
+	e.ssao_detail = 0.5
+	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	e.ssil_enabled = fplus   # no OpenGL 3 o Godot avisa a cada Environment; lá só não liga
+	e.ssil_radius = 4.0
+	e.ssil_intensity = 0.6
+	e.sdfgi_enabled = false
+	e.ssr_enabled = false
+	e.volumetric_fog_enabled = fplus
+	e.volumetric_fog_density = 0.012 if lk["under"] else 0.006
+	e.volumetric_fog_albedo = cfg["fog"]
+	e.volumetric_fog_anisotropy = 0.35
+	e.volumetric_fog_length = 64.0
+	e.volumetric_fog_sky_affect = 0.25
+	e.volumetric_fog_ambient_inject = 0.2
 	e.adjustment_enabled = true
 	e.adjustment_contrast = lk["contrast"]
 	e.adjustment_saturation = lk["saturation"] * 0.88

@@ -45,7 +45,7 @@ Para regerar depois de mudar o SVG, na raiz do repositório: `godot --headless -
 
 ## Motor e componentes de terceiros
 
-O cliente é feito com o **Godot Engine 4.3** (licença MIT/Expat), que traz bibliotecas de terceiros: FreeType, HarfBuzz, ICU, ENet, Mbed TLS, zlib, libpng, ThorVG e outras, cada uma com os seus direitos e a sua licença (MIT, BSD, Apache 2.0, FTL, MPL 2.0, OFL, zlib, entre outras). A lista completa e os textos das licenças vêm do próprio motor (`Engine.get_license_text`, `get_copyright_info` e `get_license_info`) e acompanham **cada cópia distribuída** do jogo (D151):
+O cliente é feito com o **Godot Engine 4.8** (licença MIT/Expat), que traz bibliotecas de terceiros: FreeType, HarfBuzz, ICU, ENet, Mbed TLS, zlib, libpng, ThorVG e outras, cada uma com os seus direitos e a sua licença (MIT, BSD, Apache 2.0, FTL, MPL 2.0, OFL, zlib, entre outras). A lista completa e os textos das licenças vêm do próprio motor (`Engine.get_license_text`, `get_copyright_info` e `get_license_info`) e acompanham **cada cópia distribuída** do jogo (D151):
 
 - na tela **Créditos e licenças** do menu inicial (abas Créditos, Godot Engine, Terceiros e Licenças);
 - no arquivo **`LICENCAS-TERCEIROS.txt`** dentro de cada pacote da release, gravado pelo próprio executável exportado (`--licenses=arquivo`) com o mesmo texto da tela.
@@ -66,6 +66,6 @@ Para regerar os sons: `python3 tools/audio/gerar_sons.py` (depois abra o projeto
 
 ## Ferramentas
 
-- Godot Engine 4.3 (MIT): cliente, exportação e o rasterizador do ícone.
+- Godot Engine 4.8 (MIT): cliente, exportação e o rasterizador do ícone.
 - Node.js e os pacotes `ws` e `pg` (MIT): servidor.
 - Caddy (Apache 2.0): proxy TLS e página do jogo na implantação.
