@@ -186,3 +186,54 @@ HEROIS['emberweaver'] = dict(corpo='rubra', medidas=dict(), camadas=[
           extra=[dict(re='HAIR_12', tris=.28, parte='chapeu', tinta=[dict(op='rampa', cores=('2a0a12', '7a2024', 'd2683a'))])]),
     tiara(.95), capa(('360c14', '84221e', 'd2583a'), .97)
 ])
+
+# ---------------- moradores ----------------
+# corpos sem cabeça (a, b: panos; c: pele das mãos e braços) e cabeças à parte: o jogo junta um corpo, uma cabeça e as
+# cores pela semente do morador. Pintura clara e neutra, para a tinta do jogo dar a cor.
+SEM = dict(re='HAIR|Hair|Face|EYE|FACE|CatEar|FoxTail|Glasses', tira=True)
+PELE_C = dict(re='Body_00_SKIN', ossos_nao='Head|neck_01|foot|ball', regiao='c', coberto=True)
+BOTAS = lambda e=1.0, **k: dict(de='capa', escala=e, pecas=[dict(re='Shoes', tinta=[dict(op='rampa', cores=('2a180f', '7c4e2c', 'd09a5e'))]), dict(re='.', tira=True)], **k)
+CLARO = ('8a7a6c', 'cdbfa8', 'fff8ea')
+def morador(corpo, *camadas, **k):
+    return dict(corpo=corpo, atlas=dict(corpo=1024), medidas=k.get('medidas', {}), camadas=list(camadas))
+HEROIS['aldea'] = morador('vestido',
+    dict(de='vivi', molas='x', pecas=[SEM, dict(PELE_C), dict(re='Shoes', tira=True), dict(re='Tops', regiao='a', tinta=[dict(op='nivel', ganho=1.0)])]),
+    dict(de='vestido', molas='x', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=6, juntas=3, segue=.55), degrade=[(.1, '6a6a6a'), (.5, '787878'), (.9, '6c6c6c')], tinta=[dict(op='rampa', cores=CLARO)]), dict(re='.', tira=True)]),
+    BOTAS())
+HEROIS['dama'] = morador('shibu',
+    dict(de='shibu', molas='x', pecas=[SEM, dict(PELE_C), dict(re='Tops', regiao='a', cadeias=dict(colunas=6, juntas=3, segue=.55)), dict(re='.')]))
+HEROIS['viajante'] = morador('majo',
+    dict(de='majo', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops|002_03_Tops_01_CLOTH_02', regiao='a', tinta=tecido(*CLARO)), dict(re='002_03_Tops', regiao='b'), dict(re='Bottoms|Onepiece|Shoes', tira=True), dict(re='.')]),
+    dict(de='nobre', escala=.95, pecas=[dict(re='Bottoms', regiao='b', corte=[('y', .42, 9)], tinta=[dict(op='rampa', cores=('4a3c34', '8a7464', 'c8b49c'))]), dict(re='.', tira=True)]), BOTAS(.97))
+HEROIS['campones'] = morador('capa',
+    dict(de='chunen', escala=.93, pecas=[SEM, dict(PELE_C), dict(re='Tops', regiao='a'), dict(re='Bottoms', regiao='b', corte=[('y', .40, 9)], tinta=[dict(op='rampa', cores=('4a3c34', '8a7464', 'c8b49c'))]), dict(re='.', tira=True)]),
+    BOTAS(1.0))
+HEROIS['fidalgo'] = morador('nobre',
+    dict(de='leo', pecas=[SEM, dict(PELE_C), dict(re='Tops_01_CLOTH_0[24]', regiao='a'), dict(re='Tops', regiao='b'), dict(re='Bottoms', corte=[('y', .44, 9)], tinta=tecido('2c2420', '5e4c40', 'a08c74')), dict(re='Shoes', tira=True)]),
+    BOTAS(1.0))
+HEROIS['casaca'] = morador('casaco',
+    dict(de='casaco', pecas=[SEM, dict(PELE_C), dict(re='Tops', regiao='a', tinta=tecido(*CLARO)), dict(re='Bottoms', regiao='b', corte=[('y', .40, 9)], tinta=[dict(op='rampa', cores=('3a3430', '7a6c60', 'c0b09c'))]), dict(re='Shoes', tira=True)]), BOTAS(1.04))
+HEROIS['guarda'] = morador('casaco',
+    dict(de='casaco', pecas=[SEM, dict(re='Body_00_SKIN', ossos_so=MAOS, tinta=[dict(op='rampa', cores=COURO)]), dict(re='Body_00', tira=True), dict(re='Tops', regiao='a', tinta=tecido('1c4a52', '3f8f94', 'a8dcd4')), dict(re='Bottoms', corte=[('y', .42, 9)], tinta=tecido('2a2838', '5a5670', '9a96b0')), dict(re='Shoes', tira=True)]), BOTAS(1.04),
+    dict(de='diana', molas='x', grosso={'clavicle': 1.2, 'upperarm': 1.3, 'lowerarm': 1.35, 'calf': 1.35, 'thigh': 1.25, 'pelvis': 1.3}, pecas=[dict(re='Object023_B', ossos_nao='spine|Prop|hand', regiao='b', tinta=PLACA), dict(re='.', tira=True)]),
+    capa(('1c4a52', '2f7f88', '8ecfc8'), 1.04, .015))
+NEUTRO = ('5a4c48', 'a89c94', 'f4ece4')
+def cabeca(de, olho, cara=None, **k):
+    """só a cabeça de um VRoid, com o cabelo claro e neutro para a tinta do jogo"""
+    return dict(corpo=de, atlas=dict(cabelo=512, rosto=512), camadas=[rosto(de, 1.0, NEUTRO, olho, cara or {'Fcl_MTH_Fun': .4, 'Fcl_ALL_Fun': .15}, **k)], cabeca=True)
+CASTANHO, VERDE_O, AZUL_O, MEL = ('2a1408', '8a5524', 'd8a060'), ('1c4020', '58a050', 'c8f098'), ('1a2a4a', '4a78b8', 'b8dcff'), ('4a2410', 'c8842c', 'ffe08a')
+HEROIS['cab_lia'] = cabeca('vivi', CASTANHO)
+HEROIS['cab_rosa'] = cabeca('shibu', MEL)
+HEROIS['cab_nina'] = cabeca('hs_f', AZUL_O, extra=[dict(re=r'\|(16|17|18|19|20|21)$', tira=True)])   # sem as orelhas de gato
+HEROIS['cab_clara'] = cabeca('vestido', VERDE_O)
+HEROIS['cab_iris'] = cabeca('majo', CASTANHO)
+HEROIS['cab_tomas'] = cabeca('leo', CASTANHO)
+HEROIS['cab_davi'] = cabeca('chunen', CASTANHO)
+HEROIS['cab_leo'] = cabeca('combate', VERDE_O)
+HEROIS['cab_nuno'] = cabeca('hs_m', AZUL_O)
+_gsan = lambda corte: [dict(re='Hair001', encurta=corte, degrade=[(1.72, '5a4a48'), (1.86, '908884')], grupo='cabelo', tinta=CABELO(*NEUTRO), tris=.35),
+        dict(re='FaceBrow', nitidez=1.3), dict(re='Body_00_SKIN', ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto'),
+        dict(re='EyeIris', tinta=OLHOS(*CASTANHO), nitidez=2), dict(re='Face|EYE|FACE', nitidez=1.2), dict(re='.', tira=True)]
+HEROIS['cab_velho'] = dict(corpo='gsan', atlas=dict(cabelo=512, rosto=512), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.53, .6, .3)))])
+HEROIS['cab_barbado'] = dict(corpo='gsan', atlas=dict(cabelo=512, rosto=512), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.52, .16, .085))),
+    dict(de='celestio', escala=1.0, molas='x', pecas=[dict(re='Hair|HAIR', tris=.5, tinta=CABELO(*NEUTRO, gama=1.6)), dict(re='.', tira=True)])])

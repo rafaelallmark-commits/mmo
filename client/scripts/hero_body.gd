@@ -67,8 +67,8 @@ static func class_recipe(class_id: String, skins := {}, base := {}) -> Dictionar
 
 ## Moradores: um corpo, uma cabeça, a cor do cabelo e das roupas, sorteados pela semente entre os de NPC_CORPOS. As cores
 ## vêm de look ("outfit", "trim") ou do sorteio.
-const CORPOS := {"mulher": ["aldea", "dama", "viajante"], "homem": ["campones", "fidalgo", "campones"]}
-const CABECAS := {"mulher": ["cab_lia", "cab_rosa", "cab_nina", "cab_clara", "cab_iris"], "homem": ["cab_tomas", "cab_davi", "cab_leo", "cab_nuno", "cab_velho"]}
+const CORPOS := {"mulher": ["aldea", "dama", "viajante", "aldea"], "homem": ["campones", "fidalgo", "campones", "casaca"]}
+const CABECAS := {"mulher": ["cab_lia", "cab_rosa", "cab_nina", "cab_clara", "cab_iris"], "homem": ["cab_tomas", "cab_davi", "cab_leo", "cab_nuno", "cab_velho", "cab_barbado"]}
 const CABELOS := [Color("#5a3a28"), Color("#8a5430"), Color("#c99a52"), Color("#3a2c30"), Color("#a8a4a8"), Color("#a04a2a"), Color("#e0c078"), Color("#6a4a3a")]
 const PANOS := [Color("#b8604a"), Color("#6f8f4e"), Color("#4f7f9a"), Color("#c99a48"), Color("#8a6a9a"), Color("#c07a86"), Color("#5a8f86"), Color("#a8785a")]
 
@@ -81,9 +81,17 @@ static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
 	var a: Color = look.get("outfit", PANOS[rng.randi() % PANOS.size()])
 	var b: Color = PANOS[rng.randi() % PANOS.size()].lerp(Color("#e2d3b0"), 0.45)
 	var hc: Color = look.get("hair", CABELOS[rng.randi() % CABELOS.size()])
+	var tom := pele(rng.randf() * 0.85)
 	return {"modelo": corpos[rng.randi() % corpos.size()], "cabeca": cabs[rng.randi() % cabs.size()], "partes": [],
-		"tinta": {"a": Color(a, 0.85), "b": Color(b, 0.7)}, "cabelo": Color(hc, 0.9),
-		"pele": Color(1, 1, 1).lerp(Color(0.86, 0.72, 0.62), rng.randf())}
+		"tinta": {"a": Color(a.darkened(0.2), 0.85), "b": Color(b.darkened(0.2), 0.7), "c": pele_corpo(tom)}, "cabelo": Color(hc, 0.9), "pele": tom}
+
+## Tom de pele (multiplica a pintura do rosto): 0 claro, 1 escuro.
+static func pele(t: float) -> Color:
+	return Color(1, 1, 1).lerp(Color(0.62, 0.43, 0.33), clampf(t, 0.0, 1.0))
+
+## A tinta das mãos e dos braços do corpo que combina com o rosto.
+static func pele_corpo(tom: Color) -> Color:
+	return Color(0.98 * tom.r, 0.83 * tom.g, 0.74 * tom.b, 1.0)
 
 # ---------------- arquivos ----------------
 static var _scenes := {}
@@ -217,7 +225,7 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 			m.set_shader_parameter("threshold", 0.36)
 			if hc.a > 0.0:
 				m.set_shader_parameter("recolor_on", true)
-				m.set_shader_parameter("recolor", Color(hc.r, hc.g, hc.b))
+				m.set_shader_parameter("recolor", Color(hc.r, hc.g, hc.b).darkened(0.35 * smoothstep(0.55, 0.95, hc.get_luminance())))
 				m.set_shader_parameter("recolor_mix", hc.a)
 				m.set_shader_parameter("ref_lum", d.get("cabelo", 0.3))
 			_outline(m, 0.0035)
