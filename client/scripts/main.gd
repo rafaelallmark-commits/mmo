@@ -73,6 +73,9 @@ func _ready() -> void:
 	accounts_url = args.get("accounts", accounts_url)
 	account = args.get("account", "")
 	password = args.get("password", "")
+	ritmo = preload("res://scripts/ritmo.gd").new()
+	ritmo.main = self
+	add_child(ritmo)
 	_load_settings()
 	# campo "Servidor": --server; senão o último que o jogador digitou (opções); senão o padrão que a release
 	# grava (cinzas/servidor_padrao); senão o servidor local
@@ -224,7 +227,29 @@ func _escala_3d() -> float:
 	var alt := maxf(1.0, float(DisplayServer.window_get_size().y)) if DisplayServer.get_name() != "headless" else 1080.0
 	if str(gfx["quality"]) == "alta":
 		return clampf(3240.0 / alt, 1.0, 1.5)
-	return clampf(2160.0 / alt, 0.6, 1.0)   # acima de 4K a cena para em 2160 linhas
+	if _janela_fixa() and not args.has("escala-jogo"):
+		return 1.0   # fotos e testes: a janela pedida, inteira
+	# D227: tela Retina ou 4K tem pontos demais para a cena inteira. Ela é desenhada em até 1080 linhas (menos ainda se
+	# faltar placa: ritmo.gd) e ampliada com nitidez; textos e painéis seguem na resolução da tela.
+	return clampf(LINHAS_3D / alt, 0.4, 1.0) * (ritmo.fator() if ritmo else 1.0)
+
+const LINHAS_3D := 1080.0
+var ritmo = null   # ritmo.gd
+
+## O ajuste automático só vale na qualidade normal, com a janela de quem joga.
+func ritmo_vale() -> bool:
+	return not bool(gfx["light_mode"]) and str(gfx["quality"]) != "alta" and not _janela_fixa()
+
+func aplica_escala_3d() -> void:
+	var vp := get_viewport()
+	var e := _escala_3d()
+	var modo := Viewport.SCALING_3D_MODE_BILINEAR
+	if e < 0.999 and RenderingServer.get_current_rendering_method() == "forward_plus":
+		modo = Viewport.SCALING_3D_MODE_METALFX_SPATIAL if RenderingServer.get_current_rendering_driver_name() == "metal" else Viewport.SCALING_3D_MODE_FSR
+	vp.scaling_3d_mode = modo
+	vp.scaling_3d_scale = e
+	vp.mesh_lod_threshold = 2.0   # D227: a versão simplificada de cada malha entra um pouco antes
+
 var _gfx_fullscreen_applied = null
 const VrmChar := preload("res://scripts/vrm_character.gd")
 const Skins := preload("res://scripts/skins.gd")
@@ -237,7 +262,7 @@ func _apply_graphics() -> void:
 	var light := bool(gfx["light_mode"])
 	VrmChar.anim_max_dist = 30.0 if light else 0.0
 	Gear.set_light_mode(light)   # armas assadas sem microdetalhes e sem o pulso do refino (D192)
-	get_viewport().scaling_3d_scale = _escala_3d()
+	aplica_escala_3d()
 	if not get_window().size_changed.is_connected(_janela_mudou):
 		get_window().size_changed.connect(_janela_mudou)
 	RenderingServer.directional_shadow_atlas_set_size(8192 if str(gfx["quality"]) == "alta" and not light else 4096, true)
@@ -250,7 +275,7 @@ func _apply_graphics() -> void:
 		world.apply_graphics(gfx)
 
 func _janela_mudou() -> void:
-	get_viewport().scaling_3d_scale = _escala_3d()
+	aplica_escala_3d()
 
 func _graphics_options(v: VBoxContainer) -> void:
 	var t := Label.new()

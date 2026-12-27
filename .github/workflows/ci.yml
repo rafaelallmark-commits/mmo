@@ -467,6 +467,27 @@ jobs:
           sips -s format jpeg -Z 480 capturas-macos/07_mundo.png --out miniatura.jpg > /dev/null
           echo MINIATURA-MACOS-INICIO; base64 -i miniatura.jpg | tr -d '\n'; echo; echo MINIATURA-MACOS-FIM
 
+      # Commit com [medir] no texto: tempo de quadro na placa da Apple, efeito por efeito (custo.gd, D227)
+      - name: Medir o tempo de quadro no Metal
+        if: ${{ contains(github.event.head_commit.message || '', '[medir]') }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          bin=$(find app -path '*.app/Contents/MacOS/*' -type f -perm -u+x | head -1)
+          node --disable-warning=ExperimentalWarning server/src/main.js --dev --host 127.0.0.1 --port 7780 \
+            --db "$RUNNER_TEMP/medir.db" > servidor-medir.log 2>&1 &
+          servidor=$!
+          trap 'kill -INT "$servidor" 2> /dev/null || true' EXIT
+          sleep 5
+          mkdir -p metal-macos
+          "$bin" --windowed --resolution 1280x800 --rendering-method forward_plus --rendering-driver metal -- --server=ws://127.0.0.1:7780 \
+            --account=medir --password=medir1234 --sceneshots="$PWD/metal-macos" --quadros=120 \
+            --custo=estrada_velha:27:53.5,pedrambar:34:25,estrada_velha:64:60 > medir-macos.log 2>&1 &
+          cliente=$!
+          for _ in $(seq 1 420); do kill -0 "$cliente" 2> /dev/null || break; sleep 1; done
+          kill "$cliente" 2> /dev/null || true
+          grep -aE 'custo|Metal|ERROR' medir-macos.log | head -80
+
       # O jogo de verdade no Mac é Forward+ pelo Metal: um passeio por cidade e campo troca de mapa quatro vezes (D226:
       # o jogo fechava ali e nenhum teste passava por este caminho). Sem placa física é lento: não bloqueia, mas o
       # resultado e o relatório de queda do macOS saem no registro.

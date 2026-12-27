@@ -43,10 +43,11 @@ void vertex() {
 	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL + vec3(0.0, 1e-5, 0.0));
 }
 
+global uniform sampler2D ruido_tex : filter_linear, repeat_enable;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float rn(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+	return textureLod(ruido_tex, (i + f + 0.5) / 256.0, 0.0).r;   // D227: ver chao_cor
 }
 
 void fragment() {

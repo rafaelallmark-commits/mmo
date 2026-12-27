@@ -5,12 +5,20 @@ uniform vec3 grama_meio : source_color = vec3(0.36, 0.55, 0.22);
 uniform vec3 grama_luz : source_color = vec3(0.62, 0.74, 0.30);
 uniform vec3 grama_flor : source_color = vec3(0.80, 0.78, 0.38);
 
+global uniform sampler2D ruido_tex : filter_linear, repeat_enable;
 float hash_c(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
+#ifdef RUIDO_CONTA
+	// só o medidor (custo.gd) usa: a conta de antes, para comparar o tempo
 	return mix(mix(hash_c(i), hash_c(i + vec2(1.0, 0.0)), u.x), mix(hash_c(i + vec2(0.0, 1.0)), hash_c(i + vec2(1.0, 1.0)), u.x), u.y);
+#else
+	// D227: os quatro sorteios vêm prontos de uma textura (ruido_valor.png, 256 x 256) e a placa faz a mistura: uma
+	// leitura no lugar de quatro senos; o chão chama isto umas 15 vezes por ponto da tela
+	return textureLod(ruido_tex, (i + u + 0.5) / 256.0, 0.0).r;
+#endif
 }
 // 0..1 manchas largas (dezenas de metros) e médias (poucos metros)
 float mancha(vec2 p) {

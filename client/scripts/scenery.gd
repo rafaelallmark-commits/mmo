@@ -588,10 +588,11 @@ static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	# câmera a uns 20 m: a segunda faixa (15 a 27 m) é a do personagem e fica com mais pontos por metro
-	sun.directional_shadow_split_1 = 0.20
-	sun.directional_shadow_split_2 = 0.36
-	sun.directional_shadow_split_3 = 0.60
-	sun.directional_shadow_max_distance = 75.0
+	# (D227: a sombra ia a 75 m; dali em diante só há neblina. As faixas guardam as mesmas distâncias em metros)
+	sun.directional_shadow_split_1 = 0.26
+	sun.directional_shadow_split_2 = 0.47
+	sun.directional_shadow_split_3 = 0.72
+	sun.directional_shadow_max_distance = 58.0
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.2
@@ -655,8 +656,8 @@ static func environment(map_id: String) -> Environment:
 	e.ssao_power = 1.5
 	e.ssao_detail = 0.5
 	e.ssao_light_affect = 0.22
-	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
-	e.ssil_enabled = fplus   # no OpenGL 3 o Godot avisa a cada Environment; lá só não liga
+	# sem luz indireta de tela (D227): a 0,35 mal se via e custava um passe inteiro da placa
+	e.ssil_enabled = false
 	e.ssil_radius = 4.0
 	e.ssil_intensity = 0.35
 	e.sdfgi_enabled = false

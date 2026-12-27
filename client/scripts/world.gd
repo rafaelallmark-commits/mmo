@@ -2121,14 +2121,12 @@ func publish_light() -> void:
 	if sun_light:
 		Art.publish_sun(sun_light, Scenery.char_ambient(str(main.map_def().get("id", "")) if main else ""))
 
-## Efeitos de tela do Environment (D213): brilho, SSAO, SSIL e névoa volumétrica; o modo leve desliga todos.
+## Efeitos de tela do Environment (D213): brilho e SSAO; o modo leve desliga os dois.
 func _apply_env_quality(light_mode: bool) -> void:
 	if world_env == null:
 		return
 	world_env.glow_enabled = not light_mode
 	world_env.ssao_enabled = not light_mode
-	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
-	world_env.ssil_enabled = fplus and not light_mode
 
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:

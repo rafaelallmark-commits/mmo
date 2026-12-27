@@ -2246,6 +2246,13 @@ static func mem_line() -> String:
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))]
 
 func _scene_tick() -> void:
+	if main.args.has("custo"):   # medidor de custo por efeito (custo.gd)
+		step = "custo"
+		deadline_ms = 3600000
+		var c = preload("res://scripts/custo.gd").new()
+		add_child(c)
+		c.start(main)
+		return
 	if main.intro != null or Time.get_ticks_msec() < scene_until:   # com --abertura, a cena termina antes do passeio
 		return
 	var wait := 1500

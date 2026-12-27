@@ -182,12 +182,22 @@ static func _base(id: String) -> Array:
 			for nm in grupos.keys():
 				(grupos[nm][0] as SurfaceTool).commit(m)
 				_anota(grupos[nm][1], nomes, cores)
+			m = _com_detalhe(m)
 		root.free()
 	if m == null:
 		push_warning("modelo do cenário ausente: " + id)
 		m = ArrayMesh.new()
 	_crua[id] = [m, nomes, cores]
 	return _crua[id]
+
+## Níveis de detalhe (D227): a junção por SurfaceTool perde os do importador, e a peça ia inteira para a tela e para
+## cada faixa da sombra, mesmo a 60 m.
+static func _com_detalhe(m: ArrayMesh) -> ArrayMesh:
+	var im := ImporterMesh.new()
+	for s in m.get_surface_count():
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+	im.generate_lods(60.0, -1.0, [])
+	return im.get_mesh()
 
 static func _anota(mat: Material, nomes: Array, cores: Array) -> void:
 	nomes.append(mat.resource_name if mat else "padrao")
