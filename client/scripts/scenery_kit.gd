@@ -354,7 +354,7 @@ static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
 		var z := rng.randf_range(r.position.y + 1.4, r.end.y - 1.4)
 		if sc.terrain.height(x, z) > -0.7 or sub:
 			continue
-		sc.put(K + "nature/lily_large", sc.em(Vector3(x, -0.31, z), rng.randf() * 360.0, rng.randf_range(0.7, 1.3) / lily.size.x), {"cores": {"purple": Color("#f4a8cc"), "red": Color("#f4a8cc"), "yellow": Color("#ffe08a"), "*": Color("#4c9450")}}, false, 70.0)
+		sc.put(K + "nature/lily_large", sc.em(Vector3(x, -0.27, z), rng.randf() * 360.0, rng.randf_range(0.7, 1.3) / lily.size.x), {"cores": {"purple": Color("#f4a8cc"), "red": Color("#f4a8cc"), "yellow": Color("#ffe08a"), "*": Color("#4c9450")}}, false, 70.0)
 	var per := 2.0 * (r.size.x + r.size.y)
 	var d := 0.0
 	while d < per:

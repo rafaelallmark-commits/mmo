@@ -72,6 +72,7 @@ void fragment() {
 		c = mix(c, luz, smoothstep(0.60, 1.05, k));
 		c *= tinta;
 	}
+	if (!(c.r + c.g + c.b < 20.0)) { c = meio; }
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	BACKLIGHT = vec3(0.5);
@@ -80,14 +81,17 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	vec3 lc = LIGHT_COLOR / PI;
+	vec3 soma;
 	if (LIGHT_IS_DIRECTIONAL) {
 		float b = smoothstep(-0.45, 0.15, ndl) * 0.45 + smoothstep(0.15, 0.75, ndl) * 0.55;
 		// a sombra da copa em si mesma entra pela metade: menos picote entre as folhas
 		float s = mix(0.55, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
-		DIFFUSE_LIGHT += lc * b * s;
+		soma = lc * b * s;
 		float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 2.0) * 0.55;
-		DIFFUSE_LIGHT += lc * vec3(1.0, 0.95, 0.45) * tras * s;
+		soma += lc * vec3(1.0, 0.95, 0.45) * tras * s;
 	} else {
-		DIFFUSE_LIGHT += lc * smoothstep(-0.4, 0.8, ndl) * ATTENUATION;
+		soma = lc * smoothstep(-0.4, 0.8, ndl) * ATTENUATION;
 	}
+	if (!(soma.r + soma.g + soma.b < 1e4)) { soma = vec3(0.0); }   // ver luz_pintada
+	DIFFUSE_LIGHT += soma;
 }

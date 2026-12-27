@@ -12,15 +12,18 @@ float faixa_sol(float ndl) {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	if (!(abs(ndl) <= 1.1)) { ndl = 0.0; }   // triângulo degenerado de algum modelo: sem normal não há luz (evita NaN no brilho)
 	vec3 lc = LIGHT_COLOR / PI;
+	vec3 soma;
 	if (LIGHT_IS_DIRECTIONAL) {
 		float l = faixa_sol(ndl) * smoothstep(0.02, 0.9, ATTENUATION);
-		DIFFUSE_LIGHT += lc * l;
-		DIFFUSE_LIGHT += lc * vec3(0.16, 0.05, 0.07) * (4.0 * l * (1.0 - l));
+		soma = lc * l;
+		soma += lc * vec3(0.16, 0.05, 0.07) * (4.0 * l * (1.0 - l));
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		DIFFUSE_LIGHT += lc * borda * smoothstep(0.55, 0.95, r) * (0.35 + 0.65 * l);
+		soma += lc * borda * smoothstep(0.55, 0.95, r) * (0.35 + 0.65 * l);
 	} else {
-		DIFFUSE_LIGHT += lc * smoothstep(-0.25, 0.7, ndl) * ATTENUATION;
+		soma = lc * smoothstep(-0.25, 0.7, ndl) * ATTENUATION;
 	}
+	// triângulo degenerado ou fino como um fio, bem longe: a conta vira NaN e o brilho espalha um clarão branco
+	if (!(soma.r + soma.g + soma.b < 1e4)) { soma = vec3(0.0); }
+	DIFFUSE_LIGHT += soma;
 }
