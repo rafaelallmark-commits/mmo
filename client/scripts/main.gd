@@ -1705,6 +1705,33 @@ func _rebuild_world() -> void:
 	world.main = self
 	add_child(world)
 
+## Solta o mapa antigo e o que ele deixou guardado (malhas, materiais e texturas do cenário) ANTES de montar o novo, e
+## espera a placa terminar os quadros que ainda o usavam. Montar um com o outro ainda vivo somava os dois na memória de
+## vídeo, e ela só crescia a cada mapa visitado (D226). false = saiu do mundo ou trocou de conexão no meio.
+func _release_world() -> bool:
+	Net.hold = true
+	in_world = false
+	if world != null:
+		world.queue_free()
+		world = null
+	var soltou := false
+	for i in RELEASE_FRAMES:
+		await get_tree().process_frame
+		if state != "world" or world != null:
+			Net.hold = false
+			return false
+		if not soltou:
+			soltou = true   # o mundo antigo já saiu no fim do quadro anterior
+			Mundo.soltar()
+			MapDraw.soltar(map_id)
+	Net.hold = false
+	in_world = true
+	return true
+
+const RELEASE_FRAMES := 4
+const Mundo := preload("res://scripts/mundo_models.gd")
+const MapDraw := preload("res://scripts/map_draw.gd")
+
 ## Troca de zona (portal, prova de classe): tela Carregando + mundo novo.
 func _on_zone(m: Dictionary) -> void:
 	map_id = m["mapId"]
@@ -1722,6 +1749,8 @@ func _on_zone(m: Dictionary) -> void:
 			hud.hide_death()
 	show_loading(map_def().get("title", map_def().get("name", map_id)), str(map_def().get("id", map_id)))
 	Sfx.ui("portal")
+	if not await _release_world():
+		return
 	_rebuild_world()
 	Sfx.set_zone(map_id)
 	set_char(m["char"])

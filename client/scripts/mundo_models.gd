@@ -76,6 +76,13 @@ static var _crua := {}
 static var _tex := {}
 static var _veu := {}
 
+## Esvazia as peças guardadas do mapa que acabou de sair (D226); as que ainda estão em cena continuam vivas nos nós.
+static func soltar() -> void:
+	for m in _veu:
+		(m as ShaderMaterial).next_pass = null
+	for d in [_mesh, _mat, _crua, _tex, _veu]:
+		d.clear()
+
 ## Textura com mipmaps. A importação padrão do Godot não os gera (e os .import não vão para o repositório): sem eles a
 ## superfície cintila de longe e a média de cor que os shaders leem no último nível sai errada.
 static func tex(nome: String) -> Texture2D:

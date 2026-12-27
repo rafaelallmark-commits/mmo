@@ -51,6 +51,12 @@ static func P(off: Vector2, s: float, x, z) -> Vector2:
 ## porque os .import não vão para o repositório; sem a foto (ou sem vídeo) valem os blocos de cor.
 static var _photos := {}
 
+## Só a foto do mapa atual fica na memória (D226); o mapa do mundo recarrega as outras se forem abertas.
+static func soltar(menos: String) -> void:
+	for id in _photos.keys():
+		if id != menos:
+			_photos.erase(id)
+
 static func photo(id: String) -> Texture2D:
 	if not _photos.has(id):
 		_photos[id] = null

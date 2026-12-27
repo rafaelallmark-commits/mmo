@@ -10,6 +10,9 @@ var ws: WebSocketPeer
 var url := ""
 var state := "idle" # idle | connecting | open | closed
 var _rid := 0
+## Mensagens seguradas na fila do socket: a troca de mapa solta o mundo antigo antes de montar o novo, e nada do mapa
+## novo pode chegar nesses poucos quadros (main._on_zone).
+var hold := false
 var _callbacks := {}
 ## Prefixo aleatório por execução: rids nunca se repetem entre sessões (o servidor
 ## deduplica pedidos repetidos pelo rid, inclusive depois de uma reconexão).
@@ -21,6 +24,7 @@ func connect_to(u: String) -> void:
 	ws.inbound_buffer_size = 4 * 1024 * 1024
 	ws.outbound_buffer_size = 256 * 1024
 	_callbacks.clear()
+	hold = false
 	var err := ws.connect_to_url(u)
 	if err != OK:
 		state = "closed"
@@ -39,12 +43,14 @@ func _process(_delta: float) -> void:
 	if ws == null or not (state in ["connecting", "open"]):
 		return
 	ws.poll()
+	if hold and ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		return
 	var s := ws.get_ready_state()
 	if s == WebSocketPeer.STATE_OPEN:
 		if state == "connecting":
 			state = "open"
 			connected.emit()
-		while ws.get_available_packet_count() > 0:
+		while not hold and ws.get_available_packet_count() > 0:
 			var text := ws.get_packet().get_string_from_utf8()
 			var msg = JSON.parse_string(text)
 			if typeof(msg) != TYPE_DICTIONARY:

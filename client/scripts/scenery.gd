@@ -557,16 +557,16 @@ const SKIES := {
 ## Ajustes por mapa. Névoa por profundidade: limpa até um pouco além do personagem (o início acompanha o zoom em
 ## world.gd) e cheia em fog_end; fog_max é a opacidade máxima. Névoa de altura só abaixo de fog_height.
 const LOOK_DEFAULT := {"fog_end": 230.0, "fog_max": 0.55, "fog_curve": 1.8, "fog_height": -40.0, "fog_height_density": 0.0,
-	"sun_energy": 0.98, "amb_energy": 0.50, "contrast": 1.10, "saturation": 1.04, "under": false, "glow": 0.28, "volume": 0.0, "sol": Vector2(-50, -40), "gente": 0.30}
+	"sun_energy": 0.98, "amb_energy": 0.50, "contrast": 1.10, "saturation": 1.04, "under": false, "glow": 0.28, "sol": Vector2(-50, -40), "gente": 0.30}
 const LOOK := {
-	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.7, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.04, "amb_energy": 0.52, "contrast": 1.10, "saturation": 1.12, "volume": 0.002, "sol": Vector2(-36, -72)},
-	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.0025, "sol": Vector2(-42, -78)},
+	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.7, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.04, "amb_energy": 0.52, "contrast": 1.10, "saturation": 1.12, "sol": Vector2(-36, -72)},
+	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "sol": Vector2(-42, -78)},
 	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 1.0, "sol": Vector2(-46, -62)},
 	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 1.06, "sol": Vector2(-52, -18)},
-	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.62, "amb_energy": 0.58, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-62, -30), "gente": 0.34},
-	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.06, "volume": 0.001, "sol": Vector2(-40, -58)},
-	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.68, "amb_energy": 0.64, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-54, -66), "gente": 0.40},
-	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.66, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-56, -52), "gente": 0.40},
+	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.62, "amb_energy": 0.58, "under": true, "glow": 0.85, "sol": Vector2(-62, -30), "gente": 0.34},
+	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.06, "sol": Vector2(-40, -58)},
+	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.68, "amb_energy": 0.64, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "sol": Vector2(-54, -66), "gente": 0.40},
+	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.66, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "sol": Vector2(-56, -52), "gente": 0.40},
 	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.92, "amb_energy": 0.52, "sol": Vector2(-38, -64)},
 }
 
@@ -661,13 +661,9 @@ static func environment(map_id: String) -> Environment:
 	e.ssil_intensity = 0.35
 	e.sdfgi_enabled = false
 	e.ssr_enabled = false
-	e.volumetric_fog_enabled = fplus and float(lk["volume"]) > 0.0
-	e.volumetric_fog_density = lk["volume"]
-	e.volumetric_fog_albedo = cfg["fog"]
-	e.volumetric_fog_anisotropy = 0.35
-	e.volumetric_fog_length = 64.0
-	e.volumetric_fog_sky_affect = 0.0
-	e.volumetric_fog_ambient_inject = 0.2
+	# sem névoa volumétrica (D226): era quase invisível (densidade 0,001 a 0,0025) e ligava e desligava um passe inteiro
+	# da placa a cada troca de mapa; a névoa por distância e por altura faz o papel dela
+	e.volumetric_fog_enabled = false
 	e.adjustment_enabled = true
 	e.adjustment_contrast = lk["contrast"]
 	e.adjustment_saturation = lk["saturation"]

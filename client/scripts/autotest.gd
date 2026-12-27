@@ -2215,6 +2215,7 @@ const SCENE_SPOTS := [
 	["cava_primeira", 50.0, 96.0, "cava"],
 	["pedrambar", 34.0, 25.0, "pedrambar"],
 	["vau_de_nacar", 25.0, 35.0, "vau"],
+	["estrada_velha", 27.0, 53.5, "saida_da_cidade"],   # da cidade para o campo, o caminho de volta (D226)
 ]
 
 func start_scene(m) -> void:
@@ -2231,6 +2232,18 @@ func _scene_shot(name: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	say("captura: " + path)
 	say("quadros: %.1f por segundo, %d desenhados" % [Engine.get_frames_per_second(), Engine.get_frames_drawn()])
+	say("memoria: %s" % mem_line())
+
+## Memória de vídeo, texturas, RAM do motor, nós e recursos: para achar vazamento e pico na troca de mapa.
+static func mem_line() -> String:
+	return "video %d MB (texturas %d, malhas %d), ram %d MB, nos %d, orfaos %d, recursos %d" % [
+		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
+		int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
+		int(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0),
+		int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))]
 
 func _scene_tick() -> void:
 	if main.intro != null or Time.get_ticks_msec() < scene_until:   # com --abertura, a cena termina antes do passeio

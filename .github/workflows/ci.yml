@@ -467,6 +467,35 @@ jobs:
           sips -s format jpeg -Z 480 capturas-macos/07_mundo.png --out miniatura.jpg > /dev/null
           echo MINIATURA-MACOS-INICIO; base64 -i miniatura.jpg | tr -d '\n'; echo; echo MINIATURA-MACOS-FIM
 
+      # O jogo de verdade no Mac é Forward+ pelo Metal: um passeio por cidade e campo troca de mapa quatro vezes (D226:
+      # o jogo fechava ali e nenhum teste passava por este caminho). Sem placa física é lento: não bloqueia, mas o
+      # resultado e o relatório de queda do macOS saem no registro.
+      - name: Troca de mapas no macOS pelo Metal (não bloqueia)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          bin=$(find app -path '*.app/Contents/MacOS/*' -type f -perm -u+x | head -1)
+          node --disable-warning=ExperimentalWarning server/src/main.js --dev --host 127.0.0.1 --port 7779 \
+            --db "$RUNNER_TEMP/metal.db" > servidor-metal.log 2>&1 &
+          servidor=$!
+          trap 'kill -INT "$servidor" 2> /dev/null || true' EXIT
+          sleep 5
+          mkdir -p metal-macos
+          "$bin" --windowed --resolution 640x360 --rendering-method forward_plus --rendering-driver metal -- --server=ws://127.0.0.1:7779 \
+            --account=metal --password=metal1234 --sceneshots="$PWD/metal-macos" --scenefilter=brejo,pedrambar,vau,saida > metal-macos.log 2>&1 &
+          cliente=$!
+          for _ in $(seq 1 400); do kill -0 "$cliente" 2> /dev/null || break; sleep 1; done
+          if kill -0 "$cliente" 2> /dev/null; then echo 'tempo esgotado'; kill "$cliente"; fi
+          wait "$cliente" && codigo=0 || codigo=$?
+          echo "código de saída: $codigo"
+          head -5 metal-macos.log
+          grep -vE 'quadros:' metal-macos.log | tail -n 60
+          sleep 5
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2> /dev/null | head -2); do
+            echo "RELATORIO $f"; grep -E '"(type|signal|termination|asi|symbol)"' "$f" | head -60
+          done
+          grep -qx '\[autotest\] OK' metal-macos.log
+
       - name: Guardar registros e capturas do macOS
         if: always()
         uses: actions/upload-artifact@v7
@@ -477,6 +506,8 @@ jobs:
             servidor.log
             capturas-macos.log
             capturas-macos/
+            metal-macos.log
+            metal-macos/
           retention-days: 7
           if-no-files-found: ignore
 

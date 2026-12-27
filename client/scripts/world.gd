@@ -2129,7 +2129,6 @@ func _apply_env_quality(light_mode: bool) -> void:
 	world_env.ssao_enabled = not light_mode
 	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	world_env.ssil_enabled = fplus and not light_mode
-	world_env.volumetric_fog_enabled = fplus and not light_mode and world_env.volumetric_fog_density > 0.0
 
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:
