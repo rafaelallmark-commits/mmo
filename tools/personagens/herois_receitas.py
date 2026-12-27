@@ -87,7 +87,7 @@ HEROIS['bastion'] = dict(corpo='paladino', medidas=dict(ombros=.86), camadas=[
         dict(re='weapons', tira=True),
         dict(re='cloth', regiao='a', nitidez=.7, tinta=[dict(op='rampa', cores=('4a1614', '9c3228', 'd8664a'), faixa=(3, 90)), dict(op='rampa', cores=('7a4a18', 'd89a40', 'ffe6a0'), so=[0, 360, 0, .95])]),
         dict(re='paladin', ossos_nao='Head|neck_01', regiao='bc', nitidez=1.25, tinta=BRONZE)]),
-    rosto('majo', 1.2, ('3a0f08', '82301a', 'd07a48'), ('4a1e06', 'd07f1e', 'ffe08a'), {'Fcl_MTH_Fun': .75, 'Fcl_BRW_Angry': .2}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=2.0, sob=('4a1c10', '7a3018'), grossa=17, fios=.32),
+    rosto('majo', 1.2, ('280c08', '5e2214', 'aa5834'), ('4a1e06', 'd07f1e', 'ffe08a'), {'Fcl_MTH_Fun': .75, 'Fcl_BRW_Angry': .2}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=1.6, sob=('4a1c10', '7a3018'), grossa=17, fios=.4),
     tiara(1.13, 0, .01), capa(('4a1216', '9a2c26', 'd8604a'), 1.12, .03)
 ])
 S = [0, 1]
@@ -179,10 +179,10 @@ HEROIS['windwalker'] = dict(corpo='jade', medidas=dict(), camadas=[
 LILAS = ('43307a', '8c70c8', 'dccaf8')
 HEROIS['veilsinger'] = dict(corpo='azul', medidas=dict(), camadas=[
     dict(de='azul', escala=1.0, pecas=[
-        dict(re='HAIR|Hair|Face|EYE|FACE|Glasses', tira=True), dict(re='Body_00', coberto=True, ossos_nao='neck_01|Head', tinta=[dict(op='mul', cor='ffe4da', ganho=1.03)]),
+        dict(re='HAIR|Hair|Face|EYE|FACE|Glasses', tira=True), dict(re='Body_00', coberto=True, ossos_nao='neck_01|Head|thigh', tinta=[dict(op='mul', cor='ffe4da', ganho=1.03)]),
         dict(re='007_03_Tops', regiao='b', tinta=tecido('b9a4d8', 'efe4fa', 'ffffff')), dict(re='002_03_Tops_01_CLOTH_02', regiao='a', tinta=tecido(*LILAS)), dict(re='007_01_Tops|002_03_Tops_01_CLOTH_03', tira=True),
         dict(re='Onepiece_00_CLOTH_01', aberto=True), dict(re='Onepiece_00_CLOTH_02', tinta=tecido('8a78b8', 'd8cbee', 'fbf6ff')), dict(re='Shoes', tinta=tecido(*LILAS)), dict(re='.')]),
-    dict(de='vestido', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='a', cadeias=dict(colunas=8, juntas=3, segue=.55), degrade=[(.1, '5c5878'), (.45, '7a7888'), (.9, '8c8890')], tinta=[dict(op='rampa', cores=('3a2a6a', '7a62b4', 'e2d0f8'), faixa=(5, 97), gama=1.0)]), dict(re='.', tira=True)]),
+    dict(de='vestido', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='a', cadeias=dict(colunas=8, juntas=3, segue=.92, canela=.6), degrade=[(.1, '5c5878'), (.45, '7a7888'), (.9, '8c8890')], tinta=[dict(op='rampa', cores=('3a2a6a', '7a62b4', 'e2d0f8'), faixa=(5, 97), gama=.85), dict(op='dobras')]), dict(re='.', tira=True)]),
     rosto('azul', 1.03, None, ('3a2070', '8a5cc8', 'e8c0f8'), {'Fcl_MTH_Fun': .1, 'Fcl_BRW_Fun': .5}, sob=('54407c', '8472ac'), grossa=1, extra=[dict(re='HAIR|Hair|Glasses', tira=True)]),
     dict(de='trancas', escala=1.03, desvio={'Head': (0, .010, 0)}, max_molas=14, pecas=[dict(re='Hair|HAIR', tris=.6, degrade=[(1.05, 'c0b8d0'), (1.20, '9c94b4'), (1.38, '84809a'), (1.52, '808080'), (1.60, '686090')], nitidez=2.0, tinta=[dict(op='amplia')] + CABELO('2e2468', '6c5cb8', 'a49ae8', .46, gama=1.6)), dict(re='.', tira=True)]),
     tiara(.95), capa(('34245e', '6a4fa6', 'b8a0e6'), .97, .025)
@@ -190,10 +190,10 @@ HEROIS['veilsinger'] = dict(corpo='azul', medidas=dict(), camadas=[
 BRASA = ('3a0f16', '8a2420', 'e0683a')
 HEROIS['emberweaver'] = dict(corpo='rubra', medidas=dict(), camadas=[
     dict(de='rubra', escala=1.0, max_molas=10, pecas=[
-        dict(re='HAIR|Hair|Face|EYE|FACE', tira=True), dict(re='Body_00_SKIN', coberto=True),
+        dict(re='HAIR|Hair|Face|EYE|FACE', tira=True), dict(re='Body_00_SKIN', coberto=True, ossos_nao='thigh'),
         dict(re='002_01_Tops_01_CLOTH_0[12]', regiao='a', tinta=[dict(op='rampa', cores=('5a1016', 'a02a20', 'dc6436'), so=[320, 20, .4])]),
         dict(re='007_03_Tops', regiao='b', tinta=tecido('2c1016', '6a2426', 'b8583c')), dict(re='.')]),
-    dict(de='vestido', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=8, juntas=3, segue=.55), degrade=[(.1, 'a05a48'), (.4, '7c7070'), (.9, '5a5060')], tinta=[dict(op='rampa', cores=('3c1016', '7a2226', 'f0b060'), gama=.8)]), dict(re='.', tira=True)]),
+    dict(de='vestido', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=8, juntas=3, segue=.92, canela=.6), degrade=[(.1, 'a05a48'), (.4, '7c7070'), (.9, '5a5060')], tinta=[dict(op='rampa', cores=('3c1016', '7a2226', 'f0b060'), gama=.7), dict(op='dobras')]), dict(re='.', tira=True)]),
     rosto('rubra', 1.03, ('3a0f16', '8a2a24', 'e07040'), ('5a1c08', 'e07a1c', 'ffd880'), {'Fcl_MTH_Fun': .45}, tris=.5, sob=('3a1214', '6a2420'), grossa=3,
           extra=[dict(re='HAIR_12', tris=.28, parte='chapeu', tinta=[dict(op='rampa', cores=('2a0a12', '7a2024', 'd2683a'))])]),
     tiara(.95), capa(('360c14', '84221e', 'd2583a'), .97)
@@ -221,10 +221,10 @@ def morador(corpo, *camadas, **k):
     return dict(corpo=corpo, atlas=dict(corpo=1024), medidas=k.get('medidas', {}), camadas=list(camadas))
 HEROIS['aldea'] = morador('vestido',
     dict(de='vivi', molas='x', pecas=[SEM, dict(PELE_C), dict(re='Shoes', tira=True), dict(re='Tops', regiao='a', tinta=[dict(op='nivel', ganho=1.0)])]),
-    dict(de='vestido', molas='x', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=6, juntas=3, segue=.55), degrade=[(.1, '6a6a6a'), (.5, '787878'), (.9, '6c6c6c')], tinta=[dict(op='rampa', cores=CLARO)]), dict(re='.', tira=True)]),
+    dict(de='vestido', molas='x', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=6, juntas=3, segue=.85, canela=.5), degrade=[(.1, '6a6a6a'), (.5, '787878'), (.9, '6c6c6c')], tinta=[dict(op='rampa', cores=CLARO), dict(op='dobras', forca=.7)]), dict(re='.', tira=True)]),
     BOTAS())
 HEROIS['dama'] = morador('vestido',
-    dict(de='vestido', molas='x', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops', regiao='a', cadeias=dict(colunas=6, juntas=3, segue=.55), tinta=[dict(op='rampa', cores=CLARO)]), dict(re='Tie', regiao='b'), dict(re='Shoes', tinta=tecido('2e1c14', '80543a', 'd0a070')), dict(re='.')]))
+    dict(de='vestido', molas='x', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops', regiao='a', cadeias=dict(colunas=6, juntas=3, segue=.85, canela=.5), tinta=[dict(op='rampa', cores=CLARO), dict(op='dobras', forca=.7)]), dict(re='Tie', regiao='b'), dict(re='Shoes', tinta=tecido('2e1c14', '80543a', 'd0a070')), dict(re='.')]))
 HEROIS['viajante'] = morador('majo',
     dict(de='majo', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops|002_03_Tops_01_CLOTH_02', regiao='a', tinta=tecido(*CLARO)), dict(re='002_03_Tops', regiao='b'), dict(re='Bottoms|Onepiece|Shoes', tira=True), dict(re='.')]),
     dict(de='nobre', escala=.95, pecas=[dict(re='Bottoms', regiao='b', corte=[('y', .42, 9)], tinta=[dict(op='rampa', cores=('4a3c34', '8a7464', 'c8b49c'))]), dict(re='.', tira=True)]), BOTAS(.97))

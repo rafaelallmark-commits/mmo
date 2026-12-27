@@ -212,6 +212,19 @@ def tingir(im, ops, metal=None):
         if op['op'] == 'fios':
             c = PR.fios(c, op.get('forca', .16))
             continue
+        if op['op'] == 'dobras':    # pregas pintadas na saia: lado iluminado, vinco fundo e um fio de luz na quina
+            hh, ll = c.shape[:2]
+            yy, xx = np.meshgrid(np.linspace(0, 1, hh), np.linspace(0, 1, ll), indexing='ij')
+            rg = np.random.default_rng(op.get('semente', 4))
+            f1, f2 = rg.uniform(0, 6.28, 2)
+            q = xx * op.get('n', 15) + .32 * np.sin(xx * 17 + f1) + .10 * np.sin(yy * 4.2 + xx * 23 + f2)
+            q = q - np.floor(q)
+            sm = lambda lo, hi, x: np.clip((x - lo) / (hi - lo), 0, 1) ** 2 * (3 - 2 * np.clip((x - lo) / (hi - lo), 0, 1))
+            k = 1.16 - .62 * sm(.30, .92, q) + .62 * sm(.93, 1.0, q)      # clareia, cai no vinco e volta
+            fio = np.exp(-((q - .10) / .035) ** 2) * .22
+            g = op.get('forca', 1.0) * (.55 + .45 * sm(0, .5, yy))
+            c = np.clip(c * (1 + ((k - 1) + fio) * g)[..., None], 0, 1).astype('f4')
+            continue
         if op['op'] == 'espelha':   # apaga a sombra que outra peça deixou no alto do pano: o trecho de baixo, espelhado
             h = int(op['y'] * len(c))
             n0 = min(h, len(c) - h)
@@ -629,7 +642,11 @@ def pano(p, op, P, extra, tag):
         lado = np.clip(abs(V[i, 0]) / .08, 0, 1)
         if perna:
             for q, ww in ((s, .5 + .5 * lado), ('r' if s == 'l' else 'l', .5 - .5 * lado)):
-                w['thigh_' + q] = w.get('thigh_' + q, 0) + perna * ww
+                # abaixo do joelho a barra acompanha também a canela, para a perna não furar o pano ao correr
+                cn = op.get('canela', 0) * np.clip((P['calf_' + q][1] + .05 - V[i, 1]) / .22, 0, 1)
+                w['thigh_' + q] = w.get('thigh_' + q, 0) + perna * ww * (1 - cn)
+                if cn:
+                    w['calf_' + q] = w.get('calf_' + q, 0) + perna * ww * cn
         for kk, ww in ((k0, 1 - fu), (k1, fu)):
             w[nomes[kk][j]] = w.get(nomes[kk][j], 0) + ww * (ent - perna)
         w[osso] = w.get(osso, 0) + 1 - ent
@@ -652,6 +669,8 @@ def atlas(prims, rec, saida, nome, raiz):
                 continue
             f = np.floor(p['UV'].min(0) + 1e-4)
             p['UV'] = p['UV'] - f
+            if grupo == 'cabelo':       # mecha que passa da borda da textura volta espelhada (cortada, ficava lisa)
+                p['UV'][:, 0] = np.where(p['UV'][:, 0] > 1, 2 - p['UV'][:, 0], p['UV'][:, 0])
             p['UV'] = np.clip(p['UV'], 0, 1)
             k = (p['src'], p['img'], json.dumps(p['regra'].get('tinta', [])), p['regra'].get('regiao', ''))
             t = tiles.setdefault(k, dict(ps=[], lo=np.ones(2), hi=np.zeros(2), w=0))

@@ -33,10 +33,10 @@ var _t := 0.0
 ## Paleta pintada de cada mapa. grama: [sombra, meio, luz, flor]; copas: escalas de tinta das folhas (sombra, meio, luz).
 const TINTAS := {
 	"estrada_velha": {
-		"grama": [Color("#3f8a52"), Color("#74ac54"), Color("#b2cc6a"), Color("#e6d868")],
+		"grama": [Color("#4c7448"), Color("#80954f"), Color("#b9b968"), Color("#e2cf72")],
 		"copas": [[Color("#2f8050"), Color("#6cb44c"), Color("#c8e068")], [Color("#28806c"), Color("#54ac70"), Color("#acdc88")], [Color("#4c8c4c"), Color("#98c04c"), Color("#e6e674")]],
 		"betula": [[Color("#c47038"), Color("#f4b048"), Color("#ffe07c")], [Color("#c86c80"), Color("#f8aaa0"), Color("#ffdcc0")]],
-		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#348050"), Color("#74b450"), Color("#cce270")]},
+		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#3a7048"), Color("#789a4a"), Color("#c6cc6c")]},
 	"brejo_bombas": {
 		"grama": [Color("#2f7a6a"), Color("#56a070"), Color("#9cc878"), Color("#b8e0a8")],
 		"trilha": Color("#b89c78"), "trilha_borda": Color("#7c7458"), "terra": Color("#5c6a54"), "rocha": Color("#8492a4"),
@@ -65,10 +65,10 @@ const TINTAS := {
 		"pinho": [Color("#1f6468"), Color("#409080"), Color("#90ccA0")], "arbusto": [Color("#2f8070"), Color("#68b888"), Color("#c0e49c")]},
 	"galerias_eco": {
 		"grama": [Color("#1f6474"), Color("#3c9c94"), Color("#8cdcac"), Color("#c4a8ec")], "caverna": 1.0,
-		"trilha": Color("#d8ccd8"), "trilha_borda": Color("#74709c"), "terra": Color("#545c8c"), "rocha": Color("#8084b4"),
+		"trilha": Color("#ecd2ae"), "trilha_borda": Color("#8c7470"), "terra": Color("#726a7c"), "rocha": Color("#a09cb0"),
 		"copas": [[Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")]], "pinho": [Color("#2c4a7c"), Color("#4c7ca4"), Color("#8cc8d0")],
 		"betula": [[Color("#5a4a96"), Color("#9080cc"), Color("#d0c0f0")]], "arbusto": [Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")],
-		"cristais": [Color("#5cd8ff"), Color("#b484ff"), Color("#6cf0c8")], "pedra": Color(0.72, 0.80, 1.12), "casca": Color(0.8, 0.9, 1.2), "musgo_f": 0.3,
+		"cristais": [Color("#5cd8ff"), Color("#ffb45c"), Color("#6cf0c8")], "pedra": Color(0.98, 0.94, 1.0), "casca": Color(1.0, 0.92, 0.95), "musgo_f": 0.3,
 		"agua": [Color("#1c3c84"), Color("#4cc0e0")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(0.55, 1.1, 1.1)},
 	"canais_eclusa": {
 		"grama": [Color("#38806c"), Color("#68a874"), Color("#acd084"), Color("#e4d480")],
@@ -100,7 +100,7 @@ const TINTA_PADRAO := {"trilha": Color("#ecca92"), "trilha_borda": Color("#a88c5
 	"calcada": Color("#e0d6c8"), "caverna": 0.0, "casca": Color.WHITE, "pedra": Color.WHITE, "agua": [Color("#1f7890"), Color("#6cc8bc")],
 	"cristais": [Color("#7ad8ff"), Color("#c79aff")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(1.0, 1.0, 0.8)}
 ## Segundo campo do mapa: [cor, força]. Capim dourado, urze, musgo claro... quebra o verde de uma ponta à outra.
-const CAMPO := {"estrada_velha": [Color("#c2b552"), 0.5], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
+const CAMPO := {"estrada_velha": [Color("#c9b060"), 0.62], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
 	"pedrambar": [Color("#d4c860"), 0.4], "vau_de_nacar": [Color("#a0d8b4"), 0.5], "oficina_soterrada": [Color("#7c9c78"), 0.5],
 	"galerias_eco": [Color("#8c78cc"), 0.7], "cava_primeira": [Color("#a86438"), 0.6]}
 
@@ -547,7 +547,7 @@ const SKIES := {
 	"oficina_soterrada": {"sun": Color("#ffdcb8"), "ambient": Color("#7c88cc"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#40406c"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#ffe4b0"), "ambient": Color("#9698cc"), "top": Color("#4e9cd8"), "meio": Color("#98cee4"), "horizon": Color("#ffecc4"), "ground": Color("#b4cc9c"), "fog": Color("#cfe2d8"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#bcbce4"), "cover": 0.45},
 	"vau_de_nacar": {"sun": Color("#fff0d4"), "ambient": Color("#98a2dc"), "top": Color("#5aa6e0"), "meio": Color("#a4d4ee"), "horizon": Color("#ffe8e0"), "ground": Color("#b0d0cc"), "fog": Color("#cfe4ec"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#bcc4f0"), "cover": 0.45},
-	"galerias_eco": {"sun": Color("#ccd8ff"), "ambient": Color("#7078c4"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#26346c"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
+	"galerias_eco": {"sun": Color("#ffe2c0"), "ambient": Color("#8a84bc"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#383460"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
 	"canais_eclusa": {"sun": Color("#ffe8bc"), "ambient": Color("#8696cc"), "top": Color("#5c94c0"), "meio": Color("#a0c8d0"), "horizon": Color("#f4e4c4"), "ground": Color("#8cb0a4"), "fog": Color("#b0d2cc"), "cloud_lit": Color("#fcf6ec"), "cloud_shade": Color("#a4b0d8"), "cover": 0.58},
 	"cava_primeira": {"sun": Color("#ffcc9c"), "ambient": Color("#7c74b4"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#4c2a2c"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
 	"ultima_eclusa": {"sun": Color("#ffc898"), "ambient": Color("#7c74b4"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#482830"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
@@ -563,10 +563,10 @@ const LOOK := {
 	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.0025, "sol": Vector2(-42, -78)},
 	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 1.0, "sol": Vector2(-46, -62)},
 	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 1.06, "sol": Vector2(-52, -18)},
-	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-62, -30), "gente": 0.34},
+	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.62, "amb_energy": 0.58, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-62, -30), "gente": 0.34},
 	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.06, "volume": 0.001, "sol": Vector2(-40, -58)},
-	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.44, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-54, -66), "gente": 0.40},
-	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.46, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-56, -52), "gente": 0.40},
+	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.68, "amb_energy": 0.64, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-54, -66), "gente": 0.40},
+	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.66, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-56, -52), "gente": 0.40},
 	"arena_prova": {"fog_end": 170.0, "sun_energy": 1.06, "amb_energy": 0.52, "sol": Vector2(-38, -64)},
 }
 
