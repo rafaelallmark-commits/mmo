@@ -1,0 +1,26 @@
+// Cor da grama pelo lugar no mundo: a mesma conta no chão (terrain) e nas folhas de grama (grass), para o tufo
+// nascer da cor do chão e a relva parecer uma mancha de tinta só.
+uniform vec3 grama_sombra : source_color = vec3(0.16, 0.36, 0.24);
+uniform vec3 grama_meio : source_color = vec3(0.36, 0.55, 0.22);
+uniform vec3 grama_luz : source_color = vec3(0.62, 0.74, 0.30);
+uniform vec3 grama_flor : source_color = vec3(0.80, 0.78, 0.38);
+
+float hash_c(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash_c(i), hash_c(i + vec2(1.0, 0.0)), u.x), mix(hash_c(i + vec2(0.0, 1.0)), hash_c(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// 0..1 manchas largas (dezenas de metros) e médias (poucos metros)
+float mancha(vec2 p) {
+	return ruido(p * 0.045 + 3.7) * 0.6 + ruido(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.16) * 0.4;
+}
+// t: claro/escuro local (textura no chão, altura da folha na grama), -1..1
+vec3 cor_grama(vec2 p, float t) {
+	float m = mancha(p);
+	float k = clamp(m * 1.1 - 0.05 + t * 0.34, 0.0, 1.0);
+	vec3 c = mix(grama_sombra, grama_meio, smoothstep(0.12, 0.5, k));
+	c = mix(c, grama_luz, smoothstep(0.5, 0.88, k));
+	return mix(c, grama_flor, smoothstep(0.62, 0.85, ruido(p * 0.06 + 40.0)) * 0.45 * smoothstep(0.35, 0.7, k));
+}

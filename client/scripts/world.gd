@@ -107,16 +107,8 @@ func _ready() -> void:
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun_light = sun
-	sun.rotation_degrees = Vector3(-52, -40, 0)
-	sun.light_color = Scenery.sun_color(map.get("id", ""))
-	sun.light_energy = float(Scenery.look(map.get("id", ""))["sun_energy"])
+	Scenery.setup_sun(sun, str(map.get("id", "")))   # D214: cor, força, ângulo e sombra macia por mapa
 	sun.shadow_enabled = bool(main.gfx.get("shadows", true)) and not bool(main.gfx.get("light_mode", false)) if main else true
-	# duas divisões até 50 m: a câmera de jogo vê ~30 m em volta; menos passes que as 4 do PSSM
-	# padrão e a sombra do personagem mais nítida (D191)
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_split_1 = 0.3
-	sun.directional_shadow_max_distance = 80.0   # D202: câmera mais longe
-	sun.shadow_blur = 1.6   # sombra de borda macia (visual realista; filtro suave alto no project.godot, D213)
 	add_child(sun)
 	publish_light()
 	scenery = Scenery.new()

@@ -1,46 +1,87 @@
-// Folhagem de árvores e arbustos: cel shading com o sol global, borda clara (contraluz),
-// variação de cor por instância, balanço ao vento nos vértices mais altos e "vazado" quando a
-// copa fica entre a câmera e o personagem.
+// Copas, arbustos e plantas pintadas (D214): o recorte da folha vem do kit; a cor é uma escala de três tintas
+// (sombra, meio, luz) escolhida pela luz, pela altura na copa e por manchas de pincel. As normais do kit já vêm
+// "infladas" pela copa, o que dá volumes macios. Recebe sombra do sol e deixa passar luz por trás.
 shader_type spatial;
-render_mode unshaded;
+render_mode cull_disabled, specular_disabled;
 
 #include "res://shaders/fade.gdshaderinc"
 
-global uniform vec3 sun_direction;
-global uniform vec4 sun_color;
-global uniform vec4 ambient_tint;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform bool usa_cor_tex = false;   // plantas e flores: a cor pintada da própria textura
+uniform vec3 sombra : source_color = vec3(0.10, 0.30, 0.22);
+uniform vec3 meio : source_color = vec3(0.30, 0.50, 0.18);
+uniform vec3 luz : source_color = vec3(0.62, 0.74, 0.28);
+uniform vec3 tinta : source_color = vec3(1.0);
+uniform float altura = 6.0;         // altura do modelo (unidades do modelo)
+uniform float balanco = 0.02;
+uniform float recorte = 0.42;
+uniform bool some_perto = true;
 
-uniform vec4 albedo : source_color = vec4(0.42, 0.56, 0.26, 1.0);
-uniform vec4 shade : source_color = vec4(0.28, 0.40, 0.30, 1.0);
-uniform vec4 rim_color : source_color = vec4(0.95, 0.92, 0.6, 1.0);
-uniform float sway = 0.08;
-uniform float var_amount = 0.12;
-
-varying vec3 inst_pos;
+varying vec3 inst;
 varying vec3 wpos;
+varying float alto;
+varying float tom;
+
+float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float rn(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 void vertex() {
-	inst_pos = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float t = TIME * 1.3 + inst_pos.x * 0.37 + inst_pos.z * 0.21;
-	float k = max(VERTEX.y, 0.0) * sway;
-	VERTEX.x += sin(t) * k + sin(t * 2.7 + VERTEX.y * 3.0) * k * 0.25;
-	VERTEX.z += cos(t * 0.8) * k * 0.6;
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	inst = MODEL_MATRIX[3].xyz;
+	alto = clamp(VERTEX.y / altura, 0.0, 1.0);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float t = TIME * 1.2 + inst.x * 0.31 + inst.z * 0.23;
+	vec3 b = vec3(sin(t) + 0.4 * sin(t * 2.3 + w.y * 1.3), 0.25 * sin(t * 1.7 + w.x), 0.6 * cos(t * 0.9)) * balanco * alto * alto;
+	b += vec3(sin(TIME * 2.6 + w.x * 2.1 + w.y * 1.7), cos(TIME * 2.2 + w.z * 2.3), 0.0) * balanco * 0.18 * alto;
+	w += b * length(MODEL_MATRIX[1].xyz) * altura * 0.5;
+	wpos = w;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
+	tom = h21(inst.xz);
 }
 
 void fragment() {
-	if (occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
+	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
 		discard;
 	}
-	float v = fract(sin(dot(inst_pos.xz, vec2(12.9898, 78.233))) * 43758.5453);
-	vec3 base = albedo.rgb * (1.0 - var_amount + v * var_amount * 2.0);
-	base = mix(vec3(dot(base, vec3(0.3, 0.59, 0.11))), base, 0.75); // D202: paleta sóbria
-	vec3 L = normalize((VIEW_MATRIX * vec4(sun_direction, 0.0)).xyz);
-	float ndl = dot(normalize(NORMAL), L) * 0.5 + 0.5;
-	float lit = smoothstep(0.1, 0.95, ndl); // D202: sem degrau de cel shading
-	// copas mais escuras embaixo (oclusão simples pela altura dentro da peça)
-	float low = smoothstep(0.0, 1.0, (wpos.y - inst_pos.y) * 0.4);
-	vec3 c = mix(shade.rgb * base / max(albedo.rgb, vec3(0.01)), base, lit) * (0.82 + 0.18 * low);
-	float rim = smoothstep(0.62, 0.75, 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0)) * lit;
-	ALBEDO = c * (sun_color.rgb * 0.75) + ambient_tint.rgb * base + rim * rim_color.rgb * 0.0;
+	vec4 t = texture(tex, UV);
+	// os mipmaps "comem" a folha de longe: devolve a cobertura
+	vec2 dx = dFdx(UV * 512.0); vec2 dy = dFdy(UV * 512.0);
+	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+	ALPHA = clamp(t.a * (1.0 + lod * 0.28), 0.0, 1.0);
+	ALPHA_SCISSOR_THRESHOLD = recorte;
+	ALPHA_ANTIALIASING_EDGE = 0.3;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(tex, 0));
+	vec3 c;
+	if (usa_cor_tex) {
+		c = t.rgb / max(t.a, 0.5) * tinta;
+		c *= mix(vec3(0.72, 0.80, 0.92), vec3(1.08, 1.05, 0.98), smoothstep(0.0, 0.7, alto));
+	} else {
+		vec3 up = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+		float cima = dot(NORMAL, up) * 0.5 + 0.5;
+		float pincel = rn(wpos.xz * 1.6 + wpos.y * 1.1) * 0.6 + rn(wpos.xy * 3.7 + wpos.z) * 0.4;
+		float k = cima * 0.55 + smoothstep(0.25, 1.0, alto) * 0.45 + (pincel - 0.5) * 0.42 + (tom - 0.5) * 0.18;
+		c = mix(sombra, meio, smoothstep(0.18, 0.52, k));
+		c = mix(c, luz, smoothstep(0.58, 0.95, k));
+		c *= tinta;
+	}
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	BACKLIGHT = vec3(0.5);
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	vec3 lc = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		float b = smoothstep(-0.45, 0.15, ndl) * 0.45 + smoothstep(0.15, 0.75, ndl) * 0.55;
+		// a sombra da copa em si mesma entra pela metade: menos picote entre as folhas
+		float s = mix(0.42, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
+		DIFFUSE_LIGHT += lc * b * s;
+		float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 2.0) * 0.55;
+		DIFFUSE_LIGHT += lc * vec3(1.0, 0.95, 0.45) * tras * s;
+	} else {
+		DIFFUSE_LIGHT += lc * smoothstep(-0.4, 0.8, ndl) * ATTENUATION;
+	}
 }

@@ -1,38 +1,43 @@
-// Lâminas de grama (MultiMesh): balançam ao vento, degradê da raiz à ponta e iluminação
-// própria com o sol global (como os personagens).
+// Tufos de grama do kit (MultiMesh): a raiz tem a cor do chão naquele ponto (chao_cor) e a ponta a mesma tinta mais
+// clara; a normal é a do chão, então o tufo recebe a luz e a sombra como se fosse parte dele. Vento em ondas largas.
+// Longe da câmera o tufo encolhe até sumir no chão, que tem a mesma cor (sem estalo).
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode cull_disabled, specular_disabled;
 
-global uniform vec3 sun_direction;
-global uniform vec4 sun_color;
-global uniform vec4 ambient_tint;
+#include "res://shaders/chao_cor.gdshaderinc"
+#include "res://shaders/luz_pintada.gdshaderinc"
 
-uniform vec4 base_color : source_color = vec4(0.30, 0.42, 0.20, 1.0);
-uniform vec4 tip_color : source_color = vec4(0.70, 0.76, 0.40, 1.0);
-uniform vec4 dry_color : source_color = vec4(0.80, 0.70, 0.42, 1.0);
-uniform float wind_strength = 0.18;
-uniform float wind_speed = 1.4;
+uniform float altura = 1.3;
+uniform float vento = 0.16;
+uniform float longe = 46.0;
 
-varying float tipness;
-varying vec3 wpos;
+varying float ponta;
+varying vec2 raiz;
+varying float tom;
 
 void vertex() {
-	tipness = UV.y;
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 inst = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float t = TIME * wind_speed;
-	float gust = sin(inst.x * 0.12 + t * 0.7) * 0.5 + 0.5;
-	float sway = sin(t * 2.0 + inst.x * 0.6 + inst.z * 0.4) * (0.35 + gust * 0.65);
-	vec3 bend = vec3(sway, 0.0, sway * 0.4) * wind_strength * UV.y * UV.y;
-	VERTEX += (inverse(MODEL_MATRIX) * vec4(bend, 0.0)).xyz;
+	vec3 o = MODEL_MATRIX[3].xyz;
+	raiz = o.xz;
+	tom = hash_c(floor(o.xz * 7.0));
+	ponta = clamp(VERTEX.y / altura, 0.0, 1.0);
+	float d = distance(CAMERA_POSITION_WORLD, o);
+	float k = 1.0 - smoothstep(longe * 0.62, longe, d + tom * 6.0);
+	VERTEX *= vec3(k, k, k);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float onda = ruido(o.xz * 0.11 - vec2(TIME * 0.55, TIME * 0.3));
+	float t = TIME * 1.9 + o.x * 0.5 + o.z * 0.35;
+	float dobra = (onda - 0.35) * 1.5 + sin(t) * 0.25;
+	w.xz += vec2(0.9, 0.45) * dobra * vento * ponta * ponta;
+	w.y -= abs(dobra) * vento * 0.35 * ponta * ponta;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
+	NORMAL = normalize(inverse(mat3(MODEL_MATRIX)) * normalize(vec3(0.18 * dobra, 1.0, 0.0)));
 }
 
 void fragment() {
-	float var = fract(sin(dot(floor(wpos.xz * 1.7), vec2(12.9, 78.2))) * 43758.5);
-	vec3 tip = mix(tip_color.rgb, dry_color.rgb, step(0.82, var));
-	vec3 c = mix(base_color.rgb, tip, smoothstep(0.0, 1.0, tipness));
-	// mesma conta do terreno iluminado (sol + preenchimento frio), ponta um pouco mais clara
-	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.7) * 0.82; // D202: menos saturado e mais escuro, junto do chão texturizado
-	float lit = 0.86 + 0.14 * tipness;
-	ALBEDO = c * (lit * sun_color.rgb + vec3(0.13, 0.12, 0.2) + ambient_tint.rgb * 0.3);
+	// a grama do kit vem com dupla face: a normal não vira nas costas da folha
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	vec3 c = cor_grama(raiz, mix(-0.35, 1.0, smoothstep(0.0, 1.0, ponta)) + (tom - 0.5) * 0.5);
+	c *= mix(vec3(0.86, 0.90, 0.95), vec3(1.10, 1.08, 1.0), ponta);
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
 }
