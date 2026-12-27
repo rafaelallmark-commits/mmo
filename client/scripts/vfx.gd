@@ -3,7 +3,8 @@ extends Node3D
 ## ground, warn, warn_cancel, mech, debuff, cleanse): cortes, projéteis, leques, linhas, áreas, curas,
 ## escudos, marcações de perigo (círculo, cone e linha), explosões, puxões, drenagem de mana e as marcas
 ## dos efeitos negativos nos personagens.
-## Tudo com malhas simples, materiais aditivos e tweens curtos (não interfere na simulação).
+## As formas são as texturas pintadas de skill_fx.gd (Kenney Particle Pack, CC0), com tweens curtos (não interfere na
+## simulação); só as marcações de perigo no chão são malhas lisas, para a borda do golpe ler com exatidão.
 ## Cada efeito também toca o seu som (autoload Sfx, client/scripts/audio.gd): ar cortado, disparo,
 ## impacto conforme a arma ou a família do monstro, curas, escudos e os sinos de aviso do chefe.
 
@@ -118,25 +119,7 @@ func warm_nodes() -> Array:
 	return out
 
 func _sparks(at: Vector3, c: Color, amount := 14, speed := 3.0, up := 1.0, life := 0.45) -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = amount
-	p.lifetime = life
-	p.explosiveness = 0.95
-	p.direction = Vector3(0, up, 0)
-	p.spread = 70.0
-	p.initial_velocity_min = speed * 0.5
-	p.initial_velocity_max = speed
-	p.gravity = Vector3(0, -6.0 * (1.0 - up * 0.5), 0)
-	p.scale_amount_min = 0.04
-	p.scale_amount_max = 0.09
-	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
-	p.mesh = _sph(1.0, 4, 2)
-	p.material_override = glow(c, 1.0)
-	add_child(p)
-	p.global_position = at
-	p.emitting = true
-	get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
+	_skill_fx()._bits(at, _st(c), amount, speed, up, life, 70.0)
 
 func _pos(eid) -> Variant:
 	if eid == null or not world.entities.has(eid):
@@ -150,6 +133,14 @@ func _skill_fx() -> Node3D:
 		skill_fx.world = world
 		add_child(skill_fx)
 	return skill_fx
+
+## Estilo pintado a partir de uma cor (skill_fx.gd): cor, miolo claro e forma das centelhas.
+func _st(c: Color, shape := "ember") -> Dictionary:
+	return SkillFx.style_of(c, shape)
+
+## Corpo da entidade e o fator que desfaz a escala dele (efeitos presos ao corpo).
+func _body_of(eid) -> Node3D:
+	return world.entities[eid]["node"] if eid != null and world.entities.has(eid) else null
 
 func _yaw_to(a: Vector3, b: Vector3) -> float:
 	return atan2(b.x - a.x, b.z - a.z)
@@ -209,19 +200,7 @@ func _impact_sound(att: String, at: Vector3, magic: bool, crit: bool, delay := 0
 func slash(at: Vector3, yaw: float, c: Color, size := 1.1) -> void:
 	if _mute:
 		return
-	var root := Node3D.new()
-	add_child(root)
-	root.position = at + Vector3(0, 1.0, 0)
-	root.rotation = Vector3(randf_range(-0.5, 0.5), yaw, randf_range(-0.8, 0.8))
-	var t := _torus(size * 0.82, size, 24, 3)
-	var mi := _mesh(t, glow(c), Vector3.ZERO, root)
-	mi.scale = Vector3(1, 0.15, 1)
-	root.scale = Vector3.ONE * 0.6
-	var tw := create_tween()
-	tw.tween_property(root, "scale", Vector3.ONE * 1.1, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(root, "rotation:y", yaw + 1.2, 0.16)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.12)
-	tw.tween_callback(root.queue_free)
+	_skill_fx().arc_trail(at, yaw + randf_range(-0.25, 0.25), size * 1.25, deg_to_rad(155), randf_range(-0.8, 0.8), _st(c), 0.16, 0.26, 1.0)
 
 ## Projétil (bola de energia ou flecha) de a até b; chama on_arrive no impacto.
 func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, on_arrive := Callable()) -> void:
@@ -234,136 +213,72 @@ func projectile(a: Vector3, b: Vector3, c: Color, arrow := false, time := 0.22, 
 				on_arrive.call()
 			_mute = false)
 		return
-	var from := a + Vector3(0, 1.2, 0)
-	var to := b + Vector3(0, 0.9, 0)
-	var node: MeshInstance3D
-	if arrow:
-		node = _mesh(_cy(0.02, 0.02, 0.7, 4), glow(c, 0.95), from)
-		node.look_at_from_position(from, to + Vector3(0.001, 0, 0), Vector3.UP)
-		node.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-	else:
-		node = _mesh(_sph(0.16, 8, 4), glow(c, 0.95), from)
-		var halo := _mesh(_sph(0.3, 8, 4), glow(c, 0.35), Vector3.ZERO, node)
-		halo.name = "halo"
-	var tw := create_tween()
-	tw.tween_property(node, "position", to, time).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func():
-		if on_arrive.is_valid():
-			on_arrive.call()
-		node.queue_free())
+	_skill_fx().missile(a, b, _st(c), arrow, time, on_arrive)
 
 ## Clarão no ponto de impacto.
 func impact(at: Vector3, c: Color, big := false) -> void:
 	if _mute:
 		return
-	var mi := _mesh(_sph(0.25 if not big else 0.5, 10, 6), glow(c, 0.9), at + Vector3(0, 0.9, 0))
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE * (2.2 if big else 1.6), 0.14)
-	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, 0.18)
-	tw.tween_callback(mi.queue_free)
-	_sparks(at + Vector3(0, 0.9, 0), c, 18 if big else 10, 4.0 if big else 2.6)
+	var p := at + Vector3(0, 0.9, 0)
+	_skill_fx().flash(p, _st(c), 2.2 if big else 1.3, big)
+	_sparks(p, c, 12 if big else 6, 4.0 if big else 2.6)
 
 ## Anel que se expande no chão.
-func ring(at: Vector3, radius: float, c: Color, time := 0.45, width := 0.25) -> void:
+func ring(at: Vector3, radius: float, c: Color, time := 0.45, _width := 0.25) -> void:
 	if _mute:
 		return
-	var t := _torus(maxf(0.05, 1.0 - width / maxf(radius, 0.1)), 1.0, 48, 4)
-	var mi := _mesh(t, glow(c, 0.8), at + Vector3(0, 0.12, 0))
-	mi.scale = Vector3(0.2, 0.05, 0.2) * radius
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3(radius, 0.05 * radius, radius), time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, time).set_delay(time * 0.4)
-	tw.tween_callback(mi.queue_free)
+	_skill_fx().shock(at, radius, _st(c), time)
 
 ## Leque no chão (cone) à frente.
 func cone(at: Vector3, yaw: float, range: float, angle_deg: float, c: Color) -> void:
 	if _mute:
 		return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 16
-	var half := deg_to_rad(angle_deg) / 2.0
-	for i in n:
-		var a0 := -half + (2.0 * half) * i / n
-		var a1 := -half + (2.0 * half) * (i + 1) / n
-		st.add_vertex(Vector3.ZERO)
-		st.add_vertex(Vector3(sin(a0), 0, cos(a0)) * range)
-		st.add_vertex(Vector3(sin(a1), 0, cos(a1)) * range)
-	var mi := _mesh(st.commit(), glow(c, 0.55), at + Vector3(0, 0.15, 0))
-	mi.rotation.y = yaw
-	mi.scale = Vector3.ONE * 0.3
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE, 0.14)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.25)
-	tw.tween_callback(mi.queue_free)
+	_skill_fx().decal(at + Vector3(0, 0.05, 0), range, _st(c), 0.9, yaw, deg_to_rad(angle_deg) / 2.0)
 
 ## Faixa reta (golpe em linha / investida).
 func line(at: Vector3, yaw: float, length: float, width: float, c: Color) -> void:
 	if _mute:
 		return
-	var mi := _mesh(Gear.box(Vector3(width, 0.04, length)), glow(c, 0.6), Vector3.ZERO)
-	mi.position = at + Vector3(sin(yaw), 0, cos(yaw)) * (length / 2.0) + Vector3(0, 0.15, 0)
-	mi.rotation.y = yaw
-	mi.scale = Vector3(1, 1, 0.1)
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE, 0.12)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.3)
-	tw.tween_callback(mi.queue_free)
+	_skill_fx().ground_line(at, yaw, length, width, _st(c), 0.12, 0.6)
 
 ## Coluna de luz subindo (cura, bênção) presa à entidade.
 func column(eid, c: Color, time := 0.8) -> void:
 	if _mute:
 		return
-	if eid == null or not world.entities.has(eid):
+	var node := _body_of(eid)
+	if node == null:
 		return
-	var node: Node3D = world.entities[eid]["node"]
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var mi := _mesh(_cy(0.55, 0.65, 2.2, 16), glow(c, 0.35), Vector3(0, 1.1 * inv, 0), node)
-	mi.scale = Vector3(inv, inv * 0.2, inv)
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3(inv, inv, inv), 0.2)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, time)
-	tw.tween_callback(mi.queue_free)
-	var p := CPUParticles3D.new()
-	p.amount = 18
-	p.lifetime = 0.9
-	p.one_shot = true
-	p.explosiveness = 0.6
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.5
-	p.direction = Vector3(0, 1, 0)
-	p.spread = 15.0
-	p.gravity = Vector3(0, 1.5, 0)
-	p.initial_velocity_min = 0.6
-	p.initial_velocity_max = 1.4
-	p.scale_amount_min = 0.05
-	p.scale_amount_max = 0.1
-	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
-	p.mesh = _sph(1.0, 4, 2)
-	p.material_override = glow(c, 1.0)
-	node.add_child(p)
-	p.position = Vector3(0, 0.4 * inv, 0)
-	p.scale = Vector3.ONE * inv
-	p.emitting = true
-	get_tree().create_timer(1.4).timeout.connect(p.queue_free)
+	_skill_fx().pillar(Vector3.ZERO, _st(c), 2.6, 0.65, time, node, inv)
+	_skill_fx().motes(Vector3(0, 0.3 * inv, 0), _st(c, "ray"), 12, 0.45, 1.0, 1.1, node, inv)
 
 ## Bolha de escudo que acompanha a entidade pelo tempo dado.
 func bubble(eid, c: Color, ms: float) -> void:
-	if eid == null or not world.entities.has(eid):
+	var node := _body_of(eid)
+	if node == null:
 		return
-	var node: Node3D = world.entities[eid]["node"]
 	var old := node.get_node_or_null("VfxShield")
 	if old:
+		old.name = "VfxShield_velho"
 		old.queue_free()
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var mi := _mesh(_sph(1.0, 16, 10), glow(c, 0.22), Vector3(0, 1.0 * inv, 0), node)
-	mi.name = "VfxShield"
-	mi.scale = Vector3(0.9, 1.15, 0.9) * inv * 0.2
-	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3(0.9, 1.15, 0.9) * inv, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# aro de luz pintado, sempre de frente para a câmera, com o miolo quase vazio (o corpo continua legível)
+	var root := Node3D.new()
+	root.name = "VfxShield"
+	node.add_child(root)
+	root.position = Vector3(0, 1.0 * inv, 0)
+	root.scale = Vector3.ONE * inv * 0.2
+	var mats := []
+	for q in [["light_03", 2.7, 0.3, 0.35], ["circle_03", 2.5, 0.4, 0.8]]:
+		var mi: MeshInstance3D = _skill_fx().sprite(q[0], _st(c), Vector3.ZERO, q[1], q[2], root, q[3])
+		mats.append(mi.material_override)
+	var tw := root.create_tween()
+	tw.tween_property(root, "scale", Vector3.ONE * inv, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(maxf(0.1, ms / 1000.0 - 0.6))
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.4)
-	tw.tween_callback(mi.queue_free)
+	tw.tween_method(func(v: float):
+		for m in mats:
+			m.set_shader_parameter("dissolve", v), 0.0, 1.0, 0.4)
+	tw.tween_callback(root.queue_free)
 
 ## Conjuração com tempo (castMs): anel que gira aos pés de quem conjura e se fecha no fim; some se for
 ## interrompida. Cor pela habilidade (magia/sagrado/físico).
@@ -377,19 +292,29 @@ func on_cast_start(m: Dictionary) -> void:
 	var eff: Dictionary = s.get("effect", {})
 	var c: Color = COLORS["magic"] if eff.get("damageType", "") == "magic" or eff.get("kind", "") in ["delayed_aoe", "spell"] else (COLORS["sacred"] if eff.get("kind", "") == "resurrect" else COLORS["buff"])
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var t := _torus(0.55, 0.62)
-	var mi := _mesh(t, glow(c, 0.0 if _skill_fx().on_cast_start(m) else 0.75), Vector3(0, 0.06 * inv, 0), node)
-	mi.name = "VfxCast"
-	mi.scale = Vector3.ONE * inv * 1.4
+	var drawn: bool = _skill_fx().on_cast_start(m)
+	var mark := Node3D.new()
+	mark.name = "VfxCast"
+	node.add_child(mark)
+	mark.position = Vector3(0, 0.06 * inv, 0)
+	mark.scale = Vector3.ONE * inv * 1.4
+	if not drawn:
+		_flat("magic_02", _st(c), 0.75, mark)
 	var secs := maxf(0.2, float(m.get("ms", 1000)) / 1000.0)
 	# o corpo vai até a pose da conjuração e segura até a habilidade sair (cast) ou ser cancelada
 	if node.has_method("begin_cast"):
 		node.begin_cast(str(eff.get("kind", "")), Moves.skill_opts(str(m.get("skill", "")), world.main.defs.get("skills", {})), secs)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(mi, "rotation:y", TAU * secs, secs)
-	tw.tween_property(mi, "scale", Vector3.ONE * inv * 0.35, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(mi.queue_free)
+	tw.tween_property(mark, "rotation:y", TAU * secs, secs)
+	tw.tween_property(mark, "scale", Vector3.ONE * inv * 0.35, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(mark.queue_free)
+
+## Desenho deitado (aro, redemoinho) de raio r preso a um nó.
+func _flat(t: String, st: Dictionary, r: float, parent: Node3D, alpha := 0.9) -> MeshInstance3D:
+	var mi: MeshInstance3D = _skill_fx()._mi(_skill_fx()._plane(), _skill_fx()._spr_mat(t, st, alpha, 2, 0.9, 0.02), Vector3.ZERO, parent)
+	mi.scale = Vector3.ONE * r
+	return mi
 
 func on_cast_cancel(m: Dictionary) -> void:
 	var eid = m.get("eid")
@@ -417,18 +342,23 @@ func on_cast_end(m: Dictionary, eid) -> void:
 
 ## Espiral roxa (enfraquecido, lento, marcado).
 func swirl(eid, c: Color) -> void:
-	if eid == null or not world.entities.has(eid):
+	var node := _body_of(eid)
+	if node == null:
 		return
-	var node: Node3D = world.entities[eid]["node"]
 	var inv := 1.0 / maxf(node.scale.x, 0.01)
-	var t := _torus(0.5, 0.6, 64, 4)
-	var mi := _mesh(t, glow(c, 0.7), Vector3(0, 1.6 * inv, 0), node)
-	mi.scale = Vector3(inv, inv * 0.2, inv)
+	var root := Node3D.new()
+	node.add_child(root)
+	root.position = Vector3(0, 1.7 * inv, 0)
+	root.scale = Vector3.ONE * inv
+	var a := _flat("twirl_03", _st(c), 0.95, root)
+	var b := _flat("twirl_02", _st(c), 0.7, root, 0.8)
+	b.position.y = -0.4
 	var tw := create_tween()
-	tw.tween_property(mi, "position:y", 0.1 * inv, 0.6)
-	tw.parallel().tween_property(mi, "rotation:y", TAU, 0.6)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.2)
-	tw.tween_callback(mi.queue_free)
+	tw.tween_property(root, "position:y", 0.5 * inv, 0.6)
+	tw.parallel().tween_property(root, "rotation:y", -TAU * 1.5, 0.75)
+	for mi in [a, b]:
+		_skill_fx()._tw_param(tw.parallel(), mi.material_override, "dissolve", 0.0, 1.0, 0.4).set_delay(0.35)
+	tw.tween_callback(root.queue_free)
 
 ## Raiz de uma marcação de perigo: as malhas e o tween ficam presos a ela, então apagar a raiz
 ## (aviso cancelado: o monstro foi atordoado ou morreu) para tudo de uma vez.
@@ -641,59 +571,29 @@ func _warn_end(fx: String, at: Vector3, radius: float, c: Color) -> void:
 
 ## Explosão (Sapo-Bomba, Escória, vapor da Bomba-Mestra): clarão, anel e coluna de fumaça.
 func explosion(at: Vector3, radius: float, c: Color) -> void:
-	impact(at, c, true)
+	var fx := _skill_fx()
+	fx.flash(at + Vector3(0, 0.8, 0), _st(c), radius * 1.5, true)
 	ring(at, radius, c, 0.45, 0.5)
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = 40
-	p.lifetime = 1.1
-	p.explosiveness = 0.9
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = radius * 0.4
-	p.direction = Vector3(0, 1, 0)
-	p.spread = 35.0
-	p.gravity = Vector3(0, 1.2, 0)
-	p.initial_velocity_min = 1.5
-	p.initial_velocity_max = 3.5
-	p.scale_amount_min = 0.12
-	p.scale_amount_max = 0.3
-	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
-	p.mesh = _sph(1.0, 6, 3)
-	p.material_override = glow(c, 0.35)
-	add_child(p)
-	p.global_position = at + Vector3(0, 0.3, 0)
-	p.emitting = true
-	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
+	fx.decal(at, radius * 0.8, _st(c), 1.2)
+	fx.puff(at + Vector3(0, 0.5, 0), c.lerp(Color(0.95, 0.9, 0.88), 0.5), 14, radius * 0.45, clampf(radius * 0.6, 1.2, 2.6), 1.2, 0.6, 1.2)
+	_sparks(at + Vector3(0, 0.6, 0), c, 14, 4.5, 0.8, 0.7)
 	Sfx.play("steam_vent", at, -2.0, 1.3)
 
 ## Ondas que se abrem (grito, selo).
 func waves(at: Vector3, radius: float, c: Color) -> void:
 	for i in 3:
-		var t := _torus(0.9, 1.0, 40, 4)
-		var mi := _mesh(t, glow(c, 0.7), at + Vector3(0, 0.6 + i * 0.25, 0))
-		mi.scale = Vector3.ONE * 0.3
-		var tw := mi.create_tween()
+		var tw := create_tween()
 		tw.tween_interval(i * 0.12)
-		tw.tween_property(mi, "scale", Vector3(radius, 0.15 * radius, radius), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, 0.45)
-		tw.tween_callback(mi.queue_free)
+		tw.tween_callback(func(): _skill_fx().shock(at + Vector3(0, 0.05 + 0.3 * i, 0), radius * (1.0 - 0.12 * i), _st(c), 0.5))
+	var p := at + Vector3(0, 1.1, 0)
+	_skill_fx().flash(p, _st(c), 1.8)
 
 ## Corrente que arrasta (puxão da Draga): de quem foi puxado até o monstro.
 func chain(a: Vector3, b: Vector3, c: Color) -> void:
-	var from := a + Vector3(0, 0.9, 0)
-	var to := b + Vector3(0, 0.9, 0)
-	var d := from.distance_to(to)
-	if d < 0.05:
+	if a.distance_to(b) < 0.05:
 		return
-	var mid := from.lerp(to, 0.5)
-	var mi := _mesh(Gear.cyl(0.06, 0.06, d, 6), glow(c, 0.9), mid)
-	mi.look_at_from_position(mid, to + Vector3(0.001, 0, 0), Vector3.UP)
-	mi.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-	var tw := mi.create_tween()
-	tw.tween_interval(0.25)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, 0.35)
-	tw.tween_callback(mi.queue_free)
-	_sparks(a, c, 18, 2.5, 0.3, 0.5)
+	_skill_fx().beam(a, b, _st(c), 0.55, 0.09)
+	_skill_fx().puff(a + Vector3(0, 0.2, 0), c, 7, 0.5, 0.9, 0.7)
 
 ## Faixa de perigo sobre o relevo (o segundo toque do tutorial): pedaços de 2 m, cada um na altura do chão,
 ## que acendem juntos e estouram no fim do aviso (a linha inteira de uma vez sumiria nas subidas).
@@ -1033,33 +933,10 @@ func on_mech(m: Dictionary) -> void:
 # ---------------- corpo: brasas, chegada e tônico (D186) ----------------
 ## Brasas subindo de um corpo que se desfaz (teleporte, renascer longe, saída do mapa), com um clarão breve.
 func vanish_fx(at: Vector3) -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = 46
-	p.lifetime = 0.9
-	p.explosiveness = 0.55
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.32, 0.95, 0.32)
-	p.direction = Vector3(0, 1, 0)
-	p.spread = 25.0
-	p.gravity = Vector3(0, 1.6, 0)
-	p.initial_velocity_min = 0.4
-	p.initial_velocity_max = 1.6
-	p.scale_amount_min = 0.03
-	p.scale_amount_max = 0.07
-	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
-	p.mesh = _sph(1.0, 4, 2)
-	p.material_override = glow(Color(1.0, 0.62, 0.25), 1.0)
-	add_child(p)
-	p.global_position = at + Vector3(0, 1.05, 0)
-	p.emitting = true
-	get_tree().create_timer(1.3).timeout.connect(p.queue_free)
-	var mi := _mesh(_cy(0.42, 0.5, 2.2, 14), glow(Color(1.0, 0.7, 0.35), 0.3), at + Vector3(0, 1.1, 0))
-	mi.scale = Vector3(1.0, 1.0, 1.0)
-	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3(0.2, 1.3, 0.2), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, 0.32)
-	tw.tween_callback(mi.queue_free)
+	var st := _st(Color(1.0, 0.62, 0.25))
+	_skill_fx().pillar(at, st, 2.8, 0.6, 0.35)
+	_skill_fx().motes(at + Vector3(0, 0.5, 0), st, 26, 0.35, 0.9, 1.5)
+	_skill_fx().flash(at + Vector3(0, 1.0, 0), st, 1.6)
 	Sfx.play("portal", at, -9.0, 1.35)
 
 ## Chegada (fim do teleporte, entrada no mapa): coluna de luz que desce e se abre, anel no chão e brilhos subindo;
@@ -1067,36 +944,9 @@ func vanish_fx(at: Vector3) -> void:
 func arrive_fx(at: Vector3, big := false) -> void:
 	var c := Color(1.0, 0.86, 0.5) if big else Color(1.0, 0.75, 0.4)
 	var h := 5.0 if big else 3.2
-	var mi := _mesh(_cy(0.55, 0.62, h, 18), glow(c, 0.42), at + Vector3(0, h * 0.5, 0))
-	mi.scale = Vector3(0.15, 1.0, 0.15)
-	var life := 1.3 if big else 0.75
-	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3(1.0, 1.0, 1.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(mi, "scale", Vector3(0.35, 1.0, 0.35), life).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(mi.material_override, "albedo_color:a", 0.0, life)
-	tw.tween_callback(mi.queue_free)
+	_skill_fx().pillar(at, _st(c), h, 0.9 if big else 0.7, 1.3 if big else 0.75)
 	ring(at, 2.2 if big else 1.5, c, 0.6)
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = 34 if big else 22
-	p.lifetime = 1.0
-	p.explosiveness = 0.4
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.55
-	p.direction = Vector3(0, 1, 0)
-	p.spread = 12.0
-	p.gravity = Vector3(0, 1.2, 0)
-	p.initial_velocity_min = 0.6
-	p.initial_velocity_max = 1.8
-	p.scale_amount_min = 0.04
-	p.scale_amount_max = 0.08
-	p.scale_amount_curve = Gear.shrink_curve()  # encolhe até sumir (D190)
-	p.mesh = _sph(1.0, 4, 2)
-	p.material_override = glow(c, 1.0)
-	add_child(p)
-	p.global_position = at + Vector3(0, 0.3, 0)
-	p.emitting = true
-	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
+	_skill_fx().motes(at + Vector3(0, 0.3, 0), _st(c, "ray"), 26 if big else 16, 0.55, 1.1, 1.3)
 	Sfx.play("heal_chime" if big else "portal", at, -4.0 if big else -8.0, 0.9 if big else 1.2)
 
 ## Fim do gole: faísca da cor do tônico subindo pelo corpo (vermelho: vida; azul: mana).
@@ -1138,13 +988,13 @@ func on_debuff(m: Dictionary) -> void:
 	mark.name = key
 	node.add_child(mark)
 	mark.position = Vector3(0, y * inv, 0)
-	var t := _torus(0.42 if id != "mired" else 0.55, 0.5 if id != "mired" else 0.75, 64, 4)
-	var ring_mesh := _mesh(t, glow(c, 0.75), Vector3.ZERO, mark)
-	ring_mesh.scale = Vector3(inv, inv * 0.25, inv)
+	mark.scale = Vector3.ONE * inv
+	_flat("twirl_03", _st(c), 0.62 if id != "mired" else 0.95, mark, 0.85)
 	if id in ["stun", "disoriented"]:
 		for i in 3:
 			var a := TAU * i / 3.0
-			_mesh(_sph(0.08, 6, 3), glow(c, 1.0), Vector3(cos(a) * 0.46, 0.05, sin(a) * 0.46) * inv, mark)
+			var star: MeshInstance3D = _skill_fx().sprite("star_07", _st(c), Vector3(cos(a), 0.12, sin(a)) * 0.46, 0.42, 1.0, mark)
+			(star.material_override as ShaderMaterial).set_shader_parameter("roll", 0.0)
 	var secs := maxf(0.2, float(m.get("ms", 2000)) / 1000.0)
 	var spin := mark.create_tween().set_loops()
 	spin.tween_property(mark, "rotation:y", TAU, 0.9 if id == "disoriented" else 1.6).from(0.0)
