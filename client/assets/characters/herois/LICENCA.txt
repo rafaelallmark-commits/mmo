@@ -36,6 +36,11 @@ empresas e pessoas permitido, modificação permitida, redistribuição permitid
     https://hub.vroid.com/characters/3661842172994643421/models/1386219654436732991
   - "Chunen_v03_Hige", de usuário 7959534 do VRoid Hub
     https://hub.vroid.com/characters/3624782400610779254/models/6955542992265575478
+  - "VRM 0.0 まさよし", de usuário 30671163 do VRoid Hub: cabelo da Cantora do Véu
+    https://hub.vroid.com/characters/3389549834036532403/models/4797358521305111522
+  - "Avatar-3459305442118432561", de usuário 75358933 do VRoid Hub: cabeça e cabelo da Andarilha do Vento
+    https://hub.vroid.com/characters/3054275219286813798/models/3459305442118432561
+O cabelo e a barba do Quebraferro foram feitos pelo projeto (tools/personagens/mechas.py), sem fonte de terceiros.
 
 2) MODELOS DE EXEMPLO DO VROID (CC0 1.0, domínio público, https://creativecommons.org/publicdomain/zero/1.0/)
   - Vivi, HairSample_Female, HairSample_Male e Sakurada Fumiriya, modelos de exemplo do VRoid Studio (pixiv Inc.)
