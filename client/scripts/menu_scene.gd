@@ -115,7 +115,7 @@ func _build_stage() -> void:
 	# três quartos: a luz quente vem do alto, de um lado do rosto
 	key.position = Vector3(-1.5, 2.7, 2.3)
 	key.light_color = Color("#ffe2b8")
-	key.light_energy = 0.7
+	key.light_energy = 0.58
 	key.spot_range = 9.0
 	key.spot_angle = 28.0
 	stage.add_child(key)
@@ -156,6 +156,15 @@ func _build_stage() -> void:
 	m.albedo_color = Color(1.0, 0.92, 0.65)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
+	# brasa redonda de borda macia (sem textura, cada uma era um quadradinho)
+	var disco := GradientTexture2D.new()
+	disco.fill = GradientTexture2D.FILL_RADIAL
+	disco.fill_from = Vector2(0.5, 0.5)
+	disco.fill_to = Vector2(1.0, 0.5)
+	disco.gradient = Gradient.new()
+	disco.gradient.set_color(0, Color(1, 1, 1, 1))
+	disco.gradient.set_color(1, Color(1, 1, 1, 0))
+	m.albedo_texture = disco
 	q.material = m
 	embers.mesh = q
 	var ramp := Gradient.new()

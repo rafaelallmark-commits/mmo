@@ -58,7 +58,7 @@ const TINTAS := {
 		"betula": [[Color("#b0642c"), Color("#f0ae3c"), Color("#ffe07c")]],
 		"pinho": [Color("#1f6054"), Color("#3f8a5c"), Color("#90c06c")], "arbusto": [Color("#2f7a48"), Color("#74b048"), Color("#cce06c")]},
 	"vau_de_nacar": {
-		"grama": [Color("#3a8f78"), Color("#6cb882"), Color("#b4dc90"), Color("#d4eeb0")], "calcada": Color("#dfe0ea"),
+		"grama": [Color("#4a7c68"), Color("#7c9f78"), Color("#b6c890"), Color("#d8e0b0")], "calcada": Color("#dfe0ea"),
 		"trilha": Color("#e6d6bc"), "rocha": Color("#a4aec8"),
 		"copas": [[Color("#2a7a70"), Color("#5cb488"), Color("#b8e094")], [Color("#b85c84"), Color("#f4a4b8"), Color("#ffdcdc")]],
 		"betula": [[Color("#b85c84"), Color("#f4a4b8"), Color("#ffdcdc")], [Color("#8a68b0"), Color("#c4a0dc"), Color("#f0d8f4")]],
@@ -91,7 +91,7 @@ const TINTAS := {
 		"betula": [[Color("#7c3c30"), Color("#c86c3c"), Color("#ffb45c")]], "arbusto": [Color("#6c3c34"), Color("#b0643c"), Color("#f0a058")],
 		"cristais": [Color("#ff9448"), Color("#48d8c4")], "pedra": Color(0.98, 0.80, 0.72), "musgo_f": 0.1},
 	"arena_prova": {
-		"grama": [Color("#d09a64"), Color("#ecc084"), Color("#ffe0a4"), Color("#fff0c4")],
+		"grama": [Color("#b08a68"), Color("#d2b28a"), Color("#ead2a8"), Color("#f4e4c4")],
 		"copas": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "pinho": [Color("#3c6a54"), Color("#6c9a5c"), Color("#b8cc74")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#8a6a3c"), Color("#c89c50"), Color("#f0d080")],
 		"rocha": Color("#c49c8c")},
@@ -551,7 +551,7 @@ const SKIES := {
 	"canais_eclusa": {"sun": Color("#ffe8bc"), "ambient": Color("#8696cc"), "top": Color("#5c94c0"), "meio": Color("#a0c8d0"), "horizon": Color("#f4e4c4"), "ground": Color("#8cb0a4"), "fog": Color("#b0d2cc"), "cloud_lit": Color("#fcf6ec"), "cloud_shade": Color("#a4b0d8"), "cover": 0.58},
 	"cava_primeira": {"sun": Color("#ffcc9c"), "ambient": Color("#7c74b4"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#4c2a2c"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
 	"ultima_eclusa": {"sun": Color("#ffc898"), "ambient": Color("#7c74b4"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#482830"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
-	"arena_prova": {"sun": Color("#ffdca4"), "ambient": Color("#a08cc8"), "top": Color("#5c7cc4"), "meio": Color("#c8a4c4"), "horizon": Color("#ffd0a0"), "ground": Color("#d4a88c"), "fog": Color("#f0ccac"), "cloud_lit": Color("#fff0d4"), "cloud_shade": Color("#c494bc"), "cover": 0.5},
+	"arena_prova": {"sun": Color("#ffe8c8"), "ambient": Color("#a08cc8"), "top": Color("#5c7cc4"), "meio": Color("#c8a4c4"), "horizon": Color("#ffd0a0"), "ground": Color("#d4a88c"), "fog": Color("#f0ccac"), "cloud_lit": Color("#fff0d4"), "cloud_shade": Color("#c494bc"), "cover": 0.5},
 }
 
 ## Ajustes por mapa. Névoa por profundidade: limpa até um pouco além do personagem (o início acompanha o zoom em
@@ -567,7 +567,7 @@ const LOOK := {
 	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.06, "volume": 0.001, "sol": Vector2(-40, -58)},
 	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.68, "amb_energy": 0.64, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-54, -66), "gente": 0.40},
 	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.66, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-56, -52), "gente": 0.40},
-	"arena_prova": {"fog_end": 170.0, "sun_energy": 1.06, "amb_energy": 0.52, "sol": Vector2(-38, -64)},
+	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.92, "amb_energy": 0.52, "sol": Vector2(-38, -64)},
 }
 
 static func look(map_id: String) -> Dictionary:
