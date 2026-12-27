@@ -44,10 +44,10 @@ const TINTAS := {
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
 		"grama": [Color("#3f7a78"), Color("#6ca484"), Color("#b4c884"), Color("#e8c890")], "caverna": 1.0,
-		"trilha": Color("#dcb488"), "trilha_borda": Color("#94705c"), "terra": Color("#a88478"), "rocha": Color("#c0a8a4"),
+		"trilha": Color("#dcb488"), "trilha_borda": Color("#94705c"), "terra": Color("#a88e6c"), "rocha": Color("#c6b496"),
 		"copas": [[Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")],
-		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.12, 0.98, 1.0)},
+		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.10, 1.02, 0.92)},
 	"pedrambar": {
 		"grama": [Color("#4a8f50"), Color("#82b054"), Color("#bed06c"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
 		"copas": [[Color("#38805a"), Color("#78b84c"), Color("#d2e46c")], [Color("#c47034"), Color("#f4b648"), Color("#ffe48c")]],
