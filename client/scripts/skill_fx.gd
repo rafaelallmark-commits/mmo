@@ -218,16 +218,18 @@ func _cached(key: String, make: Callable) -> Mesh:
 		_mesh_cache[key] = make.call()
 	return _mesh_cache[key]
 
-## Pedra de verdade (Kenney Nature Kit, CC0, já usada no cenário) para os estilhaços das classes de pedra.
+## Pedra de verdade (Stylized Nature MegaKit, CC0, a mesma do cenário) para os estilhaços das classes de pedra.
+static var _rock_k := 1.0   # leva o maior lado da pedra a 1 m
 func _rock_mesh() -> Mesh:
 	return _cached("rock", func():
-		var path := "res://assets/kenney/nature/rock_smallA.glb"
+		var path := "res://assets/mundo/natureza/Rock_Medium_2.gltf"
 		if ResourceLoader.exists(path):
 			var n: Node = (load(path) as PackedScene).instantiate()
 			var found := n.find_children("*", "MeshInstance3D", true, false)
 			var m: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
 			n.free()
 			if m != null:
+				_rock_k = 1.0 / maxf(m.get_aabb().get_longest_axis_size(), 0.01)
 				return m
 		return Gear.box(Vector3(1, 0.8, 0.9)))
 
@@ -519,14 +521,14 @@ func area(at: Vector3, radius: float, st: Dictionary, life := 0.7, yaw := 0.0, h
 		_tongues(at, radius, st, yaw, half_angle, minf(life + 0.2, 0.9))
 
 ## Tamanho (largura, altura) do que brota em pé na borda da área, por textura.
-const TONGUES := {"dirt_02": [1.3, 1.1], "window_04": [0.8, 0.8], "trace_06": [0.5, 1.7], "flame_05": [1.3, 1.5],
-	"muzzle_01": [1.1, 2.2], "trace_05": [0.9, 1.7], "star_08": [1.0, 1.0], "flame_06": [1.5, 1.8], "star_06": [0.8, 0.8]}
+const TONGUES := {"dirt_02": [1.6, 1.4], "window_04": [0.9, 0.9], "trace_06": [0.7, 2.2], "flame_05": [2.4, 2.4],
+	"muzzle_01": [1.5, 2.4], "trace_05": [1.2, 2.2], "star_08": [1.4, 1.4], "flame_06": [3.0, 3.2], "star_06": [1.0, 1.0]}
 
 func _tongues(at: Vector3, radius: float, st: Dictionary, yaw: float, half_angle: float, life: float) -> void:
 	var t := str(st.get("tongue", "star_06"))
 	var dim: Array = TONGUES.get(t, [0.9, 1.2])
 	var fan := half_angle < 3.0
-	var n := int(clampf(radius * (1.4 if fan else 2.6), 5.0, 20.0))
+	var n := int(clampf(radius * (1.8 if fan else 3.4), 6.0, 26.0))
 	n = _n(n)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -536,9 +538,10 @@ func _tongues(at: Vector3, radius: float, st: Dictionary, yaw: float, half_angle
 		var a := yaw + (lerpf(-half_angle, half_angle, (i + 0.5) / n) if fan else TAU * (i + randf_range(-0.3, 0.3)) / n)
 		var d := radius * randf_range(0.86, 0.97)
 		var k := randf_range(0.65, 1.2)
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(dim[0] * k, dim[1] * k, 1)), Vector3(sin(a) * d, -0.12 * k, cos(a) * d)))
-	var m := _spr_mat(t, st, 0.95, 1, 1.0, 0.2)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(dim[0] * k * (1.0 if i % 2 == 0 else -1.0), dim[1] * k, 1)), Vector3(sin(a) * d, (-0.28 if t.begins_with("flame") else -0.06) * float(dim[1]) * k, cos(a) * d)))
+	var m := _spr_mat(t, st, 0.92, 1, 0.7, 0.5)
 	m.set_shader_parameter("flip_v", t.begins_with("trace"))
+	m.set_shader_parameter("rise", 1.0)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = m
@@ -618,10 +621,10 @@ func _rocks(at: Vector3, amount: int, speed: float, life: float) -> void:
 	p.gravity = Vector3(0, -10, 0)
 	p.particle_flag_rotate_y = true
 	p.angle_max = 360.0
-	p.scale_amount_min = 0.25
-	p.scale_amount_max = 0.6
-	p.scale_amount_curve = Gear.shrink_curve()
 	p.mesh = _rock_mesh()
+	p.scale_amount_min = 0.14 * _rock_k
+	p.scale_amount_max = 0.42 * _rock_k
+	p.scale_amount_curve = Gear.shrink_curve()
 	p.material_override = _solid_mat(Color(0.62, 0.47, 0.38))
 	add_child(p)
 	p.position = at
@@ -743,7 +746,7 @@ func orbit(eid, st: Dictionary, count := 5, t := 1.0, r := 0.9) -> void:
 		var pos := Vector3(sin(a), randf_range(-0.4, 0.5), cos(a)) * r
 		if shape == "rock":
 			var piece := _mi(_rock_mesh(), _solid_mat(Color(0.62, 0.47, 0.38)), pos, root)
-			piece.scale = Vector3.ONE * 0.9
+			piece.scale = Vector3.ONE * 0.38 * _rock_k
 			piece.rotation = Vector3(randf() * TAU, a, randf() * TAU)
 		else:
 			var spec: Array = BITS.get(shape, BITS["ember"])
@@ -1157,8 +1160,11 @@ func _rain(at: Vector3, radius: float, st: Dictionary, pulses: int, every: float
 			p.particle_flag_align_y = true
 			p.scale_amount_min = 1.0
 			p.scale_amount_max = 1.7
-			p.mesh = _quad()
-			p.material_override = _spr_mat("trace_06", st, 1.0, 1, 1.0, 0.1)
+			p.mesh = _cached("shaft", func():
+				var q := QuadMesh.new()
+				q.size = Vector2(0.42, 1.9)
+				return q)
+			p.material_override = _spr_mat("trace_06", st, 1.0, 1, 0.8, 0.1)
 			add_child(p)
 			p.position = at + Vector3(0, 5.5, 0)
 			p.emitting = true

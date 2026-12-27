@@ -164,7 +164,7 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	if aim != null and str(eff.get("kind", "")) in ["spell", "ground_aoe", "debuff"]:
 		travel = clampf(Vector3.ZERO.distance_to(aim) / 32.0, 0.12, 0.45) * 0.6
 	# câmera de perto, 3/4 pela frente e pelo lado da arma
-	cam.look_at_from_position(Vector3(-5.0, 3.6, 7.0), Vector3(0, 0.9, 1.7), Vector3.UP)
+	cam.look_at_from_position(Vector3(-6.0, 7.2, 11.0), Vector3(0, 0.6, 1.6), Vector3.UP)
 	await _wait(hit_in + travel + 0.06)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()

@@ -61,17 +61,17 @@ void fragment() {
 		float halo = smoothstep(-0.02, 0.1, in_rim) * exp(-max(in_rim, 0.0) * 0.9) * smoothstep(0.25, 0.7, bristle);
 		float mass = max(at(tex2, rot(p / pr, seed + TIME * spin * 0.12)), at(tex2, rot(p / pr * 1.7, -seed)) * 0.8);
 		mass = smoothstep(0.2, 0.85, mass * mix(0.6, 1.3, n)) * mix(1.0, smoothstep(0.1, 0.95, q), hollow) * smoothstep(-0.02, 0.2, in_rim);
-		float sym = at(tex, rot(p / pr * 1.16, seed + TIME * spin * 0.35)) * rune * mix(0.55, 1.1, n);
+		float sym = at(tex, rot(p / pr * 1.16, seed + TIME * spin * 0.35)) * rune * mix(0.85, 1.15, n);
 		float side = 0.0;
 		if (half_angle < 3.14159) {
 			// os dois lados do leque ganham a mesma pincelada
 			float dist = (half_angle - abs(ang)) * r * meters;
-			side = smoothstep(-0.05, 0.05, dist + wob * 0.5) * (1.0 - smoothstep(0.1, 0.34, dist + wob)) * step(q, 0.95) * smoothstep(0.05, 0.3, q);
-			cut = smoothstep(-0.06, 0.04, dist + wob * 0.5);
+			side = smoothstep(-0.05, 0.05, dist) * (1.0 - smoothstep(0.08, 0.3, dist + (n - 0.5) * 0.4)) * step(q, 0.95) * smoothstep(0.05, 0.3, q);
+			cut = smoothstep(-0.06, 0.04, dist);
 		}
 		float line = max(brush, side);
 		float eat = smoothstep(1.0 - fade - 0.12, 1.0 - fade + 0.22, bristle * 0.55 + n * 0.45 + 0.08);
-		float shade = max(mass * 0.62, halo * 0.6);
+		float shade = max(mass * 0.8, halo * 0.65);
 		vec3 paint = mix(edge.rgb, tint.rgb, smoothstep(0.12, 0.5, shade));
 		paint = mix(paint, tint.rgb, clamp(line * 1.2, 0.0, 1.0));
 		float light = max(smoothstep(0.35, 0.8, sym), smoothstep(0.5, 1.0, line) * smoothstep(0.42, 0.68, bristle));
@@ -103,8 +103,16 @@ void fragment() {
 		float reveal = 1.0 - smoothstep(progress - 0.1, progress, along);
 		float s = texture(tex, vec2(0.5 + (UV.x - 0.5) * 0.42, clamp(1.0 - along / max(progress, 0.05), 0.02, 0.98))).r;
 		float gr = texture(grain, vec2(UV.x * 0.5 + seed, along * 0.45 + seed)).r;
-		float w = 1.0 - smoothstep(0.35, 1.0, abs(UV.x * 2.0 - 1.0) + (gr - 0.5) * 0.7);
-		v = max(s, w * 0.55) * mix(0.6, 1.25, gr) * reveal * smoothstep(0.0, 0.1, along);
+		float half_w = length(MODEL_MATRIX[0].xyz);
+		float side = (1.0 - abs(UV.x * 2.0 - 1.0)) * half_w;   // metros até a beirada
+		float hair = texture(grain, vec2(UV.x * 1.3 + seed, along * 0.35 + seed)).r;
+		float rough = texture(grain, vec2(UV.x * 0.3 + seed * 1.7, along * 1.6)).r;
+		float hem = smoothstep(0.02, 0.1, side - rough * 0.34);
+		float lip = hem * (1.0 - smoothstep(0.06, 0.26, side - rough * 0.34));
+		float ends = smoothstep(0.0, 0.08, along) * (1.0 - smoothstep(0.86, 1.0, along + (rough - 0.5) * 0.2));
+		// miolo ralo e riscado no sentido do golpe, beirada pintada mais forte
+		v = max(max(s, lip * 0.6), hem * smoothstep(0.3, 0.8, hair) * 0.42) * mix(0.6, 1.2, gr) * reveal * ends;
+		v *= smoothstep(1.0 - fade - 0.1, 1.0 - fade + 0.3, hair * 0.6 + gr * 0.4 + 0.12);
 		cut = 1.0;
 	}
 	vec3 col = mix(edge.rgb, tint.rgb, smoothstep(0.06, 0.32, v));
