@@ -134,6 +134,7 @@ var sub := false
 var rk := {}                  # pedra do mapa
 var tj := {}                  # alvenaria do mapa
 var luzes := 0
+var usados := []              # [centro, raio] do que já foi posto
 
 func _init(p_sc: Node3D, p_kit, p_map: Dictionary, p_pal: Dictionary, p_livre) -> void:
 	sc = p_sc
@@ -167,6 +168,11 @@ func luz(x: float, y: float, z: float, cor: Color, energia := 1.6, alcance := 9.
 	l.light_energy = energia
 	l.omni_range = alcance
 	l.omni_attenuation = 1.1
+	if id == "oficina_soterrada":
+		# poças de luz largas e cheias: é a luz que desenha o lugar
+		l.light_energy = energia * 1.9
+		l.omni_range = alcance * 1.25
+		l.omni_attenuation = 0.8
 	l.light_specular = 0.0
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 46.0
@@ -454,6 +460,56 @@ func m_colosso(c: Vector2, _R: float) -> void:
 	luz(c.x + 0.6, 7.0, c.y, Color("#ffc878"), 3.0, 15.0)
 	_ruina_solta(c, 6.0)
 
+## Forja da Oficina: a casa do ferreiro em brasa, com cadinhos acesos, bigornas e lampiões em volta.
+func m_forja(c: Vector2, _R: float) -> void:
+	var g := rng.randf() * 360.0
+	p("hexa/forja", c.x, c.y, g, 1.15, {"tinta": Color(1.12, 1.0, 0.95)}, true, 0.0, 0.05)
+	var t: Transform3D = sc.em(Vector3(c.x, sc.terrain.height(c.x, c.y), c.y), g)
+	for it in [["Cauldron", 4.6, 2.2, 0.0, 1.9], ["Cauldron", 5.2, -1.2, 0.0, 1.5], ["Anvil", 2.8, 4.6, 30.0, 1.7], ["Workbench", -3.6, 4.4, 180.0, 1.3], ["Crate_Metal", -4.8, 1.0, 15.0, 1.3], ["Chain_Coil", -4.6, 2.6, 0.0, 1.6], ["Barrel_Holder", 0.4, 5.2, 0.0, 1.3], ["Shield_Wooden", -3.4, 5.4, 60.0, 1.2]]:
+		sc.put(A + str(it[0]), t * sc.em(Vector3(it[1], 0, it[2]), it[3], it[4]), {}, true, 90.0)
+	for k in [[4.6, 2.2, 1.9], [5.2, -1.2, 1.5]]:
+		var cx := MM.caixa(A + "Cauldron")
+		var b: Vector3 = t * Vector3(k[0], cx.end.y * float(k[2]) * 0.86, k[1])
+		_lamina(_disco(cx.size.x * float(k[2]) * 0.36), b.x, b.y, b.z, sc.mat_lava())
+	luz(c.x + 0.4, 5.4, c.y + 0.4, Color("#ffb45c"), 3.4, 15.0)
+	var f := t * Vector3(4.8, 0, 1.4)
+	luz(f.x, 2.6, f.z, Color("#ff8a3c"), 4.2, 12.0)
+	miudezas(c, 7.0, 10)
+
+## Roda-d'água seca da Oficina: a engrenagem grande em pé entre escoras, com a menor encostada.
+func m_roda(c: Vector2, _R: float) -> void:
+	var g := rng.randf() * 360.0
+	var t: Transform3D = sc.em(Vector3(c.x, sc.terrain.height(c.x, c.y), c.y), g)
+	var cor := {"tinta": Color(1.25, 1.05, 0.85)}
+	sc.put("hexa/roda", t * sc.em(Vector3(0, 3.6, 0), 0.0, 1.55), cor, true)
+	sc.put("hexa/roda", t * Transform3D(Basis.from_euler(Vector3(0.0, 0.5, 0.0)) * Basis.from_euler(Vector3(-0.32, 0, 0)) * Basis.from_scale(Vector3.ONE * 0.85), Vector3(4.0, 1.9, 2.0)), cor, true)
+	for l in [-1.0, 1.0]:
+		sc.put("mina/escora_%02d" % de([11, 12, 14]), t * sc.em(Vector3(0, -0.05, float(l) * 2.3), 0.0, 1.35), {}, true)
+		sc.put("masmorra/pillar", t * sc.em(Vector3(float(l) * 5.0, -0.3, -2.4), 0.0, 1.0), {"pedra": pal["pedra"]}, true)
+		var v := t * Vector3(float(l) * 3.4, 0, 3.4)
+		p("cripta/lantern_standing", v.x, v.z, g, 0.9, {"emissao": Color(0.14, 0.08, 0.03)}, true, 90.0)
+		luz(v.x, 1.6, v.z, Color("#ffbe6c"), 2.8, 10.0)
+	for it in [["Crate_Metal", -3.0, 2.2, 20.0, 1.3], ["Barrel", -4.0, 1.0, 0.0, 1.4], ["Chain_Coil", 1.6, 3.6, 0.0, 1.7], ["Bucket_Metal", 0.2, 3.4, 0.0, 1.5]]:
+		sc.put(A + str(it[0]), t * sc.em(Vector3(it[1], 0, it[2]), it[3], it[4]), {}, true, 90.0)
+	kit._cristal(sc, pal, 1, t * Vector3(-4.8, 0, -4.4), 30.0, 1.8, pal["cristais"][1])
+	var cr := t * Vector3(-4.4, 0, -3.6)
+	luz(cr.x, 1.8, cr.z, pal["cristais"][1], 3.0, 11.0)
+	miudezas(c, 6.5, 14)
+
+## Boca de mina com o monte de pedra, trilho saindo e veio de cristal aceso.
+func m_mina(c: Vector2, _R: float) -> void:
+	var g := rng.randf() * 360.0
+	p("hexa/mina", c.x, c.y, g, 1.2, {"tinta": Color(1.08, 1.0, 1.0)}, true, 0.0, 0.1)
+	var t: Transform3D = sc.em(Vector3(c.x, sc.terrain.height(c.x, c.y), c.y), g)
+	for k in 3:
+		kit._cristal(sc, pal, 1, t * Vector3(-4.6 + k * 0.9, 0, 3.4 + k * 1.1), k * 80.0, 2.0 - k * 0.5, pal["cristais"][1])
+	var q := t * Vector3(-4.0, 0, 4.4)
+	luz(q.x, 2.0, q.z, pal["cristais"][1], 3.2, 12.0)
+	q = t * Vector3(3.6, 0, 5.0)
+	p("mina/vagonete", q.x, q.z, g + 70.0, 1.0, {}, true, 0.0, -0.1)
+	luz(q.x, 2.8, q.z, Color("#ffbe6c"), 3.2, 12.0)
+	miudezas(c, 6.8, 12)
+
 func _ruina_solta(c: Vector2, raio: float) -> void:
 	for k in 7:
 		var q := c + Vector2.from_angle(k * 0.9 + c.x) * raio * r(0.8, 1.05)
@@ -468,7 +524,7 @@ const MARCOS := {
 	"estrada_velha": [["m_arco", 8.0], ["m_circulo", 8.0]],
 	"brejo_bombas": [["m_catedral", 11.5], ["m_circulo", 8.0], ["m_arco", 8.0], ["m_colosso", 6.5]],
 	"canais_eclusa": [["m_arco", 8.0], ["m_anfiteatro", 9.0], ["m_colosso", 6.5], ["m_catedral", 11.5]],
-	"oficina_soterrada": [["m_catedral", 11.5], ["m_colosso", 6.5], ["m_arco", 8.0], ["m_anfiteatro", 9.0]],
+	"oficina_soterrada": [["m_forja", 7.5], ["m_roda", 7.0], ["m_forja", 7.5], ["m_mina", 7.0], ["m_roda", 7.0], ["m_catedral", 11.5], ["m_colosso", 6.5], ["m_arco", 8.0], ["m_anfiteatro", 9.0]],
 	"galerias_eco": [["m_catedral", 11.5], ["m_circulo", 8.0], ["m_templo", 8.0], ["m_arco", 8.0], ["m_circulo", 8.0]],
 	"cava_primeira": [["m_catedral", 11.5], ["m_colosso", 6.5], ["m_templo", 8.0], ["m_arco", 8.0], ["m_anfiteatro", 9.0], ["m_circulo", 8.0]],
 }
@@ -486,7 +542,6 @@ const GRUPOS := {
 
 ## Marcos primeiro, perto (mas fora) dos caminhos para serem vistos; depois os grupos, com clareiras entre eles.
 func povoa() -> void:
-	var usados := []
 	for c in sc.terrain.pocas:
 		usados.append([c[0], float(c[1]) + 1.0])
 	for m in MARCOS.get(id, []):
@@ -562,6 +617,173 @@ func campos() -> void:
 				4: p(N + ("Flower_3_Group" if m % 2 else "Flower_3_Single"), q.x, q.y, g, r(0.34, 0.5), {}, false, 65.0)
 				5: p(N + "Flower_4_Single", q.x, q.y, g, r(0.34, 0.5), {}, false, 65.0)
 				6: p(N + ("Mushroom_Common" if m % 3 == 0 else "Clover_1"), q.x, q.y, g, r(0.6, 1.1), {}, false, 55.0)
+
+# ---------------- vazios ----------------
+const VAZIOS := {
+	# touceiras fora das linhas de andar (peso por tipo) e tapetes baixos por onde se anda
+	"estrada_velha": [["flores", "flores", "arbustos", "pedras", "tronco", "ruina", "arbustos"], ["flor", "flor", "trevo", "samambaia", "capim"]],
+	"brejo_bombas": [["juncal", "juncal", "juncal", "pedras", "tronco", "arbustos", "flores", "ruina"], ["capim", "capim", "samambaia", "cogumelo", "flor"]],
+	"canais_eclusa": [["ruina", "ruina", "juncal", "juncal", "flores", "arbustos", "pedras", "tronco"], ["capim", "flor", "flor", "trevo", "samambaia"]],
+}
+
+## Enche os trechos de relva que ficaram vazios: uma malha larga com sorteio, um grupo cheio por ponto e folga limpa
+## entre eles. Fora das linhas de andar entram moitas, pedras, troncos e pedaços de ruína; sobre elas, só o que fica
+## abaixo do joelho. A arena do chefe e as áreas de perigo ficam limpas, para as marcas no chão aparecerem.
+func vazios() -> void:
+	if id == "oficina_soterrada":
+		_lampioes()
+	if not VAZIOS.has(id):
+		return
+	var limpos := []
+	for s in map.get("spawns", []):
+		if int(s["count"]) == 1:
+			limpos.append([Vector2(float(s["x"]), float(s["z"])), 12.0])
+	for f in ["npcs", "objects", "portals"]:
+		for o in map.get(f, []):
+			limpos.append([Vector2(float(o["x"]), float(o["z"])), 3.2])
+	var perigos := []
+	for hz in (map.get("hazards", {}) as Dictionary).values():
+		var ar: Dictionary = hz.get("area", {})
+		if ar.has("x0"):
+			perigos.append(Rect2(float(ar["x0"]), float(ar["z0"]), float(ar["x1"]) - float(ar["x0"]), float(ar["z1"]) - float(ar["z0"])).grow(1.0))
+	var passo := 6.6
+	for j in int(rotas.h / passo):
+		for i in int(rotas.w / passo):
+			var c := Vector2((i + r(0.15, 0.85)) * passo, (j + r(0.15, 0.85)) * passo)
+			var sorte := rng.randf()
+			if sorte > 0.74 or livre.relva(c.x, c.y) < 0.7 or sc.terrain.road_dist(c.x, c.y) < 1.8:
+				continue
+			var ok := true
+			for u in usados:
+				if c.distance_to(u[0]) < float(u[1]) + 0.8:
+					ok = false
+					break
+			for u in limpos:
+				if c.distance_to(u[0]) < float(u[1]):
+					ok = false
+			for q in perigos:
+				if (q as Rect2).has_point(c):
+					ok = false
+			if not ok:
+				continue
+			var f := rotas.folga(c.x, c.y)
+			if f > 2.4:
+				_touceira(str(de(VAZIOS[id][0])), c, minf(2.6, f))
+			else:
+				_tapete(str(de(VAZIOS[id][1])), c, r(1.5, 2.5))
+
+func _touceira(tipo: String, c: Vector2, R: float) -> void:
+	var g := rng.randf() * 360.0
+	var moita: Dictionary = kit._op_arvore(kit.TIPOS["bush"], pal, 0)
+	match tipo:
+		"juncal":
+			juncos(c, R, 24, 1.1)
+			pedra(c.x + 0.6, c.y - 0.5, r(0.9, 1.4))
+			_tapete("flor", c + Vector2(R * 0.7, 0.3), 1.0)
+		"flores":
+			p(N + "Bush_Common_Flowers", c.x, c.y, g, r(0.6, 0.85), moita, true, 90.0)
+			p(N + "Bush_Common_Flowers", c.x + 1.2, c.y - 0.7, g + 90.0, r(0.4, 0.55), moita, true, 90.0)
+			_tapete("flor", c, R)
+		"arbustos":
+			for k in 4:
+				var q := c + Vector2.from_angle(k * 1.7 + g) * R * r(0.2, 0.7)
+				p(N + ("Bush_Common" if k < 3 else "Plant_1_Big"), q.x, q.y, g + k * 70.0, r(0.5, 0.95), moita, true, 90.0)
+			_tapete("samambaia", c, R)
+		"pedras":
+			pedra(c.x, c.y, r(1.5, 2.3))
+			pedra(c.x + 1.2, c.y + 0.6, r(0.8, 1.2))
+			pedra(c.x - 0.7, c.y + 1.2, r(0.6, 0.9))
+			_tapete("samambaia", c, R)
+			_tapete("trevo", c + Vector2(0.8, -0.8), 1.4)
+		"tronco":
+			p("terreno/hollow_trunk", c.x, c.y, g, 1.6, {"musgo": 0.6}, true, 90.0)
+			p("terreno/stump", c.x + 1.5, c.y + 0.9, g + 50.0, 1.5, {}, true, 90.0)
+			_tapete("cogumelo", c, R)
+			_tapete("samambaia", c, R)
+		"ruina":
+			p("ruinas/fuste", c.x, c.y, g, 0.85, tj, true, 90.0, -0.3, Vector3(1.55, 0.3, 0))
+			p("ruinas/pilar_baixo", c.x + 1.3, c.y - 0.9, g, 0.9, tj, true, 90.0, 0.15)
+			p("rochas/cascalho_%d" % de([1, 2, 4]), c.x - 0.8, c.y + 1.0, g, 0.7, rk, true, 90.0, 0.05)
+			p(N + "Bush_Common", c.x - 1.3, c.y - 0.6, g, 0.5, moita, true, 90.0)
+			_tapete("flor", c + Vector2(0.6, 0.8), R * 0.8)
+
+## Tapete de uma espécie só, denso no meio, sempre abaixo do joelho.
+func _tapete(tipo: String, c: Vector2, R: float) -> void:
+	var fl: String = de(["Flower_3_Group", "Flower_4_Single", "Flower_3_Single"])
+	var ang := rng.randf() * PI
+	for k in int(R * R * 3.4) + 5:
+		var q := Vector2.from_angle(rng.randf() * TAU) * rng.randf() * R
+		q = c + Vector2(q.x * 1.35, q.y * 0.75).rotated(ang)
+		if livre.relva(q.x, q.y) < 0.5:
+			continue
+		var g := rng.randf() * 360.0
+		match tipo:
+			"flor": p(N + fl, q.x, q.y, g, r(0.38, 0.56), {}, false, 65.0)
+			"trevo": p(N + ("Clover_1" if k % 2 else "Clover_2"), q.x, q.y, g, r(0.6, 1.0), {}, false, 65.0)
+			"samambaia": 
+				if k % 2 == 0:
+					p(N + "Fern_1", q.x, q.y, g, r(0.15, 0.27), {"balanco": 0.03}, false, 65.0)
+			"cogumelo": 
+				if k % 2 == 0:
+					p(N + "Mushroom_Common", q.x, q.y, g, r(0.9, 1.6), {}, false, 65.0)
+			"capim": p(N + ("Grass_Wispy_Tall" if k % 2 else "Grass_Common_Tall"), q.x, q.y, g, Vector3(0.85, r(0.45, 0.75), 0.85), {"relva": 1, "tinta": pal["arbusto"][2] * 1.05}, false, 70.0, 0.05)
+
+## Oficina: lampiões de chão com caixote e barril em pontos espaçados, cada um com a sua poça de luz.
+func _lampioes() -> void:
+	var passo := 17.0
+	for j in int(rotas.h / passo):
+		for i in int(rotas.w / passo):
+			var c := Vector2((i + r(0.2, 0.8)) * passo, (j + r(0.2, 0.8)) * passo)
+			var f := rotas.folga(c.x, c.y)
+			if livre.relva(c.x, c.y) < 0.7 or sc.terrain.road_dist(c.x, c.y) < 1.5 or perto_de_chefe(c):
+				continue
+			var ok := true
+			for u in usados:
+				if c.distance_to(u[0]) < float(u[1]) + 1.0:
+					ok = false
+					break
+			if not ok:
+				continue
+			var g := rng.randf() * 360.0
+			if f < 1.2:
+				# onde os bandos andam, só o lampião de chão, abaixo do joelho
+				p("cripta/lantern_standing", c.x, c.y, g, 0.62, {"emissao": Color(0.12, 0.07, 0.02)}, true, 80.0)
+				luz(c.x, 1.1, c.y, Color("#ffb860") if (i + j) % 2 else pal["cristais"][1], 2.2, 9.0)
+			elif (i + j) % 3 == 0:
+				kit._cristal(sc, pal, 1, Vector3(c.x, sc.terrain.height(c.x, c.y), c.y), g, r(1.0, 1.7), pal["cristais"][1])
+				kit._cristal(sc, pal, 1, Vector3(c.x + 0.9, sc.terrain.height(c.x + 0.9, c.y), c.y + 0.5), g + 70.0, r(0.5, 0.9), pal["cristais"][1])
+				luz(c.x, 1.7, c.y, pal["cristais"][1], 3.0, 11.0)
+			else:
+				p("cripta/post_lantern", c.x, c.y, g, 0.9, {}, true, 90.0, 0.1)
+				p(A + "Crate_Metal", c.x + 0.9, c.y + 0.3, g + 20.0, 1.0, {}, true, 80.0)
+				p(A + "Barrel", c.x - 0.7, c.y + 0.8, g, 1.2, {}, true, 80.0)
+				luz(c.x, 2.4, c.y, Color("#ffb860"), 3.2, 12.0)
+			miudezas(c, 2.4, 9)
+
+func perto_de_chefe(c: Vector2) -> bool:
+	for s in map.get("spawns", []):
+		if int(s["count"]) == 1 and c.distance_to(Vector2(float(s["x"]), float(s["z"]))) < 12.0:
+			return true
+	return false
+
+## Onde a trilha se desfaz: lajes soltas que somem na relva e touceiras baixas dos dois lados.
+func pontas() -> void:
+	for e in sc.terrain.pontas:
+		var a: Vector2 = e[0]
+		var d: Vector2 = e[1]
+		var l := Vector2(-d.y, d.x)
+		for k in 7:
+			var q := a + d * (k * 1.25 - 5.0) + l * r(-0.5, 0.5) * (1.0 + k * 0.12)
+			if sc.terrain.outside_dist(q.x, q.y) > 0.0 or livre.relva(q.x, q.y) <= 0.0 and k > 4:
+				continue
+			p(N + str(de(["Pebble_Round_1", "Pebble_Round_2", "Pebble_Square_3"])), q.x, q.y, rng.randf() * 360.0, r(2.0, 2.9) * (1.0 - k * 0.07), {"tinta": pal["pedra"] * Color(0.95, 0.90, 0.90)}, false, 80.0, 0.03)
+		for s in [-1.0, 1.0]:
+			for k in 2:
+				var c := a - d * (1.0 + k * 3.6) + l * float(s) * (1.7 + k * 0.7)
+				if sub:
+					miudezas(c, 1.0, 7)
+				else:
+					_tapete("capim" if k else "flor", c, 1.0)
 
 # ---------------- à beira do caminho ----------------
 ## Enfeites baixos em touceiras na margem das estradas, com intervalos vazios entre elas.

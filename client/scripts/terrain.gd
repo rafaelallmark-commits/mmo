@@ -13,7 +13,8 @@ var ridges := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
 var roads := []          # [{w, pts:[Vector2]}]
 const PERTO := 9.0       # além disso a estrada não influi em nada: nem precisa medir
-var _segs := []          # [caixa, a, b, meia largura]
+var _segs := []          # [caixa, a, b, meia largura, afina no começo, afina no fim (m)]
+var pontas := []         # [ponto, direção de saída, meia largura]: trilhas que acabam no meio do campo
 var carves := []         # [{rect: Rect2, depth, kind}]
 var flats := []          # [Vector2 centro, raio]
 var amp := 0.5
@@ -51,7 +52,8 @@ func _init(p_map: Dictionary) -> void:
 		roads.append({"w": float(r["w"]), "pts": pts})
 		for i in pts.size() - 1:
 			var cx := Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(float(r["w"]) * 0.5 + PERTO)
-			_segs.append([cx, pts[i], pts[i + 1], float(r["w"]) * 0.5])
+			_segs.append([cx, pts[i], pts[i + 1], float(r["w"]) * 0.5, 0.0, 0.0])
+	_arremata()
 	serra = float(map.get("serra", 1.0))
 	for b in map.get("blocked", []):
 		var x0 := float(b["x0"])
@@ -94,6 +96,34 @@ func _init(p_map: Dictionary) -> void:
 	for n in map.get("npcs", []):
 		flats.append([Vector2(float(n["x"]), float(n["z"])), 2.5])
 
+## A trilha não acaba num toco redondo: solta no campo, ela afina e se desfaz na relva; na cidade, segue até o muro.
+func _arremata() -> void:
+	var n := 0
+	for r in roads:
+		var pts: Array = r["pts"]
+		var ult := n + pts.size() - 2
+		for fim in [false, true]:
+			var s: Array = _segs[ult if fim else n]
+			var e: Vector2 = s[2] if fim else s[1]
+			var dir := (e - (s[1] if fim else s[2]) as Vector2).normalized()
+			var borda := minf(minf(e.x, w - e.x), minf(e.y, h - e.y))
+			if map.get("city", false):
+				if borda > 0.5 and borda < 5.0:
+					s[2 if fim else 1] = e + dir * 8.0
+					s[0] = (s[0] as Rect2).expand(e + dir * (8.0 + PERTO))
+				continue
+			var solta := borda > 4.0
+			for p in map.get("portals", []):
+				if e.distance_to(Vector2(float(p["x"]), float(p["z"]))) < float(p["radius"]) + 4.0:
+					solta = false
+			for k in _segs.size():
+				if (k < n or k > ult) and _seg_dist(e, _segs[k][1], _segs[k][2]) < float(_segs[k][3]) + 1.5:
+					solta = false
+			if solta:
+				s[5 if fim else 4] = minf(17.0, (s[1] as Vector2).distance_to(s[2]) * 0.8)
+				pontas.append([e, dir, s[3]])
+		n = ult + 1
+
 static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab := b - a
 	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
@@ -105,7 +135,15 @@ func road_dist(x: float, z: float) -> float:
 	var best := 1e9
 	for s in _segs:
 		if (s[0] as Rect2).has_point(p):
-			best = minf(best, _seg_dist(p, s[1], s[2]) - float(s[3]))
+			var hw: float = s[3]
+			if float(s[4]) > 0.0 or float(s[5]) > 0.0:
+				var L := (s[1] as Vector2).distance_to(s[2])
+				var u: float = clampf((p - (s[1] as Vector2)).dot((s[2] as Vector2) - (s[1] as Vector2)) / maxf(L, 0.01), 0.0, L)
+				if float(s[4]) > 0.0:
+					hw = minf(hw, lerpf(-1.0, s[3], minf(u / float(s[4]), 1.0)))
+				if float(s[5]) > 0.0:
+					hw = minf(hw, lerpf(-1.0, s[3], minf((L - u) / float(s[5]), 1.0)))
+			best = minf(best, _seg_dist(p, s[1], s[2]) - hw)
 	return best
 
 ## 0..1: manchas de musgo e relva no chão das cavernas (o mesmo valor vai no alfa da cor do vértice e nos tufos).

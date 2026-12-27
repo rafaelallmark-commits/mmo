@@ -61,9 +61,18 @@ func _run() -> void:
 			continue
 		var pts: PackedStringArray = str(args.get("pontos", "27,53.5,20,0.72,0.6")).split(";")
 		var n := 0
+		var boneco: MeshInstance3D = null
+		if args.has("boneco"):   # --boneco: cápsula vermelha no lugar de quem joga, para conferir o vazado
+			boneco = MeshInstance3D.new()
+			boneco.mesh = CapsuleMesh.new()
+			boneco.material_override = StandardMaterial3D.new()
+			(boneco.material_override as StandardMaterial3D).albedo_color = Color(1, 0.1, 0.1)
+			root3.add_child(boneco)
 		for p in pts:
 			var v := p.split_floats(",")
 			var foco := Vector3(v[0], sc.height(v[0], v[1]) + 1.0, v[1])
+			if boneco:
+				boneco.position = foco
 			var dir := Vector3(cos(v[3]) * sin(v[4]), sin(v[3]), cos(v[3]) * cos(v[4]))
 			cam.position = foco + dir * v[2]
 			cam.look_at(foco)
