@@ -35,7 +35,7 @@ Como o jogador se move entre telas, painéis e mapas. Este documento manda: o cl
 | Tela | Conteúdo | Saídas |
 |---|---|---|
 | **Título** | logotipo, cena 3D de fundo (ponte ao amanhecer), Jogar, Opções, Créditos e licenças, Sair; no rodapé, a versão inteira do cliente e o protocolo (ex.: "versão 0.4.0-teste.2 · protocolo 3", a mesma que vai no `/bug`) e o crédito dos modelos | Jogar → Entrar; Opções → painel; Créditos e licenças → Créditos; Sair → fecha |
-| **Créditos** | abas Créditos (jogo e modelos VRM), Godot Engine (licença do motor e atribuições), Terceiros (componentes do motor, com direitos e licença) e Licenças (textos completos); o mesmo conteúdo do `LICENCAS-TERCEIROS.txt` dos pacotes | Voltar ou **Esc** → Título |
+| **Créditos** | abas Créditos (jogo e modelos), Godot Engine (licença do motor e atribuições), Terceiros (componentes do motor, com direitos e licença) e Licenças (textos completos); o mesmo conteúdo do `LICENCAS-TERCEIROS.txt` dos pacotes | Voltar ou **Esc** → Título |
 | **Entrar** | servidor, conta, senha; Entrar, Criar conta, Confirmar e-mail, Esqueci a senha, Voltar; erros em vermelho. O campo **Servidor** vem com o último servidor usado para entrar (guardado em `user://opcoes.cfg`) ou, na primeira vez, com o padrão da release; o serviço de contas sai dele: `wss://HOST` → `https://HOST/contas`, com a porta quando houver (`wss://HOST:8443` → `https://HOST:8443/contas`, D183), e `ws://HOST` (desenvolvimento) → `http://HOST:7780`; versão incompatível mostra onde baixar a nova, com um botão que abre a página | sucesso → Personagens; e-mail não confirmado → Confirmar e-mail (conta preenchida); termos novos → Termos atualizados; Voltar → Título |
 | **Criar conta** (teste público) | conta, e-mail, senha; caixa de idade e de aceite; links dos Termos e da Política | Criar e receber o código → Confirmar e-mail; Voltar → Entrar |
 | **Confirmar e-mail** | explicação, conta, código; Confirmar, Reenviar código, Esqueci a senha, Voltar; dica (validade, lixo eletrônico, limites) | Confirmar → Entrar com o aviso; Esqueci a senha → Esqueci a senha; Voltar → Entrar |
@@ -133,7 +133,7 @@ Da mais baixa para a mais alta. Uma camada de cima bloqueia o clique nas de baix
 |---|---|
 | ![Oficina Soterrada](img/18_oficina.png) | ![Brejo das Bombas](img/17_brejo.png) |
 
-**Personagens:** modelos VRM de anime (Seed-san e a amostra da pixiv — créditos em `docs/CREDITOS.md`) com rosto pintado, cabelo e expressões (piscar, sorrir, cara brava ao atacar, careta ao apanhar). Cada classe recolore cabelo, olhos e roupa e ganha equipamento próprio preso aos ossos (`client/scripts/vrm_character.gd`, `client/scripts/gear.gd`). Monstros e cenário continuam montados por código no mesmo estilo (`client/scripts/art.gd`).
+**Personagens:** corpos e roupas modulares CC0 (Quaternius e KayKit; créditos em `docs/CREDITOS.md`) com luz pintada, montados e recoloridos por classe, equipamento e morador (`client/scripts/hero_body.gd`, `npc_models.gd`), armas modeladas por faixa (`gear.gd`) e animações autorais escolhidas em `moves.gd` e misturadas em `vrm_character.gd`. Monstros e cenário continuam montados por código no mesmo estilo (`client/scripts/art.gd`).
 
 ## 7.6 Movimento fluido
 

@@ -136,7 +136,7 @@ static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
 	var b: Color = (look.get("trim", Color("#d8c49a")) as Color).lerp(Color("#e2d3b0"), 0.55)
 	var c := Color("#7a5236").lerp(Color("#5c4634"), rng.randf())
 	var r := {"body": sex, "skin": Color(1.0, 0.98, 0.95).lerp(Color(1.04, 0.94, 0.86), rng.randf()), "dark": rng.randf() < 0.35,
-		"hair": (["long", "buns", "buzz_f", "long", "parted"] if fem else ["parted", "buzz", "parted", "long", ""])[rng.randi() % 5],
+		"hair": (["long", "buns", "parted", "long", "buns"] if fem else ["parted", "buzz", "parted", "long", ""])[rng.randi() % 5],
 		"beard": not fem and rng.randf() < 0.5, "hair_color": look.get("hair", HAIR_COLORS[rng.randi() % HAIR_COLORS.size()]),
 		"parts": ["p_body", "p_arms", "p_legs", "p_feet"], "peasant": [a, b, c, Color(1, 0.95, 0.85)], "ranger": [a, b, c, Color(1, 0.95, 0.85)]}
 	if fem and rng.randf() < 0.6:

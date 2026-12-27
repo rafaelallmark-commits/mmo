@@ -412,6 +412,8 @@ const WEAPON_MODEL := {
 	"quiver": {1: "quiver"}, "focus": {1: "book"},
 }
 
+const FOCUS_GEM := {"staff_2h": Color("#f08a3c"), "scepter": Color("#a98af0"), "wand": Color("#6fc6e8")}
+
 static func model_name(s: Dictionary) -> String:
 	var m: Dictionary = WEAPON_MODEL.get(str(s.get("family", "")), {})
 	return str(m.get(_tier(s), m.get(1, "")))
@@ -448,6 +450,12 @@ static func build_weapon(s: Dictionary) -> Node3D:
 	if s.has("accent"):
 		s = s.duplicate()
 		s["trim"] = s["accent"]
+	if FOCUS_GEM.has(fam) and _tier(s) == 1:
+		# o foco de aprendiz já traz a cor da magia (o vidro turvo da faixa 1 sumia no cinza)
+		s = s.duplicate()
+		s["gem"] = FOCUS_GEM[fam]
+		s["gem_glow"] = 0.0
+		s["trim"] = Color("#b98f52")
 	var wid := lerpf(1.0, _sil(s, "wid"), 0.45)
 	match fam:
 		"claw":
