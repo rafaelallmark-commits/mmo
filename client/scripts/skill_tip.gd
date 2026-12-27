@@ -61,7 +61,7 @@ func _init() -> void:
 	v.add_child(_stats)
 	_detail = _wrap_label(12, Theme_.MUTED)
 	v.add_child(_detail)
-	_extra = _wrap_label(12, Theme_.RED)
+	_extra = _wrap_label(12, Theme_.NACRE)
 	v.add_child(_extra)
 
 func _wrap_label(fs: int, col: Color) -> Label:
@@ -111,6 +111,7 @@ func show_for(ctrl: Control, id: String, extra := "") -> void:
 		extra = (main.hud.mastery_text(id) + ("\n" + extra if extra != "" else "")).strip_edges()
 	_detail.text = "Detalhes: " + str(s.get("description", ""))
 	_extra.text = extra
+	_extra.add_theme_color_override("font_color", Theme_.RED if extra.contains("Falta mana") or extra.contains("Libera no") else Theme_.NACRE)
 	_extra.visible = extra != ""
 	visible = true
 	get_parent().move_child(self, -1)

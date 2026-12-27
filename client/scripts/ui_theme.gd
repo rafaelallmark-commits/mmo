@@ -298,6 +298,17 @@ static func install() -> void:
 	th.set_stylebox("panel", "PanelContainer", panel_style())
 	th.set_stylebox("panel", "Panel", panel_style())
 	th.set_stylebox("panel", "PopupPanel", plate(1.0))
+	for t in ["ItemList", "Tree"]:
+		th.set_stylebox("panel", t, inset_style())
+		th.set_stylebox("focus", t, focus_style())
+		th.set_color("font_color", t, TEXT)
+		th.set_color("font_hovered_color", t, Color("#7a4708"))
+		th.set_color("font_selected_color", t, Color("#5a3408"))
+		var sel := StyleBoxFlat.new()
+		sel.bg_color = Color("#f0c76a", 0.75)
+		sel.set_corner_radius_all(6)
+		for st in ["selected", "selected_focus", "hovered", "hovered_selected", "hovered_selected_focus"]:
+			th.set_stylebox(st, t, sel)
 	th.set_stylebox("panel", "PopupMenu", plate(1.0, 8))
 	th.set_stylebox("panel", "TooltipPanel", plate(1.0, 8))
 	th.set_stylebox("panel", "AcceptDialog", _flat(BG, BORDER, 0, 0, 10))

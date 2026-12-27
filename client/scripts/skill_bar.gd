@@ -79,6 +79,7 @@ func _init(h) -> void:
 			hud.skill_tip.attach(btn, func(): return str(_slot_skill.get(idx, "")), func(): return str(_slot_extra.get(idx, "")))
 		btn.custom_minimum_size = Vector2(SLOT, SLOT)
 		btn.autowrap_mode = TextServer.AUTOWRAP_OFF
+		btn.clip_text = true  # o texto reserva do hud não alarga o quadrado
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			btn.add_theme_stylebox_override(st, Theme_.item_slot_style(Theme_.BORDER, "common", st))
 		var d := SlotDraw.new()

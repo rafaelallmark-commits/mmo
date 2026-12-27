@@ -159,6 +159,10 @@ func _ready() -> void:
 		autotest = preload("res://scripts/autotest.gd").new()
 		add_child(autotest)
 		autotest.start_nav(self)
+	elif args.has("uishots"):
+		var us = preload("res://scripts/ui_shots.gd").new()  # vitrine da interface: uma captura por painel
+		add_child(us)
+		us.start(self)
 	elif args.has("contastest"):
 		autotest = preload("res://scripts/autotest.gd").new()
 		add_child(autotest)
@@ -220,7 +224,7 @@ func _apply_graphics() -> void:
 func _graphics_options(v: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Gráficos"
-	t.add_theme_color_override("font_color", Theme_.AMBER)
+	Theme_.as_title(t, 21)
 	v.add_child(t)
 	var light := CheckBox.new()
 	light.text = "Modo leve (computadores modestos: sem sombras, menos detalhes)"
@@ -986,8 +990,7 @@ func show_chars(select_id := -1) -> void:
 	for c in chars_cache:
 		var cid := int(c["id"])
 		var cls_name: String = defs.get("classes", {}).get(c["classId"], {}).get("name", c["classId"])
-		var map_name: String = defs.get("maps", {}).get(c.get("mapId", ""), {}).get("name", "")
-		var b := _card(left, "%s\n%s · nível %d · %s" % [c["name"], cls_name, int(c["level"]), map_name], _origin_color(c["classId"]), cid == select_id, func(): show_chars(cid), Glyphs.class_texture(str(c["classId"])))
+		var b := _card(left, "%s\n%s · nível %d" % [c["name"], cls_name, int(c["level"])], _origin_color(c["classId"]), cid == select_id, func(): show_chars(cid), Glyphs.class_texture(str(c["classId"])))
 		b.custom_minimum_size = Vector2(0, 58)
 		if cid == select_id:
 			sel = c

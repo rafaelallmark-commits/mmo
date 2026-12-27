@@ -93,7 +93,7 @@ func _legend() -> Control:
 		["portal", "Portal / saída"], ["?", "Entregar missão"],
 	]
 	for r in Draw.ROLE:
-		rows.append(["role:" + r, str(Draw.ROLE[r][2]).capitalize()])
+		rows.append(["role:" + r, _first_up(str(Draw.ROLE[r][2]))])
 	rows += [["party", "Grupo"], ["player", "Outro jogador"], ["mon", "Monstro"], ["elite", "Monstro elite"], ["boss", "Chefe"],
 		["road", "Estrada"], ["water", "Água"], ["block", "Área bloqueada"], ["safe", "Zona segura (posto)"]]
 	for r in rows:
@@ -111,6 +111,9 @@ func _legend() -> Control:
 		box.add_child(row)
 	return panel
 
+func _first_up(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
 func _legend_icon(ci: Control, kind: String) -> void:
 	var c := Vector2(10, 9)
 	match kind:
@@ -120,7 +123,9 @@ func _legend_icon(ci: Control, kind: String) -> void:
 		"portal": Draw.diamond(ci, c, 6.0, Draw.C_PORTAL)
 		"?": Draw.badge(ci, c, 6.5, "?", Draw.C_GOAL)
 		"party": ci.draw_circle(c, 5.0, Draw.C_PARTY)
-		"player": ci.draw_circle(c, 3.0, Draw.C_PLAYER)
+		"player":
+			ci.draw_circle(c, 4.0, Color("#5b3f2c"))
+			ci.draw_circle(c, 3.0, Draw.C_PLAYER)
 		"mon": ci.draw_circle(c, 3.0, Draw.C_MON)
 		"elite": ci.draw_circle(c, 4.5, Draw.C_ELITE)
 		"boss": ci.draw_circle(c, 6.0, Draw.C_BOSS)

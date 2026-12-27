@@ -652,8 +652,14 @@ func _sound_profile(d: Dictionary) -> Dictionary:
 		"spirit":
 			return {"fam": fam, "step": "", "step_pitch": 1.0, "step_db": 0.0, "voice": 1.45 * k}
 		"machine":
-			return {"fam": fam, "step": "footstep_stone", "step_pitch": 0.72 * k, "step_db": 1.0 + 3.0 * (size - 1.0), "voice": 0.75 * k}
+			return {"fam": fam, "step": "footstep_metal", "step_pitch": 0.9 * k, "step_db": 1.0 + 3.0 * (size - 1.0), "voice": 0.75 * k}
 	return {"fam": fam, "step": "footstep_dirt", "step_pitch": 1.3 * k, "step_db": -3.0, "voice": 1.15 * k}
+
+## Fora da estrada o passo é na grama (na Estrada Velha) ou na lama (no Brejo).
+func _step_at(step: String, at: Vector3) -> String:
+	if step != "footstep_dirt" or not (main.map_id in DIRT_MAPS) or scenery == null or scenery.terrain.road_mask(at.x, at.z) > 0.5:
+		return step
+	return "footstep_mud" if main.map_id == "brejo_bombas" else "footstep_grass"
 
 ## Passo no instante em que o pé toca o chão: a fase da passada da animação (vrm_character.gd e rig.gd
 ## avançam _phase pela distância percorrida) cruza um múltiplo de PI. Só para quem está perto.
@@ -672,7 +678,7 @@ func _footstep(e: Dictionary, n: Node3D, is_me: bool, ear: Vector3) -> void:
 	if not is_me and Vector2(n.position.x - ear.x, n.position.z - ear.z).length() > STEP_HEAR:
 		return
 	var run := clampf((float(e["speed"]) - 2.5) / 3.0, 0.0, 1.0)
-	Sfx.play(snd["step"], n.position, float(snd["step_db"]) + (2.0 if is_me else 0.0) + 2.0 * run, float(snd["step_pitch"]))
+	Sfx.play(_step_at(snd["step"], n.position), n.position, float(snd["step_db"]) + (2.0 if is_me else 0.0) + 2.0 * run, float(snd["step_pitch"]))
 
 func me() -> Dictionary:
 	return entities.get(main.ch.get("eid", ""), {})
@@ -1423,10 +1429,7 @@ func _hit_voice(m: Dictionary, dst: Dictionary, at: Vector3) -> void:
 		Sfx.play("player_hurt", at, -4.0, float(dst["snd"]["voice"]))
 	elif dst["snd"]["fam"] != "object" and (crit or randf() < 0.55):
 		var snd: Dictionary = dst["snd"]
-		if snd["fam"] == "machine":
-			Sfx.play("hit_blunt", at, -3.0, float(snd["voice"]) * 0.8)
-		else:
-			Sfx.play("monster_hurt", at, 0.0, float(snd["voice"]))
+		Sfx.voice(str(dst["data"].get("def", "")), snd["fam"], "hurt", at, 0.0, float(snd["voice"]))
 
 ## Balão de fala sobre quem fala (resgatados do tutorial): some depois de alguns segundos.
 func on_say(m: Dictionary) -> void:
@@ -1517,9 +1520,7 @@ func on_death(eid: String) -> void:
 		label.visible = false
 		if e["data"]["k"] == "m":
 			var snd: Dictionary = e["snd"]
-			Sfx.play("monster_die", n.position, 0.0, float(snd["voice"]))
-			if snd["fam"] == "machine":
-				Sfx.play("hit_blunt", n.position, -1.0, 0.7)
+			Sfx.voice(str(e["data"].get("def", "")), snd["fam"], "die", n.position, 0.0, float(snd["voice"]))
 		# a queda da família do monstro (rig.gd: bicho tomba de lado, besouro vira de costas, máquina cai de cara),
 		# um instante no chão e afunda — no mesmo tempo de antes, ~2,2 s (D186); o espírito encolhe e some em ~0,75 s,
 		# sem afundar; peças paradas da prova tombam de lado

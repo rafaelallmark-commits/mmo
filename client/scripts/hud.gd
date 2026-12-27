@@ -279,12 +279,13 @@ func _build_status(root: Control) -> void:
 	# XP: barra fina dentro da moldura da barra de atalhos (montada em _build_hotbar)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(0, 9)
+	xp_bar.custom_minimum_size = Vector2(0, 14)
 	xp_bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	xp_bar.add_theme_stylebox_override("background", Theme_.bar_bg())
 	xp_text = _overlay_label(xp_bar)
-	xp_text.add_theme_font_size_override("font_size", 9)
-	xp_text.add_theme_constant_override("outline_size", 3)
+	xp_text.add_theme_font_size_override("font_size", 11)
+	xp_text.add_theme_color_override("font_color", Theme_.TEXT)
+	xp_text.add_theme_constant_override("outline_size", 0)
 
 ## Retrato: o emblema pintado da classe no aro de ouro, com o nível num selo de papel.
 func _draw_portrait() -> void:
@@ -350,8 +351,8 @@ func _build_hotbar(root: Control) -> void:
 	p.offset_top = -6
 	p.offset_bottom = -6
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	root.add_child(Orbs.bar_frame(p))   # moldura trabalhada atrás do painel (D208)
 	root.add_child(p)
+	root.add_child(Orbs.bar_frame(p))   # enfeite pintado sobre a borda do painel (D208)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	p.add_child(col)
@@ -386,7 +387,7 @@ func _build_messages(root: Control) -> void:
 
 func _build_chat(root: Control) -> void:
 	var p := PanelContainer.new()
-	var cs := Orbs.plate_style(0.78)
+	var cs := Orbs.plate_style(0.9)
 	p.add_theme_stylebox_override("panel", cs)
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	p.position = Vector2(10, -Orbs.FH - 166)  # acima do orbe de vida com a moldura (D203, D208)
@@ -523,10 +524,14 @@ func _build_inventory(root: Control) -> void:
 	mid.custom_minimum_size = Vector2(BAG_COLS * BAG_CELL + (BAG_COLS - 1) * 6 + 4, 0)
 	h.add_child(mid)
 	inv_title = Label.new()
-	inv_title.add_theme_color_override("font_color", Theme_.AMBER)
-	inv_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Theme_.as_title(inv_title, 20)
 	inv_title.custom_minimum_size = Vector2(mid.custom_minimum_size.x, 0)
 	mid.add_child(inv_title)
+	var inv_hint := Label.new()
+	inv_hint.text = "clique: equipar ou usar · direito: vender"
+	inv_hint.add_theme_font_size_override("font_size", 12)
+	inv_hint.add_theme_color_override("font_color", Theme_.MUTED)
+	mid.add_child(inv_hint)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1481,7 +1486,7 @@ func _refresh_inventory() -> void:
 			var iid: String = it["id"]
 			b.pressed.connect(func(): Net.request("claim_recovery", {"instance": iid}))
 			inv_bag.add_child(b)
-	inv_title.text = "Bolsa %d/%d (clique: equipar ou usar · botão direito: vender ou descartar)" % [used, int(main.ch.get("bagCapacity", 30))]
+	inv_title.text = "Bolsa %d/%d" % [used, int(main.ch.get("bagCapacity", 30))]
 
 ## Último comerciante (loja ou ferreiro) com quem você falou nos últimos 5 min: dá para vender a ele
 ## (o servidor confere se você ainda está perto).
@@ -1820,9 +1825,10 @@ func _panel_at(root: Control, preset: int, pos: Vector2, size: Vector2) -> Panel
 	return p
 
 func _build_m2(root: Control) -> void:
-	npc_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-240, -220), Vector2(480, 0))
+	npc_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-290, -220), Vector2(580, 0))
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(460, 380)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(560, 380)
 	npc_panel.add_child(sc)
 	npc_box = VBoxContainer.new()
 	npc_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
