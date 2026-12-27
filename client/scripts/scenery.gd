@@ -31,9 +31,9 @@ var _t := 0.0
 const TINTAS := {
 	"estrada_velha": {
 		"grama": [Color("#3f8a52"), Color("#74b04a"), Color("#b4d060"), Color("#e6d868")],
-		"copas": [[Color("#1f6a4c"), Color("#58a344"), Color("#bcd85c")], [Color("#1c6a5c"), Color("#3f9a62"), Color("#9ad07a")], [Color("#3c7a44"), Color("#86b444"), Color("#dfe06a")]],
-		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")], [Color("#b0566a"), Color("#f09a94"), Color("#ffd2b4")]],
-		"pinho": [Color("#1b5a54"), Color("#357f5a"), Color("#82b866")], "arbusto": [Color("#2a7048"), Color("#68aa48"), Color("#c0da66")]},
+		"copas": [[Color("#2f8050"), Color("#6cb44c"), Color("#c8e068")], [Color("#28806c"), Color("#54ac70"), Color("#acdc88")], [Color("#4c8c4c"), Color("#98c04c"), Color("#e6e674")]],
+		"betula": [[Color("#c47038"), Color("#f4b048"), Color("#ffe07c")], [Color("#c86c80"), Color("#f8aaa0"), Color("#ffdcc0")]],
+		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#348050"), Color("#74b450"), Color("#cce270")]},
 	"brejo_bombas": {
 		"grama": [Color("#2f7a6a"), Color("#56a070"), Color("#9cc878"), Color("#c8b8d8")],
 		"trilha": Color("#b89c78"), "trilha_borda": Color("#7c7458"), "terra": Color("#5c6a54"), "rocha": Color("#8492a4"),
@@ -49,8 +49,8 @@ const TINTAS := {
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")],
 		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.12, 0.98, 1.0)},
 	"pedrambar": {
-		"grama": [Color("#4a8f50"), Color("#84b44a"), Color("#c4d660"), Color("#f0d868")], "calcada": Color("#e4d2b4"),
-		"copas": [[Color("#2c7048"), Color("#6cab44"), Color("#c8dc60")], [Color("#b0642c"), Color("#f0ae3c"), Color("#ffe07c")]],
+		"grama": [Color("#4a8f50"), Color("#84b44a"), Color("#c4d660"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
+		"copas": [[Color("#38805a"), Color("#78b84c"), Color("#d2e46c")], [Color("#c47034"), Color("#f4b648"), Color("#ffe48c")]],
 		"betula": [[Color("#b0642c"), Color("#f0ae3c"), Color("#ffe07c")]],
 		"pinho": [Color("#1f6054"), Color("#3f8a5c"), Color("#90c06c")], "arbusto": [Color("#2f7a48"), Color("#74b048"), Color("#cce06c")]},
 	"vau_de_nacar": {
@@ -265,10 +265,10 @@ func _build_ground_cover(pal: Dictionary) -> void:
 						continue
 					# touceiras: mais alta e mais cheia nas manchas do ruído, rala nas clareiras
 					var n := terrain.noise.get_noise_2d(x * 2.3 + 50.0, z * 2.3) * 0.5 + 0.5
-					if rng.randf() > 0.30 + n * 0.95:
+					if rng.randf() > 0.40 + n * 0.95:
 						continue
 					var qual := 0 if rng.randf() < 0.80 else (1 if rng.randf() < 0.55 else 2)
-					var alt := lerpf(0.20, 0.52, n) * rng.randf_range(0.75, 1.25) * v
+					var alt := lerpf(0.28, 0.70, n) * rng.randf_range(0.75, 1.25) * v
 					if qual == 2:
 						alt *= 1.5
 					if id == "brejo_bombas":

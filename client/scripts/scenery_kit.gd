@@ -17,10 +17,10 @@ const GENTE := 1.25
 
 ## Tipo de peça -> modelos, tamanho em metros (com s = 1), eixo medido e balanço ao vento.
 const TIPOS := {
-	"tree_round": {"ids": ["CommonTree_1", "CommonTree_2", "CommonTree_5", "CommonTree_4", "CommonTree_3"], "tam": 7.4, "eixo": "y", "vento": 0.022, "cor": "copas"},
-	"tree_birch": {"ids": ["CommonTree_3", "CommonTree_4", "CommonTree_2"], "tam": 7.8, "eixo": "y", "vento": 0.024, "cor": "betula", "casca": Color(1.7, 1.75, 1.8)},
+	"tree_round": {"ids": ["CommonTree_1", "CommonTree_2", "CommonTree_5", "CommonTree_4", "CommonTree_3"], "tam": 7.0, "larg": 1.32, "eixo": "y", "vento": 0.022, "cor": "copas"},
+	"tree_birch": {"ids": ["CommonTree_3", "CommonTree_4", "CommonTree_2"], "tam": 7.2, "larg": 1.25, "eixo": "y", "vento": 0.024, "cor": "betula", "casca": Color(1.55, 1.5, 1.45)},
 	"tree_pine": {"ids": ["Pine_1", "Pine_2", "Pine_4", "Pine_5", "Pine_3"], "tam": 8.8, "eixo": "y", "vento": 0.014, "cor": "pinho"},
-	"tree_willow": {"ids": ["TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "TwistedTree_5"], "tam": 8.2, "eixo": "y", "vento": 0.026, "cor": "salgueiro"},
+	"tree_willow": {"ids": ["TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "TwistedTree_5"], "tam": 7.8, "larg": 1.15, "eixo": "y", "vento": 0.026, "cor": "salgueiro"},
 	"tree_dead": {"ids": ["DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4"], "tam": 6.4, "eixo": "y", "vento": 0.0},
 	"bush": {"ids": ["Bush_Common", "Bush_Common_Flowers", "Bush_Common", "Fern_1", "Plant_1_Big"], "tam": 1.9, "eixo": "xz", "vento": 0.03, "cor": "arbusto"},
 	"rock_l": {"ids": ["Rock_Medium_1", "Rock_Medium_3", "Rock_Medium_2"], "tam": 2.9, "eixo": "xz"},
@@ -145,13 +145,16 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 			var e := s * float(info["tam"]) / maxf(base, 0.01) * rng.randf_range(0.92, 1.1)
 			if t.begins_with("rock"):
 				pos.y -= 0.05 * float(info["tam"]) * s
-			sc.put(id, sc.em(pos, giro, e), op, not t in ["rock_s", "mushroom"], 0.0 if t.begins_with("tree") or t == "rock_l" else 80.0)
+			if t.begins_with("tree"):
+				_arvore(sc, id, pos, giro, e, op, info, true)
+			else:
+				sc.put(id, sc.em(pos, giro, e), op, not t in ["rock_s", "mushroom"], 0.0 if t == "rock_l" else 80.0)
 			if t.begins_with("tree") and not sub:
 				_pe_de_arvore(sc, rng, x, z, t, pal)
 			continue
 		match t:
 			"stump":
-				sc.put(K + "nature/" + ("stump_old" if i % 2 else "stump_round"), sc.em(pos, giro, s * 0.8 / 0.2), _madeira(pal, 0.35), true, 80.0)
+				sc.put(K + "nature/" + ("stump_round"), sc.em(pos, giro, s * 0.8 / 0.2), _madeira(pal, 0.35), true, 80.0)
 			"log":
 				var lid := K + "nature/" + ("log_large" if i % 3 else "log_stack")
 				var cx := MM.caixa(lid)
@@ -197,6 +200,18 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 				_banca(sc, i, pos, giro, s)
 			"monument":
 				pass # estruturas()
+
+## Árvore com a copa em duas camadas (a segunda girada e um pouco menor), larga e fechada como numa ilustração.
+static func _arvore(sc: Node3D, id: String, pos: Vector3, giro: float, e: float, op: Dictionary, info: Dictionary, sombra: bool) -> void:
+	var l: float = info.get("larg", 1.0)
+	sc.put(id, sc.em(pos, giro, Vector3(e * l, e, e * l)), op, sombra)
+	if info.has("larg"):
+		var o2 := op.duplicate()
+		o2["so_folha"] = 1
+		var c := MM.caixa(id).get_center() * Vector3(1, 0, 1)
+		var b := Basis(Vector3.UP, deg_to_rad(giro + 115.0)) * Basis.from_scale(Vector3(e * l * 0.96, e * 0.97, e * l * 0.96))
+		var b1 := Basis(Vector3.UP, deg_to_rad(giro)) * Basis.from_scale(Vector3(e * l, e, e * l))
+		sc.put(id, Transform3D(b, pos + b1 * c - b * c), o2, false)
 
 static func _madeira(pal: Dictionary, esc: float) -> Dictionary:
 	var c: Color = pal["casca"]
@@ -251,7 +266,7 @@ static func _pilar(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: floa
 
 static func _banca(sc: Node3D, i: int, pos: Vector3, giro: float, s: float) -> void:
 	var base: Transform3D = sc.em(pos, giro, s * 1.3)
-	var pano: Color = _escolhe([Color(1.5, 0.75, 0.6), Color(0.6, 1.15, 1.1), Color(1.5, 1.2, 0.6)], i)
+	var pano: Color = _escolhe([Color(1.15, 0.9, 0.8), Color(0.9, 1.1, 1.1), Color(1.15, 1.05, 0.8)], i)
 	sc.put(A + ("Stall_Cart_Empty" if i % 3 == 2 else "Stall_Empty"), base, {"pano": pano})
 	# mercadoria no balcão e no pé
 	var bens: Array = _escolhe([["FarmCrate_Apple", "FarmCrate_Carrot"], ["Vase_4", "Vase_2"], ["FarmCrate_Carrot", "FarmCrate_Apple"]], i)
@@ -314,12 +329,12 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 			var lado := Vector2(-dir.y, dir.x)
 			var d := 0.0
 			while d < len:
-				d += rng.randf_range(0.7, 2.6)
+				d += rng.randf_range(1.4, 5.0)
 				var q := a + dir * d + lado * (float(r["w"]) * 0.5 + rng.randf_range(-0.35, 0.45)) * (1.0 if rng.randf() < 0.5 else -1.0)
 				if sc.terrain.outside_dist(q.x, q.y) > 0.0 or sc.terrain.road_dist(q.x, q.y) < -0.6:
 					continue
-				var pid: String = _escolhe(["Pebble_Round_1", "Pebble_Round_2", "Pebble_Square_1", "Pebble_Round_3", "Pebble_Square_3"], rng.randi())
-				sc.put(N + pid, sc.em(Vector3(q.x, sc.terrain.height(q.x, q.y) - 0.01, q.y), rng.randf() * 360.0, rng.randf_range(0.55, 1.3)), {"tinta": pal["pedra"]}, false, 45.0)
+				var pid: String = _escolhe(["Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_1", "Pebble_Round_3", "Pebble_Square_3"], rng.randi())
+				sc.put(N + pid, sc.em(Vector3(q.x, sc.terrain.height(q.x, q.y) - 0.01, q.y), rng.randf() * 360.0, rng.randf_range(0.55, 1.3)), {"tinta": pal["pedra"] * Color(0.86, 0.82, 0.86)}, false, 45.0)
 
 ## Vitórias-régias, juncos e pedras em volta de uma água.
 static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
@@ -485,7 +500,7 @@ static func _alvenaria(cor: Color, tx := "T_Brick.jpg", esc := 0.34) -> Dictiona
 	return {"cores": {"*": cor}, "tri": tx, "tri_esc": esc, "musgo": 0.35, "variacao": 0.02, "altura_tom": 3.0}
 
 static func _pedra_cidade(map: Dictionary) -> Color:
-	return Color("#d6dcf0") if map.get("id", "") == "vau_de_nacar" else Color("#ecd8b8")
+	return Color("#ccd0e2") if map.get("id", "") == "vau_de_nacar" else Color("#dcc29c")
 
 static func _telha_torre(map: Dictionary) -> Dictionary:
 	if map.get("id", "") == "vau_de_nacar":
@@ -625,7 +640,7 @@ static func capital(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 				continue
 			k += 1
 			var y: float = sc.terrain.height(p.x, p.y)
-			sc.put(A + ("Banner_1_Cloth" if k % 2 else "Banner_2_Cloth"), sc.em(Vector3(p.x, y + 3.5, p.y), float(lado[2]), 1.25), {"pano": Color(1.6, 0.8, 0.6) if k % 2 else Color(1.7, 1.35, 0.6)}, false)
+			sc.put(A + ("Banner_1_Cloth" if k % 2 else "Banner_2_Cloth"), sc.em(Vector3(p.x, y + 3.5, p.y), float(lado[2]), 1.25), {"pano": Color(1.1, 0.9, 0.8)}, false)
 
 # ---------------- monumentos ----------------
 static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
@@ -699,7 +714,7 @@ static func ruinas(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 	var y: float = sc.terrain.height(c.x, c.y)
 	var pc: Color = pal["pedra"]
 	var op := {"tinta": pc, "musgo": 0.6, "musgo_cor": pal["grama"][1], "altura_tom": 2.5}
-	var kc := _alvenaria(Color(0.88 * pc.r, 0.84 * pc.g, 0.82 * pc.b), "T_UnevenBrick.jpg", 0.4)
+	var kc := _alvenaria(Color(0.84 * pc.r, 0.76 * pc.g, 0.68 * pc.b), "T_UnevenBrick.jpg", 0.4)
 	kc["musgo"] = 0.7
 	kc["musgo_cor"] = pal["grama"][1]
 	var cx := MM.caixa(K + "castle/wall")
@@ -845,7 +860,7 @@ static func arena(sc: Node3D, pal: Dictionary) -> void:
 			var t: Transform3D = sc.em(Vector3(w / 2.0, -0.1, h / 2.0), face * 90.0) * Transform3D(Basis(), Vector3(u, 0, fora - 0.4))
 			sc.put(K + "castle/wall", t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / cx.size.x, 4.4 / cx.size.y, 1.4 / cx.size.z)), Vector3.ZERO), op)
 			if k % 2 == 1:
-				sc.put(A + ("Banner_1_Cloth" if k % 4 == 1 else "Banner_2_Cloth"), t * Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(0, 3.6, -0.85)), {"pano": Color(1.6, 0.75, 0.55) if k % 4 == 1 else Color(1.7, 1.3, 0.55)}, false)
+				sc.put(A + ("Banner_1_Cloth" if k % 4 == 1 else "Banner_2_Cloth"), t * Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(0, 3.6, -0.85)), {"pano": Color(1.1, 0.9, 0.8)}, false)
 	for c in [Vector2(2.5, 2.5), Vector2(w - 2.5, 2.5), Vector2(2.5, h - 2.5), Vector2(w - 2.5, h - 2.5)]:
 		var fb := MM.caixa(K + "graveyard/fire-basket")
 		var e := 1.7 / fb.size.y
@@ -970,7 +985,7 @@ static func acampamento(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 				sc.put(A + "WeaponStand", t * sc.em(Vector3(-1.6, 0, 0), 0.0, 1.2), {})
 			2:
 				sc.put(V + "Corner_Exterior_Wood", t * Transform3D(Basis.from_scale(Vector3(1.4, 1.7, 1.4)), Vector3.ZERO), {})
-				sc.put(A + "Banner_1", t * sc.em(Vector3(0.05, 3.9, 0), 0.0, 1.3), {"pano": Color(1.7, 0.85, 0.55)})
+				sc.put(A + "Banner_1", t * sc.em(Vector3(0.05, 3.9, 0), 0.0, 1.3), {"pano": Color(1.1, 0.9, 0.8)})
 			3:
 				var sg := MM.caixa(K + "nature/sign")
 				sc.put(K + "nature/sign", t * Transform3D(Basis.from_scale(Vector3.ONE * 1.7 / sg.size.y), Vector3.ZERO), {"cores": {"*": Color("#c48c5c")}, "tri": "T_Trim_Furniture.jpg", "tri_esc": 0.6})
@@ -1092,7 +1107,7 @@ static func arredores(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 		var info: Dictionary = TIPOS[tipo]
 		var mid: String = N + str(_escolhe(info["ids"], rng.randi()))
 		var e2 := float(info["tam"]) * rng.randf_range(0.95, 1.55) / MM.caixa(mid).size.y
-		sc.put(mid, sc.em(Vector3(x, y - 0.2, z), giro, e2), _op_arvore(info, pal, rng.randi() % 8), out < 16.0)
+		_arvore(sc, mid, Vector3(x, y - 0.2, z), giro, e2, _op_arvore(info, pal, rng.randi() % 8), info, out < 16.0)
 		if rng.randf() < 0.35 and out < 14.0:
 			sc.put(N + "Bush_Common", sc.em(Vector3(x + 1.8, sc.terrain.height(x + 1.8, z) - 0.1, z), giro, rng.randf_range(0.7, 1.3)), _op_arvore(TIPOS["bush"], pal, 1), false, 110.0)
 	# pedras grandes nas colinas

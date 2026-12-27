@@ -40,7 +40,7 @@ const TOM := {
 	"PathRocks": [Color(1.35, 1.3, 1.32), 0.8, 0.2], "Bark_NormalTree": [Color(1.12, 1.0, 0.95), 0.9, 0.16],
 	"Bark_DeadTree": [Color(1.9, 1.75, 1.85), 1.0, 0.12], "Bark_TwistedTree": [Color(1.65, 1.5, 1.45), 1.0, 0.14],
 	"MI_Trim_Props_Vertex": [Color(1.6, 1.6, 1.6), 1.0, 0.1], "Mushrooms": [Color(1.25, 1.2, 1.15), 1.05, 0.15],
-	"MI_Trim_Cloth": [Color(1.35, 1.3, 1.25), 1.0, 0.1], "MI_Banner": [Color(1.7, 1.5, 1.4), 1.0, 0.15],
+	"MI_Trim_Cloth": [Color(1.35, 1.3, 1.25), 1.0, 0.1], "MI_Banner": [Color(1.15, 1.1, 1.05), 0.85, 0.2],
 }
 
 static var _mesh := {}
@@ -60,8 +60,14 @@ static func mesh(id: String, op := {}) -> ArrayMesh:
 		return _mesh[key]
 	var cru := _base(id)
 	var out: ArrayMesh = cru[0].duplicate()
+	var cx := out.get_aabb()
 	for s in out.get_surface_count():
-		out.surface_set_material(s, _material(id, str(cru[1][s]), cru[2][s], op, out.get_aabb()))
+		out.surface_set_material(s, _material(id, str(cru[1][s]), cru[2][s], op, cx))
+	if op.has("so_folha"):
+		# só a copa: segunda camada de folhas girada, para a copa fechar
+		for s in range(out.get_surface_count() - 1, -1, -1):
+			if MATS.get(str(cru[1][s]), ["", ""])[1] != "folha":
+				out.surface_remove(s)
 	_mesh[key] = out
 	return out
 
@@ -162,6 +168,10 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 			m.set_shader_parameter("sombra", f[0])
 			m.set_shader_parameter("meio", f[1])
 			m.set_shader_parameter("luz", f[2])
+			if not nome.contains("Pine"):
+				var arv := cx.size.y > 2.5
+				m.set_shader_parameter("copa", Vector3(cx.get_center().x, cx.position.y + cx.size.y * (0.6 if arv else 0.25), cx.get_center().z))
+				m.set_shader_parameter("redonda", 0.6)
 		return m
 	m.shader = PINTADO
 	if op.has("emissao"):
@@ -174,8 +184,8 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 	if op.has("variacao"):
 		m.set_shader_parameter("variacao", op["variacao"])
 	if tipo == "vidro":
-		m.set_shader_parameter("tinta", Color("#ffd98a"))
-		m.set_shader_parameter("emissao", op.get("vidro", Color(0.75, 0.5, 0.18)))
+		m.set_shader_parameter("tinta", Color("#ffe2a4"))
+		m.set_shader_parameter("emissao", op.get("vidro", Color(0.30, 0.19, 0.06)))
 		return m
 	if tipo == "liso":
 		# peças da Kenney e cristais: cor lisa, com o desenho de uma textura pintada projetada

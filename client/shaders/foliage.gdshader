@@ -16,11 +16,14 @@ uniform float altura = 6.0;         // altura do modelo (unidades do modelo)
 uniform float balanco = 0.02;
 uniform float recorte = 0.42;
 uniform bool some_perto = true;
+uniform vec3 copa = vec3(0.0);       // centro da copa (unidades do modelo)
+uniform float redonda = 0.0;        // 0..1: normal da folha -> normal de uma copa redonda (volume macio, sem picote)
 
 varying vec3 inst;
 varying vec3 wpos;
 varying float alto;
 varying float tom;
+varying vec3 nrm;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float rn(vec2 p) {
@@ -38,6 +41,8 @@ void vertex() {
 	w += b * length(MODEL_MATRIX[1].xyz) * altura * 0.5;
 	wpos = w;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
+	vec3 nl = normalize(mix(normalize(NORMAL), normalize(VERTEX - copa + vec3(0.0, 0.001, 0.0)), redonda));
+	nrm = (VIEW_MATRIX * vec4(normalize(mat3(MODEL_MATRIX) * nl), 0.0)).xyz;
 	tom = h21(inst.xz);
 }
 
@@ -45,6 +50,7 @@ void fragment() {
 	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
 		discard;
 	}
+	NORMAL = normalize(nrm);   // não vira nas costas da folha
 	vec4 t = texture(tex, UV);
 	// os mipmaps "comem" a folha de longe: devolve a cobertura
 	vec2 dx = dFdx(UV * 512.0); vec2 dy = dFdy(UV * 512.0);
@@ -63,7 +69,7 @@ void fragment() {
 		float pincel = rn(wpos.xz * 1.6 + wpos.y * 1.1) * 0.6 + rn(wpos.xy * 3.7 + wpos.z) * 0.4;
 		float k = cima * 0.55 + smoothstep(0.25, 1.0, alto) * 0.45 + (pincel - 0.5) * 0.42 + (tom - 0.5) * 0.18;
 		c = mix(sombra, meio, smoothstep(0.18, 0.52, k));
-		c = mix(c, luz, smoothstep(0.58, 0.95, k));
+		c = mix(c, luz, smoothstep(0.60, 1.05, k));
 		c *= tinta;
 	}
 	ALBEDO = c;
@@ -77,7 +83,7 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		float b = smoothstep(-0.45, 0.15, ndl) * 0.45 + smoothstep(0.15, 0.75, ndl) * 0.55;
 		// a sombra da copa em si mesma entra pela metade: menos picote entre as folhas
-		float s = mix(0.42, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
+		float s = mix(0.55, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
 		DIFFUSE_LIGHT += lc * b * s;
 		float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 2.0) * 0.55;
 		DIFFUSE_LIGHT += lc * vec3(1.0, 0.95, 0.45) * tras * s;
