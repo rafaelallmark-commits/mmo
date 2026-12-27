@@ -1,205 +1,95 @@
 extends RefCounted
-## NPCs com modelos animados CC0 (D206): pessoas do "Ultimate Animated Character Pack" de Quaternius
-## (assets/npcs/*.glb, convertidos do FBX original com só as animações usadas). Cada NPC dos mapas ganha um
-## modelo pelo id (ferreiro de avental, armeiro de armadura, barqueira, mestres com a roupa da classe...) ou,
-## sem entrada, pelo papel; o resto dos moradores sorteia entre os aldeões pela semente do nome.
-## build() devolve null se o arquivo faltar (ou com --npc-antigo): o mundo volta ao corpo VRM de antes.
+## NPCs dos mapas: os mesmos corpos modulares dos heróis (hero_body.gd, peças CC0) com roupa, cabelo e cores próprias.
+## Quem tem nome tem uma receita fixa pelo id (ferreiro de braços de fora, sentinelas de elmo e capa, mestres com a
+## armadura da classe em outras cores...); os outros saem do sorteio de moradores pela semente do id.
+## build() devolve null se os modelos faltarem: o mundo monta então o personagem de reserva.
 
-const DIR := "res://assets/npcs/"
-## Altura do modelo (pose de ligação, sem chapéu: ~3,2 m no arquivo) -> ~1,5 m, a do corpo VRM antes do x1,3 do mundo.
-const MODEL_SCALE := 0.47
+const HB := preload("res://scripts/hero_body.gd")
 
+const STEEL := Color(0.95, 1.0, 1.08)
+const BRASS := Color(1.15, 0.92, 0.55)
+const PEASANT := ["p_body", "p_arms", "p_legs", "p_feet"]
+const GUARD := ["r_body", "r_belts", "r_arms", "r_bracers", "r_legs", "r_boots", "r_knees", "r_pauldron", "r_pauldron_r", "k_helm", "k_cape"]
+const LEATHER := ["r_body", "r_belts", "r_arms", "r_legs", "r_boots"]
+
+## Por id: corpo, cabelo (cor), peças, cores [principal, segunda, couro, metal], arma na mão e a pose parada.
 const BY_ID := {
-	"smith_gusmao": "Worker_Male", "smith_tiela": "Worker_Female",
-	"armorer_amaro": "Knight_Male", "armorer_ines": "Soldier_Female",
-	"potions_resina": "OldClassy_Female", "potions_lume": "Doctor_Male_Old",
-	"traveler_capital": "Suit_Male", "traveler_vau": "Pirate_Female",
-	"teodoro": "Cowboy_Male", "ruy": "BlueSoldier_Male", "olga": "Soldier_Female",
-	"mara": "Casual_Female", "joca": "Worker_Male", "pina": "Casual2_Female", "ilda": "Worker_Female",
+	"teodoro": {"body": "homem", "hair": "parted", "beard": true, "hc": Color("#8a8088"), "parts": ["p_body", "p_arms", "r_bracers", "p_legs", "r_boots", "k_cape"],
+		"c": [Color("#a8743a"), Color("#d9c79a"), Color("#6b4630"), BRASS], "cape": Color("#7d8f4a"), "idle": "idle_arms"},
+	"ruy": {"body": "homem", "hair": "", "beard": true, "hc": Color("#5a3a28"), "parts": GUARD, "c": [Color("#3f7f86"), Color("#d8ccb0"), Color("#6e5240"), STEEL], "cape": Color("#2f6d78"), "weapon": "spear_2h"},
+	"olga": {"body": "mulher", "hair": "", "hc": Color("#c0803a"), "parts": GUARD, "c": [Color("#3f7f86"), Color("#d8ccb0"), Color("#6e5240"), STEEL], "cape": Color("#2f6d78"), "weapon": "sword_1h"},
+	"mara": {"body": "mulher", "hair": "buns", "hc": Color("#4a2e2a"), "parts": ["p_body", "p_arms", "p_legs", "p_feet", "k_robe"], "c": [Color("#c2566a"), Color("#ecdcc0"), Color("#7a4a3a"), BRASS], "robe": Color("#d98a86")},
+	"joca": {"body": "homem", "dark": true, "hair": "buzz", "hc": Color("#2e2428"), "parts": ["p_body", "r_bracers", "p_legs", "r_boots"], "c": [Color("#d8963c"), Color("#7e93a0"), Color("#6b4a34"), STEEL], "idle": "idle_arms"},
+	"pina": {"body": "mulher", "dark": true, "hair": "buns", "hc": Color("#3a2630"), "parts": ["p_body", "p_arms", "p_legs", "r_boots", "k_skirt"], "c": [Color("#e0a63c"), Color("#f0e2c4"), Color("#7a5236"), BRASS], "robe": Color("#5f9e8c")},
+	"ilda": {"body": "mulher", "hair": "parted", "hc": Color("#a8492c"), "parts": LEATHER + ["r_bracers", "r_knees"], "c": [Color("#5b7fb0"), Color("#d6c8a8"), Color("#8a5a36"), BRASS], "idle": "idle_arms"},
+	"smith_gusmao": {"body": "homem", "hair": "", "beard": true, "hc": Color("#6a3a24"), "parts": ["p_body", "r_bracers", "p_legs", "r_boots"], "c": [Color("#9c4f38"), Color("#6f6a66"), Color("#5e3f2c"), STEEL], "weapon": "hammer_1h"},
+	"smith_tiela": {"body": "mulher", "dark": true, "hair": "buns", "hc": Color("#c25a2e"), "parts": ["p_body", "p_arms", "r_bracers", "p_legs", "r_boots"], "c": [Color("#4f8f86"), Color("#e2d0a6"), Color("#6b4630"), BRASS], "weapon": "hammer_1h"},
+	"armorer_amaro": {"body": "homem", "hair": "parted", "beard": true, "hc": Color("#b8b0ac"), "parts": ["r_body", "r_belts", "r_arms", "r_bracers", "r_legs", "r_boots", "r_pauldron", "r_pauldron_r"], "c": [Color("#7a5a9a"), Color("#c9b98f"), Color("#7a5236"), STEEL], "idle": "idle_arms"},
+	"armorer_ines": {"body": "mulher", "hair": "long", "hc": Color("#8a3a30"), "parts": ["r_body", "r_belts", "r_arms", "r_bracers", "r_legs", "r_boots", "r_knees", "r_pauldron"], "c": [Color("#b5503c"), Color("#dcc89c"), Color("#7a4a30"), BRASS], "idle": "idle_arms"},
+	"potions_resina": {"body": "mulher", "hair": "buns", "hc": Color("#d8d2d6"), "parts": ["p_body", "p_arms", "p_legs", "p_feet", "k_robe", "k_cape"], "c": [Color("#5f8f4c"), Color("#efe0b8"), Color("#7a5a3a"), BRASS], "robe": Color("#7fa866"), "cape": Color("#4f7a48")},
+	"potions_lume": {"body": "homem", "hair": "", "beard": true, "hc": Color("#d8d2d6"), "parts": ["p_body", "r_arms", "r_bracers", "p_feet", "k_robe", "k_hat"], "c": [Color("#3f6fa0"), Color("#ecd9a0"), Color("#6a4a3a"), BRASS], "robe": Color("#4a7fb0"), "hat": Color("#345f90")},
+	"storage_ambar": {"body": "homem", "dark": true, "hair": "buzz", "beard": true, "hc": Color("#3a2a28"), "parts": ["p_body", "p_arms", "p_legs", "r_boots", "r_belts"], "c": [Color("#c98a34"), Color("#8a6a4a"), Color("#6b4630"), BRASS], "idle": "idle_arms"},
+	"storage_nacre": {"body": "mulher", "hair": "long", "hc": Color("#3f5a78"), "parts": ["p_body", "p_arms", "p_legs", "p_feet", "k_skirt"], "c": [Color("#e4dccb"), Color("#6fa7ad"), Color("#7a5a48"), STEEL], "robe": Color("#6fa7ad")},
+	"traveler_capital": {"body": "homem", "hair": "parted", "hc": Color("#c99a52"), "parts": ["r_body", "r_belts", "r_arms", "r_legs", "r_boots", "k_cape"], "c": [Color("#e0c89a"), Color("#6f7fae"), Color("#7a5236"), BRASS], "cape": Color("#5e5aa0")},
+	"traveler_vau": {"body": "mulher", "dark": true, "hair": "", "hc": Color("#2e2428"), "parts": ["p_body", "p_arms", "p_legs", "r_boots", "r_hood", "k_cape"], "c": [Color("#4a86a8"), Color("#ead9b4"), Color("#6b4a34"), STEEL], "hood": Color("#3f7a78"), "cape": Color("#3f7a78")},
 }
-## Mestres de classe pela classe (a roupa conversa com a classe; a arma do kit vai na mão direita).
-const BY_CLASS := {
-	"breaker": "Viking_Male", "bastion": "Viking_Female", "pikeman": "BlueSoldier_Female", "warden": "Elf",
-	"dawnshield": "Knight_Golden_Female", "windwalker": "Ninja_Female", "veilsinger": "Witch", "emberweaver": "Wizard",
+
+## Mestres: a armadura da classe (HB.class_recipe) com corpo, cabelo e cores de quem ensina, e uma capa própria.
+const MASTERS := {
+	"breaker": {"hair": "", "beard": true, "hair_color": Color("#c8c0bc"), "a": Color("#8a3a2c"), "extra": ["k_cape"], "cape": Color("#6e2e2a"), "family": "axe_1h"},
+	"bastion": {"body": "mulher", "hair": "buns", "beard": false, "hair_color": Color("#7a3e28"), "a": Color("#a8662e"), "extra": ["k_cape"], "cape": Color("#8a5a2a"), "family": "hammer_1h"},
+	"pikeman": {"body": "mulher", "dark": true, "hair": "buzz_f", "hair_color": Color("#2e2428"), "a": Color("#35598c"), "extra": ["k_cape"], "cape": Color("#c9a24a"), "family": "spear_2h"},
+	"warden": {"body": "mulher", "hair": "long", "hair_color": Color("#c9824a"), "a": Color("#477a44"), "extra": ["k_cape"], "cape": Color("#a0683a"), "family": "bow"},
+	"dawnshield": {"body": "mulher", "hair": "long", "hair_color": Color("#f0dca0"), "a": Color("#f0e4c4"), "extra": ["k_cape"], "cape": Color("#b8483c"), "family": "sword_1h"},
+	"windwalker": {"body": "mulher", "dark": true, "hair": "buns", "hair_color": Color("#3a3040"), "a": Color("#2f8f86"), "extra": ["k_skirt", "k_cape"], "skirt": Color("#e0d6ba"), "cape": Color("#48b0a8"), "family": "javelin"},
+	"veilsinger": {"body": "mulher", "hair": "buns", "hair_color": Color("#ece6f0"), "a": Color("#8a78c8"), "b": Color("#efe6d6"), "extra": ["k_cape"], "cape": Color("#6a58a8"), "family": "scepter"},
+	"emberweaver": {"body": "homem", "hair": "", "beard": true, "hair_color": Color("#d8d2d0"), "a": Color("#7a2f3c"), "b": Color("#e8b060"), "extra": ["k_hat", "k_cape"], "hat": Color("#6a2a38"), "cape": Color("#c2562e"), "family": "staff_2h"},
 }
-const BY_ROLE := {
-	"smith": "Worker_Male", "armorer": "Knight_Male", "shop": "OldClassy_Female", "storage": "Casual3_Male",
-	"traveler": "Suit_Male", "master": "Knight_Golden_Female",
-}
-const VILLAGERS := ["Casual_Female", "Casual3_Male", "Casual2_Female", "Cowboy_Male", "Worker_Female"]
-
-## Tons de pele: o FBX traz a pele quase preta (cor de difusão escura vezes a cor de vértice); cada NPC ganha um tom
-## pela semente do id.
-const SKIN_TONES := [Color("#c89272"), Color("#b57d5a"), Color("#9a6342"), Color("#7d4f33"), Color("#d29c7a"), Color("#a86f4d")]
-
-static var _cache := {}
-static var _mats := {}
-
-## Materiais do pacote prontos para a luz do jogo: sem a cor de vértice (que escurece tudo) nem emissão, e a
-## pele no tom pedido. Um material por (original, tom), compartilhado entre os NPCs.
-static func _fix_materials(root: Node, tone: Color) -> void:
-	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh: Mesh = (mi as MeshInstance3D).mesh
-		if mesh == null:
-			continue
-		for i in mesh.get_surface_count():
-			var src := mesh.surface_get_material(i) as StandardMaterial3D
-			if src == null:
-				continue
-			var skin := src.resource_name.begins_with("Skin")
-			var key := "%d/%s" % [src.get_instance_id(), tone.to_html() if skin else ""]
-			if not _mats.has(key):
-				var m := src.duplicate() as StandardMaterial3D
-				m.vertex_color_use_as_albedo = false
-				m.emission_enabled = false
-				m.roughness = 0.85
-				if skin:
-					m.albedo_color = tone
-				_mats[key] = m
-			(mi as MeshInstance3D).set_surface_override_material(i, _mats[key])
-
-static func model_for(n: Dictionary) -> String:
-	var id := str(n.get("id", ""))
-	if BY_ID.has(id):
-		return BY_ID[id]
-	if str(n.get("role", "")) == "master" and BY_CLASS.has(str(n.get("classId", ""))):
-		return BY_CLASS[str(n["classId"])]
-	if BY_ROLE.has(str(n.get("role", ""))):
-		return BY_ROLE[str(n["role"])]
-	return VILLAGERS[absi(hash(id)) % VILLAGERS.size()]
-
-static func _scene(model: String) -> PackedScene:
-	if _cache.has(model):
-		return _cache[model]
-	var path := DIR + model + ".glb"
-	if not ResourceLoader.exists(path):
-		path = DIR + model + ".fbx"
-	var ps: PackedScene = load(path) if ResourceLoader.exists(path) else null
-	_cache[model] = ps
-	return ps
 
 ## NPC do mapa pelo dicionário de data/maps.json; weapon = nó da arma do kit (mestres) ou null.
 static func build(n: Dictionary, weapon: Node3D = null) -> Node3D:
-	if "--npc-antigo" in OS.get_cmdline_user_args():
-		if weapon != null:
-			weapon.free()
-		return null
-	var ps := _scene(model_for(n))
-	if ps == null:
+	if not HB.available():
 		if weapon != null:
 			weapon.free()
 		return null
 	var body := NpcBody.new()
-	var seed := absi(hash(str(n.get("id", ""))))
-	var model: Node3D = ps.instantiate()
-	_fix_materials(model, SKIN_TONES[seed % SKIN_TONES.size()])
-	body.setup(model, weapon, seed)
+	var id := str(n.get("id", ""))
+	var seed := absi(hash(id))
+	var cls := str(n.get("classId", ""))
+	var fam := ""
+	if str(n.get("role", "")) == "master" and MASTERS.has(cls):
+		body.recipe_fixed = HB.class_recipe(cls, {}, MASTERS[cls])
+		fam = str(MASTERS[cls]["family"]) if weapon != null else ""
+	elif BY_ID.has(id):
+		var k: Dictionary = BY_ID[id]
+		body.recipe_fixed = _recipe(k, seed)
+		body.idle_clip = str(k.get("idle", ""))
+		if weapon == null and k.has("weapon"):
+			fam = str(k["weapon"])
+			weapon = load("res://scripts/art.gd").weapon_node(fam)
+	else:
+		body.recipe_fixed = HB.villager_recipe("mulher" if seed % 2 == 0 else "homem", {}, seed)
+		body.idle_clip = "idle_arms" if seed % 5 < 2 else ""
+	if fam == "" and weapon != null:
+		weapon.free()
+		weapon = null
+	body.setup("", {}, fam, ["shield"] if id == "olga" or cls == "dawnshield" else [], weapon)
 	return body
 
-## Corpo de NPC: o modelo com AnimationPlayer e a mesma interface que o mundo chama nos corpos VRM
-## (set_motion, set_look_target, play_hurt, play_attack, play_death, set_down) mais greet() ao conversar.
-class NpcBody extends Node3D:
-	var anim: AnimationPlayer
-	var _names := {}       # "Idle" -> "CharacterArmature|Idle"
-	var _base := "Idle"    # ciclo atual (parado ou andando)
-	var _one_shot := false # animação de uma vez tocando (acenar, apanhar)
-	var _down := false
+static func _recipe(k: Dictionary, seed: int) -> Dictionary:
+	var c: Array = k["c"]
+	var with := func(key: String) -> Array: return [k.get(key, c[0]), c[1], c[2], c[3]]
+	return {"body": k["body"], "hair": k["hair"], "beard": k.get("beard", false), "dark": k.get("dark", false), "hair_color": k["hc"],
+		"skin": Color(1.05, 1.0, 0.96).lerp(Color(1.0, 0.92, 0.86), float(seed % 100) / 100.0), "parts": k["parts"],
+		"ranger": c, "peasant": c, "plate": c, "helm": c, "bracers": c, "boots": [c[0], c[1], (c[2] as Color).darkened(0.12), c[3]],
+		"robe": with.call("robe"), "cape": with.call("cape"), "hat": with.call("hat"), "hood": with.call("hood")}
 
-	func setup(model: Node3D, weapon: Node3D, seed: int) -> void:
+## O corpo de um NPC: o personagem animado do jogo com receita própria e um gesto ao abrir a conversa (greet).
+class NpcBody extends "res://scripts/vrm_character.gd":
+	func _init() -> void:
 		name = "NpcBody"
-		model.scale = Vector3.ONE * MODEL_SCALE
-		add_child(model)
-		var aps := model.find_children("*", "AnimationPlayer", true, false)
-		if aps.is_empty():
-			return
-		anim = aps[0]
-		for a in anim.get_animation_list():
-			var short: String = a.get_slice("|", 1) if "|" in a else a
-			_names[short] = a
-			if short in ["Idle", "Walk"]:
-				anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-		anim.animation_finished.connect(_on_finished)
-		_play("Idle", 0.0)
-		# cada um respira num ritmo: não ficam todos sincronizados
-		if anim.current_animation != "":
-			anim.seek(float(seed % 1000) / 1000.0 * anim.current_animation_length, true)
-			anim.speed_scale = 0.9 + float(seed % 7) * 0.03
-		if weapon != null:
-			var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0] if not model.find_children("*", "Skeleton3D", true, false).is_empty() else null
-			var bone := ""
-			if sk != null:
-				bone = "Fist.R" if sk.find_bone("Fist.R") >= 0 else ("Fist_R" if sk.find_bone("Fist_R") >= 0 else "")
-			if bone == "":
-				weapon.free()
-			else:
-				var att := BoneAttachment3D.new()
-				att.bone_name = bone
-				sk.add_child(att)
-				# o osso vive na escala do arquivo (x100 do esqueleto e x0,47 do modelo): a arma volta ao tamanho do mundo
-				var holder := Node3D.new()
-				var k := 1.0 / maxf(0.001, sk.transform.basis.get_scale().x * _parent_scale(sk, model) * MODEL_SCALE)
-				holder.scale = Vector3.ONE * k
-				# o eixo Y do osso desce do pulso para o punho; a arma do jogo tem o cabo em -Y e a ponta em +Y:
-				# virada, a ponta sobe da mão (e não arrasta no chão)
-				holder.rotation_degrees = Vector3(180, 0, 0)
-				holder.position = Vector3(0, 0.06 * k, 0)
-				att.add_child(holder)
-				holder.add_child(weapon)
 
-	static func _parent_scale(from: Node, to: Node) -> float:
-		var s := 1.0
-		var c := from.get_parent()
-		while c != null and c != to:
-			if c is Node3D:
-				s *= (c as Node3D).scale.x
-			c = c.get_parent()
-		return s
-
-	func _play(short: String, blend := 0.25) -> bool:
-		if anim == null or not _names.has(short):
-			return false
-		anim.play(_names[short], blend)
-		return true
-
-	func _on_finished(_a: StringName) -> void:
-		if _down:
-			return
-		_one_shot = false
-		_play(_base, 0.3)
-
-	func set_motion(p_speed: float, _accel: float, _turn: float) -> void:
-		var want := "Walk" if p_speed > 0.4 else "Idle"
-		if want != _base:
-			_base = want
-			if not _one_shot and not _down:
-				_play(_base)
-
-	func set_look_target(_pos: Vector3, _weight: float) -> void:
-		pass
-
-	## Ao abrir a conversa: aceno (a comemoração do pacote) e volta a ficar parado.
+	## Ao abrir a conversa: fala gesticulando por um instante e volta à pose.
 	func greet() -> void:
-		if _down or anim == null:
-			return
-		if _play("Victory", 0.2):
-			_one_shot = true
-
-	func play_hurt() -> void:
-		if not _down and _play("RecieveHit", 0.1):
-			_one_shot = true
-
-	func play_attack(_crit := false) -> void:
-		if not _down and _play("Punch", 0.1):
-			_one_shot = true
-
-	func play_death() -> void:
-		_down = true
-		_play("Defeat", 0.15)
-
-	func set_down(lying: bool, _dead: bool) -> void:
-		if lying and not _down:
-			play_death()
-		elif not lying and _down:
-			_down = false
-			_one_shot = false
-			_play(_base, 0.3)
+		if _act.is_empty() and not is_down():
+			_start_action({"name": "conversa", "dur": 2.4, "hit": -1.0, "clip": ["talk", 0.0, 0.0, 2.4], "guard": false, "kind": ""})

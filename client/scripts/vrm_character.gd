@@ -29,6 +29,8 @@ var accessories := []
 var gear := {}          # o que veste (D192): {"head", "body", "hands", "feet", "offhand": defId; "oh_enh": refino}
 var base_look := {}     # as cores da classe, sem o equipamento
 var recipe := {}        # hero_body.gd
+var recipe_fixed := {}  # NPC: a receita já pronta (npc_models.gd)
+var idle_clip := ""     # NPC: outra pose parada (braços cruzados...)
 var _acc_nodes := []    # anexos de osso da mão secundária (apply_gear os refaz)
 var model: Node3D
 var body: Node3D
@@ -93,6 +95,8 @@ func setup(p_model: String, p_look: Dictionary, p_weapon: String, p_accessories:
 
 ## A receita do corpo: a classe com o que veste, ou um morador (sem classe) com as cores pedidas.
 func _make_recipe() -> Dictionary:
+	if not recipe_fixed.is_empty():
+		return recipe_fixed
 	if class_id != "" and HB.CLASSES.has(class_id):
 		var sk := {}
 		for s in ["head", "body", "hands", "feet"]:
@@ -351,6 +355,8 @@ const LOWER := ["root", "pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "thig
 func _stance() -> Array:
 	if has_shield:
 		return ["idle", "guard_shield", ""]
+	if idle_clip != "" and weapon_family == "":
+		return [idle_clip, "guard_one", ""]
 	return STANCES[Moves.category(weapon_family)] if weapon_family != "" else ["idle", "guard_one", ""]
 
 func _build_tree() -> void:

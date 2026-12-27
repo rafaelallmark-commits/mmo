@@ -113,6 +113,67 @@ def ring_only(P, T, C):
     return P[used], i2.reshape(-1, 3), C[used]
 
 
+def below(P, T, C, cut):
+    """A parte da malha abaixo de y = cut, com os triângulos aparados no plano."""
+    oP, oC, oT = [], [], []
+    for t in T:
+        poly = []
+        for i in range(3):
+            a, b = t[i], t[(i + 1) % 3]
+            ya, yb = P[a][1], P[b][1]
+            if ya <= cut:
+                poly.append((P[a], C[a]))
+            if (ya < cut < yb) or (yb < cut < ya):
+                w = (cut - ya) / (yb - ya)
+                poly.append((P[a] + (P[b] - P[a]) * w, C[a]))
+        for i in range(1, len(poly) - 1):
+            n = len(oP)
+            for q in (poly[0], poly[i], poly[i + 1]):
+                oP.append(q[0])
+                oC.append(q[1])
+            oT.append((n, n + 1, n + 2))
+    return np.array(oP), np.array(oT), np.array(oC)
+
+
+def fill_side(P, T, C):
+    """Fecha os buracos que não dão a volta no corpo (o pano que ficava atrás do livro)."""
+    _, first, inv = np.unique(np.round(P * 1000).astype('i8'), axis=0, return_index=True, return_inverse=True)
+    t = inv.reshape(-1)[T]
+    E = {}
+    for a, b, c in t:
+        for u, v in ((a, b), (b, c), (c, a)):
+            E[(u, v)] = E.get((u, v), 0) + 1
+    nxt = {}
+    for (u, v) in E:
+        if (v, u) not in E:
+            nxt.setdefault(v, []).append(u)      # sentido contrário: fecha com a mesma face para fora
+    extraP, extraT, extraC = [], [], []
+    seen = set()
+    for a in list(nxt):
+        if a in seen:
+            continue
+        loop, u = [], a
+        while u not in seen and u in nxt:
+            seen.add(u)
+            loop.append(u)
+            u = nxt[u][0]
+        if len(loop) < 3 or u != a:
+            continue
+        L = P[first[loop]]
+        if np.ptp(L[:, 0]) > 0.45 and np.ptp(L[:, 2]) > 0.3:
+            continue
+        m = L.mean(0)
+        m[[0, 2]] *= np.hypot(L[:, 0], L[:, 2]).mean() / np.hypot(m[0], m[2])
+        n = len(P) + len(extraP)
+        extraP.append(m)
+        extraC.append(np.median(C[first[loop]], axis=0))
+        extraT += [(first[loop[i]], first[loop[(i + 1) % len(loop)]], n) for i in range(len(loop))]
+        print('  buraco fechado', len(loop), m.round(2))
+    if not extraP:
+        return P, T, C
+    return np.vstack([P, extraP]), np.vstack([T, extraT]), np.vstack([C, extraC])
+
+
 def pieces(kk, sex, rest, names):
     """rest: osso -> posição em repouso; devolve nome -> (atributos, triângulos)."""
     out = {}
@@ -133,11 +194,11 @@ def pieces(kk, sex, rest, names):
                                'JOINTS_0': J, 'WEIGHTS_0': W}, T.astype('u4'))
     one = lambda P: np.ones(len(P))
     mage, knight = kk['Mage'], kk['Knight']
-    # chapéu: aba de ~0,27 m de raio, copa até a testa
+    # chapéu: aba de ~0,24 m de raio, copa até a testa
     P, T, C = raw(mage, 'Mage_Hat')
     P, T, C = split(P, T, C, 1)
-    k = 0.255
-    Q = np.stack([P[:, 0] * k, P[:, 1] * 0.31 + head_top - 0.03 - P[:, 2] * k * 0.22, P[:, 2] * k + hz - 0.02], 1)
+    k = 0.228
+    Q = np.stack([P[:, 0] * k, P[:, 1] * 0.31 + head_top - 0.02 + P[:, 2] * k * 0.2, P[:, 2] * k + hz - 0.02], 1)
     done('Hat', Q, T, C, region(C), [('Head', one(P))])
     # elmo
     P, T, C = raw(knight, 'Knight_Helmet')
@@ -162,9 +223,7 @@ def pieces(kk, sex, rest, names):
     # saia da veste: a barra da veste do mago (do cinto para baixo) alongada até o tornozelo ou o joelho
     P0, T0, C0 = raw(mage, 'Mage_Body')
     cut = 0.60
-    keep = (P0[T0][:, :, 1] < cut + 0.02).all(1)
-    used, inv = np.unique(T0[keep], return_inverse=True)
-    P1, T1, C1 = ring_only(P0[used], inv.reshape(-1, 3), C0[used])
+    P1, T1, C1 = fill_side(*ring_only(*below(P0, T0, C0, cut)))
     r0 = np.hypot(P1[:, 0], P1[:, 2])
     P1, T1, C1 = split(P1, T1, C1, 2)
     reg = region(C1)
@@ -174,8 +233,10 @@ def pieces(kk, sex, rest, names):
     r = np.hypot(P1[:, 0], P1[:, 2])
     big = 0.42
     waist = B['spine_01'][1] - 0.03
-    for nm, bottom, rx, rz in [('Robe', 0.13, 0.33, 0.33), ('Skirt', 0.55, 0.285, 0.265)]:
+    for nm, bottom, rx, rz in [('Robe', 0.13, 0.33, 0.33), ('Skirt', 0.55, 0.30, 0.285)]:
         tx, tz = (0.205, 0.18) if fem else (0.24, 0.205)
+        if nm == 'Skirt':
+            tx, tz = tx + 0.012, tz + 0.015
         e = d ** 0.62
         fold = 1 + 0.045 * np.cos(ang * 9) * d
         k = np.clip(r / big, 0.0, 1.08) / np.maximum(1.0, 1e-6)

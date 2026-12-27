@@ -152,11 +152,11 @@ const SKILLS := {
 	"party_buff": {"*": [["arma_ao_alto", 0.75, 0.76, ["cheer", 0.0, 0.5, 0.9], {"guard": false, "face": "happy"}]]},
 	"aura_damage": {"*": [["bracos_abertos", 0.8, 0.47, ["cast_raise", 0.0, 0.35, 1.0]]]},
 	"taunt_area": {"*": [["brado", 0.8, 0.86, ["taunt", 0.0, 0.62, 0.9], {"face": "angry"}]]},
-	"shield_self": {"*": [["guarda_firme", 0.75, 0.78, ["sword_block", 0.0, 0.3, 0.6], NG]], "escudo": [["guarda_firme", 0.75, 0.78, ["block", 0.0, 0.3, 0.6], NG]],
+	"shield_self": {"*": [["guarda_firme", 0.75, 0.78, ["sword_block", 0.0, 0.3, 0.6], NG]], "escudo": [["guarda_firme", 0.75, 0.78, ["shield_bash", 0.0, 0.08, 0.6], NG]], "spear": [["guarda_firme", 0.75, 0.78, ["block", 0.0, 0.3, 0.6], NG]],
 		"two": [["cabo_atravessado", 0.75, 0.78, ["block", 0.0, 0.3, 0.6], NG]]},
 	"shield_ally": {"*": [["selo_ao_aliado", 0.8, 0.82, ["cast_shoot", 0.0, 0.25, 0.6], NG]], "two": [["selo_ao_aliado", 0.8, 0.62, ["cast_shoot", 0.0, 0.25, 0.7], NG]],
 		"spear": [["selo_ao_aliado", 0.8, 0.62, ["cast_shoot", 0.0, 0.25, 0.7], NG]], "staff": [["selo_ao_aliado", 0.8, 0.62, ["staff_spell1", 0.22, 0.56, 1.05], NG]]},
-	"guard_ally": {"*": [["juramento", 0.8, 0.82, ["block", 0.0, 0.3, 0.6], NG]]},
+	"guard_ally": {"*": [["juramento", 0.8, 0.82, ["block", 0.0, 0.3, 0.6], NG]], "escudo": [["juramento", 0.8, 0.82, ["shield_bash", 0.0, 0.08, 0.6], NG]]},
 }
 
 ## Movimento de uma habilidade pelo tipo (effect.kind), adaptado à categoria da arma. opts: "variant" (ordem entre as
