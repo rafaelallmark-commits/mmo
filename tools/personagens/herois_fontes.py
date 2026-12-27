@@ -107,7 +107,14 @@ class Source:
                 if nm in T and T[nm] not in names.values():
                     names[i] = T[nm]
         self.names = names
-        self.scale = 1.0
+        # Biped e afins: usa a pose de repouso do esqueleto (braços abertos), não a pose em que o arquivo foi salvo
+        repouso = kind in ('bip', 'pal')
+        if repouso:
+            sk0 = g.j['skins'][0]
+            m = g.acc(sk0['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype('f8')
+            for k, i in enumerate(sk0['joints']):
+                if self.W[i] is not None and abs(np.linalg.det(m[k])) > 1e-12:
+                    self.W[i] = np.linalg.inv(m[k])
         for i, nm in names.items():
             self.joints[nm] = flip @ self.W[i][:3, 3]
         near = {}

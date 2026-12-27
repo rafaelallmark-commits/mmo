@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 import meshoptimizer
 from meshoptimizer._loader import lib as meshopt
@@ -140,6 +142,9 @@ def transformacoes(J, P, cam):
             if nx and nx in J and nx in P and cam.get('ajusta_tronco', True):
                 M = M.copy()
                 M[1] = [0, (P[nx][1] - P[b][1]) / max(J[nx][1] - J[b][1], 1e-3), 0]
+        if b == 'pelvis':       # o osso do quadril do jogo fica noutra altura: a peça se guia pelas juntas das coxas
+            T[b] = (np.diag(g) * e, (J['thigh_l'] + J['thigh_r']) / 2, (P['thigh_l'] + P['thigh_r']) / 2)
+            continue
         T[b] = (M, J[b] + np.array(cam.get('desvio', {}).get(b, [0, 0, 0])) * 0, P[b] + np.array(cam.get('desvio', {}).get(b, [0, 0, 0])))
     for f, d in (('ball_l', 'foot_l'), ('ball_r', 'foot_r')):
         if f in T and d in T:
@@ -184,7 +189,7 @@ def hsv(c):
     return np.nan_to_num(h), np.nan_to_num(s), mx
 
 
-def tingir(im, ops):
+def tingir(im, ops, metal=None):
     """aplica as tintas de uma peça; devolve a imagem e a máscara do que ficou de fora (dourados, metal)"""
     a = np.asarray(im).astype('f4') / 255
     c, al = a[..., :3].copy(), a[..., 3]
@@ -193,6 +198,8 @@ def tingir(im, ops):
         base = c.copy()
         w = np.ones(al.shape, 'f4')
         H, S, L = hsv(c)
+        if 'metal' in op and metal is not None:   # só o metal (ou só o resto), pela textura de metal da fonte
+            w *= metal if op['metal'] else 1 - metal
         if 'so' in op:          # só os matizes dados [de, até, saturação mínima]
             h0, h1, s0 = op['so'][:3]
             dentro = ((H - h0) % 360 <= (h1 - h0) % 360) & (S >= s0)
@@ -210,8 +217,8 @@ def tingir(im, ops):
         if k == 'rampa':        # sombra, meio e luz por luminância (mantém dobras e desenho)
             v = al > .5
             sel = lum[v & (w > .5)] if (v & (w > .5)).any() else lum
-            lo, hi = np.percentile(sel, op.get('faixa', (3, 97)))
-            t = np.clip((lum - lo) / max(hi - lo, op.get('minimo', .08)), 0, 1) ** op.get('gama', 1.0)
+            lo, hi = np.percentile(sel, op.get('faixa', (2, 99)))
+            t = np.clip((lum - lo) / max(hi - lo, op.get('minimo', .08)), 0, 1) ** op.get('gama', 1.35)
             d, m, l = (cor(x) for x in op['cores'])
             t = t[..., None]
             n = np.where(t < .5, d + (m - d) * t * 2, m + (l - m) * (t * 2 - 1))
@@ -260,6 +267,15 @@ def recorta(p, F):
     p['morphs'] = {k: d[u] for k, d in p['morphs'].items()}
 
 
+def componentes(p):
+    """número da parte solta de cada triângulo (costuras de UV contam como ligadas)"""
+    _, inv = np.unique(p['V'].round(4), axis=0, return_inverse=True)
+    J = inv.ravel()[p['F']]
+    m = J.max() + 1
+    _, l = connected_components(coo_matrix((np.ones(len(J) * 2), (np.r_[J[:, 0], J[:, 1]], np.r_[J[:, 1], J[:, 2]])), (m, m)), False)
+    return l[J[:, 0]]
+
+
 def esconder(corpo, roupas, dist=.03):
     """tira do corpo os triângulos cobertos pela roupa"""
     Q = np.concatenate([np.concatenate([r['V'], r['V'][r['F']].mean(1)]) for r in roupas])
@@ -298,6 +314,8 @@ def fonte(raiz, nome):
     if nome not in _fontes:
         f = R.FONTES[nome]
         s = Source(os.path.join(raiz, f['arq']), f['tipo'], f.get('altura'))
+        for p in s.prims:
+            p['img'] = f.get('imagem', {}).get(p['mat'], p['img'])
         if 'juntas' in f:
             for k, v in f['juntas'].items():
                 if k.endswith('_'):
@@ -348,6 +366,8 @@ def montar(raiz, saida, nome):
             for ax, lo, hi in regra.get('corte', []):
                 q = np.abs(c[:, 0]) if ax == 'ax' else c[:, 'xyz'.index(ax)]
                 m &= (q >= lo) & (q <= hi)
+            if 'comp' in regra:
+                m &= np.isin(componentes(p), regra['comp'])
             if 'ossos_so' in regra or 'ossos_nao' in regra:
                 dom = p['J'][np.arange(len(p['V'])), p['W'].argmax(1)]
                 rx = re.compile(regra.get('ossos_so', regra.get('ossos_nao')))
@@ -357,6 +377,10 @@ def montar(raiz, saida, nome):
                 continue
             if not m.all():
                 recorta(p, p['F'][m])
+            if 'encurta' in regra:      # barba comprida vira barba curta: aperta o que passa abaixo de y0
+                y0, k = regra['encurta']
+                b = p['V'][:, 1] < y0
+                p['V'][b, 1] = y0 + (p['V'][b, 1] - y0) * k
             if 'pesos' in regra:
                 p['bones'] = regra['pesos']
                 p['J'], p['W'] = seg_pesos(p['V'], J, regra['pesos'], regra.get('dureza', 30.0))
@@ -448,7 +472,7 @@ def montar(raiz, saida, nome):
             if 'cadeias' in regra:
                 molas += pano(p, regra['cadeias'], P, extra, '%d_%d' % (ci, len(prims)))
             prims.append(p)
-    # corpo coberto
+    # peças que já existiam em outra: "tira_atras" etc. ficam na receita; aqui só o corpo coberto pela roupa
     for p in prims:
         if p['regra'].get('coberto'):
             rp = [q for q in prims if q is not p and q['grupo'] == 'corpo' and not q['regra'].get('coberto') and not q['parte'] and not q['regra'].get('aberto')]
@@ -567,7 +591,12 @@ def atlas(prims, rec, saida, nome, raiz):
             m = 6 / max(W, H)
             lo, hi = np.clip(t['lo'] - m, 0, 1), np.clip(t['hi'] + m, 0, 1)
             x0, y0, x1, y1 = int(lo[0] * W), int(lo[1] * H), int(np.ceil(hi[0] * W)), int(np.ceil(hi[1] * H))
-            c, fora = tingir(im.crop((x0, y0, x1, y1)), json.loads(op))
+            mt = None
+            if '"metal"' in op:
+                mi = R.FONTES[s]['metal'][str(i)]
+                q = _fontes[s].image(mi).resize((W, H)).crop((x0, y0, x1, y1))
+                mt = np.clip((np.asarray(q)[..., 2].astype('f4') / 255 - .35) * 3.3, 0, 1)
+            c, fora = tingir(im.crop((x0, y0, x1, y1)), json.loads(op), mt)
             al = c[..., 3]
             if (al < .05).any() and (al > .5).any():   # sem franja escura onde é transparente
                 ii = ndimage.distance_transform_edt(al < .5, return_distances=False, return_indices=True)
