@@ -92,6 +92,12 @@ void fragment() {
 	if (areia > 0.5) {
 		c = mix(grama_meio, grama_luz, mancha(p * 2.0)) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 		c = mix(c, grama_sombra, smoothstep(0.55, 0.85, ruido(q * 0.3 + 5.0)) * 0.35);
+		// anel de pedra e roda central gastos, meio cobertos de areia
+		float ra = length(p - mapa * 0.5);
+		float an = max(smoothstep(10.6, 10.9, ra) * (1.0 - smoothstep(12.4, 12.7, ra)), 1.0 - smoothstep(3.6, 3.9, ra));
+		an = max(an, smoothstep(0.0, 1.2, max(abs(p.x - mapa.x * 0.5), abs(p.y - mapa.y * 0.5)) - mapa.x * 0.5 + 2.4));
+		vec3 pe = calcada * vec3(0.98, 0.80, 0.62) * max(desenho(tex_calcada, p * 0.2, med_calcada), vec3(0.5, 0.44, 0.42));
+		c = mix(c, pe, an * smoothstep(0.22, 0.48, ruido(q * 0.45 + 2.0) + n3 * 0.15));
 	}
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
 	float de = (0.5 - vcol.r) * 8.0 + (n2 - 0.5) * 0.7 + (n3 - 0.5) * 0.35;   // metros até a borda

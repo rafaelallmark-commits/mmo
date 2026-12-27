@@ -330,9 +330,12 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 		var cx := rng.randf_range(-4.0, w + 4.0)
 		var cz := rng.randf_range(-4.0, h + 4.0)
 		var tipo := rng.randi() % 6
-		for k in rng.randi_range(4, 9):
+		# mancha densa no meio e rala na borda; uma em cada quatro é um campo largo
+		var campo := c % 4 == 0 and not sub
+		var raio := rng.randf_range(3.2, 5.5) if campo else rng.randf_range(1.2, 2.4)
+		for k in (rng.randi_range(34, 60) if campo else rng.randi_range(8, 16)):
 			var a := rng.randf() * TAU
-			var r := sqrt(rng.randf()) * rng.randf_range(1.0, 2.6)
+			var r := rng.randf() * raio
 			var x := cx + cos(a) * r
 			var z := cz + sin(a) * r
 			var v := livre.relva(x, z)
@@ -348,14 +351,14 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 				elif tipo < 3:
 					sc.put(N + "Mushroom_Common", sc.em(q, g, rng.randf_range(0.8, 1.7)), _luminoso(cor), false, 55.0)
 				else:
-					sc.put(N + ("Fern_1" if tipo == 3 else "Plant_7_Big"), sc.em(q, g, rng.randf_range(0.10, 0.2) if tipo == 3 else rng.randf_range(0.6, 1.0)), {"planta": pal["grama"][2]}, false, 55.0)
+					sc.put(N + "Fern_1", sc.em(q, g, rng.randf_range(0.10, 0.2)), {"planta": pal["planta"]}, false, 55.0)
 				continue
 			match tipo:
 				0: sc.put(N + "Flower_3_Single", sc.em(q, g, rng.randf_range(0.30, 0.44)), {}, false, 50.0)
 				1: sc.put(N + "Flower_4_Single", sc.em(q, g, rng.randf_range(0.28, 0.40)), {}, false, 50.0)
 				2: sc.put(N + "Clover_1", sc.em(q, g, rng.randf_range(0.45, 0.75)), {}, false, 45.0)
 				3: sc.put(N + ("Flower_3_Group" if k % 3 == 0 else "Clover_2"), sc.em(q, g, rng.randf_range(0.32, 0.5)), {}, false, 50.0)
-				4: sc.put(N + "Plant_7_Big", sc.em(q, g, rng.randf_range(0.7, 1.1)), {}, false, 45.0)
+				4: sc.put(N + "Plant_7_Big", sc.em(q, g, rng.randf_range(0.6, 0.95)), {"planta": Color(1.7, 1.45, 1.75), "flor": Color(1.9, 1.6, 1.9)}, false, 45.0)
 				5:
 					if k < 2:
 						sc.put(N + "Fern_1", sc.em(q, g, rng.randf_range(0.15, 0.28)), {"balanco": 0.03}, false, 60.0)
@@ -713,7 +716,7 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 	root.rotation_degrees.y = float(p.get("rot", 0))
 	sc.add_child(root)
 	var relogio: bool = p.get("style", "balance") == "clock"
-	sc.put("cidade/fonte_redonda" if relogio else "cidade/fonte", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 1.0), {"pedra": Color(1.02, 1.04, 1.16) if relogio else Color(1.2, 1.04, 0.84), "tris": 1})
+	sc.put("cidade/fonte_redonda" if relogio else "cidade/fonte", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 1.0), {"pedra": Color(1.02, 1.04, 1.16) if relogio else Color(1.2, 1.04, 0.84)})
 	for k in 10:
 		var a := k * TAU / 10.0
 		var q := root.position + Vector3(cos(a), 0, sin(a)) * 2.75
@@ -824,7 +827,7 @@ static func fumaca(sc: Node3D, pos: Vector3) -> void:
 	g.add_point(0.2, Color(1, 1, 1, 0.5))
 	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 	f.color_ramp = g
-	f.material_override = sc._particle_mat(Color(0.96, 0.95, 1.0, 0.8), load("res://assets/fx/smoke_08.png"), 4.0)
+	f.material_override = sc._particle_mat(Color(0.96, 0.95, 1.0, 0.8), sc.fumo("smoke_08"), 4.0)
 	f.position = pos
 	sc.add_child(f)
 
@@ -932,7 +935,7 @@ static func chama(sc: Node3D, pos: Vector3, esc := 1.0, com_luz := true) -> Omni
 		var q := QuadMesh.new()
 		q.size = Vector2(float(camada[1]), float(camada[1]) * 1.5) * esc
 		f.mesh = q
-		var mt: StandardMaterial3D = sc._particle_mat(camada[0], load("res://assets/fx/flame_05.png"), 0.6)
+		var mt: StandardMaterial3D = sc._particle_mat(camada[0], sc.fumo("flame_05"), 0.6)
 		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if float(camada[2]) > 0.0 else BaseMaterial3D.BLEND_MODE_MIX
 		f.material_override = mt
 		f.position = pos + Vector3(0, float(camada[2]), 0)

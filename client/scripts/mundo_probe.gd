@@ -63,6 +63,7 @@ func _run() -> void:
 			cam.position = foco + dir * v[2]
 			cam.look_at(foco)
 			we.environment.fog_depth_begin = v[2] + 8.0
+			we.environment.fog_depth_end = maxf(Scenery.look(id)["fog_end"], v[2] + 58.0)   # só nas vistas largas
 			RenderingServer.global_shader_parameter_set("focus_pos", foco - Vector3(0, 1, 0))
 			sc.follow(foco)
 			for k in 4:

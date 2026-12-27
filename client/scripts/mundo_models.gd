@@ -51,7 +51,7 @@ const NOVOS := {
 	"M_piso": [Color("#c8b8a8"), "chao_caverna.jpg", 0.30], "M_rocha": [Color("#b4a8a8"), "chao_rocha.jpg", 0.22],
 	"M_madeira": [Color(1.35, 1.12, 0.98), "madeira.jpg", 0.0], "M_ferro": [Color(2.6, 2.2, 2.1), "ferro.jpg", 0.0],
 	"M_pano": [Color("#f0d4a0"), "T_Plaster.jpg", 0.5], "M_agua": [Color("#6ccfd0"), "", 0.0], "M_luz": [Color("#ffd890"), "", 0.0],
-	"M_ponte": [Color(1.35, 1.25, 1.2), "ponte_pedra.jpg", 0.0], "M_corda": [Color(1.5, 1.25, 1.1), "ponte_corda.jpg", 0.0],
+	
 	"M_poco": [Color(1.25, 1.15, 1.1), "poco.jpg", 0.0],
 	"M_kk_masmorra": [Color(1.15, 1.08, 1.05), "kk_masmorra.png", 0.0], "M_kk_cripta": [Color(1.2, 1.12, 1.15), "kk_cripta.png", 0.0],
 	"M_kk_hexa": [Color(1.1, 1.05, 1.0), "kk_hexa.png", 0.0],
@@ -63,7 +63,7 @@ const NOVOS := {
 	"Mushroom_White": [Color("#fff0d8"), "", 0.0], "Dark_Red_Mushroom": [Color("#b84c44"), "", 0.0], "Red_Mushroom": [Color("#d8604c"), "", 0.0],
 	"Grass": [Color("#7cac54"), "", 0.0], "Water": [Color("#8cd8dc"), "", 0.0],
 }
-const PEDRAS := ["M_pedra", "M_tijolo", "M_piso", "M_rocha", "M_ponte", "Rock", "M_kk_masmorra", "M_kk_cripta"]
+const PEDRAS := ["M_pedra", "M_tijolo", "M_piso", "M_rocha", "Rock", "M_kk_masmorra", "M_kk_cripta"]
 const NOVAS_PASTAS := ["ruinas", "rochas", "mina", "agua", "cidade", "terreno", "masmorra", "cripta", "hexa"]
 
 static func _nova(id: String) -> bool:

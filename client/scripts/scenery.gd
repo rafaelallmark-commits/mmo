@@ -47,7 +47,7 @@ const TINTAS := {
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
 		"grama": [Color("#56683c"), Color("#8a8c48"), Color("#c8b45c"), Color("#f0c878")], "caverna": 1.0,
-		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#a47c54"), "rocha": Color("#b89c80"),
+		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#8c7058"), "rocha": Color("#a89888"),
 		"copas": [[Color("#3c6a5c"), Color("#7ca070"), Color("#d0cc80")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#4c6440"), Color("#8c9850"), Color("#d8c470")],
 		"cristais": [Color("#ffb45c"), Color("#5ce0d4"), Color("#ffb45c")], "pedra": Color(1.08, 0.94, 0.80), "casca": Color(1.1, 0.95, 0.85), "musgo_f": 0.25,
@@ -127,6 +127,8 @@ func build(p_map: Dictionary) -> void:
 	_build_water(pal)
 	comp.liquidos()
 	comp.beira()
+	if not map.get("id", "") in ["arena_prova", "ultima_eclusa"]:
+		comp.campos()
 	SceneryKit.estruturas(self, map, pal)
 	if map.get("id", "") == "ultima_eclusa":
 		_eclusa_chamber()
@@ -180,8 +182,10 @@ func put(id: String, xf: Transform3D, op := {}, sombra := true, alcance := 0.0) 
 	var k := "%s|%s|%s|%s" % [id, op, sombra, alcance]
 	if not _lote.has(k):
 		_lote[k] = {"id": id, "op": op, "sombra": sombra, "alcance": alcance, "cel": {}}
-	var lado := 28.0 if alcance > 0.0 else 48.0
-	var c := Vector2i(int(floor(xf.origin.x / lado)), int(floor(xf.origin.z / lado)))
+	# cidade cabe num quadro só: uma célula para o mapa inteiro sai mais barata que várias
+	var lado := 140.0 if map.get("city", false) else (28.0 if alcance > 0.0 else 48.0)
+	var meio := 40.0 if map.get("city", false) else 0.0
+	var c := Vector2i(int(floor((xf.origin.x + meio) / lado)), int(floor((xf.origin.z + meio) / lado)))
 	if not _lote[k]["cel"].has(c):
 		_lote[k]["cel"][c] = []
 	_lote[k]["cel"][c].append(xf)
@@ -393,6 +397,26 @@ var vapor_node: CPUParticles3D
 var _motes_amount := 70
 var flames := []
 
+## Textura de efeito em tons de cinza usada como transparência (branca, com o cinza no alfa).
+static var _fumos := {}
+static func fumo(nome: String) -> Texture2D:
+	if not _fumos.has(nome):
+		var img: Image = (load("res://assets/fx/%s.png" % nome) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_L8)
+		var d := img.get_data()
+		var o := PackedByteArray()
+		o.resize(d.size() * 2)
+		for i in d.size():
+			o[i * 2] = 255
+			o[i * 2 + 1] = d[i]
+		var im := Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_LA8, o)
+		im.generate_mipmaps()
+		_fumos[nome] = ImageTexture.create_from_image(im)
+	return _fumos[nome]
+
 static func _soft_disc() -> GradientTexture2D:
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1))
@@ -475,7 +499,7 @@ func _build_motes() -> void:
 		var big := QuadMesh.new()
 		big.size = Vector2(7.0, 4.5)
 		vapor_node.mesh = big
-		vapor_node.material_override = _particle_mat(pf["vapor"], load("res://assets/fx/smoke_07.png"), 7.0)
+		vapor_node.material_override = _particle_mat(pf["vapor"], fumo("smoke_07"), 7.0)
 		vapor_node.local_coords = false
 		vapor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(vapor_node)
@@ -515,7 +539,7 @@ func _process(delta: float) -> void:
 const SKIES := {
 	"estrada_velha": {"sun": Color("#ffe9bc"), "ambient": Color("#8f97cf"), "top": Color("#4a9ad8"), "meio": Color("#8fcbe6"), "horizon": Color("#fdeccb"), "ground": Color("#a9c9a4"), "fog": Color("#bfe0dc"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#b4b8e4"), "cover": 0.5},
 	"brejo_bombas": {"sun": Color("#fff0b8"), "ambient": Color("#7c8ccc"), "top": Color("#6a94bc"), "meio": Color("#a4c8c8"), "horizon": Color("#e6e8c4"), "ground": Color("#7ca698"), "fog": Color("#a8d0bc"), "cloud_lit": Color("#f4f4e0"), "cloud_shade": Color("#9aa4cc"), "cover": 0.62},
-	"oficina_soterrada": {"sun": Color("#ffc888"), "ambient": Color("#a08cac"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#6c4c44"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
+	"oficina_soterrada": {"sun": Color("#ffc888"), "ambient": Color("#7484bc"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#4c4058"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#ffe4b0"), "ambient": Color("#9698cc"), "top": Color("#4e9cd8"), "meio": Color("#98cee4"), "horizon": Color("#ffecc4"), "ground": Color("#b4cc9c"), "fog": Color("#cfe2d8"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#bcbce4"), "cover": 0.45},
 	"vau_de_nacar": {"sun": Color("#fff0d4"), "ambient": Color("#98a2dc"), "top": Color("#5aa6e0"), "meio": Color("#a4d4ee"), "horizon": Color("#ffe8e0"), "ground": Color("#b0d0cc"), "fog": Color("#cfe4ec"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#bcc4f0"), "cover": 0.45},
 	"galerias_eco": {"sun": Color("#ccd8ff"), "ambient": Color("#7078c4"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#26346c"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},

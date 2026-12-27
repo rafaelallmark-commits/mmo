@@ -30,7 +30,7 @@ class Rotas:
 				segs.append([a, b, float(r["w"]) * 0.5 + 1.2])
 		for s in map.get("spawns", []):
 			var c := Vector2(float(s["x"]), float(s["z"]))
-			circ.append([c, 11.0 if int(s["count"]) == 1 else float(s["radius"]) * 0.85])
+			circ.append([c, 11.0 if int(s["count"]) == 1 else float(s["radius"]) * 0.62])
 			_liga(c, 2.4)
 		for f in ["npcs", "objects"]:
 			for o in map.get(f, []):
@@ -52,6 +52,13 @@ class Rotas:
 				var q := Vector2(float(p["x"]), float(p["z"]))
 				segs.append([ant, q, 3.0])
 				ant = q
+		for st in map.get("structures", []):
+			var lado: bool = int(st["rot"]) == 90 or int(st["rot"]) == 270
+			var sz := Vector2(float(st["d"]), float(st["w"])) if lado else Vector2(float(st["w"]), float(st["d"]))
+			rects.append(Rect2(Vector2(float(st["x"]), float(st["z"])) - sz * 0.5, sz).grow(1.0))
+		for pp in map.get("props", []):
+			if pp["t"] in ["monument", "stall"]:
+				circ.append([Vector2(float(pp["x"]), float(pp["z"])), float(pp["r"]) + 1.6])
 		for b in map.get("blocked", []):
 			rects.append(Rect2(float(b["x0"]), float(b["z0"]), float(b["x1"]) - float(b["x0"]), float(b["z1"]) - float(b["z0"])).grow(1.2))
 	## Caminho reto do lugar até a estrada mais próxima.
@@ -196,14 +203,14 @@ func miudezas(c: Vector2, raio: float, n: int) -> void:
 				0, 1: p(N + "Mushroom_Common", q.x, q.y, g, r(0.8, 1.9), kit._luminoso(cor), false, 60.0)
 				2: p("rochas/cascalho_%d" % de([1, 2, 4, 5]), q.x, q.y, g, r(0.4, 0.75), rk, false, 60.0, 0.04)
 				3: p(N + "Fern_1", q.x, q.y, g, r(0.12, 0.24), {"planta": pal["planta"]}, false, 60.0)
-				4: p(N + "Plant_7_Big", q.x, q.y, g, r(0.7, 1.2), {"planta": pal["planta"]}, false, 60.0)
+				4: p(N + "Fern_1", q.x, q.y, g, r(0.14, 0.22), {"planta": pal["planta"]}, false, 60.0)
 			continue
 		match rng.randi() % 7:
 			0, 1: p(N + "Fern_1", q.x, q.y, g, r(0.16, 0.32), {"balanco": 0.03}, false, 65.0)
 			2: p(N + "Mushroom_Common", q.x, q.y, g, r(0.8, 1.5), {}, false, 50.0)
 			3: p(N + "Clover_2", q.x, q.y, g, r(0.5, 0.85), {}, false, 50.0)
 			4: p(N + "Plant_1", q.x, q.y, g, r(0.6, 1.0), {}, false, 50.0)
-			5: p(N + "Plant_7_Big", q.x, q.y, g, r(0.8, 1.3), {}, false, 50.0)
+			5: p(N + str(de(["Flower_3_Group", "Flower_4_Single", "Clover_1"])), q.x, q.y, g, r(0.35, 0.6), {}, false, 50.0)
 			6: p("rochas/pintada_%d" % de([1, 3, 5]), q.x, q.y, g, r(0.18, 0.4), rk, false, 70.0, 0.08)
 
 ## Árvore seca tombada, meio enterrada, com orelhas-de-pau: tronco caído ou raiz grossa.
@@ -370,6 +377,46 @@ func g_parada(c: Vector2, R: float) -> void:
 		sc.put(A + str(it[0]), t * sc.em(Vector3(it[1], 0, it[2]), it[3], it[4]), {}, true, 85.0)
 	miudezas(c, R, 12)
 
+# cidades
+func g_feira(c: Vector2, R: float) -> void:
+	var g: float = de([0.0, 90.0, 180.0, 270.0]) + r(-12.0, 12.0)
+	p("cidade/" + str(de(["barraca", "toldo", "barraca"])), c.x, c.y, g, 0.85, {"pano": de([Color("#e8845c"), Color("#7cb8c0"), Color("#ecc868"), Color("#c48cc0")])})
+	var t: Transform3D = sc.em(Vector3(c.x, sc.terrain.height(c.x, c.y), c.y), g)
+	var i := 0
+	for it in [["FarmCrate_Apple", -0.8, 1.7], ["FarmCrate_Carrot", 0.2, 1.8], ["Bag", 1.2, 1.6], ["Barrel_Apples", 1.9, 0.6], ["Vase_4", -1.9, 0.7], ["Crate_Wooden", -1.8, -0.5]]:
+		i += 1
+		sc.put(A + str(it[0]), t * sc.em(Vector3(it[1], 0, it[2]), i * 40.0, 1.15), {}, true, 80.0)
+
+func g_canteiro(c: Vector2, R: float) -> void:
+	var fl: String = de(["Flower_3_Group", "Flower_3_Single", "Flower_4_Single"])
+	for k in 12:
+		var q := c + Vector2.from_angle(k * TAU / 12.0) * 1.7
+		p("rochas/pintada_%d" % (k % 5 + 1), q.x, q.y, k * 77.0, 0.24, rk, true, 80.0, 0.06)
+	for k in 16:
+		var q := anel(c, 1.45)
+		p(N + fl, q.x, q.y, rng.randf() * 360.0, r(0.36, 0.55), {}, false, 80.0)
+	arvore("tree_birch", c.x, c.y, r(0.55, 0.7))
+	p(A + "Bench", c.x, c.y + 2.3, 0.0, 1.0, {}, true, 80.0)
+
+func g_jardim(c: Vector2, R: float) -> void:
+	arvore(de(["tree_round", "tree_birch"]), c.x, c.y, r(0.8, 1.0))
+	for k in 5:
+		var q := c + Vector2.from_angle(k * 1.3 + c.x) * r(1.4, R * 0.85)
+		p(N + str(de(["Bush_Common_Flowers", "Bush_Common"])), q.x, q.y, rng.randf() * 360.0, r(0.45, 0.8), kit._op_arvore(kit.TIPOS["bush"], pal, k), true, 90.0)
+	pedra(c.x + 1.2, c.y - 1.0, r(0.8, 1.4))
+	miudezas(c, R * 1.2, 18)
+
+func g_poco(c: Vector2, _R: float) -> void:
+	p("cidade/poco", c.x, c.y, rng.randf() * 360.0, 0.9)
+	p(A + "Bucket_Wooden_1", c.x + 1.6, c.y + 0.8, 20.0, 1.3, {}, true, 80.0)
+	p("hexa/wheelbarrow", c.x - 1.8, c.y + 1.0, 60.0, 0.5, {}, true, 80.0)
+
+func g_barcos(c: Vector2, _R: float) -> void:
+	p("agua/barco", c.x, c.y, 35.0, 0.85, {}, true, 0.0, -0.05, Vector3(0, 0, 0.16))
+	p(A + "Barrel", c.x + 2.0, c.y - 0.8, 0.0, 1.25, {}, true, 80.0)
+	p("terreno/bridge_log_post_support", c.x - 2.0, c.y + 1.2, 0.0, 1.6, {}, true, 80.0)
+	p(A + "Chain_Coil", c.x - 1.6, c.y + 1.6, 0.0, 1.3, {}, true, 80.0)
+
 # ---------------- marcos ----------------
 func m_circulo(c: Vector2, _R: float) -> void:
 	p("ruinas/circulo", c.x, c.y, rng.randf() * 360.0, 1.15, tj, true, 0.0, 0.35)
@@ -432,6 +479,8 @@ const GRUPOS := {
 	"canais_eclusa": [["g_bosque", 5.0, 5], ["g_ruina", 4.5, 4], ["g_juncal", 4.0, 3], ["g_pedras", 4.0, 2], ["g_parada", 4.5, 1], ["g_tronco", 4.0, 1]],
 	"oficina_soterrada": [["g_mina", 5.0, 6], ["g_sucata", 4.5, 4], ["g_pontas", 5.0, 3], ["g_ruina", 4.5, 2], ["g_cristais", 3.6, 2]],
 	"galerias_eco": [["g_cogumelos", 4.5, 6], ["g_cristais", 3.8, 5], ["g_pontas", 5.0, 3], ["g_ruina", 4.5, 2]],
+	"pedrambar": [["g_feira", 2.6, 4], ["g_canteiro", 2.2, 4], ["g_poco", 2.6, 1], ["g_jardim", 3.0, 2]],
+	"vau_de_nacar": [["g_feira", 2.6, 3], ["g_canteiro", 2.2, 5], ["g_poco", 2.6, 1], ["g_jardim", 3.4, 5], ["g_barcos", 3.2, 1]],
 	"cava_primeira": [["g_pontas", 5.0, 7], ["g_ruina", 4.5, 3], ["g_cristais", 3.6, 3], ["g_tronco", 4.0, 1]],
 }
 
@@ -457,7 +506,7 @@ func povoa() -> void:
 			saco.append(g)
 	if saco.is_empty():
 		return
-	var alvo := int(rotas.w * rotas.h / (240.0 if sub else 330.0))
+	var alvo := int(rotas.w * rotas.h / (240.0 if sub else (90.0 if map.get("city", false) else 215.0)))
 	var feitos := 0
 	for t in alvo * 26:
 		if feitos >= alvo:
@@ -482,6 +531,37 @@ func _cabe(usados: Array, c: Vector2, R: float, dist: float, tipo: String) -> bo
 		if d < R + float(u[1]) + (dist if tipo == "" or u.size() > 2 else 1.0):
 			return false
 	return true
+
+# ---------------- campos ----------------
+## Vegetação rasteira em manchas largas nas áreas abertas (inclusive onde os bandos andam): só o que fica abaixo do
+## joelho e se atravessa sem estranhar. Uma espécie por mancha, densa no meio, com intervalos limpos.
+func campos() -> void:
+	var n := int(rotas.w * rotas.h / (210.0 if not sub else 260.0))
+	for k in n:
+		var c := Vector2(rng.randf_range(2.0, rotas.w - 2.0), rng.randf_range(2.0, rotas.h - 2.0))
+		if sc.terrain.noise.get_noise_2d(c.x * 1.3 - 400.0, c.y * 1.3) < -0.05 or livre.relva(c.x, c.y) < 0.6:
+			continue
+		var R := r(1.6, 3.8)
+		var tipo := rng.randi() % 7
+		var cor: Color = de(pal["cristais"])
+		for m in int(R * R * 2.6) + 4:
+			var q := c + Vector2.from_angle(rng.randf() * TAU) * rng.randf() * R
+			if livre.relva(q.x, q.y) < 0.5:
+				continue
+			var g := rng.randf() * 360.0
+			if sub:
+				match tipo:
+					0, 1, 2: p(N + "Mushroom_Common", q.x, q.y, g, r(0.6, 1.5), kit._luminoso(cor), false, 60.0)
+					3: p("rochas/cascalho_%d" % de([1, 2, 4, 5]), q.x, q.y, g, r(0.3, 0.6), rk, false, 60.0, 0.05)
+					4: p(N + "Fern_1", q.x, q.y, g, r(0.12, 0.24), {"planta": pal["planta"]}, false, 60.0)
+					_: p(N + "Grass_Wispy_Tall", q.x, q.y, g, Vector3(0.8, r(0.45, 0.8), 0.8), {"relva": 1, "tinta": pal["grama"][2]}, false, 60.0, 0.05)
+				continue
+			match tipo:
+				0, 1: p(N + "Fern_1", q.x, q.y, g, r(0.14, 0.26), {"balanco": 0.03}, false, 65.0)
+				2, 3: p(N + ("Grass_Wispy_Tall" if m % 2 else "Grass_Common_Tall"), q.x, q.y, g, Vector3(0.8, r(0.45, 0.8), 0.8), {"relva": 1, "tinta": pal["grama"][2 if m % 3 else 3] * 1.05}, false, 70.0, 0.05)
+				4: p(N + ("Flower_3_Group" if m % 2 else "Flower_3_Single"), q.x, q.y, g, r(0.34, 0.5), {}, false, 65.0)
+				5: p(N + "Flower_4_Single", q.x, q.y, g, r(0.34, 0.5), {}, false, 65.0)
+				6: p(N + ("Mushroom_Common" if m % 3 == 0 else "Clover_1"), q.x, q.y, g, r(0.6, 1.1), {}, false, 55.0)
 
 # ---------------- à beira do caminho ----------------
 ## Enfeites baixos em touceiras na margem das estradas, com intervalos vazios entre elas.
