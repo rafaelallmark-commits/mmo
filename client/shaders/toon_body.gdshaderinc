@@ -5,7 +5,7 @@
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec4 shade_tint : source_color = vec4(0.62, 0.58, 0.86, 1.0);
-uniform float lit_level = 0.78;
+uniform float lit_level = 0.94;
 uniform float threshold = 0.42;
 uniform float softness = 0.05;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);

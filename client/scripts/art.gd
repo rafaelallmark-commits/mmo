@@ -6,8 +6,8 @@ extends RefCounted
 const TOON := preload("res://shaders/toon.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const OUTLINE_SELF := preload("res://shaders/outline_self.gdshader")
+const Objetos := preload("res://scripts/objetos.gd")
 const GROUND := preload("res://shaders/ground.gdshader")
-const WATER := preload("res://shaders/water.gdshader")
 const Rig := preload("res://scripts/rig.gd")
 const MonsterModels := preload("res://scripts/monster_models.gd")
 const VrmChar := preload("res://scripts/vrm_character.gd")
@@ -74,11 +74,6 @@ static func ground(a: Color, b: Color) -> ShaderMaterial:
 	m.shader = GROUND
 	m.set_shader_parameter("color_a", a)
 	m.set_shader_parameter("color_b", b)
-	return m
-
-static func water() -> ShaderMaterial:
-	var m = ShaderMaterial.new()
-	m.shader = WATER
 	return m
 
 # ---------------- primitivas ----------------
@@ -516,53 +511,6 @@ static func _headgear(head: Node3D, r: float, kind: String, trim: Color, outfit:
 static func weapon(family: String) -> Node3D:
 	return Gear.weapon(family)
 
-static func weapon_simple(family: String) -> Node3D:
-	var w = Node3D.new()
-	var wood = toon(Color("#6b4a2e"))
-	var metal = toon(Color("#c9ced4"))
-	var glow = toon(Color("#ffb347"), false, Color(1.0, 0.55, 0.15))
-	match family:
-		"axe_1h", "axe_2h":
-			var big = 1.35 if family == "axe_2h" else 1.0
-			part(w, cyl(0.025, 0.03, 0.75 * big), wood, Vector3(0, 0.22 * big, 0))
-			part(w, box(Vector3(0.04, 0.2, 0.2) * big), metal, Vector3(0, 0.52 * big, 0.11 * big))
-			part(w, cyl(0.0, 0.11 * big, 0.04 * big, 3), metal, Vector3(0, 0.52 * big, 0.21 * big), Vector3(1.0, 1.0, 1.6), Vector3(90, 0, 0))
-		"hammer_1h":
-			part(w, cyl(0.025, 0.03, 0.62), wood, Vector3(0, 0.18, 0))
-			part(w, box(Vector3(0.14, 0.14, 0.28)), metal, Vector3(0, 0.5, 0))
-		"claw":
-			part(w, box(Vector3(0.12, 0.1, 0.12)), metal, Vector3(0, 0.02, 0))
-			for i in 3:
-				part(w, cyl(0.0, 0.02, 0.28, 4), metal, Vector3(-0.04 + i * 0.04, 0.18, 0.05), Vector3.ONE, Vector3(18, 0, 0))
-		"spear_2h":
-			part(w, cyl(0.022, 0.022, 1.9), wood, Vector3(0, 0.45, 0))
-			part(w, cyl(0.0, 0.055, 0.3, 4), metal, Vector3(0, 1.55, 0))
-		"bow":
-			for k in [-1, 1]:
-				part(w, cyl(0.012, 0.02, 0.5, 6), wood, Vector3(0, k * 0.24, 0.08), Vector3.ONE, Vector3(k * 20, 0, 0))
-			part(w, cyl(0.003, 0.003, 0.9, 4), toon(Color("#e8e0d0"), false), Vector3(0, 0, -0.02))
-		"sword_1h", "sword_2h":
-			var big = 1.3 if family == "sword_2h" else 1.0
-			part(w, cyl(0.02, 0.022, 0.18), wood, Vector3(0, 0.0, 0))
-			part(w, box(Vector3(0.2, 0.035, 0.05)), toon(Color("#e3b23c")), Vector3(0, 0.1, 0))
-			part(w, box(Vector3(0.055, 0.72 * big, 0.015)), metal, Vector3(0, 0.1 + 0.36 * big, 0))
-		"javelin":
-			part(w, cyl(0.016, 0.016, 1.15), wood, Vector3(0, 0.3, 0))
-			part(w, cyl(0.0, 0.04, 0.2, 4), metal, Vector3(0, 0.98, 0))
-		"wand", "scepter":
-			part(w, cyl(0.016, 0.022, 0.42), wood, Vector3(0, 0.12, 0))
-			part(w, sphere(0.05, 10), glow, Vector3(0, 0.36, 0))
-			if family == "scepter":
-				part(w, cyl(0.07, 0.07, 0.02, 12), toon(Color("#e3b23c")), Vector3(0, 0.33, 0))
-		"staff_2h":
-			part(w, cyl(0.025, 0.03, 1.6), wood, Vector3(0, 0.4, 0))
-			var ring = TorusMesh.new()
-			ring.inner_radius = 0.07
-			ring.outer_radius = 0.1
-			part(w, ring, toon(Color("#e3b23c")), Vector3(0, 1.25, 0), Vector3.ONE, Vector3(90, 0, 0))
-			part(w, sphere(0.08, 10), glow, Vector3(0, 1.25, 0))
-	return w
-
 # ---------------- monstros ----------------
 const FAMILY_COLORS := {"beast": Color("#8a6248"), "machine": Color("#7a8790"), "spirit": Color("#9fd3e8")}
 const MONSTER_COLORS := {
@@ -583,23 +531,7 @@ const MONSTER_COLORS := {
 ## Carroça de abastecimento da escolta (capítulo 4): caixa de madeira sobre quatro rodas, um tanque de
 ## cobre com chaminé e lanternas âmbar. +Z = frente.
 static func cart() -> Node3D:
-	var root := Node3D.new()
-	var wood := toon(Color("#7a5232"))
-	var dark := toon(Color("#4a3020"))
-	var copper := toon(Color("#b8743a"))
-	part(root, box(Vector3(1.4, 0.5, 2.4)), wood, Vector3(0, 0.75, 0))
-	part(root, box(Vector3(1.5, 0.12, 2.5)), dark, Vector3(0, 0.5, 0))
-	for sx in [-1.0, 1.0]:
-		for sz in [-0.85, 0.85]:
-			part(root, cyl(0.38, 0.38, 0.12, 14), dark, Vector3(sx * 0.78, 0.38, sz), Vector3.ONE, Vector3(0, 0, 90))
-			part(root, cyl(0.1, 0.1, 0.16, 8), copper, Vector3(sx * 0.8, 0.38, sz), Vector3.ONE, Vector3(0, 0, 90))
-	part(root, cyl(0.42, 0.42, 1.3, 14), copper, Vector3(0, 1.32, -0.2), Vector3.ONE, Vector3(90, 0, 0))
-	part(root, cyl(0.1, 0.12, 0.7, 8), dark, Vector3(0, 1.9, -0.6))
-	part(root, box(Vector3(0.1, 0.08, 1.4)), dark, Vector3(0.35, 0.9, 1.75))
-	part(root, box(Vector3(0.1, 0.08, 1.4)), dark, Vector3(-0.35, 0.9, 1.75))
-	for sx in [-0.7, 0.7]:
-		part(root, sphere(0.09), toon(Color("#ffb347"), false, Color(1.0, 0.55, 0.15)), Vector3(sx, 1.15, 1.2))
-	return root
+	return Objetos.carroca()
 
 static func monster(def: Dictionary) -> Node3D:
 	# peças paradas da prova de classe (pilar, boneco, alvo, sino) têm modelo próprio, sem esqueleto
@@ -960,131 +892,36 @@ static func _npc_seed(fem: bool, base: int) -> int:
 ## A base fica no chão (y = 0); o losango que indica "dá para usar" é do world.gd. (Os resgatados do
 ## tutorial são entidades da zona, não objetos: world.gd PEOPLE, D165.)
 static func quest_object(o: Dictionary) -> Node3D:
+	# peças prontas dos kits (objetos.gd, D215); o que não tem peça pronta é o tubo de voz, logo abaixo
 	var id: String = o.get("id", "")
 	match o.get("kind", ""):
 		"board":
-			return _obj_board()
+			return Objetos.quadro()
 		"escort":
-			return cart()
+			return Objetos.carroca()
 		"defense":
-			return _obj_valve(true)
+			return Objetos.valvula(true)
 	if id.begins_with("marker_"):
-		return _obj_marker()
+		return Objetos.marco()
 	if id.begins_with("page_"):
-		return _obj_pages()
+		return Objetos.paginas()
 	if id.begins_with("fuse_box"):
-		return _obj_fuse_box()
+		return Objetos.fusiveis()
 	if id == "order_vault" or id.ends_with("_vault"):
-		return _obj_vault()
+		return Objetos.cofre()
 	if id.begins_with("gauge_"):
-		return _obj_gauge()
+		return Objetos.medidor()
 	if id.begins_with("thermo_"):
-		return _obj_thermo()
+		return Objetos.termometro()
 	if id.begins_with("valve_"):
-		return _obj_valve(false)
+		return Objetos.valvula(false)
 	if id.begins_with("voice_tube") or id.ends_with("_tube"):
 		return _obj_tube(id == "reply_tube")
 	if id == "old_post":
-		return _obj_machine()
+		return Objetos.maquina()
 	if id.begins_with("deep_seal") or id.begins_with("seal_"):
-		return _obj_seal()
-	return _obj_crate()
-
-static func _obj_crate() -> Node3D:
-	var root := Node3D.new()
-	part(root, box(Vector3(0.7, 0.7, 0.7)), toon(Color("#9fd3d1"), true, Color(0.15, 0.35, 0.35)), Vector3(0, 0.35, 0), Vector3.ONE, Vector3(0, 30, 0))
-	return root
-
-static func _obj_marker() -> Node3D:
-	# marco de rota: pedra talhada com faixa pintada e uma bandeirola
-	var root := Node3D.new()
-	var stone := toon(Color("#a39a8c"))
-	part(root, box(Vector3(0.7, 0.18, 0.7)), toon(Color("#7d7468")), Vector3(0, 0.09, 0))
-	part(root, cyl(0.2, 0.26, 1.1, 6), stone, Vector3(0, 0.7, 0))
-	part(root, cyl(0.0, 0.21, 0.22, 6), stone, Vector3(0, 1.36, 0))
-	part(root, cyl(0.265, 0.265, 0.14, 6), toon(Color("#c0392b")), Vector3(0, 0.95, 0))
-	part(root, cyl(0.02, 0.02, 0.9, 5), toon(Color("#5a3e2a")), Vector3(0.22, 1.5, 0))
-	part(root, box(Vector3(0.02, 0.22, 0.34)), toon(Color("#e3b23c")), Vector3(0.23, 1.82, 0.17))
-	return root
-
-static func _obj_pages() -> Node3D:
-	# páginas do registro: maço de folhas amarradas sobre um toco, uma folha solta presa por uma pedra
-	var root := Node3D.new()
-	part(root, cyl(0.42, 0.48, 0.7, 10), toon(Color("#6b4a2e")), Vector3(0, 0.35, 0))
-	part(root, cyl(0.4, 0.4, 0.03, 10), toon(Color("#a8865a")), Vector3(0, 0.71, 0))
-	for i in 5:
-		part(root, box(Vector3(0.58, 0.03, 0.42)), toon(Color("#efe4c8").darkened(i * 0.04), false), Vector3(0.0, 0.74 + i * 0.032, 0.0), Vector3.ONE, Vector3(0, i * 9 - 18, 0))
-	part(root, box(Vector3(0.06, 0.2, 0.44)), toon(Color("#8a2a2a")), Vector3(0, 0.82, 0))
-	part(root, box(Vector3(0.44, 0.02, 0.32)), toon(Color("#efe4c8"), false), Vector3(0.6, 0.02, 0.25), Vector3.ONE, Vector3(0, 25, 0))
-	part(root, sphere(0.1, 6), toon(Color("#8a8278")), Vector3(0.6, 0.08, 0.25))
-	return root
-
-static func _obj_fuse_box() -> Node3D:
-	# caixa de fusíveis num poste: porta de metal, três fusíveis de vidro e uma lâmpada
-	var root := Node3D.new()
-	var metal := toon(Color("#6f7a80"))
-	part(root, cyl(0.06, 0.07, 1.6, 6), toon(Color("#4a3a2c")), Vector3(0, 0.8, 0))
-	part(root, box(Vector3(0.6, 0.7, 0.28)), metal, Vector3(0, 1.3, 0.1))
-	part(root, box(Vector3(0.5, 0.6, 0.03)), toon(Color("#56606a")), Vector3(0, 1.3, 0.25))
-	for i in 3:
-		part(root, cyl(0.04, 0.04, 0.22, 6), toon(Color("#9fd3e8"), false, Color(0.15, 0.3, 0.4)), Vector3(-0.15 + i * 0.15, 1.32, 0.28))
-	part(root, box(Vector3(0.06, 0.18, 0.06)), toon(Color("#c0392b")), Vector3(0.33, 1.18, 0.18))
-	part(root, sphere(0.06, 8), toon(Color("#ffcf4a"), false, Color(1.0, 0.7, 0.2)), Vector3(0, 1.72, 0.12))
-	return root
-
-static func _obj_vault() -> Node3D:
-	# cofre de ordens: caixa de ferro com roda de segredo e dobradiças
-	var root := Node3D.new()
-	var iron := toon(Color("#4f565e"))
-	part(root, box(Vector3(1.0, 1.1, 0.8)), iron, Vector3(0, 0.55, 0))
-	part(root, box(Vector3(0.84, 0.94, 0.04)), toon(Color("#5c646d")), Vector3(0, 0.56, 0.41))
-	part(root, cyl(0.16, 0.16, 0.06, 14), toon(Color("#b8a46a")), Vector3(0.1, 0.62, 0.45), Vector3.ONE, Vector3(90, 0, 0))
-	part(root, box(Vector3(0.04, 0.2, 0.04)), toon(Color("#b8a46a")), Vector3(-0.22, 0.45, 0.44))
-	for y in [0.25, 0.85]:
-		part(root, box(Vector3(0.06, 0.12, 0.08)), toon(Color("#2f343a")), Vector3(-0.44, y, 0.42))
-	return root
-
-static func _obj_gauge() -> Node3D:
-	# medidor de pressão: cano saindo do chão com o mostrador redondo e o ponteiro
-	var root := Node3D.new()
-	var pipe := toon(Color("#8a6a4a"))
-	part(root, cyl(0.1, 0.1, 1.2, 8), pipe, Vector3(0, 0.6, 0))
-	part(root, cyl(0.1, 0.1, 0.8, 8), pipe, Vector3(0.35, 0.15, 0), Vector3.ONE, Vector3(0, 0, 90))
-	part(root, cyl(0.3, 0.3, 0.1, 18), toon(Color("#b8803a")), Vector3(0, 1.35, 0.06), Vector3.ONE, Vector3(90, 0, 0))
-	part(root, cyl(0.25, 0.25, 0.02, 18), toon(Color("#f2ead8"), false), Vector3(0, 1.35, 0.12), Vector3.ONE, Vector3(90, 0, 0))
-	part(root, box(Vector3(0.03, 0.2, 0.02)), toon(Color("#c0392b"), false), Vector3(0.05, 1.4, 0.14), Vector3.ONE, Vector3(0, 0, -35))
-	return root
-
-static func _obj_thermo() -> Node3D:
-	# ponto de medição térmica: estaca com tubo de vidro e bulbo vermelho
-	var root := Node3D.new()
-	part(root, box(Vector3(0.4, 0.08, 0.4)), toon(Color("#8a8278")), Vector3(0, 0.04, 0))
-	part(root, cyl(0.08, 0.11, 1.5, 8), toon(Color("#5a4a3a")), Vector3(0, 0.75, 0))
-	part(root, box(Vector3(0.34, 0.9, 0.16)), toon(Color("#6a5a48")), Vector3(0, 1.15, 0.1))
-	part(root, box(Vector3(0.24, 0.8, 0.02)), toon(Color("#f2ead8"), false), Vector3(0, 1.15, 0.19))
-	part(root, cyl(0.04, 0.04, 0.62, 8), toon(Color("#dff2f4"), false), Vector3(0, 1.2, 0.21))
-	part(root, cyl(0.025, 0.025, 0.45, 6), toon(Color("#e04a3a"), false, Color(0.6, 0.1, 0.05)), Vector3(0, 1.12, 0.22))
-	part(root, sphere(0.07, 8), toon(Color("#e04a3a"), false, Color(0.6, 0.1, 0.05)), Vector3(0, 0.86, 0.22))
-	for k in 4:
-		part(root, box(Vector3(0.07, 0.012, 0.01)), toon(Color("#2a2018"), false), Vector3(0.07, 0.98 + k * 0.12, 0.2))
-	return root
-
-static func _obj_valve(big: bool) -> Node3D:
-	# válvula: cano em cotovelo com o volante de manobra (a válvula principal da defesa é maior)
-	var root := Node3D.new()
-	var k := 1.5 if big else 1.0
-	var pipe := toon(Color("#7a6a5a"))
-	part(root, cyl(0.16 * k, 0.16 * k, 1.0 * k, 10), pipe, Vector3(0, 0.5 * k, 0))
-	part(root, cyl(0.16 * k, 0.16 * k, 1.2 * k, 10), pipe, Vector3(0.5 * k, 0.2 * k, 0), Vector3.ONE, Vector3(0, 0, 90))
-	part(root, cyl(0.22 * k, 0.22 * k, 0.12 * k, 10), toon(Color("#5a4a3a")), Vector3(0, 1.0 * k, 0))
-	part(root, cyl(0.04 * k, 0.04 * k, 0.35 * k, 6), toon(Color("#4a3a2c")), Vector3(0, 1.2 * k, 0))
-	var wheel := TorusMesh.new()
-	wheel.inner_radius = 0.26 * k
-	wheel.outer_radius = 0.32 * k
-	part(root, wheel, toon(Color("#c0392b")), Vector3(0, 1.38 * k, 0))
-	for i in 3:
-		part(root, box(Vector3(0.58 * k, 0.04 * k, 0.04 * k)), toon(Color("#c0392b")), Vector3(0, 1.38 * k, 0), Vector3.ONE, Vector3(0, i * 60, 0))
-	return root
+		return Objetos.selo()
+	return Objetos.caixote()
 
 static func _obj_tube(big: bool) -> Node3D:
 	# tubo de voz: cano de latão saindo do chão, curvado, com a boca em corneta
@@ -1097,77 +934,6 @@ static func _obj_tube(big: bool) -> Node3D:
 	part(root, cyl(0.31 * k, 0.31 * k, 0.03 * k, 14), toon(Color("#2a2018"), false), Vector3(0, 1.66 * k, 0.645 * k), Vector3.ONE, Vector3(80, 0, 0))
 	part(root, cyl(0.2 * k, 0.24 * k, 0.12 * k, 10), toon(Color("#8a6a3a")), Vector3(0, 0.06, 0))
 	return root
-
-static func _obj_machine() -> Node3D:
-	# máquina do posto antigo: armário de metal com mostradores, alavanca e um rolo de fita perfurada
-	var root := Node3D.new()
-	var body := toon(Color("#6a6f5a"))
-	part(root, box(Vector3(1.3, 1.5, 0.8)), body, Vector3(0, 0.75, 0))
-	part(root, box(Vector3(1.4, 0.12, 0.9)), toon(Color("#4a4e40")), Vector3(0, 1.56, 0))
-	for i in 3:
-		part(root, cyl(0.13, 0.13, 0.05, 14), toon(Color("#efe4c8"), false), Vector3(-0.4 + i * 0.4, 1.15, 0.42), Vector3.ONE, Vector3(90, 0, 0))
-		part(root, box(Vector3(0.02, 0.1, 0.02)), toon(Color("#2a2018"), false), Vector3(-0.4 + i * 0.4, 1.17, 0.45), Vector3.ONE, Vector3(0, 0, 20 - i * 30))
-	part(root, cyl(0.03, 0.03, 0.5, 6), toon(Color("#3a3a3a")), Vector3(0.72, 1.0, 0.1), Vector3.ONE, Vector3(0, 0, -20))
-	part(root, sphere(0.07, 8), toon(Color("#c0392b")), Vector3(0.8, 1.24, 0.1))
-	part(root, cyl(0.12, 0.12, 0.6, 10), toon(Color("#d8c89a")), Vector3(0, 0.6, 0.42), Vector3.ONE, Vector3(0, 0, 90))
-	part(root, sphere(0.06, 8), toon(Color("#ffcf4a"), false, Color(1.0, 0.65, 0.2)), Vector3(0.5, 1.4, 0.42))
-	return root
-
-static func _obj_seal() -> Node3D:
-	# selo da Porta Funda: disco de bronze num pedestal de pedra, com marcas que brilham verde-água
-	var root := Node3D.new()
-	part(root, box(Vector3(0.9, 0.6, 0.5)), toon(Color("#6d665e")), Vector3(0, 0.3, 0))
-	part(root, cyl(0.55, 0.55, 0.14, 20), toon(Color("#9a7a3a")), Vector3(0, 1.15, 0), Vector3.ONE, Vector3(90, 0, 0))
-	part(root, cyl(0.42, 0.42, 0.16, 20), toon(Color("#7a5e2a")), Vector3(0, 1.15, 0.01), Vector3.ONE, Vector3(90, 0, 0))
-	var glyph := toon(Color("#7fe3d0"), false, Color(0.2, 0.6, 0.55))
-	for i in 6:
-		var a := i * TAU / 6.0
-		part(root, box(Vector3(0.05, 0.16, 0.02)), glyph, Vector3(cos(a) * 0.32, 1.15 + sin(a) * 0.32, 0.1), Vector3.ONE, Vector3(0, 0, rad_to_deg(a)))
-	part(root, sphere(0.08, 8), glyph, Vector3(0, 1.15, 0.1))
-	return root
-
-static func _obj_board() -> Node3D:
-	# quadro de missões: dois postes, telhadinho, tábua com folhas presas por pregos
-	var root := Node3D.new()
-	var wood := toon(Color("#7a5232"))
-	for sx in [-0.85, 0.85]:
-		part(root, cyl(0.07, 0.08, 2.3, 6), wood, Vector3(sx, 1.15, 0))
-	part(root, box(Vector3(1.8, 1.1, 0.08)), toon(Color("#8e6440")), Vector3(0, 1.45, 0))
-	part(root, box(Vector3(2.1, 0.08, 0.5)), toon(Color("#5a3a26")), Vector3(0, 2.3, 0.02), Vector3.ONE, Vector3(-14, 0, 0))
-	var papers := [[-0.55, 1.65, 4.0], [-0.1, 1.55, -6.0], [0.4, 1.7, 3.0], [-0.35, 1.2, -3.0], [0.25, 1.22, 7.0], [0.62, 1.35, -5.0]]
-	for p in papers:
-		part(root, box(Vector3(0.36, 0.42, 0.01)), toon(Color("#efe4c8"), false), Vector3(p[0], p[1], 0.05), Vector3.ONE, Vector3(0, 0, p[2]))
-		part(root, sphere(0.025, 5), toon(Color("#c0392b"), false), Vector3(p[0], p[1] + 0.17, 0.065))
-	return root
-
-# ---------------- cenário ----------------
-static func tree(rng: RandomNumberGenerator, palette: Array) -> Node3D:
-	var t = Node3D.new()
-	var h = rng.randf_range(2.2, 3.6)
-	part(t, cyl(0.12, 0.2, h, 8), toon(Color("#5a3e2a")), Vector3(0, h / 2.0, 0))
-	var leaf: Color = palette[rng.randi() % palette.size()]
-	for i in 3:
-		var r = rng.randf_range(0.7, 1.1) * (1.0 - i * 0.18)
-		part(t, sphere(r, 10), toon(leaf.lightened(i * 0.06)), Vector3(rng.randf_range(-0.2, 0.2), h + i * 0.55 - 0.1, rng.randf_range(-0.2, 0.2)))
-	return t
-
-static func rock(rng: RandomNumberGenerator) -> Node3D:
-	var r = Node3D.new()
-	var s = rng.randf_range(0.4, 1.1)
-	part(r, sphere(s, 6), toon(Color("#8a8278")), Vector3(0, s * 0.4, 0), Vector3(1.2, 0.7, 1.0), Vector3(0, rng.randf_range(0, 180), 0))
-	return r
-
-static func grass(rng: RandomNumberGenerator, color: Color) -> Node3D:
-	var g = Node3D.new()
-	for i in 3:
-		part(g, cyl(0.0, 0.06, rng.randf_range(0.3, 0.5), 4), toon(color, false), Vector3(rng.randf_range(-0.15, 0.15), 0.2, rng.randf_range(-0.15, 0.15)), Vector3.ONE, Vector3(rng.randf_range(-15, 15), 0, rng.randf_range(-15, 15)))
-	return g
-
-static func lantern() -> Node3D:
-	var l = Node3D.new()
-	part(l, cyl(0.06, 0.08, 2.2, 6), toon(Color("#3a2a22")), Vector3(0, 1.1, 0))
-	part(l, box(Vector3(0.3, 0.35, 0.3)), toon(Color("#ffcf7a"), true, Color(1.0, 0.7, 0.3)), Vector3(0, 2.3, 0))
-	return l
 
 ## Publica direção e cor do sol para os shaders com iluminação própria (personagens VRM).
 ## Chamar depois que a luz estiver na árvore de cena.

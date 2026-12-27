@@ -6,6 +6,8 @@ extends RefCounted
 const Theme_ = preload("res://scripts/ui_theme.gd")
 const C_BG := Color("#efe0bf")
 const C_GROUND := Color("#c7d79a")
+const C_GROUND_CAVE := Color("#d9cbd8")
+const CAVES := ["oficina_soterrada", "galerias_eco", "cava_primeira", "ultima_eclusa"]
 const C_GROUND_CITY := Color("#ead9ae")
 const C_EDGE := Color("#6b4a2e")
 const C_ROAD := Color("#fbeec6")
@@ -49,7 +51,7 @@ static func P(off: Vector2, s: float, x, z) -> Vector2:
 static func terrain(ci: CanvasItem, m: Dictionary, off: Vector2, s: float) -> void:
 	var size: Array = m.get("size", [160, 100])
 	var full := Rect2(off, Vector2(float(size[0]), float(size[1])) * s)
-	ci.draw_rect(full, C_GROUND_CITY if m.get("city", false) else C_GROUND)
+	ci.draw_rect(full, C_GROUND_CITY if m.get("city", false) else (C_GROUND_CAVE if str(m.get("id", "")) in CAVES else C_GROUND))
 	# leve textura: uma grade fraca a cada 20 m ajuda a medir distância
 	var step := 20.0
 	var gcol := Color(0.42, 0.30, 0.18, 0.09)

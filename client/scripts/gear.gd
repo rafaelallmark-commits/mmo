@@ -24,7 +24,7 @@ static func mat(color: Color, outline := true, emission := Color(0, 0, 0), thick
 	m.shader = TOON
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission", emission)
-	m.set_shader_parameter("lit_level", 0.92)
+	m.set_shader_parameter("lit_level", 1.08)
 	if outline:
 		var o := ShaderMaterial.new()
 		o.shader = OUTLINE
@@ -202,7 +202,7 @@ static func vc_mat(kind: int, enh := 0, spin := false) -> ShaderMaterial:
 		return _vc_mats[key]
 	var m := ShaderMaterial.new()
 	m.shader = TOON_VC_SPIN if spin else TOON_VC
-	m.set_shader_parameter("lit_level", 0.92)
+	m.set_shader_parameter("lit_level", 1.08)
 	if kind == 2:
 		m.set_shader_parameter("emit_gain", 1.1)
 	if enh > 0:

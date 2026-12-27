@@ -65,7 +65,7 @@ const MONSTERS := {
 	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#6fae98"), "a": 0.9, "gain": 0.75, "met": 0.8, "glow": Color("#8ff0d0"), "atk": "smash"},
 	"lock_custodian": {"m": "4gtn", "h": 4.6, "t": Color("#d99a34"), "a": 0.92, "gain": 0.72, "met": 1.0, "glow": Color("#ffb83a"), "atk": "slam"},
 	# A Cava Primeira
-	"cistern_salamander": {"m": "croc", "h": 0.34, "t": Color("#e8743a"), "a": 0.7, "gain": 1.25, "glow": Color("#ff9a3a")},
+	"cistern_salamander": {"m": "croc", "h": 0.34, "t": Color("#d8543c"), "a": 0.5, "gain": 1.5, "glow": Color("#ff9a3a")},
 	"bronze_bellringer": {"m": "clanker", "h": 1.6, "t": Color("#d8953a"), "a": 0.85, "gain": 1.25, "met": 1.0, "r": ["w_mace", 1.0], "l": ["bell", 0.16], "atk": "slash", "glow": Color("#ffe08a")},
 	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#3fb58a"), "ghost": true, "glow": Color("#b8ffd8"), "gain": 1.6, "atk": "cast"},
 	"basalt_mole": {"m": "mole", "h": 0.95, "t": Color("#6f6a8c"), "a": 0.8, "gain": 1.8, "glow": Color("#ff9a5a")},

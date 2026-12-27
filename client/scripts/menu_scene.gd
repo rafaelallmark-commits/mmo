@@ -29,7 +29,7 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-38, -60, 0)
 	add_child(sun)
 	Art.publish_sun(sun, Scenery.char_ambient("estrada_velha"))
-	_build_cenario()
+	montar_lugar(self)
 	_build_stage()
 	camera = Camera3D.new()
 	camera.fov = 40
@@ -39,7 +39,8 @@ func _ready() -> void:
 
 ## O lugar é um mapa pequeno só do menu, montado pelo mesmo cenário do jogo (D214): estrada, riacho com ponte de
 ## pedra, a carroça parada e o bosque em volta. O centro do mapa fica na origem, embaixo do pedestal.
-func _build_cenario() -> void:
+## A abertura (intro.gd) usa o mesmo lugar, sem a carga nem o lampião da cabeceira (carga = false).
+static func montar_lugar(pai: Node3D, carga := true) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var c := Vector2(40, 40)
@@ -61,7 +62,7 @@ func _build_cenario() -> void:
 		var t: String = ["tree_round", "tree_round", "tree_pine", "tree_birch", "bush", "rock_m", "bush", "rock_s", "log"][rng.randi() % 9]
 		m["props"].append({"t": t, "x": p.x, "z": p.y, "r": 0.5, "s": rng.randf_range(0.85, 1.2), "rot": rng.randf() * 360.0})
 	var sc := Scenery.new()
-	add_child(sc)
+	pai.add_child(sc)
 	sc.build(m)
 	var y: float = sc.height(c.x, c.y)
 	sc.position = Vector3(-c.x, -y, -c.y)
@@ -72,12 +73,13 @@ func _build_cenario() -> void:
 		for l in [-1.0, 1.0]:
 			sc.put("vila/Floor_UnevenBrick", Scenery.em(Vector3(34 + l, y + 0.16, 26 + k * 2.0)), {})
 			sc.put("kenney/castle/wall", Scenery.em(Vector3(34 + l * 2.15, y - 1.3, 26 + k * 2.0), 90.0, Vector3(2.02 / cx.size.x, 2.2 / cx.size.y, 0.5 / cx.size.z)), pedra)
-	for q in [Vector3(31.4, y, 24.4), Vector3(36.8, y, 37.2)]:
+	for q in ([Vector3(31.4, y, 24.4), Vector3(36.8, y, 37.2)] if carga else [Vector3(31.4, y, 24.4)]):
 		Kit.poste(sc, q, 90.0 if q.x < 34.0 else -90.0, true)
-	sc.put("vila/Prop_Wagon", Scenery.em(Vector3(35.0, y + 0.02, 39.6), 24.0, 1.1), {})
-	sc.put("aderecos/Crate_Wooden", Scenery.em(Vector3(33.0, y, 39.4), 12.0, 0.9), {})
-	sc.put("aderecos/Barrel", Scenery.em(Vector3(32.2, y, 40.2), 0.0, 1.2), {})
-	sc.put("aderecos/FarmCrate_Apple", Scenery.em(Vector3(33.0, y + 0.92, 39.4), 40.0, 1.0), {}, false)
+	if carga:
+		sc.put("vila/Prop_Wagon", Scenery.em(Vector3(35.0, y + 0.02, 39.6), 24.0, 1.1), {})
+		sc.put("aderecos/Crate_Wooden", Scenery.em(Vector3(33.0, y, 39.4), 12.0, 0.9), {})
+		sc.put("aderecos/Barrel", Scenery.em(Vector3(32.2, y, 40.2), 0.0, 1.2), {})
+		sc.put("aderecos/FarmCrate_Apple", Scenery.em(Vector3(33.0, y + 0.92, 39.4), 40.0, 1.0), {}, false)
 	sc.descarrega()
 	RenderingServer.global_shader_parameter_set("focus_pos", Vector3(0, 0, 0))
 

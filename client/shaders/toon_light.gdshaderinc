@@ -10,7 +10,7 @@ void light() {
 		float s = max(softness, 0.02) + 0.045;
 		float half_t = smoothstep(threshold - s, threshold + s, v);
 		float full_t = smoothstep(threshold + 0.24 - s * 1.5, threshold + 0.24 + s * 1.5, v);
-		vec3 shade = shade_tint.rgb * 0.62;
+		vec3 shade = shade_tint.rgb * 0.7;
 		vec3 tone = mix(shade, mix(shade, vec3(1.0), 0.66), half_t);
 		tone = mix(tone, vec3(1.0), full_t);
 		DIFFUSE_LIGHT += tone * lit_level * LIGHT_COLOR / PI;

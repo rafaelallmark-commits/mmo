@@ -36,7 +36,7 @@ O jogo recolore cada modelo por monstro com um material pintado próprio, ajusta
 
 ## Texturas dos efeitos de habilidade (Kenney, CC0)
 
-As 38 texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. O jogo as tinge com a cor de cada classe.
+As 25 texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. O jogo as tinge com a cor de cada classe.
 
 ## Texturas do chão e da água (OpenGameArt, CC-BY 3.0 e CC0)
 

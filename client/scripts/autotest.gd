@@ -2232,7 +2232,7 @@ func _scene_shot(name: String) -> void:
 	say("quadros: %.1f por segundo, %d desenhados" % [Engine.get_frames_per_second(), Engine.get_frames_drawn()])
 
 func _scene_tick() -> void:
-	if Time.get_ticks_msec() < scene_until:
+	if main.intro != null or Time.get_ticks_msec() < scene_until:   # com --abertura, a cena termina antes do passeio
 		return
 	var wait := 1500
 	if main.args.has("trial") and scene_i == 0 and not trial_done:
@@ -2274,7 +2274,7 @@ func _scene_tick() -> void:
 				Net.request("gm", {"cmd": "teleport", "x": sp[1], "z": sp[2]})
 				wait = 1200
 		1:
-			if not main.in_world or main.world == null or main.map_def().get("id", "") != sp[0] or main.world.me().is_empty():
+			if not main.in_world or main.world == null or main.map_def().get("id", "") != sp[0] or main.world.me().is_empty() or get_tree().has_group("tela_carregando"):
 				return
 			main.world.cam_dist = main.world.CAM_DIST_DEFAULT
 			main.world.cam_pitch = main.world.CAM_PITCH_DEFAULT
@@ -2407,6 +2407,7 @@ func _obj_tick() -> void:
 		say("objetos de missão: %d modelos para conferir" % obj_list.size())
 		# nível do teto, para os monstros dos mapas altos não derrubarem o personagem no meio das capturas
 		Net.request("gm", {"cmd": "xp", "level": 25})
+		Net.request("gm", {"cmd": "god"})
 	if obj_i >= obj_list.size():
 		obj_done = true
 		scene_i = SCENE_SPOTS.size()
@@ -2426,7 +2427,7 @@ func _obj_tick() -> void:
 				Net.request("gm", {"cmd": "teleport", "x": x, "z": z})
 				wait = 1500
 		1:
-			if not main.in_world or main.world == null or main.map_def().get("id", "") != mid or main.world.me().is_empty():
+			if not main.in_world or main.world == null or main.map_def().get("id", "") != mid or main.world.me().is_empty() or get_tree().has_group("tela_carregando"):
 				return
 			main.world.cam_yaw = -0.6
 			main.world.cam_dist = 12.0

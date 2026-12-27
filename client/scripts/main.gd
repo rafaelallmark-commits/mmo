@@ -1382,6 +1382,7 @@ func _name_edit_text() -> String:
 func show_loading(map_name: String) -> void:
 	hide_loading()
 	loading = ColorRect.new()
+	loading.add_to_group("tela_carregando")   # o passeio de capturas espera ela sumir
 	loading.color = Theme_.BG
 	loading.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(loading)

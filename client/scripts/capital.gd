@@ -1,5 +1,5 @@
 extends RefCounted
-## Capital (D195): estandartes 3D procedurais das cidades (campo "banners" do mapa) e o painel de viagem
+## Capital (D195): painéis de madeira das cidades (campo "banners" do mapa) e o painel de viagem
 ## rápida do Portal da Capital (NPC de papel "traveler"). O servidor confere nível, ouro e distância.
 
 const Art = preload("res://scripts/art.gd")
@@ -9,38 +9,46 @@ const Theme_ = preload("res://scripts/ui_theme.gd")
 static func map_title(m: Dictionary, fallback := "") -> String:
 	return str(m.get("title", m.get("name", fallback)))
 
-## Estandartes: dois postes de pedra, viga e pano âmbar com a placa de texto dos dois lados.
+## Painéis das cidades (D215): tábuas, esteios de madeira, hera e lampiões do kit de vila, com o nome dos dois lados.
 static func build_banners(world: Node3D, map: Dictionary) -> void:
+	var sc = world.scenery
 	for b in map.get("banners", []):
 		var root := Node3D.new()
 		root.position = world._gpos(float(b["x"]), float(b["z"]))
 		root.rotation.y = deg_to_rad(float(b.get("yaw", 0)))
 		world.add_child(root)
-		var stone := Art.toon(Color("#6d6258"))
-		var wood := Art.toon(Color("#5a3d28"))
-		for k in [-1.0, 1.0]:
-			Art.part(root, Art.cyl(0.18, 0.24, 5.2, 10), wood, Vector3(k * 1.6, 2.6, 0))
-			Art.part(root, Art.box(Vector3(0.7, 0.5, 0.7)), stone, Vector3(k * 1.6, 0.25, 0))
-			# ponta dourada de cada poste
-			Art.part(root, Art.sphere(0.22, 6), Art.toon(Color("#e8b04a"), true, Color(0.45, 0.3, 0.05)), Vector3(k * 1.6, 5.35, 0))
-		Art.part(root, Art.box(Vector3(3.8, 0.22, 0.22)), wood, Vector3(0, 4.9, 0))
-		# pano: âmbar com barra escura embaixo
-		Art.part(root, Art.box(Vector3(2.9, 2.6, 0.08)), Art.toon(Color("#b8742a")), Vector3(0, 3.45, 0))
-		Art.part(root, Art.box(Vector3(2.9, 0.3, 0.1)), Art.toon(Color("#3c2a1e")), Vector3(0, 2.05, 0))
-		# emblema: losango brilhante no meio do pano
-		Art.part(root, Art.box(Vector3(0.55, 0.55, 0.12)), Art.toon(Color("#ffd27a"), false, Color(0.9, 0.6, 0.2)), Vector3(0, 4.15, 0), Vector3.ONE, Vector3(0, 0, PI / 4.0))
+		if sc:
+			var t: Transform3D = root.transform
+			for k in [-1.0, 1.0]:
+				sc.put("vila/Corner_Exterior_Wood", t * sc.em(Vector3(k * 1.62, -0.1, 0), 0.0, Vector3(1.5, 1.32, 1.5)), {})
+				sc.put("vila/Prop_Brick%d" % (2 if k > 0 else 3), t * sc.em(Vector3(k * 1.62, 0.05, 0.1), 40.0 * k, 2.4), {})
+				sc.put("aderecos/Lantern_Wall", t * sc.em(Vector3(k * 1.62, 2.3, 0.12), 0.0, 0.8), {"emissao": Color(0.12, 0.08, 0.03)})
+			# travessas deitadas, em cima e embaixo das tábuas
+			for y in [1.62, 3.5]:
+				sc.put("vila/Corner_Exterior_Wood", t * Transform3D(Basis(Vector3.BACK, PI / 2.0) * Basis.from_scale(Vector3(1.0, 1.26, 1.1)), Vector3(1.9, y, 0)), {})
+			# quadro: assoalho de tábuas em pé, frente e costas
+			for face in [0.0, PI]:
+				for k in [-1.0, 1.0]:
+					var bt := Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.79, 1.0, 0.9))
+					sc.put("vila/Floor_WoodDark", t * Transform3D(bt, Vector3(k * 0.79, 2.55, 0.05 * cos(face))), {"tinta": Color(0.92, 0.8, 0.7)})
+			sc.put("vila/Prop_Vine4", t * sc.em(Vector3(-1.05, 3.45, 0.14), 0.0, 0.62), {}, false)
+			sc.put("vila/Prop_Vine4", t * sc.em(Vector3(1.05, 3.45, -0.14), 180.0, 0.62), {}, false)
 		for side in [1.0, -1.0]:
 			var l := Label3D.new()
 			l.text = str(b.get("text", ""))
-			l.font_size = 44
-			l.outline_size = 10
-			l.modulate = Color("#fff1cf")
-			l.outline_modulate = Color("#2a1a10")
+			l.font_size = 52
+			l.outline_size = 12
+			l.modulate = Color("#ffe9bc")
+			l.outline_modulate = Color("#3a2418")
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.pixel_size = 0.006
-			l.position = Vector3(0, 3.3, 0.07 * side)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.width = 500.0
+			l.pixel_size = 0.0058
+			l.position = Vector3(0, 2.5, 0.12 * side)
 			l.rotation.y = 0.0 if side > 0 else PI
 			root.add_child(l)
+	if sc:
+		sc.descarrega()
 
 ## Painel do viajante (dentro da caixa do NPC no HUD): um botão por destino, com nível e custo.
 static func travel_ui(hud: Node, box: Container, npc: Dictionary, r: Dictionary) -> void:

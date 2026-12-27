@@ -73,8 +73,8 @@ const TINTAS := {
 		"pinho": [Color("#1b565c"), Color("#357f6c"), Color("#80b88c")], "arbusto": [Color("#27705c"), Color("#5ca874"), Color("#b4d888")],
 		"agua": [Color("#1a6478"), Color("#60bcb0")]},
 	"cava_primeira": {
-		"grama": [Color("#8c5a50"), Color("#c0884c"), Color("#ecbc64"), Color("#f49c74")], "caverna": 1.0,
-		"trilha": Color("#f0c09c"), "trilha_borda": Color("#a87068"), "terra": Color("#94687c"), "rocha": Color("#b898a8"),
+		"grama": [Color("#3a6474"), Color("#4f8f88"), Color("#8cc49a"), Color("#c4dca4")], "caverna": 1.0,
+		"trilha": Color("#f0c09c"), "trilha_borda": Color("#a87068"), "terra": Color("#8a7490"), "rocha": Color("#b4a0ae"),
 		"copas": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "pinho": [Color("#5c3c5c"), Color("#985c64"), Color("#d89470")],
 		"betula": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "arbusto": [Color("#6c3c58"), Color("#b0645c"), Color("#f0a068")],
 		"cristais": [Color("#ff9a54"), Color("#ff6c6c"), Color("#ffcc6c")], "pedra": Color(1.18, 0.92, 0.96), "casca": Color(1.05, 0.85, 0.9),

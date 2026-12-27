@@ -181,7 +181,25 @@ func _label(text: String, size := 40, color := Color.WHITE) -> Label3D:
 	l.outline_modulate = Color("#1a1210")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
+	l.add_to_group("rotulos")
 	return l
+
+## Letra legível em qualquer zoom (D215): o rótulo cresce com a distância da câmera, até um limite, e a base dele fica
+## no lugar (alinhado por baixo). Muda só a escala do nó; a malha do texto não é refeita.
+static func label_factor(dist: float) -> float:
+	return snappedf(clampf(dist / 19.0, 1.0, 2.4), 0.02)
+
+func _scale_labels() -> void:
+	if camera == null:
+		return
+	var eye := camera.global_position
+	for l in get_tree().get_nodes_in_group("rotulos"):
+		var n := l as Label3D
+		if n == null or not n.is_visible_in_tree():
+			continue
+		var f := label_factor(eye.distance_to(n.global_position))
+		if not is_equal_approx(n.scale.x, f):
+			n.scale = Vector3.ONE * f
 
 ## Coroa da equipe (D209): cria na primeira vez, depois só mostra ou esconde; o nome sobe junto.
 func _set_crown(e: Dictionary, on: bool) -> void:
@@ -275,21 +293,17 @@ func _build_map(map: Dictionary) -> void:
 		npc.rotation.y = home
 		add_child(npc)
 		var nl := _label("%s\n‹%s›" % [n["name"], ROLE_NAMES.get(n.get("role", ""), "")], 36, Color("#ffe39a"))
-		nl.position = npc.position + Vector3(0, 2.9, 0)
+		nl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		nl.position = npc.position + Vector3(0, 2.55, 0)
 		add_child(nl)
 		npc_nodes[n["id"]] = {"pos": npc.position, "data": n, "node": npc, "home": home, "yaw": home, "label": nl, "color": npc_col}
 	for o in map.get("objects", []):
 		var op := _gpos(float(o["x"]), float(o["z"]))
 		if o.get("kind", "") == "dungeon":
-			# portão da Eclusa: moldura de pedra, folha de ferro e brilho âmbar entre as frestas
-			var gate := Node3D.new()
+			# portão da Eclusa: arco de pedra e grade dos kits (objetos.gd, D215)
+			var gate: Node3D = Art.Objetos.portao()
 			gate.position = op
 			add_child(gate)
-			for k in [-1.0, 1.0]:
-				Art.part(gate, Art.box(Vector3(1.2, 5.0, 1.2)), Art.toon(Color("#6a625c")), Vector3(k * 2.6, 2.5, 0))
-			Art.part(gate, Art.box(Vector3(6.6, 1.0, 1.4)), Art.toon(Color("#5a524c")), Vector3(0, 5.3, 0))
-			Art.part(gate, Art.box(Vector3(4.0, 4.6, 0.3)), Art.toon(Color("#7a4a30")), Vector3(0, 2.3, 0))
-			Art.part(gate, Art.box(Vector3(0.12, 4.6, 0.34)), Art.toon(Color("#ffb347"), false, Color(1.0, 0.55, 0.15)), Vector3(0, 2.3, 0))
 			var ol2 := _label(o["name"], 36, Color("#ffcf7a"))
 			ol2.position = op + Vector3(0, 6.4, 0)
 			add_child(ol2)
@@ -609,6 +623,8 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	add_child(root)
 	var label := _label("", 34, PLAYER_LABEL_COLOR if d["k"] == "p" else (Color("#ffe39a") if person else (Color("#9fe3ff") if d["k"] == "e" else (Color("#a8f0b0") if d["k"] == "a" else Color("#ffcf9a")))))
 	label.position.y = 2.1 if d["k"] in ["p", "a"] else (2.5 if d["k"] == "e" else (3.6 if root.has_meta("armor") else (float(root.get_meta("label_y")) if root.has_meta("label_y") else 1.8)))
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.position.y -= 0.15
 	root.add_child(label)
 	var x := float(d["x"])
 	var z := float(d["z"])
@@ -834,6 +850,7 @@ func _process(delta: float) -> void:
 	var focus := my_pos()
 	_update_npcs(delta, focus)
 	_update_camera(delta, focus)
+	_scale_labels()
 	listener.global_transform = Transform3D(Basis(Vector3.UP, _cam_yaw), focus + Vector3(0, 4.0, 0))
 	Sfx.set_listener(focus)
 	RenderingServer.global_shader_parameter_set("focus_pos", focus)
@@ -1291,6 +1308,7 @@ func use_skill(skill_id: String) -> void:
 ## leque qualquer que seja o giro da câmera.
 func _float_text(at: Vector3, text: String, color: Color, size := 46, crit := false) -> void:
 	var l := _label(text, size, color)
+	l.remove_from_group("rotulos")   # o salto anima a própria escala
 	var side: Vector3 = camera.global_basis.x if camera else Vector3.RIGHT
 	var drift := side * randf_range(-0.5, 0.5)
 	l.position = at + Vector3(0, 2.4, 0) + drift * 0.25
@@ -1437,7 +1455,7 @@ func on_say(m: Dictionary) -> void:
 	b.width = 520.0
 	# cresce para cima a partir de logo acima do nome (centrado, um balão de três linhas cobria o nome e a vida)
 	b.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	b.position = Vector3(0, 2.95, 0)
+	b.position = Vector3(0, 3.2, 0)
 	node.add_child(b)
 	e["bubble"] = b
 	var tw := b.create_tween()

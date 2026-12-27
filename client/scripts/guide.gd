@@ -344,7 +344,7 @@ func _make_mark(w: Node3D, id: String) -> void:
 	q.position = base + Vector3(0, 4.5 if badge else 3.9, 0)
 	q.visible = false
 	w.add_child(q)
-	_marks[id] = {"q": q, "badge": badge, "y": q.position.y, "node": nd["node"]}
+	_marks[id] = {"q": q, "badge": badge, "y": q.position.y, "badge_y": base.y + 3.75, "node": nd["node"]}
 
 func _refresh_marks() -> void:
 	var give := {}
@@ -367,8 +367,15 @@ func _tick_3d(delta: float) -> void:
 	_t += delta
 	for id in _marks.keys():
 		var lab: Label3D = _marks[id]["q"]
+		# o rótulo do NPC cresce com a distância (D215): o emblema e o sinal da missão sobem junto para não cobri-lo
+		var up := 0.0
+		var nl = main.world.npc_nodes.get(id, {}).get("label")
+		if nl is Node3D:
+			up = ((nl as Node3D).scale.x - 1.0) * 0.9
+		if _marks[id]["badge"] != null:
+			(_marks[id]["badge"] as Node3D).position.y = float(_marks[id]["badge_y"]) + up
 		if lab.visible:
-			lab.position.y = float(_marks[id]["y"]) + sin(_t * 3.0) * 0.12
+			lab.position.y = float(_marks[id]["y"]) + up + sin(_t * 3.0) * 0.12
 	var w = main.world
 	var show_line: bool = not _target.is_empty() and not w.me().is_empty()
 	var me: Vector3 = w.my_pos() if show_line else Vector3.ZERO
