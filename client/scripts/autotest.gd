@@ -2204,6 +2204,7 @@ var scene_step := 0
 var scene_until := 0
 var scene_i := 0
 var scene_city_done := false
+var scene_god := false
 const SCENE_SPOTS := [
 	["estrada_velha", 27.0, 53.5, "estrada_posto"],
 	["estrada_velha", 64.0, 60.0, "estrada_ruinas"],
@@ -2267,6 +2268,9 @@ func _scene_tick() -> void:
 			return
 	match scene_step:
 		0:
+			if not scene_god:
+				scene_god = true
+				Net.request("gm", {"cmd": "god"})   # os monstros dos mapas altos derrubariam o personagem no meio das capturas
 			if main.map_def().get("id", "") != sp[0]:
 				Net.request("gm", {"cmd": "teleport", "mapId": sp[0], "x": sp[1], "z": sp[2]})
 				wait = 3000

@@ -1,5 +1,5 @@
 // Chão pintado (D214): relva, trilha, calçada, chão de caverna e rocha com texturas pintadas à mão (CC0/CC-BY, ver
-// docs/CREDITOS.md) misturadas pelas cores dos vértices (R estrada, G variação, B terra/pedra), com margens macias e
+// docs/CREDITOS.md) misturadas pelas cores dos vértices (R distância à estrada, G variação, B terra/pedra), com margens macias e
 // irregulares. A relva usa a mesma escala de tintas dos tufos (chao_cor), a textura só dá o claro/escuro da pincelada.
 shader_type spatial;
 render_mode specular_disabled;
@@ -84,7 +84,8 @@ void fragment() {
 		c = mix(c, grama_sombra, smoothstep(0.55, 0.85, ruido(q * 0.3 + 5.0)) * 0.35);
 	}
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
-	float r = vcol.r + (n2 - 0.5) * 0.30 + (n3 - 0.5) * 0.16;
+	float de = (0.5 - vcol.r) * 8.0 + (n2 - 0.5) * 0.7 + (n3 - 0.5) * 0.35;   // metros até a borda
+	float r = 1.0 - smoothstep(-0.5, 1.0, de);
 	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 	vec3 rd = mix(trilha_borda, trilha, smoothstep(0.42, 0.85, r)) * tt;
 	rd *= mix(vec3(0.90, 0.90, 0.98), vec3(1.07, 1.03, 0.96), ruido(q * 0.35));

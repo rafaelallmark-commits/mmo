@@ -167,7 +167,7 @@ static func _lines(lo: float, hi: float, fine: float, near: float, far: float) -
 		out.append(hi + d)
 	return out
 
-## Malha do terreno (cores por vértice: R estrada, G variação, B terra/pedra/lama, A musgo das cavernas).
+## Malha do terreno (cores por vértice: R distância à estrada, G variação, B terra/pedra/lama, A musgo das cavernas).
 func build_mesh(fine := 1.25, near := 18.0, far := 420.0) -> ArrayMesh:
 	var xs := _lines(0.0, w, fine, near, far)
 	var zs := _lines(0.0, h, fine, near, far)
@@ -187,7 +187,9 @@ func build_mesh(fine := 1.25, near := 18.0, far := 420.0) -> ArrayMesh:
 			var out := outside_dist(x, z)
 			var y := height(x, z)
 			verts[k] = Vector3(x, y, z)
-			var road := road_mask(x, z) if out <= 2.0 else 0.0
+			# distância à borda da estrada (não a máscara pronta): ela varia em linha reta entre os vértices, e a
+			# margem sai lisa em vez de dentada; o shader aplica o ruído e a queda
+			var road := clampf(0.5 - road_dist(x, z) / 8.0, 0.0, 1.0) if out <= 2.0 else 0.0
 			var cm: Array = carve_mask(x, z)
 			var dirt := 0.0
 			if cm[1] == "dry":

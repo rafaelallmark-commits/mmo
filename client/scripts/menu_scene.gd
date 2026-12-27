@@ -94,15 +94,26 @@ func _build_stage() -> void:
 	var lc := laje.mesh.get_aabb()
 	laje.scale = Vector3(1.75 / lc.size.x, 0.18 / lc.end.y, 1.75 / lc.size.z)
 	stage.add_child(laje)
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.7
-	ring.outer_radius = 0.73
-	ring.rings = 48
-	Art.part(stage, ring, Art.toon(Color("#e3b04a"), false, Color(0.35, 0.22, 0.04)), Vector3(0, 0.175, 0))
+	# círculo dourado pintado (pacote de efeitos), somado à pedra
+	var ring := MeshInstance3D.new()
+	var rq := QuadMesh.new()
+	rq.size = Vector2(2.15, 2.15)
+	ring.mesh = rq
+	var rm := StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	rm.albedo_texture = load("res://assets/fx/circle_03.png")
+	rm.albedo_color = Color(0.8, 0.52, 0.16)
+	ring.material_override = rm
+	ring.rotation_degrees.x = -90.0
+	ring.position.y = 0.2
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage.add_child(ring)
 	var key := SpotLight3D.new()
 	key.position = Vector3(1.6, 3.2, 3.0)
 	key.light_color = Color("#ffe2b8")
-	key.light_energy = 1.1
+	key.light_energy = 1.7
 	key.spot_range = 9.0
 	key.spot_angle = 28.0
 	stage.add_child(key)

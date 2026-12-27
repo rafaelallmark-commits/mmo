@@ -330,7 +330,7 @@ func _make_mark(w: Node3D, id: String) -> void:
 		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		badge.no_depth_test = true
 		badge.render_priority = 2
-		badge.position = base + Vector3(0, 3.75, 0)
+		badge.position = base + Vector3(0, 4.15, 0)
 		w.add_child(badge)
 	var q := Label3D.new()
 	q.font_size = 150
@@ -341,10 +341,10 @@ func _make_mark(w: Node3D, id: String) -> void:
 	q.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	q.no_depth_test = true
 	q.render_priority = 3
-	q.position = base + Vector3(0, 4.5 if badge else 3.9, 0)
+	q.position = base + Vector3(0, 5.0 if badge else 4.1, 0)
 	q.visible = false
 	w.add_child(q)
-	_marks[id] = {"q": q, "badge": badge, "y": q.position.y, "badge_y": base.y + 3.75, "node": nd["node"]}
+	_marks[id] = {"q": q, "badge": badge, "y": q.position.y, "badge_y": base.y + 4.15, "node": nd["node"]}
 
 func _refresh_marks() -> void:
 	var give := {}
@@ -371,7 +371,7 @@ func _tick_3d(delta: float) -> void:
 		var up := 0.0
 		var nl = main.world.npc_nodes.get(id, {}).get("label")
 		if nl is Node3D:
-			up = ((nl as Node3D).scale.x - 1.0) * 0.9
+			up = ((nl as Node3D).scale.x - 1.0) * 1.3
 		if _marks[id]["badge"] != null:
 			(_marks[id]["badge"] as Node3D).position.y = float(_marks[id]["badge_y"]) + up
 		if lab.visible:

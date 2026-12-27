@@ -119,6 +119,12 @@ cam_girar_dir={
 
 tls/certificate_bundle_override="res://certs/ca-certificates.crt"
 
+[physics]
+
+; abaixo de 7,5 quadros por segundo o Godot corta o delta em 8 passos: os avisos no chão (tweens) atrasavam em
+; relação ao golpe do servidor. Com 20, o relógio das animações acompanha o tempo real até 3 quadros por segundo.
+common/max_physics_steps_per_frame=20
+
 [rendering]
 
 renderer/rendering_method="forward_plus"

@@ -127,7 +127,13 @@ func _draw_view() -> void:
 		var dest: Dictionary = main.defs.get("maps", {}).get(pt.get("to", ""), {})
 		if _in(pc):
 			Draw.diamond(view, pc, 6.0, Draw.C_PORTAL)
-			Draw.text(view, pc + Vector2(0, -11), str(dest.get("name", pt.get("to", ""))), Draw.C_PORTAL, 10)
+			var nome := str(dest.get("name", pt.get("to", "")))
+			var at := pc + Vector2(0, -11)
+			# o nome escorrega para dentro do aro em vez de sair cortado
+			var meia := ThemeDB.fallback_font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x / 2.0 + 6.0
+			var corda := sqrt(maxf(0.0, pow(area.x / 2.0 - 10.0, 2.0) - (at.y - center.y) * (at.y - center.y)))
+			at.x = clampf(at.x, center.x - maxf(0.0, corda - meia), center.x + maxf(0.0, corda - meia))
+			Draw.text(view, at, nome, Draw.C_PORTAL, 10)
 		else:
 			_edge_marker(center, pc, inner, Draw.C_PORTAL, false)
 	# NPCs por função

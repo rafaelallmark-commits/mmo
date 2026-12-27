@@ -170,11 +170,11 @@ mmo/
 │   ├── export_presets.cfg         presets "Linux", "Windows Desktop" e "macOS" (saída em build/), com os ícones
 │   ├── assets/icon/               ícone original: icon.svg e os PNG/.ico gerados (fora da importação: .gdignore)
 │   ├── scenes/main.tscn
-│   ├── audio/                     sfx/ (efeitos) e music/ (sinos, flauta, bordões, percussão), gerados
-│   ├── shaders/                   cel shading, contorno, terreno, grama, folhagem, água, céu, "vazado"; toon_vc (armas e peças de armadura assadas com cor de vértice, D192), toon_vc_spin (o foco que gira); loot_beam (coluna de luz do saque, D192)
+│   ├── assets/                    modelos, texturas, interface e sons de autores, cada pasta com LICENCA.txt (docs/CREDITOS.md)
+│   ├── shaders/                   luz pintada comum (luz_pintada, toon_light), contorno de personagens e monstros, terreno, relva, folhagem, água, céu, monstros (monster_*), habilidades (skill_*), loot_beam
 │   └── scripts/
 │       ├── net.gd                 WebSocketPeer, pedidos com rid e callbacks
-│       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música generativa por zona, barramentos com abaixamento da música (D190)
+│       ├── audio.gd               autoload Sfx: pools de efeitos 2D/3D, volumes, música gravada por zona, barramentos com abaixamento da música (D190, D217)
 │       ├── main.gd                fluxo título → login → personagens → mundo; estado recebido; --licenses
 │       ├── build_info.gd          o que a release grava: versão inteira, servidor padrão, página de download
 │       ├── credits.gd             créditos e licenças de terceiros (tela do título e LICENCAS-TERCEIROS.txt)
@@ -182,8 +182,11 @@ mmo/
 │       ├── motion.gd              relógio da zona, interpolação de Hermite, previsão do próprio personagem
 │       ├── scenery.gd             cenário: terreno, grama, peças (MultiMesh), estruturas, céu, partículas
 │       ├── terrain.gd             relevo visual, estradas, lagoas/leito escavados, cordilheira
-│       ├── vrm_character.gd       personagens VRM: materiais, animação no esqueleto, expressões; apply_gear troca só a camada de acessórios (D192)
-│       ├── art.gd / gear.gd / rig.gd  monstros e NPCs procedurais, equipamento, animação dos monstros
+│       ├── hero_body.gd / vrm_character.gd / moves.gd  corpos modulares, animação no esqueleto e equipamento dos personagens (D216)
+│       ├── monster_models.gd      monstros: modelo, tinta e movimentos de cada um (D218)
+│       ├── mundo_models.gd / scenery_kit.gd / capital.gd  peças dos kits, montagem do cenário e das cidades (D214)
+│       ├── objetos.gd             objetos de missão, carroça, quadro, válvula e portão montados com peças dos kits (D215)
+│       ├── art.gd / gear.gd       materiais comuns e peças de equipamento
 │       ├── skins.gd               aparência dos itens (D192): faixa pelo nível, paleta, ornamentos, silhueta, únicas por id e conjuntos do Custódio
 │       ├── icons.gd               ícones dos itens tirados das mesmas malhas (D192): SubViewport 128×128, um por quadro, cache na memória (64×64) e em disco por versão, silhuetas provisórias, célula com borda de raridade e "+N"
 │       ├── icon_sheet.gd          --iconsheet=pasta: folha de contato com os ícones de todos os itens

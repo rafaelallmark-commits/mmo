@@ -342,6 +342,7 @@ func _build_map(map: Dictionary) -> void:
 	for sp in map.get("spawns", []):
 		var md: Dictionary = main.defs.get("monsters", {}).get(sp["monster"], {})
 		var sl := _label("%s (nv %d)" % [md.get("name", sp["monster"]), int(md.get("level", 1))], 30, Color(1, 1, 1, 0.45))
+		sl.visibility_range_end = 42.0   # de longe, a letra apagada vira só um borrão
 		sl.position = _gpos(float(sp["x"]), float(sp["z"]) + float(sp["radius"]) + 1) + Vector3(0, 0.4, 0)
 		add_child(sl)
 
@@ -1309,6 +1310,8 @@ func use_skill(skill_id: String) -> void:
 func _float_text(at: Vector3, text: String, color: Color, size := 46, crit := false) -> void:
 	var l := _label(text, size, color)
 	l.remove_from_group("rotulos")   # o salto anima a própria escala
+	if camera:
+		l.pixel_size *= 1.2 * label_factor(camera.global_position.distance_to(at))
 	var side: Vector3 = camera.global_basis.x if camera else Vector3.RIGHT
 	var drift := side * randf_range(-0.5, 0.5)
 	l.position = at + Vector3(0, 2.4, 0) + drift * 0.25
