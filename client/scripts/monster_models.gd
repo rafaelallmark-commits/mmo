@@ -36,7 +36,7 @@ const MONSTERS := {
 	"ember_beetle": {"m": "roach", "h": 0.72, "t": Color("#d8552c"), "a": 0.75, "gain": 1.7, "glow": Color("#ff8a2a"), "ember": 0.35},
 	"rust_hound": {"m": "wolf", "h": 1.08, "t": Color("#9a5236"), "a": 0.95, "gain": 1.7, "parts": {"Main_Light": Color("#d9ab7c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
 	"ballast_lizard": {"m": "stego", "h": 1.05, "t": Color("#7fa05a"), "a": 0.85, "gain": 2.6, "thin": ["Brown"], "parts": {"DarkBrown": Color("#4f8a86"), "LightBrown": Color("#e6d9a0")}},
-	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#93818c"), "a": 0.7, "gain": 2.4},
+	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#a08a80"), "a": 0.75, "gain": 2.2},
 	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#b9764a"), "a": 0.4, "gain": 0.95, "met": 0.6, "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ff9a3a")},
 	# Várzea
 	"pump_toad": {"m": "frog", "h": 0.78, "t": Color("#6fb36a"), "a": 0.35, "gain": 1.35, "parts": {"Yellow": Color("#f0dc8a")}},
