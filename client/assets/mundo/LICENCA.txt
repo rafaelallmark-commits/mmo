@@ -4,6 +4,7 @@ Modelos e texturas do cenário pintado (client/assets/mundo)
 natureza/, vila/, aderecos/ e as texturas deles em texturas/ (Bark_*, Leaf*, Leaves*, Grass, Flowers, Mushrooms,
 PathRocks, Rocks, T_*):
   Stylized Nature MegaKit, Medieval Village MegaKit e Fantasy Props MegaKit, de Quaternius (https://quaternius.com)
+  (texturas/N_*.jpg são os mapas de normais dos mesmos três kits, reduzidos a 1024)
   Licença: CC0 1.0 (domínio público) - https://creativecommons.org/publicdomain/zero/1.0/
   Mudanças: só os modelos usados, sem mapas de normais, texturas reduzidas e recomprimidas.
 

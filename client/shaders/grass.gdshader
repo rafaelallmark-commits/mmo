@@ -32,9 +32,9 @@ void fragment() {
 	// a grama do kit vem com dupla face: a normal não vira nas costas da folha
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float pt = ponta > 0.0 ? min(ponta, 1.0) : 0.0;   // também barra NaN de folha fininha longe
-	float tt = mix(-0.35, 1.0, smoothstep(0.0, 1.0, pt)) + (raiz.z - 0.5) * 0.5;
+	float tt = mix(-0.75, 1.15, smoothstep(0.0, 1.0, pt)) + (raiz.z - 0.5) * 0.8;
 	vec3 c = com_campo(tinta_grama(raiz.x, raiz.y, tt), raiz.w, tt);
-	c *= mix(vec3(0.86, 0.90, 0.95), vec3(1.10, 1.08, 1.0), pt);
+	c *= mix(vec3(0.52, 0.60, 0.66), vec3(1.22, 1.17, 0.98), smoothstep(0.0, 0.85, pt)) * mix(0.88, 1.12, raiz.z);
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 }

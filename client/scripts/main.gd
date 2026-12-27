@@ -164,8 +164,11 @@ func _load_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		for k in settings.keys():
 			settings[k] = cfg.get_value("opcoes", k, settings[k])
+		# opções gravadas antes da tela cheia de fábrica: aquele "janela" não foi escolha de ninguém
+		var antigo := not cfg.has_section_key("graficos", "quality")
 		for k in gfx.keys():
-			gfx[k] = cfg.get_value("graficos", k, gfx[k])
+			if not (antigo and k == "fullscreen"):
+				gfx[k] = cfg.get_value("graficos", k, gfx[k])
 	_apply_settings()
 
 func _save_settings() -> void:
@@ -188,8 +191,40 @@ func _apply_settings() -> void:
 
 # ---------------- opções gráficas (computadores modestos) ----------------
 # shadows: sombra do sol · fps_cap: 0 = sem limite, 30 ou 60 · fullscreen · light_mode: sem sombras,
-# resolução 3D a 80% e só personagens a até 30 m animados
-var gfx := {"shadows": true, "fps_cap": 0, "fullscreen": false, "light_mode": false}
+# resolução 3D a 80% e só personagens a até 30 m animados · quality: "normal" (nativa, MSAA 4x) ou "alta" (cena
+# desenhada a 150% e reduzida, sombras de 8192)
+var gfx := {"shadows": true, "fps_cap": 0, "fullscreen": true, "light_mode": false, "quality": "normal"}
+const ARGS_DE_JOGADOR := ["server", "account", "password", "accounts", "abertura", "sem-abertura"]
+
+## Fotos, testes e vitrines guardam o tamanho pedido na linha de comando.
+func _janela_fixa() -> bool:
+	for k in args.keys():
+		if not k in ARGS_DE_JOGADOR:
+			return true
+	return DisplayServer.get_name() == "headless"
+
+## F11 ou Alt+Enter: entra e sai da tela cheia, e a escolha fica gravada.
+func _tela_cheia_por_tecla(event: InputEvent) -> bool:
+	if not (event is InputEventKey and event.pressed and not event.echo) or _janela_fixa():
+		return false
+	if event.keycode != KEY_F11 and not (event.keycode == KEY_ENTER and event.alt_pressed):
+		return false
+	gfx["fullscreen"] = not bool(gfx["fullscreen"])
+	_save_settings()
+	return true
+
+func _input(event: InputEvent) -> void:
+	if _tela_cheia_por_tecla(event):
+		get_viewport().set_input_as_handled()
+
+## Fração da resolução da janela em que a cena 3D é desenhada (a interface é sempre nativa).
+func _escala_3d() -> float:
+	if bool(gfx["light_mode"]):
+		return 0.8
+	var alt := maxf(1.0, float(DisplayServer.window_get_size().y)) if DisplayServer.get_name() != "headless" else 1080.0
+	if str(gfx["quality"]) == "alta":
+		return clampf(3240.0 / alt, 1.0, 1.5)
+	return clampf(2160.0 / alt, 0.6, 1.0)   # acima de 4K a cena para em 2160 linhas
 var _gfx_fullscreen_applied = null
 const VrmChar := preload("res://scripts/vrm_character.gd")
 const Skins := preload("res://scripts/skins.gd")
@@ -202,14 +237,20 @@ func _apply_graphics() -> void:
 	var light := bool(gfx["light_mode"])
 	VrmChar.anim_max_dist = 30.0 if light else 0.0
 	Gear.set_light_mode(light)   # armas assadas sem microdetalhes e sem o pulso do refino (D192)
-	get_viewport().scaling_3d_scale = 0.8 if light else 1.0
+	get_viewport().scaling_3d_scale = _escala_3d()
+	if not get_window().size_changed.is_connected(_janela_mudou):
+		get_window().size_changed.connect(_janela_mudou)
+	RenderingServer.directional_shadow_atlas_set_size(8192 if str(gfx["quality"]) == "alta" and not light else 4096, true)
 	var fs := bool(gfx["fullscreen"])
-	if _gfx_fullscreen_applied != fs and DisplayServer.get_name() != "headless":
-		if fs or _gfx_fullscreen_applied != null:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)
+	if _gfx_fullscreen_applied != fs and not _janela_fixa():
+		# fora da tela cheia a janela fica maximizada, com a barra do sistema à mão
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_MAXIMIZED)
 	_gfx_fullscreen_applied = fs
 	if world:
 		world.apply_graphics(gfx)
+
+func _janela_mudou() -> void:
+	get_viewport().scaling_3d_scale = _escala_3d()
 
 func _graphics_options(v: VBoxContainer) -> void:
 	var t := Label.new()
@@ -227,10 +268,15 @@ func _graphics_options(v: VBoxContainer) -> void:
 	sh.toggled.connect(func(on): gfx["shadows"] = on)
 	v.add_child(sh)
 	var fs := CheckBox.new()
-	fs.text = "Tela cheia"
+	fs.text = "Tela cheia (F11)"
 	fs.button_pressed = bool(gfx["fullscreen"])
 	fs.toggled.connect(func(on): gfx["fullscreen"] = on)
 	v.add_child(fs)
+	var al := CheckBox.new()
+	al.text = "Qualidade alta (imagem mais nítida, para placas de vídeo fortes)"
+	al.button_pressed = str(gfx["quality"]) == "alta"
+	al.toggled.connect(func(on): gfx["quality"] = "alta" if on else "normal")
+	v.add_child(al)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var l := Label.new()

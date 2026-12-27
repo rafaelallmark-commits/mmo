@@ -8,6 +8,7 @@ extends RefCounted
 const BASE := "res://assets/mundo/"
 const TEX := "res://assets/mundo/texturas/"
 const PINTADO := preload("res://shaders/pintado.gdshader")
+const VEU := preload("res://shaders/pintado_veu.gdshader")
 const FOLHA := preload("res://shaders/foliage.gdshader")
 
 ## material do kit -> [textura, tipo]. Tipos: solido, vertice (cor do vértice × textura), folha (escala de tintas),
@@ -73,6 +74,7 @@ static var _mesh := {}
 static var _mat := {}
 static var _crua := {}
 static var _tex := {}
+static var _veu := {}
 
 ## Textura com mipmaps. A importação padrão do Godot não os gera (e os .import não vão para o repositório): sem eles a
 ## superfície cintila de longe e a média de cor que os shaders leem no último nível sai errada.
@@ -101,7 +103,7 @@ static func mesh(id: String, op := {}) -> ArrayMesh:
 	var out: ArrayMesh = cru[0].duplicate()
 	var cx := out.get_aabb()
 	for s in out.get_surface_count():
-		out.surface_set_material(s, _material(id, str(cru[1][s]), cru[2][s], op, cx))
+		out.surface_set_material(s, _com_veu(_material(id, str(cru[1][s]), cru[2][s], op, cx), cx.end.y))
 	if op.has("so_folha"):
 		# só a copa: segunda camada de folhas girada, para a copa fechar
 		for s in range(out.get_surface_count() - 1, -1, -1):
@@ -109,6 +111,19 @@ static func mesh(id: String, op := {}) -> ArrayMesh:
 				out.surface_remove(s)
 	_mesh[key] = out
 	return out
+
+## Só a peça alta tapa quem joga: ela ganha o passe do véu. A baixa nem faz a conta.
+static func _com_veu(m: ShaderMaterial, alto: float) -> ShaderMaterial:
+	if m.shader != PINTADO:
+		return m
+	if not _veu.has(m):
+		var b: ShaderMaterial = m.duplicate()
+		b.set_shader_parameter("some_perto", false)
+		var v: ShaderMaterial = m.duplicate()
+		v.shader = VEU
+		m.next_pass = v
+		_veu[m] = b
+	return m if alto > 0.9 else _veu[m]
 
 ## Caixa do modelo, sem escala.
 static func caixa(id: String) -> AABB:
@@ -210,8 +225,10 @@ static func _material_novo(nome: String, op: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter("tex", tex(info[1]))
 		m.set_shader_parameter("usa_tex", true)
 		m.set_shader_parameter("tri", info[2])
-		m.set_shader_parameter("maciez", 0.3)
-		m.set_shader_parameter("clareia", 0.12)
+		m.set_shader_parameter("maciez", 0.0)
+		m.set_shader_parameter("clareia", 0.05)
+	if nome.begins_with("M_rocha_pintada"):
+		_pedra(m)
 	if eh_pedra:
 		m.set_shader_parameter("topo", op.get("topo", 0.8))
 		if op.has("musgo"):
@@ -226,6 +243,10 @@ static func _material_novo(nome: String, op: Dictionary) -> ShaderMaterial:
 	elif op.has("emissao"):
 		m.set_shader_parameter("emissao", op["emissao"])
 	return m
+
+static func _pedra(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("tex_pedra", tex("chao_rocha.jpg"))
+	m.set_shader_parameter("pedra_f", 0.75)
 
 static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: AABB) -> ShaderMaterial:
 	if _nova(id) and NOVOS.has(nome):
@@ -291,8 +312,11 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 	var sat: float = tom[1]
 	m.set_shader_parameter("tex", tex(info[0]))
 	m.set_shader_parameter("usa_tex", true)
-	m.set_shader_parameter("maciez", 0.4)
-	m.set_shader_parameter("clareia", tom[2])
+	m.set_shader_parameter("clareia", float(tom[2]) * 0.4)
+	var nn := "N_" + str(info[0])
+	if ResourceLoader.exists(TEX + nn):
+		m.set_shader_parameter("tex_n", tex(nn))
+		m.set_shader_parameter("relevo", 1.0)
 	if nome == "MI_RoundTiles" and op.has("telha"):
 		ct = _mul(ct, op["telha"])
 		sat = op.get("telha_sat", sat)
@@ -304,6 +328,8 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 		ct = _mul(ct, op["casca"])
 	elif nome == "Rocks" and op.has("pedra"):
 		ct = _mul(ct, op["pedra"])
+	if nome in ["Rocks", "PathRocks"]:
+		_pedra(m)
 	m.set_shader_parameter("tinta", ct)
 	m.set_shader_parameter("saturacao", sat)
 	match tipo:
@@ -314,7 +340,7 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 			m.set_shader_parameter("altura_tom", 2.5)
 		"hera":
 			m.set_shader_parameter("recorte", 0.45)
-			m.set_shader_parameter("tinta", op.get("hera", Color(0.42, 0.62, 0.22)))
+			m.set_shader_parameter("tinta", op.get("hera", Color(0.85, 1.15, 0.45)))
 	if nome == "MI_Banner" or nome == "MI_Trim_Cloth":
 		m.set_shader_parameter("maciez", 0.0)
 	return m
