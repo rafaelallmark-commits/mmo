@@ -163,7 +163,7 @@ static func grip(parent: Node3D, r: float, from_y: float, to_y: float, rings := 
 const Skins := preload("res://scripts/skins.gd")
 const TOON_VC := preload("res://shaders/toon_vc.gdshader")
 const TOON_VC_SPIN := preload("res://shaders/toon_vc_spin.gdshader")
-const VC_OUTLINE := 0.0045
+const VC_OUTLINE := 0.0026   # traço fino e só na silhueta, como o dos personagens (recuo)
 
 ## Modo leve (main.gd _apply_graphics): o assado pula os microdetalhes e o gume do refino não pulsa.
 static var light_mode := false
@@ -216,6 +216,7 @@ static func vc_mat(kind: int, enh := 0, spin := false) -> ShaderMaterial:
 		var o := ShaderMaterial.new()
 		o.shader = OUTLINE
 		o.set_shader_parameter("thickness", VC_OUTLINE)
+		o.set_shader_parameter("recuo", 0.02)
 		m.next_pass = o
 	_vc_mats[key] = m
 	return m
@@ -479,6 +480,7 @@ static func painted_mat(nm: String, s: Dictionary, enh := 0) -> ShaderMaterial:
 	var o := ShaderMaterial.new()
 	o.shader = OUTLINE
 	o.set_shader_parameter("thickness", VC_OUTLINE)
+	o.set_shader_parameter("recuo", 0.02)
 	m.next_pass = o
 	_vc_mats[key] = m
 	return m

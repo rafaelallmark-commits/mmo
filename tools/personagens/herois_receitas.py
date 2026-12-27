@@ -87,7 +87,7 @@ HEROIS['bastion'] = dict(corpo='paladino', medidas=dict(ombros=.86), camadas=[
         dict(re='weapons', tira=True),
         dict(re='cloth', regiao='a', nitidez=.7, tinta=[dict(op='rampa', cores=('4a1614', '9c3228', 'd8664a'), faixa=(3, 90)), dict(op='rampa', cores=('7a4a18', 'd89a40', 'ffe6a0'), so=[0, 360, 0, .95])]),
         dict(re='paladin', ossos_nao='Head|neck_01', regiao='bc', nitidez=1.25, tinta=BRONZE)]),
-    rosto('majo', 1.2, ('280c08', '5e2214', 'aa5834'), ('4a1e06', 'd07f1e', 'ffe08a'), {'Fcl_MTH_Fun': .75, 'Fcl_BRW_Angry': .2}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=1.6, sob=('4a1c10', '7a3018'), grossa=17, fios=.4),
+    rosto('majo', 1.2, ('260d0b', '4e2018', '8a4830'), ('4a1e06', 'd07f1e', 'ffe08a'), {'Fcl_MTH_Fun': .75, 'Fcl_BRW_Angry': .2}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=1.6, sob=('4a1c10', '7a3018'), grossa=17, fios=.4),
     tiara(1.13, 0, .01), capa(('4a1216', '9a2c26', 'd8604a'), 1.12, .03)
 ])
 S = [0, 1]

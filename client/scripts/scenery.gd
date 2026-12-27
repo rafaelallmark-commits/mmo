@@ -36,7 +36,7 @@ const TINTAS := {
 		"grama": [Color("#4c7448"), Color("#80954f"), Color("#b9b968"), Color("#e2cf72")],
 		"copas": [[Color("#2f8050"), Color("#6cb44c"), Color("#c8e068")], [Color("#28806c"), Color("#54ac70"), Color("#acdc88")], [Color("#4c8c4c"), Color("#98c04c"), Color("#e6e674")]],
 		"betula": [[Color("#c47038"), Color("#f4b048"), Color("#ffe07c")], [Color("#c86c80"), Color("#f8aaa0"), Color("#ffdcc0")]],
-		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#3a7048"), Color("#789a4a"), Color("#c6cc6c")]},
+		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#3a7048"), Color("#789a4a"), Color("#c6cc6c")], "planta": Color(0.86, 0.84, 0.70)},
 	"brejo_bombas": {
 		"grama": [Color("#2f7a6a"), Color("#56a070"), Color("#9cc878"), Color("#b8e0a8")],
 		"trilha": Color("#b89c78"), "trilha_borda": Color("#7c7458"), "terra": Color("#5c6a54"), "rocha": Color("#8492a4"),
