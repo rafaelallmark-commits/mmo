@@ -47,7 +47,7 @@ const MONSTERS := {
 	"silt_eel": {"m": "esox", "h": 0.52, "sc": Vector3(1.15, 1.0, 1.6), "t": Color("#4fa08c"), "a": 0.85, "gain": 3.2, "fly": 0.28, "back": Color("#2c5a72", 0.85), "under": Color("#f4dc9a", 0.95), "brush": 0.5},
 	"errant_valve": {"m": "eyedrone", "h": 0.92, "t": Color("#d8a24a"), "a": 0.75, "gain": 1.7, "met": 1.0, "fly": 0.8, "under": Color("#3f7f8c", 0.75), "glow": Color("#7fe0ff")},
 	"rust_heron": {"m": "heron", "h": 0.36, "t": Color("#c9764a"), "a": 0.0, "fly": 1.25, "back": Color("#7a4a5a", 0.35), "parts": {"Wings": Color("#cf7446"), "Head": Color("#f4ead2"), "Beak": Color("#f0b03a"), "Claws": Color("#e0903a")}},
-	"boiling_leech": {"m": "worm", "h": 0.8, "pitch": 0.6, "marks": Color("#ffc05a", 0.75), "t": Color("#c22f4c"), "a": 0.92, "gain": 1.6, "fly": 0.03, "back": Color("#6a2352", 0.8), "under": Color("#ff9a5a", 0.9), "accent": Color("#d83a4e"), "brush": 0.45, "glow": Color("#ff7a3a"), "ember": 0.25},
+	"boiling_leech": {"m": "worm", "h": 0.8, "pitch": 0.32, "marks": Color("#ffc05a", 0.75), "t": Color("#c22f4c"), "a": 0.92, "gain": 1.6, "fly": 0.03, "back": Color("#6a2352", 0.8), "under": Color("#ff9a5a", 0.9), "accent": Color("#d83a4e"), "brush": 0.45, "glow": Color("#ff7a3a"), "ember": 0.25},
 	"master_pump": {"m": "mike", "h": 1.45, "t": Color("#d8732e"), "a": 0.7, "gain": 1.2, "met": 0.8, "accent": Color("#2f9aa0"), "under": Color("#5a3f6a", 0.5), "glow": Color("#ffb14a")},
 	# Fábrica
 	"digger_automaton": {"m": "stan", "h": 1.55, "t": Color("#eeb02e"), "a": 0.8, "gain": 1.5, "met": 0.6, "accent": Color("#c8553a"), "under": Color("#5a5478", 0.55), "glow": Color("#ffd87a")},
@@ -138,7 +138,7 @@ static func build(def: Dictionary) -> Node3D:
 	if c.has("pitch"):
 		# a sanguessuga ergue a cabeça (a boca com dentes fica à vista)
 		model.rotation.x = float(c["pitch"])
-		model.position.y += h * 0.22
+		model.position.y += h * 0.04
 	_paint(model, id, c, rank, h)
 	for side in ["r", "l"]:
 		if c.has(side):
