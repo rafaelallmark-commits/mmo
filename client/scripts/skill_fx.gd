@@ -501,6 +501,8 @@ func decal(at: Vector3, radius: float, st: Dictionary, life := 1.6, yaw := 0.0, 
 	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.6 * k)
 	tw.tween_callback(mi.queue_free)
 
+var _others := false   # a habilidade que está sendo desenhada é de outra pessoa
+
 ## Área grande pintada (D219): corpo ralo, borda de pincelada e o círculo de runas da classe num só plano; na borda brotam
 ## as línguas da classe (chama, espinho, raio de luz, placa...). Abre depressa, segura `life` e se desfaz em 0,35 s.
 func area(at: Vector3, radius: float, st: Dictionary, life := 0.7, yaw := 0.0, half_angle := 3.2, tongues := true) -> void:
@@ -508,7 +510,9 @@ func area(at: Vector3, radius: float, st: Dictionary, life := 0.7, yaw := 0.0, h
 	m.set_shader_parameter("tex2", tex(str(st.get("body", "light_01"))))
 	m.set_shader_parameter("half_angle", half_angle)
 	m.set_shader_parameter("spin", 1.2)
-	m.set_shader_parameter("rune", 0.85 if half_angle > 3.0 else 0.45)
+	# área usada por outra pessoa: runas mais fracas e miolo mais limpo (muita gente junta não vira um tapete)
+	m.set_shader_parameter("rune", (0.85 if half_angle > 3.0 else 0.45) * (0.5 if _others else 1.0))
+	m.set_shader_parameter("hollow", 0.85 if _others else 0.55)
 	var mi := _mi(_plane(), m, at + Vector3(0, 0.1, 0))
 	mi.scale = Vector3.ONE * radius / 0.93
 	mi.rotation.y = yaw
@@ -961,6 +965,8 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 	var cur = _pos(eid)
 	if cur != null:
 		src = cur
+	var me = _me_eid()
+	_others = me != null and me != eid
 	var t2 = _pos(m.get("target"))
 	if t2 != null:
 		tgt = t2
