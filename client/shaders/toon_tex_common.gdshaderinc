@@ -52,6 +52,8 @@ void fragment() {
 		float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
 		c = pow(c, vec3(0.82)) * region_rest.rgb * rest + k * (region_a.rgb * m.r + region_b.rgb * m.g + region_c.rgb * m.b);
 	}
+	// panos quase brancos: seguram a luz do sol sem estourar
+	c *= 1.0 - 0.3 * smoothstep(0.45, 0.95, dot(c, vec3(0.2126, 0.7152, 0.0722)));
 	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 emit = emission_color.rgb + c * smoothstep(0.6, 0.86, rim) * pop_rim;
 #ifdef FX_BODY

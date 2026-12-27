@@ -209,7 +209,8 @@ static func dress(root: Node3D, r: Dictionary) -> void:
 		var nm := String(mi.name).trim_prefix("M_")
 		var show := true
 		if nm.begins_with("Ranger") or nm.begins_with("Peasant") or nm.begins_with("Kit"):
-			show = want.has(nm.to_lower().trim_suffix("s"))
+			# debaixo da veste comprida só as botas aparecem
+			show = want.has(nm.to_lower().trim_suffix("s")) and not (nm.ends_with("_Legs") and want.has("kit_robe"))
 		elif nm == "Hair_Beard":
 			show = bool(r.get("beard", false))
 		elif nm.begins_with("Hair"):

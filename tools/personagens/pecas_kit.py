@@ -240,9 +240,9 @@ def pieces(kk, sex, rest, names):
         e = d ** 0.62
         fold = 1 + 0.045 * np.cos(ang * 9) * d
         k = np.clip(r / big, 0.0, 1.08) / np.maximum(1.0, 1e-6)
-        Q = np.stack([np.sin(ang) * (tx + (rx - tx) * e) * fold * k, waist - d * (waist - bottom), np.cos(ang) * (tz + (rz - tz) * e) * fold * k - 0.025], 1)
+        Q = np.stack([np.sin(ang) * (tx + (rx - tx) * e) * fold * k, waist - d * (waist - bottom), np.cos(ang) * (tz + (rz - tz) * e) * fold * k - (0.025 if nm == 'Robe' else 0.008)], 1)
         s = st(-0.1, 0.1, Q[:, 0])
-        low = st(0.1, 0.8, d) * 0.9
+        low = st(0.1, 0.8, d) * 0.9 if nm == 'Robe' else st(0.0, 0.45, d) * 0.92
         done(nm, Q, T1, C1, reg, [('pelvis', 1 - low), ('thigh_l', low * s), ('thigh_r', low * (1 - s))])
     return out
 
