@@ -267,7 +267,7 @@ static func _material(id: String, nome: String, cor: Color, op: Dictionary, cx: 
 		if tipo == "planta":
 			m.set_shader_parameter("usa_cor_tex", true)
 			m.set_shader_parameter("recorte", 0.5)
-			var pt: Color = op.get("planta", Color(1.15, 1.12, 1.0)) if nome == "Leaves" else op.get("flor", Color(1.35, 1.3, 1.3))
+			var pt: Color = op.get("planta", Color(0.80, 0.72, 0.78)) if nome == "Leaves" else op.get("flor", Color(1.35, 1.3, 1.3))
 			m.set_shader_parameter("tinta", Vector3(pt.r, pt.g, pt.b))
 		else:
 			var f: Array = op.get("folha", [Color("#1f5a3c"), Color("#5a9a3a"), Color("#b4d058")])
