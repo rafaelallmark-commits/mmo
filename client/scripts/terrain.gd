@@ -42,6 +42,8 @@ func _init(p_map: Dictionary) -> void:
 	detail.frequency = 0.25
 	if map.get("city", false) or map.get("id", "") == "arena_prova":
 		amp = 0.12
+	if map.get("id", "") == "ultima_eclusa":
+		amp = 0.0   # piso lajeado, com as linhas de descarga rentes
 	for r in map.get("roads", []):
 		var pts := []
 		for p in r["pts"]:
@@ -161,6 +163,8 @@ func height(x: float, z: float) -> float:
 	var out := outside_dist(x, z)
 	if out > 0.0:
 		var hn := hills.get_noise_2d(x, z) * 0.5 + 0.5
+		if map.get("id", "") == "ultima_eclusa":
+			return -2.6 * smoothstep(1.0, 2.4, out) + hn * 0.8 - smoothstep(60.0, 90.0, out) * -30.0   # ilha num lago de brasa
 		if sub:
 			y += smoothstep(0.6, 13.0, out) * (8.0 + hn * 9.0)   # paredão da caverna
 		y += smoothstep(0.0, 30.0, out) * (3.0 + hn * 13.0) + out * 0.04

@@ -14,6 +14,8 @@ const SKY := preload("res://shaders/sky.gdshader")
 const GRASS := preload("res://shaders/grass.gdshader")
 const TERRAIN_SH := preload("res://shaders/terrain.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
+const LAVA := preload("res://shaders/lava.gdshader")
+const Comp := preload("res://scripts/composicao.gd")
 const FLAG := preload("res://shaders/flag.gdshader")
 ## Texturas pintadas do chão por parâmetro do terrain.gdshader (créditos em docs/CREDITOS.md).
 const TERRAIN_TEX := {"tex_grama": "chao_grama.jpg", "tex_relva": "chao_relva.jpg", "tex_trilha": "chao_trilha.jpg",
@@ -25,6 +27,7 @@ var rng := RandomNumberGenerator.new()
 var _mats := {}
 var _lote := {}
 var fire_light: OmniLight3D
+var livre: SceneryKit.Livre  # scenery_kit.gd: Livre (onde cabe relva e enfeite)
 var _t := 0.0
 
 ## Paleta pintada de cada mapa. grama: [sombra, meio, luz, flor]; copas: escalas de tinta das folhas (sombra, meio, luz).
@@ -43,11 +46,12 @@ const TINTAS := {
 		"pinho": [Color("#184f56"), Color("#2f7a68"), Color("#74b088")], "arbusto": [Color("#1f6a60"), Color("#4fa070"), Color("#a8d680")],
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
-		"grama": [Color("#3f7a78"), Color("#6ca484"), Color("#b4c884"), Color("#e8c890")], "caverna": 1.0,
-		"trilha": Color("#dcb488"), "trilha_borda": Color("#94705c"), "terra": Color("#a88e6c"), "rocha": Color("#c6b496"),
-		"copas": [[Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
-		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")],
-		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.10, 1.02, 0.92)},
+		"grama": [Color("#56683c"), Color("#8a8c48"), Color("#c8b45c"), Color("#f0c878")], "caverna": 1.0,
+		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#a47c54"), "rocha": Color("#b89c80"),
+		"copas": [[Color("#3c6a5c"), Color("#7ca070"), Color("#d0cc80")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
+		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#4c6440"), Color("#8c9850"), Color("#d8c470")],
+		"cristais": [Color("#ffb45c"), Color("#5ce0d4"), Color("#ffb45c")], "pedra": Color(1.08, 0.94, 0.80), "casca": Color(1.1, 0.95, 0.85), "musgo_f": 0.25,
+		"agua": [Color("#1c5c5c"), Color("#6cc0a0")], "planta": Color(1.0, 0.92, 0.6)},
 	"pedrambar": {
 		"grama": [Color("#4a8f50"), Color("#82b054"), Color("#bed06c"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
 		"copas": [[Color("#38805a"), Color("#78b84c"), Color("#d2e46c")], [Color("#c47034"), Color("#f4b648"), Color("#ffe48c")]],
@@ -60,11 +64,12 @@ const TINTAS := {
 		"betula": [[Color("#b85c84"), Color("#f4a4b8"), Color("#ffdcdc")], [Color("#8a68b0"), Color("#c4a0dc"), Color("#f0d8f4")]],
 		"pinho": [Color("#1f6468"), Color("#409080"), Color("#90ccA0")], "arbusto": [Color("#2f8070"), Color("#68b888"), Color("#c0e49c")]},
 	"galerias_eco": {
-		"grama": [Color("#2f7c8c"), Color("#4cac9c"), Color("#94dcac"), Color("#c4a8ec")], "caverna": 1.0,
-		"trilha": Color("#dcd0dc"), "trilha_borda": Color("#8c84ac"), "terra": Color("#8880b0"), "rocha": Color("#b4acd0"),
+		"grama": [Color("#1f6474"), Color("#3c9c94"), Color("#8cdcac"), Color("#c4a8ec")], "caverna": 1.0,
+		"trilha": Color("#d8ccd8"), "trilha_borda": Color("#74709c"), "terra": Color("#545c8c"), "rocha": Color("#8084b4"),
 		"copas": [[Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")]], "pinho": [Color("#2c4a7c"), Color("#4c7ca4"), Color("#8cc8d0")],
 		"betula": [[Color("#5a4a96"), Color("#9080cc"), Color("#d0c0f0")]], "arbusto": [Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")],
-		"cristais": [Color("#6ad8ff"), Color("#a48cff"), Color("#7cf0d0")], "pedra": Color(0.86, 0.94, 1.24), "casca": Color(0.8, 0.9, 1.2)},
+		"cristais": [Color("#5cd8ff"), Color("#b484ff"), Color("#6cf0c8")], "pedra": Color(0.72, 0.80, 1.12), "casca": Color(0.8, 0.9, 1.2), "musgo_f": 0.3,
+		"agua": [Color("#1c3c84"), Color("#4cc0e0")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(0.55, 1.1, 1.1)},
 	"canais_eclusa": {
 		"grama": [Color("#38806c"), Color("#68a874"), Color("#acd084"), Color("#e4d480")],
 		"trilha": Color("#d0bc9c"), "trilha_borda": Color("#8c8468"), "terra": Color("#5c7068"), "rocha": Color("#90a0b0"),
@@ -73,18 +78,18 @@ const TINTAS := {
 		"pinho": [Color("#1b565c"), Color("#357f6c"), Color("#80b88c")], "arbusto": [Color("#27705c"), Color("#5ca874"), Color("#b4d888")],
 		"agua": [Color("#1a6478"), Color("#60bcb0")]},
 	"cava_primeira": {
-		"grama": [Color("#3a6474"), Color("#4f8f88"), Color("#8cc49a"), Color("#c4dca4")], "caverna": 1.0,
-		"trilha": Color("#f0c09c"), "trilha_borda": Color("#a87068"), "terra": Color("#8a7490"), "rocha": Color("#b4a0ae"),
-		"copas": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "pinho": [Color("#5c3c5c"), Color("#985c64"), Color("#d89470")],
-		"betula": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "arbusto": [Color("#6c3c58"), Color("#b0645c"), Color("#f0a068")],
-		"cristais": [Color("#ff9a54"), Color("#ff6c6c"), Color("#ffcc6c")], "pedra": Color(1.18, 0.92, 0.96), "casca": Color(1.05, 0.85, 0.9),
-		"agua": [Color("#3c3c74"), Color("#6c84b0")]},
+		"grama": [Color("#3c4430"), Color("#6c6a3c"), Color("#b09850"), Color("#e0a050")], "caverna": 1.0,
+		"trilha": Color("#d8ac84"), "trilha_borda": Color("#6c4838"), "terra": Color("#6c5048"), "rocha": Color("#8c7468"),
+		"copas": [[Color("#7c3c30"), Color("#c86c3c"), Color("#ffb45c")]], "pinho": [Color("#5c3c3c"), Color("#985c44"), Color("#d89460")],
+		"betula": [[Color("#7c3c30"), Color("#c86c3c"), Color("#ffb45c")]], "arbusto": [Color("#6c3c34"), Color("#b0643c"), Color("#f0a058")],
+		"cristais": [Color("#ff9448"), Color("#48d8c4"), Color("#ffb850")], "pedra": Color(0.98, 0.80, 0.70), "casca": Color(0.95, 0.8, 0.72), "musgo_f": 0.2,
+		"agua": [Color("#123c48"), Color("#3cb0a4")], "planta": Color(1.15, 0.85, 0.5)},
 	"ultima_eclusa": {
-		"grama": [Color("#7c5460"), Color("#a87c60"), Color("#d4a470"), Color("#e8a47c")], "caverna": 1.0,
-		"trilha": Color("#b88c80"), "trilha_borda": Color("#74505c"), "terra": Color("#846078"), "rocha": Color("#b090a4"),
-		"copas": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "pinho": [Color("#5c3c5c"), Color("#985c64"), Color("#d89470")],
-		"betula": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "arbusto": [Color("#6c3c58"), Color("#b0645c"), Color("#f0a068")],
-		"cristais": [Color("#ff9a54")], "pedra": Color(1.12, 0.92, 1.0)},
+		"grama": [Color("#5c4438"), Color("#80604c"), Color("#b08858"), Color("#e0a064")], "caverna": 1.0,
+		"trilha": Color("#b88c70"), "trilha_borda": Color("#64443c"), "terra": Color("#6c4c40"), "rocha": Color("#94786c"),
+		"copas": [[Color("#7c3c30"), Color("#c86c3c"), Color("#ffb45c")]], "pinho": [Color("#5c3c3c"), Color("#985c44"), Color("#d89460")],
+		"betula": [[Color("#7c3c30"), Color("#c86c3c"), Color("#ffb45c")]], "arbusto": [Color("#6c3c34"), Color("#b0643c"), Color("#f0a058")],
+		"cristais": [Color("#ff9448"), Color("#48d8c4")], "pedra": Color(0.98, 0.80, 0.72), "musgo_f": 0.1},
 	"arena_prova": {
 		"grama": [Color("#d09a64"), Color("#ecc084"), Color("#ffe0a4"), Color("#fff0c4")],
 		"copas": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "pinho": [Color("#3c6a54"), Color("#6c9a5c"), Color("#b8cc74")],
@@ -93,7 +98,11 @@ const TINTAS := {
 }
 const TINTA_PADRAO := {"trilha": Color("#ecca92"), "trilha_borda": Color("#a88c58"), "terra": Color("#b89468"), "rocha": Color("#a4a2b4"),
 	"calcada": Color("#e0d6c8"), "caverna": 0.0, "casca": Color.WHITE, "pedra": Color.WHITE, "agua": [Color("#1f7890"), Color("#6cc8bc")],
-	"cristais": [Color("#7ad8ff"), Color("#c79aff")]}
+	"cristais": [Color("#7ad8ff"), Color("#c79aff")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(1.0, 1.0, 0.8)}
+## Segundo campo do mapa: [cor, força]. Capim dourado, urze, musgo claro... quebra o verde de uma ponta à outra.
+const CAMPO := {"estrada_velha": [Color("#d8c464"), 0.75], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
+	"pedrambar": [Color("#d4c860"), 0.4], "vau_de_nacar": [Color("#a0d8b4"), 0.5], "oficina_soterrada": [Color("#c89850"), 0.6],
+	"galerias_eco": [Color("#8c78cc"), 0.7], "cava_primeira": [Color("#a86438"), 0.6]}
 
 static func tintas(map_id: String) -> Dictionary:
 	var d: Dictionary = TINTA_PADRAO.duplicate()
@@ -110,20 +119,60 @@ func build(p_map: Dictionary) -> void:
 		return # sem tela (testes automáticos): só o relevo, para as alturas
 	var pal := tintas(str(map.get("id", "")))
 	_build_terrain(pal)
+	livre = SceneryKit.Livre.new(self, map)
+	var comp := Comp.new(self, SceneryKit, map, pal, livre)
+	comp.povoa()
 	SceneryKit.props(self, map, pal)
 	_build_ground_cover(pal)
 	_build_water(pal)
+	comp.liquidos()
+	comp.beira()
 	SceneryKit.estruturas(self, map, pal)
 	if map.get("id", "") == "ultima_eclusa":
 		_eclusa_chamber()
 	SceneryKit.acampamento(self, map, pal)
 	SceneryKit.portais(self, map, pal)
 	SceneryKit.arredores(self, map, pal)
+	if map.get("id", "") in SceneryKit.SUB:
+		if map["id"] != "ultima_eclusa":
+			comp.paredao()
+	elif not map.get("city", false) and map.get("id", "") != "arena_prova" and map.has("spawns"):
+		comp.barranco()
 	descarrega()
 	_build_motes()
 
 func height(x: float, z: float) -> float:
 	return terrain.height(x, z)
+
+## Nível da lâmina d'água: poça rasa, canal fundo ou lagoa.
+func nivel_agua(x: float, z: float) -> float:
+	match str(terrain.carve_mask(x, z)[1]):
+		"poca": return -0.20
+		"canal": return -0.62
+	return -0.38
+
+func mat_agua(cores: Array, brilho := 0.0) -> ShaderMaterial:
+	var key := "agua|%s|%s" % [cores, brilho]
+	if _mats.has(key):
+		return _mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = WATER
+	m.set_shader_parameter("tex", MM.tex("agua.jpg"))
+	m.set_shader_parameter("deep", cores[0])
+	m.set_shader_parameter("shallow", cores[1])
+	m.set_shader_parameter("brilho", brilho)
+	var c: Dictionary = SKIES.get(str(map.get("id", "")), SKIES["estrada_velha"])
+	m.set_shader_parameter("sky_reflect", (c["horizon"] as Color).lerp(c["top"], 0.35))
+	_mats[key] = m
+	return m
+
+func mat_lava() -> ShaderMaterial:
+	if not _mats.has("lava"):
+		var m := ShaderMaterial.new()
+		m.shader = LAVA
+		m.set_shader_parameter("tex", MM.tex("lava.jpg"))
+		_mats["lava"] = m
+	return _mats["lava"]
 
 # ---------------- montagem em lote ----------------
 ## Guarda uma peça para o lote do modelo; descarrega() cria uma MultiMesh por modelo e célula.
@@ -216,6 +265,7 @@ func _build_terrain(pal: Dictionary) -> void:
 	m.set_shader_parameter("pico", (ceu["fog"] as Color).lightened(0.35))
 	m.set_shader_parameter("caverna", pal["caverna"])
 	m.set_shader_parameter("areia", 1.0 if id == "arena_prova" else 0.0)
+	m.set_shader_parameter("piso", 1.0 if id == "ultima_eclusa" else 0.0)
 	m.set_shader_parameter("mapa", Vector2(terrain.w, terrain.h))
 	m.set_shader_parameter("calcamento", 1.0 if map.get("city", false) else 0.0)
 	m.set_shader_parameter("banda_dura", 0.35)
@@ -230,6 +280,9 @@ func _paleta_grama(m: ShaderMaterial, pal: Dictionary) -> void:
 	m.set_shader_parameter("grama_meio", g[1])
 	m.set_shader_parameter("grama_luz", g[2])
 	m.set_shader_parameter("grama_flor", g[3])
+	var cp: Array = CAMPO.get(str(map.get("id", "")), [g[2], 0.0])
+	m.set_shader_parameter("grama_alt", cp[0])
+	m.set_shader_parameter("grama_alt_f", cp[1])
 
 ## Relva (tufos do kit em blocos com alcance de visão), canteiros de flores, trevos, samambaias e pedrinhas.
 const RELVA := {"oficina_soterrada": 1.7, "galerias_eco": 1.7, "cava_primeira": 1.7, "arena_prova": 0.0, "ultima_eclusa": 0.0,
@@ -241,7 +294,6 @@ func _build_ground_cover(pal: Dictionary) -> void:
 	var sub: bool = pal["caverna"] > 0.0
 	if dens <= 0.0 and not sub:
 		return
-	var livre := SceneryKit.Livre.new(self, map)
 	if dens > 0.0:
 		var malhas := []
 		for par in [["natureza/Grass_Common_Short", 1.3], ["natureza/Grass_Wispy_Short", 1.0], ["natureza/Grass_Common_Tall", 1.8]]:
@@ -286,33 +338,29 @@ func _build_ground_cover(pal: Dictionary) -> void:
 	SceneryKit.canteiros(self, map, pal, livre)
 
 func _build_water(pal: Dictionary) -> void:
-	var id := str(map.get("id", ""))
 	for b in map.get("blocked", []):
 		var nm: String = b.get("name", "")
-		if not ("Lagoa" in nm or "água" in nm):
+		if not ("Lagoa" in nm or "água" in nm or "Cisterna" in nm):
 			continue
 		var x0 := float(b["x0"])
 		var z0 := float(b["z0"])
 		var sx := float(b["x1"]) - x0
 		var sz := float(b["z1"]) - z0
+		# lado encostado na borda do mapa: a água segue pelas colinas, como o leito
+		var pz := 60.0 if z0 + sz >= terrain.h - 0.5 else 0.0
+		var az := 60.0 if z0 <= 0.5 else 0.0
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(sx, sz)
+		pm.size = Vector2(sx, sz + pz + az)
 		pm.subdivide_width = int(sx / 2.0)
-		pm.subdivide_depth = int(sz / 2.0)
-		var m := ShaderMaterial.new()
-		m.shader = WATER
-		m.set_shader_parameter("tex", MM.tex("agua.jpg"))
-		m.set_shader_parameter("deep", pal["agua"][0])
-		m.set_shader_parameter("shallow", pal["agua"][1])
-		var sky_c: Dictionary = SKIES.get(id, SKIES["estrada_velha"])
-		m.set_shader_parameter("sky_reflect", (sky_c["horizon"] as Color).lerp(sky_c["top"], 0.35))
+		pm.subdivide_depth = int(pm.size.y / 2.0)
 		var mi := MeshInstance3D.new()
 		mi.mesh = pm
-		mi.material_override = m
-		mi.position = Vector3(x0 + sx / 2.0, -0.38, z0 + sz / 2.0)
+		mi.material_override = mat_agua(pal["agua"], 0.25 if pal["caverna"] > 0.0 else 0.0)
+		mi.position = Vector3(x0 + sx / 2.0, nivel_agua(x0 + sx / 2.0, z0 + sz / 2.0), z0 + (sz + pz - az) / 2.0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
-		SceneryKit.margem(self, Rect2(x0, z0, sx, sz), pal, pal["caverna"] > 0.0)
+		if not "Canal" in nm:
+			SceneryKit.margem(self, Rect2(x0, z0, sx, sz), pal, pal["caverna"] > 0.0)
 
 # ---------------- peças soltas ----------------
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
@@ -331,10 +379,10 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vecto
 ## com um disco macio; world.apply_graphics corta pela metade (e tira o vapor) no modo leve.
 const MOTES := {
 	"default": {"amount": 70, "size": [0.14, 0.22], "color": Color(0.86, 0.83, 0.8, 0.75), "gravity": Vector3(0.1, -0.16, 0.04), "vel": [0.05, 0.25], "dir": Vector3(1, -0.3, 0.3)},
-	"brejo_bombas": {"amount": 50, "size": [0.1, 0.16], "color": Color(0.8, 0.92, 0.55, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3), "vapor": Color(0.82, 0.88, 0.8, 0.12)},
-	"canais_eclusa": {"amount": 60, "size": [0.14, 0.22], "color": Color(0.82, 0.8, 0.78, 0.7), "gravity": Vector3(0.08, -0.12, 0.02), "vel": [0.05, 0.25], "dir": Vector3(1, -0.3, 0.3), "vapor": Color(0.86, 0.86, 0.8, 0.1)},
+	"brejo_bombas": {"amount": 50, "size": [0.1, 0.16], "color": Color(0.8, 0.92, 0.55, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3), "vapor": Color(0.86, 0.96, 0.9, 0.34)},
+	"canais_eclusa": {"amount": 60, "size": [0.14, 0.22], "color": Color(0.82, 0.8, 0.78, 0.7), "gravity": Vector3(0.08, -0.12, 0.02), "vel": [0.05, 0.25], "dir": Vector3(1, -0.3, 0.3), "vapor": Color(0.95, 0.95, 0.92, 0.26)},
 	"oficina_soterrada": {"amount": 70, "size": [0.08, 0.14], "color": Color(0.6, 0.85, 1.0, 0.85), "gravity": Vector3(0.05, -0.05, 0), "vel": [0.1, 0.4], "dir": Vector3(1, 0.1, 0.3)},
-	"galerias_eco": {"amount": 60, "size": [0.1, 0.18], "color": Color(0.55, 0.8, 1.2, 0.9), "gravity": Vector3(0.0, 0.05, 0.0), "vel": [0.05, 0.2], "dir": Vector3(0, 1, 0)},
+	"galerias_eco": {"amount": 60, "size": [0.1, 0.18], "color": Color(0.55, 0.8, 1.2, 0.9), "gravity": Vector3(0.0, 0.05, 0.0), "vel": [0.05, 0.2], "dir": Vector3(0, 1, 0), "vapor": Color(0.45, 0.6, 1.0, 0.16)},
 	"cava_primeira": {"amount": 60, "size": [0.12, 0.2], "color": Color(1.5, 0.7, 0.28, 0.95), "gravity": Vector3(0.05, 0.25, 0.0), "vel": [0.2, 0.6], "dir": Vector3(0, 1, 0)},
 	"ultima_eclusa": {"amount": 50, "size": [0.12, 0.2], "color": Color(1.5, 0.66, 0.28, 0.95), "gravity": Vector3(0.05, 0.25, 0.0), "vel": [0.2, 0.6], "dir": Vector3(0, 1, 0)},
 	"pedrambar": {"amount": 60, "size": [0.1, 0.16], "color": Color(1.0, 0.95, 0.8, 0.8), "gravity": Vector3(0.05, 0.02, 0), "vel": [0.1, 0.35], "dir": Vector3(1, 0.2, 0.3)},
@@ -413,7 +461,7 @@ func _build_motes() -> void:
 	if pf.has("vapor"):
 		# vapor baixo: poucos quads grandes e bem transparentes, rente ao chão e à água
 		vapor_node = CPUParticles3D.new()
-		vapor_node.amount = 12
+		vapor_node.amount = 22
 		vapor_node.lifetime = 9.0
 		vapor_node.preprocess = 9.0
 		vapor_node.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -425,9 +473,9 @@ func _build_motes() -> void:
 		vapor_node.initial_velocity_max = 0.15
 		vapor_node.color_ramp = fade
 		var big := QuadMesh.new()
-		big.size = Vector2(3.0, 3.0)
+		big.size = Vector2(7.0, 4.5)
 		vapor_node.mesh = big
-		vapor_node.material_override = _particle_mat(pf["vapor"], tex, 7.0)
+		vapor_node.material_override = _particle_mat(pf["vapor"], load("res://assets/fx/smoke_07.png"), 7.0)
 		vapor_node.local_coords = false
 		vapor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(vapor_node)
@@ -466,31 +514,31 @@ func _process(delta: float) -> void:
 ## distância; top/meio/horizon: faixas do céu; under = embaixo da terra (fundo de cor em vez de céu).
 const SKIES := {
 	"estrada_velha": {"sun": Color("#ffe9bc"), "ambient": Color("#8f97cf"), "top": Color("#4a9ad8"), "meio": Color("#8fcbe6"), "horizon": Color("#fdeccb"), "ground": Color("#a9c9a4"), "fog": Color("#bfe0dc"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#b4b8e4"), "cover": 0.5},
-	"brejo_bombas": {"sun": Color("#f4eec4"), "ambient": Color("#8390cc"), "top": Color("#6a94bc"), "meio": Color("#a4c8c8"), "horizon": Color("#e6e8c4"), "ground": Color("#7ca698"), "fog": Color("#a4cfc4"), "cloud_lit": Color("#f4f4e0"), "cloud_shade": Color("#9aa4cc"), "cover": 0.62},
-	"oficina_soterrada": {"sun": Color("#ffd29c"), "ambient": Color("#9a86c0"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#b08aa0"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
+	"brejo_bombas": {"sun": Color("#fff0b8"), "ambient": Color("#7c8ccc"), "top": Color("#6a94bc"), "meio": Color("#a4c8c8"), "horizon": Color("#e6e8c4"), "ground": Color("#7ca698"), "fog": Color("#a8d0bc"), "cloud_lit": Color("#f4f4e0"), "cloud_shade": Color("#9aa4cc"), "cover": 0.62},
+	"oficina_soterrada": {"sun": Color("#ffc888"), "ambient": Color("#a08cac"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#6c4c44"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#ffe4b0"), "ambient": Color("#9698cc"), "top": Color("#4e9cd8"), "meio": Color("#98cee4"), "horizon": Color("#ffecc4"), "ground": Color("#b4cc9c"), "fog": Color("#cfe2d8"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#bcbce4"), "cover": 0.45},
 	"vau_de_nacar": {"sun": Color("#fff0d4"), "ambient": Color("#98a2dc"), "top": Color("#5aa6e0"), "meio": Color("#a4d4ee"), "horizon": Color("#ffe8e0"), "ground": Color("#b0d0cc"), "fog": Color("#cfe4ec"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#bcc4f0"), "cover": 0.45},
-	"galerias_eco": {"sun": Color("#e0e6ff"), "ambient": Color("#8088cc"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#4e62a4"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
+	"galerias_eco": {"sun": Color("#ccd8ff"), "ambient": Color("#7078c4"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#26346c"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
 	"canais_eclusa": {"sun": Color("#ffe8bc"), "ambient": Color("#8696cc"), "top": Color("#5c94c0"), "meio": Color("#a0c8d0"), "horizon": Color("#f4e4c4"), "ground": Color("#8cb0a4"), "fog": Color("#b0d2cc"), "cloud_lit": Color("#fcf6ec"), "cloud_shade": Color("#a4b0d8"), "cover": 0.58},
-	"cava_primeira": {"sun": Color("#ffd8b4"), "ambient": Color("#947cb8"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#7c4a68"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
-	"ultima_eclusa": {"sun": Color("#ffd4b0"), "ambient": Color("#907cb8"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#684060"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
+	"cava_primeira": {"sun": Color("#ffcc9c"), "ambient": Color("#7c74b4"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#4c2a2c"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
+	"ultima_eclusa": {"sun": Color("#ffc898"), "ambient": Color("#7c74b4"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#482830"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
 	"arena_prova": {"sun": Color("#ffdca4"), "ambient": Color("#a08cc8"), "top": Color("#5c7cc4"), "meio": Color("#c8a4c4"), "horizon": Color("#ffd0a0"), "ground": Color("#d4a88c"), "fog": Color("#f0ccac"), "cloud_lit": Color("#fff0d4"), "cloud_shade": Color("#c494bc"), "cover": 0.5},
 }
 
 ## Ajustes por mapa. Névoa por profundidade: limpa até um pouco além do personagem (o início acompanha o zoom em
 ## world.gd) e cheia em fog_end; fog_max é a opacidade máxima. Névoa de altura só abaixo de fog_height.
 const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog_height": -40.0, "fog_height_density": 0.0,
-	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022}
+	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022, "sol": Vector2(-50, -40), "gente": 0.30}
 const LOOK := {
-	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.82, "amb_energy": 0.66, "volume": 0.004},
-	"oficina_soterrada": {"fog_end": 130.0, "fog_max": 0.8, "sun_energy": 0.78, "amb_energy": 0.64, "volume": 0.004},
-	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95},
-	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92},
-	"galerias_eco": {"fog_end": 110.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.66, "amb_energy": 0.74, "under": true, "glow": 0.75, "volume": 0.006},
-	"canais_eclusa": {"fog_end": 150.0, "fog_max": 0.78, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.88, "volume": 0.0035},
-	"cava_primeira": {"fog_end": 110.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.66, "amb_energy": 0.70, "under": true, "glow": 0.75, "volume": 0.006},
-	"ultima_eclusa": {"fog_end": 90.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.68, "amb_energy": 0.70, "under": true, "glow": 0.75, "volume": 0.006},
-	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.88},
+	"brejo_bombas": {"fog_end": 105.0, "fog_max": 0.86, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.80, "amb_energy": 0.62, "volume": 0.006, "sol": Vector2(-36, -72)},
+	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.74, "amb_energy": 0.52, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
+	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95, "sol": Vector2(-46, -62)},
+	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92, "sol": Vector2(-52, -18)},
+	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-62, -30), "gente": 0.34},
+	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.92, "volume": 0.0035, "sol": Vector2(-40, -58)},
+	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.44, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-54, -66), "gente": 0.40},
+	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.46, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-56, -52), "gente": 0.40},
+	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.92, "amb_energy": 0.58, "sol": Vector2(-38, -64)},
 }
 
 static func look(map_id: String) -> Dictionary:
@@ -503,7 +551,8 @@ static func sun_color(map_id: String) -> Color:
 
 ## Sol do mapa: alto e de lado, com sombra de borda bem macia até onde a câmera de jogo enxerga.
 static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
-	sun.rotation_degrees = Vector3(-50, -40, 0)
+	var ang: Vector2 = look(map_id)["sol"]
+	sun.rotation_degrees = Vector3(ang.x, ang.y, 0)
 	sun.light_color = sun_color(map_id)
 	sun.light_energy = float(look(map_id)["sun_energy"])
 	sun.light_angular_distance = 0.0   # com ângulo, a penumbra das peças finas sai pontilhada
@@ -517,7 +566,7 @@ static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
 ## fração fixa, para acompanhar o clima do lugar sem lavar o personagem.
 static func char_ambient(map_id: String) -> Color:
 	var c: Color = SKIES.get(map_id, SKIES["estrada_velha"])["ambient"]
-	var k := 0.30
+	var k: float = look(map_id)["gente"]
 	return Color(c.r * k, c.g * k, c.b * k)
 
 static func environment(map_id: String) -> Environment:
@@ -608,8 +657,7 @@ var valve_rings := []
 func _eclusa_chamber() -> void:
 	var w: float = terrain.w
 	var h: float = terrain.h
-	var dark := tinta(Color("#74607c"), "T_Trim_Metal.jpg", 0.3)
-	var rust := tinta(Color("#d08a54"), "T_Trim_Metal.jpg", 0.5)
+	var op := {"pedra": Color(0.96, 0.78, 0.70), "altura_tom": 4.0}
 	for sd in [[Vector2(0.4, 0.4), Vector2(w - 0.4, 0.4)], [Vector2(w - 0.4, 0.4), Vector2(w - 0.4, h - 0.4)], [Vector2(w - 0.4, h - 0.4), Vector2(0.4, h - 0.4)], [Vector2(0.4, h - 0.4), Vector2(0.4, 0.4)]]:
 		var a: Vector2 = sd[0]
 		var b: Vector2 = sd[1]
@@ -628,17 +676,23 @@ func _eclusa_chamber() -> void:
 			if skip:
 				continue
 			var giro := 0.0 if horizontal else 90.0
-			var cw := MM.caixa("kenney/castle/wall")
-			put("kenney/castle/wall", em(Vector3(c.x, -0.05, c.y), giro, Vector3((len / n + 0.02) / cw.size.x, 6.0 / cw.size.y, 1.3 / cw.size.z)), {"cores": {"*": Color("#c8a8b0")}, "tri": "T_Brick.jpg", "tri_esc": 0.3, "altura_tom": 4.0})
+			var pd := Vector2(w, h) * 0.5 - c
+			pd = Vector2(0, signf(pd.y)) if horizontal else Vector2(signf(pd.x), 0)
+			var g2 := rad_to_deg(atan2(pd.x, pd.y))
+			put("masmorra/" + ("wall_gated" if k % 4 == 2 else ("wall_cracked" if k % 5 == 1 else "wall")), em(Vector3(c.x, -0.05, c.y), giro, Vector3((len / n + 0.04) / 4.6, 1.35, 1.3)), op)
 			if k % 2 == 0:
-				var cc := MM.caixa("kenney/nature/statue_column")
-				var pra_dentro := (Vector2(w, h) * 0.5 - c)
-				pra_dentro = Vector2(0, signf(pra_dentro.y)) if horizontal else Vector2(signf(pra_dentro.x), 0)
-				put("kenney/nature/statue_column", em(Vector3(c.x + pra_dentro.x * 0.8, 0, c.y + pra_dentro.y * 0.8), giro, 6.2 / cc.size.y), {"cores": {"*": Color("#e0bca8")}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
+				put("ruinas/coluna", em(Vector3(c.x + pd.x * 0.7, -0.05, c.y + pd.y * 0.7), g2, Vector3(0.9, 1.3, 0.9)), op)
 			else:
-				var pd := (Vector2(w, h) * 0.5 - c)
-				var g2 := (0.0 if pd.y > 0 else 180.0) if horizontal else (90.0 if pd.x > 0 else -90.0)
-				put("aderecos/Lantern_Wall", em(Vector3(c.x, 2.6, c.y) + Vector3(sin(deg_to_rad(g2)), 0, cos(deg_to_rad(g2))) * 0.66, g2, 1.2), {"emissao": Color(0.12, 0.08, 0.03)}, false)
+				put("masmorra/torch_mounted", em(Vector3(c.x + pd.x * 0.75, 2.4, c.y + pd.y * 0.75), g2, 1.3), {}, false)
+				SceneryKit.chama(self, Vector3(c.x + pd.x * 1.1, 3.5, c.y + pd.y * 1.1), 0.7, false)
+				var lt := OmniLight3D.new()
+				lt.light_color = Color("#ff9a48")
+				lt.light_energy = 2.4
+				lt.omni_range = 9.0
+				lt.light_specular = 0.0
+				lt.position = Vector3(c.x + pd.x * 1.6, 3.4, c.y + pd.y * 1.6)
+				add_child(lt)
+	_eclusa_entorno(w, h)
 	# trilhas metálicas do piso (onde as descargas passam)
 	var strips := []
 	for v in [8.0, 16.0, 24.0, 32.0, 40.0]:
@@ -653,7 +707,7 @@ func _eclusa_chamber() -> void:
 	for v in map.get("valves", []):
 		var p := Vector3(float(v["x"]), 0, float(v["z"]))
 		var to_c := Vector2(w / 2.0 - p.x, h / 2.0 - p.z).normalized()
-		_part(self, Gear.cyl(0.5, 0.5, 4.0, 12), dark, p + Vector3(-to_c.x, 2.0, -to_c.y) * Vector3(1.2, 1, 1.2))
+		put("masmorra/column", em(p + Vector3(-to_c.x, 0, -to_c.y) * 1.2, 45.0, 1.0), {"tinta": Color(0.9, 0.66, 0.5)})
 		var wheel := Node3D.new()
 		wheel.position = p + Vector3(0, 1.6, 0)
 		wheel.rotation.y = atan2(to_c.x, to_c.y)
@@ -683,15 +737,25 @@ func _eclusa_chamber() -> void:
 		var along_x: bool = absf(gp.z - h) < 2.0 or gp.z < 2.0
 		root.rotation.y = 0.0 if along_x else PI / 2.0
 		add_child(root)
+		var rt := root.transform
 		for k in [-1.0, 1.0]:
-			_part(root, Gear.box(Vector3(0.8, 6.5, 1.4)), dark, Vector3(k * 2.6, 3.25, 0))
-		_part(root, Gear.box(Vector3(6.0, 0.8, 1.4)), dark, Vector3(0, 6.5, 0))
+			put("masmorra/pillar_decorated", rt * em(Vector3(k * 2.7, -0.05, 0), 0.0, Vector3(1.2, 2.3, 1.2)), op)
+		put("masmorra/barrier", rt * em(Vector3(0, 10.0, 0), 0.0, Vector3(1.5, 0.8, 2.4)), op)
 		var door := Node3D.new()
 		door.position.y = 10.0
 		root.add_child(door)
-		_part(door, Gear.box(Vector3(4.4, 4.8, 0.4)), rust, Vector3(0, -2.4, 0))
+		# a folha: tábuas em pé com cintas de ferro, peças do kit de vila
+		var folha := []
+		for a in 2:
+			for b in 2:
+				for f in [90.0, -90.0]:
+					folha.append(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(f)) * Basis.from_scale(Vector3(1.1, 1.0, 1.2)), Vector3(-1.1 + a * 2.2, -1.2 - b * 2.4, 0.04 * signf(f))))
+		for t in folha:
+			var mi := _part(door, MM.mesh("vila/Floor_WoodDark", {"tinta": Color(1.1, 0.75, 0.55)}), null, Vector3.ZERO)
+			mi.transform = t
 		for k in 4:
-			_part(door, Gear.box(Vector3(4.5, 0.15, 0.5)), dark, Vector3(0, -0.5 - k * 1.2, 0))
+			var ci := _part(door, MM.mesh("vila/Corner_Exterior_Wood", {"tinta": Color(0.55, 0.48, 0.5)}), null, Vector3.ZERO)
+			ci.transform = Transform3D(Basis(Vector3.BACK, PI / 2.0) * Basis.from_scale(Vector3(1.0, 1.5, 1.5)), Vector3(2.25, -0.5 - k * 1.2, 0))
 		gate_doors[g["id"]] = door
 	# luz vermelha de alarme
 	var l := OmniLight3D.new()
@@ -701,6 +765,38 @@ func _eclusa_chamber() -> void:
 	l.position = Vector3(w / 2.0, 9.0, h / 2.0)
 	add_child(l)
 	alarm_light = l
+
+## Em volta da câmara: um lago de brasa entre penhascos, com colunas e pontas de rocha contra o escuro.
+func _eclusa_entorno(w: float, h: float) -> void:
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(w + 120.0, h + 120.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = mat_lava()
+	mi.position = Vector3(w / 2.0, -1.6, h / 2.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	var rk := {"pedra": Color(0.86, 0.68, 0.60), "altura_tom": 5.0}
+	for k in 56:
+		var a := k * 2.39996
+		var r := 32.0 + fmod(k * 7.3, 26.0)
+		var q := Vector2(w / 2.0 + cos(a) * r * 1.15, h / 2.0 + sin(a) * r * 1.15)
+		if terrain.outside_dist(q.x, q.y) < 5.0:
+			continue
+		var id: String = ["rochas/penhasco_1", "rochas/pontas_3", "rochas/penhasco_3", "rochas/pontas_5", "ruinas/coluna_quebrada", "rochas/laje_1"][k % 6]
+		put(id, em(Vector3(q.x, -2.4, q.y), k * 77.0, 1.0 + fmod(k * 0.37, 0.8) + (0.6 if id.begins_with("ruinas") else 0.0)), rk, r < 44.0)
+	# quatro guardiões de pedra atrás dos cantos, mais altos que o muro
+	for c in [Vector2(-5.0, -5.0), Vector2(w + 5.0, -5.0), Vector2(-5.0, h + 5.0), Vector2(w + 5.0, h + 5.0)]:
+		var d: Vector2 = Vector2(w, h) * 0.5 - c
+		put("ruinas/farol", em(Vector3(c.x, -2.2, c.y), rad_to_deg(atan2(d.x, d.y)), 2.3), rk)
+	for k in 10:
+		var l := OmniLight3D.new()
+		l.light_color = Color("#ff8438")
+		l.light_energy = 4.0
+		l.omni_range = 16.0
+		l.light_specular = 0.0
+		l.position = Vector3(w / 2.0 + cos(k * TAU / 10.0) * 35.0, 1.0, h / 2.0 + sin(k * TAU / 10.0) * 35.0)
+		add_child(l)
 
 var alarm_light: OmniLight3D
 var _valve_spin := -1

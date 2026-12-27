@@ -67,12 +67,11 @@ static func montar_lugar(pai: Node3D, carga := true) -> void:
 	var y: float = sc.height(c.x, c.y)
 	sc.position = Vector3(-c.x, -y, -c.y)
 	# ponte de pedra: lajes do kit de vila, guarda-corpo baixo e lampiões; a carroça parada na cabeceira
-	var pedra := {"cores": {"*": Color("#e6d2b4")}, "tri": "T_Brick.jpg", "tri_esc": 0.4, "musgo": 0.4}
-	var cx := Kit.MM.caixa("kenney/castle/wall")
+	var pedra := {"pedra": Color(1.3, 1.15, 0.92), "musgo": 0.4}
 	for k in 6:
 		for l in [-1.0, 1.0]:
 			sc.put("vila/Floor_UnevenBrick", Scenery.em(Vector3(34 + l, y + 0.16, 26 + k * 2.0)), {})
-			sc.put("kenney/castle/wall", Scenery.em(Vector3(34 + l * 2.15, y - 1.3, 26 + k * 2.0), 90.0, Vector3(2.02 / cx.size.x, 2.2 / cx.size.y, 0.5 / cx.size.z)), pedra)
+			sc.put("masmorra/wall", Scenery.em(Vector3(34 + l * 2.15, y - 1.3, 26 + k * 2.0), 90.0, Vector3(2.02 / 4.6, 2.2 / 4.6, 0.5)), pedra)
 	for q in ([Vector3(31.4, y, 24.4), Vector3(36.8, y, 37.2)] if carga else [Vector3(31.4, y, 24.4)]):
 		Kit.poste(sc, q, 90.0 if q.x < 34.0 else -90.0, true)
 	if carga:

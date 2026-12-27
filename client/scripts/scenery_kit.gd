@@ -82,6 +82,12 @@ class Livre:
 					for b in range(-q, q + 1):
 						if i + a >= 0 and i + a < nx and j + b >= 0 and j + b < nz:
 							livre[(j + b) * nx + i + a] = 0.0
+	## Tira a relva de um círculo (base de pedra, piso de ruína).
+	func tapa(c: Vector2, r: float) -> void:
+		for j in range(maxi(0, int(c.y - r) - z0), mini(nz, int(c.y + r) - z0 + 2)):
+			for i in range(maxi(0, int(c.x - r) - x0), mini(nx, int(c.x + r) - x0 + 2)):
+				if Vector2(i + x0, j + z0).distance_to(c) < r:
+					livre[j * nx + i] = 0.0
 	func _bil(g: PackedFloat32Array, x: float, z: float) -> float:
 		var fx := clampf(x - x0, 0.0, nx - 1.001)
 		var fz := clampf(z - z0, 0.0, nz - 1.001)
@@ -143,6 +149,9 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					op["musgo_cor"] = pal["grama"][1]
 			elif t == "mushroom" and sub:
 				op = _luminoso(pal["cristais"][i % (pal["cristais"] as Array).size()])
+			if t in ["rock_l", "rock_m"] and (sub or i % 3 != 0):
+				_rochedo(sc, pal, t, i, pos, giro, s, sub, op)
+				continue
 			var cx := MM.caixa(id)
 			var base := maxf(cx.size.x, cx.size.z) if info["eixo"] == "xz" else cx.size.y
 			var e := s * float(info["tam"]) / maxf(base, 0.01) * rng.randf_range(0.92, 1.1)
@@ -157,12 +166,16 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 			continue
 		match t:
 			"stump":
-				sc.put(K + "nature/" + ("stump_round"), sc.em(pos, giro, s * 0.8 / 0.2), _madeira(pal, 0.35), true, 80.0)
+				sc.put("terreno/stump", sc.em(pos, giro, s * 1.7), {"musgo": 0.4}, true, 80.0)
 			"log":
-				var lid := K + "nature/" + ("log_large" if i % 3 else "log_stack")
-				var cx := MM.caixa(lid)
-				sc.put(lid, sc.em(pos, giro, s * 2.6 / maxf(cx.size.x, cx.size.z)), _madeira(pal, 0.5), true, 90.0)
-				sc.put(N + "Mushroom_Laetiporus", sc.em(pos + Vector3(0.2, 0.35 * s, 0.25), giro, 0.4), {}, false, 45.0)
+				if i % 3 == 0:
+					sc.put("terreno/hollow_trunk", sc.em(pos, giro, s * 1.6), {"musgo": 0.5}, true, 90.0)
+				else:
+					var lid := N + "DeadTree_%d" % (i % 4 + 1)
+					var e := s * 3.6 / MM.caixa(lid).size.y
+					var b := Basis(Vector3.UP, deg_to_rad(giro)) * Basis(Vector3.RIGHT, 1.47) * Basis.from_scale(Vector3(e * 1.5, e, e * 1.5))
+					sc.put(lid, Transform3D(b, pos + Vector3(0, 0.1, 0)), {"casca": pal["casca"], "musgo": 0.7, "musgo_cor": pal["grama"][1]}, true, 90.0)
+				sc.put(N + "Mushroom_Laetiporus", sc.em(pos + Vector3(0.2, 0.25 * s, 0.25), giro, 0.4), _luminoso(pal["cristais"][0]) if sub else {}, false, 45.0)
 			"reeds":
 				for k in 5:
 					var a := k * 2.4 + giro
@@ -238,8 +251,8 @@ static func _pe_de_arvore(sc: Node3D, rng: RandomNumberGenerator, x: float, z: f
 			3: sc.put(N + "Mushroom_Common", sc.em(q, g, rng.randf_range(0.7, 1.1)), {}, false, 45.0)
 			4: sc.put(N + ("Flower_3_Group" if t == "tree_birch" else "Flower_4_Single"), sc.em(q, g, rng.randf_range(0.32, 0.45)), {}, false, 45.0)
 
-static func _cristal(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: float, s: float) -> void:
-	var c: Color = _escolhe(pal["cristais"], i)
+static func _cristal(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: float, s: float, cor := Color.BLACK) -> void:
+	var c: Color = _escolhe(pal["cristais"], i) if cor == Color.BLACK else cor
 	var id: String = "cristais/crystal_%d" % int(_escolhe([2, 4, 18, 19, 14], i * 3 + int(pos.x)))
 	var cx := MM.caixa(id)
 	var e := s * 1.9 / maxf(cx.size.y, maxf(cx.size.x, cx.size.z) * 0.8)
@@ -260,12 +273,34 @@ static func _cristal(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: fl
 		sc.add_child(l)
 
 static func _pilar(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: float, s: float) -> void:
-	var id := K + "nature/" + str(_escolhe(["statue_column", "statue_columnDamaged", "statue_column", "statue_obelisk"], i))
+	var id: String = _escolhe(["ruinas/coluna", "ruinas/coluna_quebrada", "ruinas/coluna", "masmorra/pillar", "ruinas/coluna_quebrada"], i)
 	var cx := MM.caixa(id)
-	var c: Color = pal["pedra"]
-	sc.put(id, sc.em(pos, giro, s * 3.1 / cx.size.y), {"cores": {"*": Color(0.86 * c.r, 0.82 * c.g, 0.82 * c.b)}, "tri": "T_Brick.jpg", "tri_esc": 0.42, "musgo": 0.7, "musgo_cor": pal["grama"][1], "altura_tom": 2.4}, true, 0.0)
+	sc.put(id, sc.em(pos - Vector3(0, 0.08, 0), giro, minf(s * 4.6 / 5.0, s * 1.5 / maxf(cx.size.x, cx.size.z))), {"pedra": pal["pedra"], "musgo": pal.get("musgo_f", 0.6), "musgo_cor": pal["grama"][1], "altura_tom": 3.0}, true, 0.0)
 	if i % 2 == 0:
-		sc.put(V + "Prop_Brick2", sc.em(pos + Vector3(0.9, 0.1, 0.5) * s, giro + 40.0, 2.2 * s), {"tinta": c}, false, 50.0)
+		sc.put("rochas/cascalho_%d" % int(_escolhe([1, 2, 4, 5], i)), sc.em(pos + Vector3(0.9, -0.03, 0.5) * s, giro + 40.0, 0.45 * s), {"pedra": pal["pedra"]}, false, 60.0)
+
+## Pedra com colisão: rochedo pintado, com lascas no pé; nas cavernas também estalagmites e colunas de rocha. A base
+## cabe no raio que o servidor usa (0,9 a 1,3 m nas grandes, 0,45 a 0,66 nas médias).
+static func _rochedo(sc: Node3D, pal: Dictionary, t: String, i: int, pos: Vector3, giro: float, s: float, sub: bool, op: Dictionary) -> void:
+	var o := op.duplicate()
+	o["musgo"] = pal.get("musgo_f", 0.35 if sub else 0.55)
+	o["musgo_cor"] = pal["grama"][1]
+	var grande := t == "rock_l"
+	var larg := s * (2.6 if grande else 1.35)
+	var id := "rochas/pintada_%d" % int(_escolhe([1, 2, 3, 4, 5], i))
+	var alto := 1.0
+	if sub:
+		id = _escolhe(["rochas/pontas_%d" % (i % 6 + 1), "rochas/pintada_2", "rochas/penhasco_%d" % (i % 3 + 1)] if grande else ["rochas/ponta_%d" % (i % 8 + 1), "rochas/pintada_%d" % (i % 5 + 1), "rochas/ponta_%d" % (i % 7 + 2)], i / 2)
+		alto = 1.15 if grande else 1.3
+	var cx := MM.caixa(id)
+	var e := larg / maxf(cx.size.x, cx.size.z)
+	var c := cx.get_center() * e
+	var b := Basis(Vector3.UP, deg_to_rad(giro))
+	sc.put(id, Transform3D(b * Basis.from_scale(Vector3(e, e * alto, e)), pos - b * Vector3(c.x, 0, c.z) - Vector3(0, 0.12 * s, 0)), o, true, 0.0 if grande else 90.0)
+	if grande:
+		for k in 2:
+			var a := giro + k * 2.2
+			sc.put("rochas/pintada_%d" % (1 + (i + k) % 5), sc.em(pos + Vector3(cos(a), -0.08, sin(a)) * 1.15 * s, giro + k * 90.0, 0.28 * s), o, false, 70.0)
 
 static func _banca(sc: Node3D, i: int, pos: Vector3, giro: float, s: float) -> void:
 	var base: Transform3D = sc.em(pos, giro, s * 1.3)
@@ -348,13 +383,6 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(r))
-	var lily := MM.caixa(K + "nature/lily_large")
-	for k in int(r.size.x * r.size.y / 26.0):
-		var x := rng.randf_range(r.position.x + 1.4, r.end.x - 1.4)
-		var z := rng.randf_range(r.position.y + 1.4, r.end.y - 1.4)
-		if sc.terrain.height(x, z) > -0.7 or sub:
-			continue
-		sc.put(K + "nature/lily_large", sc.em(Vector3(x, -0.27, z), rng.randf() * 360.0, rng.randf_range(0.7, 1.3) / lily.size.x), {"cores": {"purple": Color("#f4a8cc"), "red": Color("#f4a8cc"), "yellow": Color("#ffe08a"), "*": Color("#4c9450")}}, false, 70.0)
 	var per := 2.0 * (r.size.x + r.size.y)
 	var d := 0.0
 	while d < per:
@@ -524,34 +552,51 @@ static func _passagens(sc: Node3D, map: Dictionary) -> Array:
 		gaps.append(Vector2(float(pt["x"]), float(pt["z"])))
 	return gaps
 
-static func _torre(sc: Node3D, map: Dictionary, x: float, z: float, larg: float, alt: float) -> void:
-	var cor := _pedra_cidade(map)
-	var y: float = sc.terrain.height(x, z) - 0.15
-	var b := MM.caixa(K + "castle/tower-hexagon-base")
-	var e := larg / b.size.x
-	sc.put(K + "castle/tower-hexagon-base", sc.em(Vector3(x, y, z), 0.0, Vector3(e, alt / b.size.y, e)), _alvenaria(cor))
-	var t := MM.caixa(K + "castle/tower-hexagon-top")
-	sc.put(K + "castle/tower-hexagon-top", sc.em(Vector3(x, y + alt, z), 0.0, Vector3(e, e * 0.8, e)), _alvenaria(cor.lightened(0.1)))
-	sc.put(V + "Roof_Tower_RoundTiles", sc.em(Vector3(x, y + alt + t.end.y * e * 0.8 + 0.25, z), 0.0, larg / 4.6), _telha_torre(map))
+## Pano de muro com o kit de masmorra: alvenaria, contraforte e parapeito. t: centro do pé do pano, frente em z.
+static func pano_de_muro(sc: Node3D, t: Transform3D, larg: float, alt: float, op: Dictionary, k: int, ameia := true) -> void:
+	sc.put("masmorra/" + ("wall_cracked" if k % 7 == 3 else "wall"), t * Transform3D(Basis.from_scale(Vector3((larg + 0.04) / 4.6, alt / 4.6, 1.15)), Vector3.ZERO), op)
+	if ameia:
+		sc.put("masmorra/" + ("barrier_column" if k % 2 else "barrier"), t * Transform3D(Basis.from_scale(Vector3((larg + 0.04) / 4.6, 0.62, 2.1)), Vector3(0, alt - 0.05, 0)), op)
 
-## Muralha com ameias, torres nos cantos e nas passagens; mais alta na capital.
+static func op_muro(map: Dictionary, pal: Dictionary) -> Dictionary:
+	var cor := Color(0.98, 1.0, 1.12) if map.get("id", "") == "vau_de_nacar" else Color(1.34, 1.14, 0.86)
+	return {"pedra": cor, "musgo": 0.35, "musgo_cor": pal["grama"][1], "altura_tom": 3.0}
+
+## Torre com o kit de vila: alvenaria redonda de cantos, seteiras, cornija de madeira e telhado de telhas.
+static func _torre(sc: Node3D, map: Dictionary, x: float, z: float, larg: float, alt: float) -> void:
+	var base: Transform3D = sc.em(Vector3(x, sc.terrain.height(x, z) - 0.15, z))
+	var op := {"variacao": 0.0, "altura_tom": 3.0, "reboco": Color(1.12, 1.1, 1.12) if map.get("id", "") == "vau_de_nacar" else Color(1.12, 1.02, 0.88)}
+	var andares := maxi(1, roundi(alt / 2.9))
+	var fh := alt / andares
+	var m := larg / 2.0
+	for f in andares:
+		for lado in 4:
+			var g := Transform3D(Basis(Vector3.UP, lado * PI / 2.0), Vector3.ZERO)
+			var pe := base * g * Transform3D(Basis.from_scale(Vector3(m, fh / 3.0, 1.0)), Vector3(0, f * fh, m - 0.1))
+			if f == andares - 1:
+				sc.put(V + "Wall_UnevenBrick_Window_Thin_Round", pe, op)
+				sc.put(V + "Window_Thin_Round1", pe, {})
+			else:
+				sc.put(V + "Wall_UnevenBrick_Straight", pe, op)
+			sc.put(V + "Corner_Exterior_Brick", base * g * Transform3D(Basis.from_scale(Vector3(1.35, fh / 3.0, 1.35)) * Basis(Vector3.UP, PI / 2.0), Vector3(m - 0.12, f * fh, m - 0.12)), op)
+	sc.put(V + "Roof_Tower_RoundTiles", base * Transform3D(Basis.from_scale(Vector3.ONE * larg / 4.1), Vector3(0, alt, 0)), _telha_torre(map))
+
+## Muralha com parapeito, torres nos cantos e nas passagens; mais alta na capital.
 static func muralha(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
 	var cap: bool = map.get("capital", false)
 	var gaps := _passagens(sc, map)
 	var ins := 0.4
-	var alt := 4.2 if cap else 2.6
-	var cx := MM.caixa(K + "castle/wall")
+	var alt := 3.9 if cap else 2.5
 	var lados := [[Vector2(ins, ins), Vector2(w - ins, ins)], [Vector2(w - ins, ins), Vector2(w - ins, h - ins)], [Vector2(w - ins, h - ins), Vector2(ins, h - ins)], [Vector2(ins, h - ins), Vector2(ins, ins)]]
-	var op := _alvenaria(_pedra_cidade(map))
-	op["musgo_cor"] = pal["grama"][1]
+	var op := op_muro(map, pal)
 	for sd in lados:
 		var a: Vector2 = sd[0]
 		var b: Vector2 = sd[1]
 		var len := a.distance_to(b)
 		var dir := (b - a) / len
-		var n := int(len / 2.6)
+		var n := int(len / 3.6)
 		var seg := len / n
 		for k in n:
 			var c := a + dir * (k + 0.5) * seg
@@ -561,16 +606,18 @@ static func muralha(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					perto = true
 			if perto:
 				continue
-			sc.put(K + "castle/wall", Transform3D(Basis(Vector3.UP, atan2(-dir.y, dir.x)) * Basis.from_scale(Vector3((seg + 0.02) / cx.size.x, alt / cx.size.y, 1.5 / cx.size.z)), Vector3(c.x, sc.terrain.height(c.x, c.y) - 0.15, c.y)), op)
+			var y: float = sc.terrain.height(c.x, c.y)
+			pano_de_muro(sc, Transform3D(Basis(Vector3.UP, atan2(-dir.y, dir.x)), Vector3(c.x, y - 0.15, c.y)), seg, alt, op, k + int(a.x))
 			var dentro := (Vector2(w, h) * 0.5 - c).normalized()
-			if (k * 7 + int(a.x)) % 5 == 0:
+			if (k * 7 + int(a.x)) % 5 < 2:
 				var gi := 0.0
 				if absf(dir.x) > 0.5: gi = 0.0 if dentro.y > 0 else 180.0
 				else: gi = 90.0 if dentro.x > 0 else -90.0
-				var off := Vector3(sin(deg_to_rad(gi)), 0, cos(deg_to_rad(gi))) * 0.78
-				sc.put(V + str(_escolhe(["Prop_Vine1", "Prop_Vine5", "Prop_Vine2"], k)), sc.em(Vector3(c.x, sc.terrain.height(c.x, c.y) + alt * 0.72, c.y) + off, gi, 1.15), {"hera": Color(0.4, 0.62, 0.24)}, false, 80.0)
+				var off := Vector3(sin(deg_to_rad(gi)), 0, cos(deg_to_rad(gi)))
+				sc.put(V + str(_escolhe(["Prop_Vine1", "Prop_Vine5", "Prop_Vine2"], k)), sc.em(Vector3(c.x, y + alt * 0.72, c.y) + off * 0.72, gi, 1.15), {"hera": Color(0.4, 0.62, 0.24)}, false, 80.0)
+				sc.put(N + "Bush_Common_Flowers", sc.em(Vector3(c.x, y - 0.05, c.y) + off * 1.15, k * 60.0, 0.5), _op_arvore(TIPOS["bush"], pal, k), true, 80.0)
 	for c in [Vector2(ins, ins), Vector2(w - ins, ins), Vector2(ins, h - ins), Vector2(w - ins, h - ins)]:
-		_torre(sc, map, c.x, c.y, 5.2 if cap else 3.8, 6.4 if cap else 4.2)
+		_torre(sc, map, c.x, c.y, 4.6 if cap else 3.4, 6.4 if cap else 4.2)
 	for g in gaps:
 		var gp: Vector2 = g
 		if gp.x > 1.5 and gp.x < w - 1.5 and gp.y > 1.5 and gp.y < h - 1.5:
@@ -578,7 +625,7 @@ static func muralha(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 		var ao := Vector2(0, 1) if (gp.x <= 1.5 or gp.x >= w - 1.5) else Vector2(1, 0)
 		for k in [-1.0, 1.0]:
 			var tp: Vector2 = Vector2(clampf(gp.x, ins, w - ins), clampf(gp.y, ins, h - ins)) + ao * float(k) * 5.4
-			_torre(sc, map, tp.x, tp.y, 3.4 if cap else 2.8, 5.6 if cap else 3.6)
+			_torre(sc, map, tp.x, tp.y, 3.2 if cap else 2.6, 6.0 if cap else 3.8)
 	if cap:
 		for sd in lados:
 			for f in [0.25, 0.75]:
@@ -588,7 +635,7 @@ static func muralha(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					if tp.distance_to(g) < 7.5:
 						livre = false
 				if livre:
-					_torre(sc, map, tp.x, tp.y, 3.2, 5.2)
+					_torre(sc, map, tp.x, tp.y, 3.0, 5.4)
 
 ## Postes com lampião pela margem das ruas.
 static func postes(sc: Node3D, map: Dictionary) -> void:
@@ -627,7 +674,6 @@ static func poste(sc: Node3D, pos: Vector3, giro: float, luz := false) -> void:
 static func capital(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
-	var ga := MM.caixa(K + "castle/gate")
 	for r in sc.terrain.roads:
 		for q in [r["pts"][0], r["pts"][r["pts"].size() - 1]]:
 			var gp: Vector2 = q
@@ -641,7 +687,9 @@ static func capital(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 			var gy: float = sc.terrain.height(gx, gz) - 0.1
 			# folha de madeira do portão dentro de um arco de pedra, entre dois panos de muralha
 			var fl: AABB = MM.caixa(V + "DoorFrame_Round_Brick")
-			sc.put(K + "castle/gate", sc.em(Vector3(gx, gy, gz), g, Vector3(larg / ga.size.x, 4.3 / ga.size.y, 0.5 / ga.size.z)), {"cores": {"*": Color("#b07850")}, "tri": "T_WoodTrim.jpg", "tri_esc": 0.45, "altura_tom": 3.0})
+			for l in [-1.0, 1.0]:
+				# as duas folhas abertas para dentro, encostadas no arco
+				sc.put(V + "Door_8_Round", sc.em(Vector3(gx, gy, gz), g) * Transform3D(Basis(Vector3.UP, float(l) * 1.25) * Basis.from_scale(Vector3(larg / 2.3, 1.75, 1.6)), Vector3(float(l) * larg * 0.48, 0, 0.3)), {}, true)
 			for l in [0.0, 180.0]:
 				sc.put(V + "DoorFrame_Round_Brick", sc.em(Vector3(gx, gy, gz), g + l, Vector3((larg + 1.4) / fl.size.x, 4.9 / fl.size.y, 3.2)), {"tinta": Color(1.05, 0.98, 0.88)})
 	var k := 0
@@ -665,9 +713,7 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 	root.rotation_degrees.y = float(p.get("rot", 0))
 	sc.add_child(root)
 	var relogio: bool = p.get("style", "balance") == "clock"
-	var pedra := Color("#d4d8e8") if relogio else Color("#f0d8b0")
-	var fo := MM.caixa(K + "town/fountain-round-detail")
-	sc.put(K + "town/fountain-round-detail", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 4.4 / fo.size.x), {"cores": {"water": Color("#5cc4cc"), "*": pedra}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
+	sc.put("cidade/fonte_redonda" if relogio else "cidade/fonte", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 1.0), {"pedra": Color(1.02, 1.04, 1.16) if relogio else Color(1.2, 1.04, 0.84), "tris": 1})
 	for k in 10:
 		var a := k * TAU / 10.0
 		var q := root.position + Vector3(cos(a), 0, sin(a)) * 2.75
@@ -692,27 +738,13 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 			sc._part(root, Gear.cyl(0.80, 0.80, 0.14, 28), mostr, n * 1.24 + Vector3(0, 5.5, 0)).rotation = Vector3(PI / 2.0, a, 0)
 			sc._part(root, Gear.box(Vector3(0.08, 0.56, 0.04)), ouro, n * 1.34 + Vector3(0, 5.7, 0)).rotation = Vector3(0, a, 0.35)
 			sc._part(root, Gear.box(Vector3(0.07, 0.42, 0.04)), ouro, n * 1.35 + Vector3(0, 5.5, 0)).rotation = Vector3(0, a, -1.6)
-	else:
-		# a balança de bronze da praça (não há balança nos kits): haste e travessão simples, pratos do kit
-		var bronze: Material = sc.tinta(Color("#dca04c"), "T_Trim_Metal.jpg", 0.6, Color(0.05, 0.03, 0.0))
-		sc._part(root, Gear.cyl(0.13, 0.24, 3.6, 14), bronze, Vector3(0, 2.7, 0))
-		sc._part(root, Gear.sphere(0.22, 14, 8), sc.tinta(Color("#ffd878"), "", 0.3, Color(0.35, 0.22, 0.06)), Vector3(0, 4.75, 0))
-		var trav := Node3D.new()
-		trav.position = Vector3(0, 4.5, 0)
-		trav.rotation.z = 0.12
-		root.add_child(trav)
-		sc._part(trav, Gear.cyl(0.05, 0.09, 1.8, 10), bronze, Vector3(0.9, 0, 0), Vector3(0, 0, -90))
-		sc._part(trav, Gear.cyl(0.05, 0.09, 1.8, 10), bronze, Vector3(-0.9, 0, 0), Vector3(0, 0, 90))
-		for k in [-1.0, 1.0]:
-			for c in 3:
-				var a := c * TAU / 3.0
-				sc._part(trav, Gear.cyl(0.014, 0.014, 1.25, 4), bronze, Vector3(k * 1.7 + cos(a) * 0.22, -0.62, sin(a) * 0.22)).rotation = Vector3(sin(a) * 0.18, 0, -cos(a) * 0.18)
-			var prato := MeshInstance3D.new()
-			prato.mesh = MM.mesh(A + "Cauldron", {"tinta": Color(1.5, 1.05, 0.6)})
-			prato.scale = Vector3(0.95, 0.3, 0.95)
-			prato.position = Vector3(k * 1.7, -1.35, 0)
-			prato.rotation.z = -trav.rotation.z
-			trav.add_child(prato)
+	for k in 6:
+		# bancos e vasos de flor em volta da praça, virados para a água
+		var a := (k + 0.5) * TAU / 6.0
+		var q := root.position + Vector3(cos(a), 0, sin(a)) * 3.5
+		if k % 2 == 0:
+			sc.put(A + "Vase_4", sc.em(q, 0.0, 1.5), {}, true, 80.0)
+			sc.put(N + "Flower_4_Single", sc.em(q + Vector3(0, 0.6, 0), k * 50.0, 0.42), {}, false, 70.0)
 
 # ---------------- lugares ----------------
 ## Ruína da estação antiga: paredes de pedra do kit com alturas quebradas, arco, colunas, entulho, hera e o sino.
@@ -723,21 +755,18 @@ static func ruinas(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 	var y: float = sc.terrain.height(c.x, c.y)
 	var pc: Color = pal["pedra"]
 	var op := {"tinta": pc, "musgo": 0.6, "musgo_cor": pal["grama"][1], "altura_tom": 2.5}
-	var kc := _alvenaria(Color(0.88 * pc.r, 0.86 * pc.g, 0.82 * pc.b), "T_UnevenBrick.jpg", 0.4)
-	kc["musgo"] = 0.7
-	kc["musgo_cor"] = pal["grama"][1]
-	var cx := MM.caixa(K + "castle/wall")
+	var kc := {"pedra": pc, "musgo": pal.get("musgo_f", 0.7), "musgo_cor": pal["grama"][1], "altura_tom": 3.0}
 	for face in 4:
 		var compr := r.size.x if face % 2 == 0 else r.size.y
 		var fora := (r.size.y if face % 2 == 0 else r.size.x) / 2.0
-		var n := maxi(2, int(compr / 1.9))
+		var n := maxi(2, int(compr / 3.2))
 		var cw := compr / n
 		for k in n:
 			if rng.randf() < 0.14:
 				continue
 			var t: Transform3D = sc.em(Vector3(c.x, y - 0.1, c.y), face * 90.0) * Transform3D(Basis(), Vector3(-compr / 2.0 + (k + 0.5) * cw, 0, fora - 0.4))
-			var alt := rng.randf_range(1.6, 3.6) if rng.randf() > 0.35 else rng.randf_range(0.7, 1.3)
-			sc.put(K + "castle/wall", t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / cx.size.x, alt / cx.size.y, 0.75 / cx.size.z)), Vector3.ZERO), kc)
+			var alt := rng.randf_range(2.2, 4.4) if rng.randf() > 0.3 else rng.randf_range(0.7, 1.3)
+			sc.put("masmorra/" + str(_escolhe(["wall_broken", "wall_cracked", "wall", "wall_broken", "wall_arched"], k + face)) if alt > 1.4 else "ruinas/mureta", t * (Transform3D(Basis.from_scale(Vector3(cw * 1.02 / 4.6, alt / 4.6, 0.8)), Vector3.ZERO) if alt > 1.4 else Transform3D(Basis.from_scale(Vector3(cw / 7.0, 0.45, 1.0)), Vector3.ZERO)), kc)
 			if rng.randf() < 0.5:
 				sc.put(V + str(_escolhe(["Prop_Vine1", "Prop_Vine2", "Prop_Vine5"], k)), t * Transform3D(Basis.from_scale(Vector3.ONE * 0.9), Vector3(0, minf(alt, 2.4) * 0.85, 0.42)), {}, false, 80.0)
 			if rng.randf() < 0.55:
@@ -746,8 +775,7 @@ static func ruinas(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 	# arco de pedra no meio e colunas caídas
 	sc.put(V + "DoorFrame_Round_Brick", sc.em(Vector3(c.x, y - 0.1, c.y), 0.0, Vector3(2.0, 1.75, 2.6)), op)
 	for k in [-1.0, 1.0]:
-		var col := MM.caixa(K + "nature/statue_column")
-		sc.put(K + "nature/statue_column" + ("" if k > 0 else "Damaged"), sc.em(Vector3(c.x + k * 2.1, y - 0.1, c.y), 0.0, 3.6 / col.size.y), kc)
+		sc.put("ruinas/coluna" + ("" if k > 0 else "_quebrada"), sc.em(Vector3(c.x + k * 2.3, y - 0.1, c.y), 0.0, 1.0), kc)
 	for k in 6:
 		var q := Vector3(rng.randf_range(r.position.x + 1.0, r.end.x - 1.0), y, rng.randf_range(r.position.y + 1.0, r.end.y - 1.0))
 		sc.put(N + "Rock_Medium_%d" % (k % 3 + 1), sc.em(q - Vector3(0, 0.1, 0), rng.randf() * 360.0, rng.randf_range(0.2, 0.42)), {"pedra": pc}, true, 90.0)
@@ -789,14 +817,14 @@ static func fumaca(sc: Node3D, pos: Vector3) -> void:
 	cv.add_point(Vector2(1, 1.0))
 	f.scale_amount_curve = cv
 	var q := QuadMesh.new()
-	q.size = Vector2(2.2, 2.2)
+	q.size = Vector2(2.6, 2.6)
 	f.mesh = q
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 0.0))
 	g.add_point(0.2, Color(1, 1, 1, 0.5))
 	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 	f.color_ramp = g
-	f.material_override = sc._particle_mat(Color(0.96, 0.95, 1.0, 0.6), sc._soft_disc(), 4.0)
+	f.material_override = sc._particle_mat(Color(0.96, 0.95, 1.0, 0.8), load("res://assets/fx/smoke_08.png"), 4.0)
 	f.position = pos
 	sc.add_child(f)
 
@@ -855,32 +883,40 @@ static func trilhos(sc: Node3D) -> void:
 static func arena(sc: Node3D, pal: Dictionary) -> void:
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
-	var cx := MM.caixa(K + "castle/wall")
-	var op := _alvenaria(Color("#ecc49c"))
+	var op := {"pedra": Color(1.42, 1.12, 0.80), "altura_tom": 3.0, "musgo": 0.0}
+	# coliseu: arcada embaixo, galeria de arcos recuada em cima, colunas, estandartes e estátuas nos cantos
 	for face in 4:
 		var compr := w if face % 2 == 0 else h
 		var fora := (h if face % 2 == 0 else w) / 2.0
-		var n := int(compr / 3.0)
+		var n := int(compr / 4.0)
 		var cw := compr / n
 		for k in n:
 			var u := -compr / 2.0 + (k + 0.5) * cw
-			if face == 2 and absf(u) < 3.0:
-				continue # entrada
-			var t: Transform3D = sc.em(Vector3(w / 2.0, -0.1, h / 2.0), face * 90.0) * Transform3D(Basis(), Vector3(u, 0, fora - 0.4))
-			sc.put(K + "castle/wall", t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / cx.size.x, 4.4 / cx.size.y, 1.4 / cx.size.z)), Vector3.ZERO), op)
-			if k % 2 == 1:
-				sc.put(A + ("Banner_1_Cloth" if k % 4 == 1 else "Banner_2_Cloth"), t * Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(0, 3.6, -0.85)), {"pano": Color(1.1, 0.9, 0.8)}, false)
+			var lado: Transform3D = sc.em(Vector3(w / 2.0, -0.1, h / 2.0), face * 90.0)
+			var entrada := face == 2 and absf(u) < 2.6
+			var t := lado * Transform3D(Basis(), Vector3(u, 0, fora - 0.35))
+			if not entrada:
+				sc.put("masmorra/" + ("wall_archedwindow_gated" if k % 2 else "wall"), t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / 4.6, 0.95, 1.2)), Vector3.ZERO), op)
+			sc.put("masmorra/barrier", t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / 4.6, 0.55, 2.4)), Vector3(0, 4.3, 0)), op)
+			sc.put("masmorra/stairs_wide", t * Transform3D(Basis(Vector3.UP, 0.0) * Basis.from_scale(Vector3(cw * 1.02 / MM.caixa("masmorra/stairs_wide").size.x, 0.62, 0.9)), Vector3(0, 3.0, 2.6)), op, false)
+			sc.put("masmorra/wall_arched", t * Transform3D(Basis.from_scale(Vector3(cw * 1.01 / 4.6, 0.9, 1.2)), Vector3(0, 5.4, 5.2)), op)
+			sc.put("ruinas/coluna", lado * Transform3D(Basis.from_scale(Vector3(0.85, 0.92, 0.85)), Vector3(u + cw * 0.5, 0, fora - 0.7)), op)
+			if k % 2 == 1 and not entrada:
+				sc.put(A + ("Banner_1_Cloth" if k % 4 == 1 else "Banner_2_Cloth"), t * Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(cw * 0.5, 4.0, -1.0)), {"pano": Color(1.3, 0.72, 0.55)}, false)
 	for c in [Vector2(2.5, 2.5), Vector2(w - 2.5, 2.5), Vector2(2.5, h - 2.5), Vector2(w - 2.5, h - 2.5)]:
+		var pf: Vector2 = (Vector2(w, h) * 0.5 - c).normalized()
+		sc.put("ruinas/estatua", sc.em(Vector3(c.x - pf.x * 3.4, 4.3, c.y - pf.y * 3.4), rad_to_deg(atan2(pf.x, pf.y)), 1.25), op)
 		var fb := MM.caixa(K + "graveyard/fire-basket")
 		var e := 1.7 / fb.size.y
 		sc.put(K + "graveyard/fire-basket", sc.em(Vector3(c.x, 0, c.y), 0.0, e), {"cores": {"*": Color("#8c7080")}})
 		chama(sc, Vector3(c.x, 1.55, c.y), 1.1)
-		sc.put(A + "WeaponStand", sc.em(Vector3(c.x + (2.0 if c.x < w / 2 else -2.0), 0, c.y), 0.0, 1.3), {})
+		sc.put("hexa/weaponrack", sc.em(Vector3(c.x + (2.0 if c.x < w / 2 else -2.0), 0, c.y), 0.0, 1.2), {})
 		sc.put(A + "Dummy", sc.em(Vector3(c.x, 0, c.y + (2.2 if c.y < h / 2 else -2.2)), 45.0, 1.25), {})
+		sc.put("hexa/target", sc.em(Vector3(c.x + (3.6 if c.x < w / 2 else -3.6), 0, c.y - signf(c.y - h / 2) * -0.6), 0.0 if c.y < h / 2 else 180.0, 1.2), {})
 
 ## Fogo pintado: línguas em cartões virados para a câmera (partículas com disco macio), brasas e a luz.
 static func chama(sc: Node3D, pos: Vector3, esc := 1.0, com_luz := true) -> OmniLight3D:
-	for camada in [[Color(1.0, 0.45, 0.16, 0.9), 0.62, 0.0], [Color(1.0, 0.80, 0.34, 0.95), 0.40, 0.02]]:
+	for camada in [[Color(1.0, 0.45, 0.16, 0.9), 0.95, 0.0], [Color(1.0, 0.80, 0.34, 0.95), 0.62, 0.02]]:
 		var f := CPUParticles3D.new()
 		f.amount = 18
 		f.lifetime = 0.8
@@ -896,7 +932,7 @@ static func chama(sc: Node3D, pos: Vector3, esc := 1.0, com_luz := true) -> Omni
 		var q := QuadMesh.new()
 		q.size = Vector2(float(camada[1]), float(camada[1]) * 1.5) * esc
 		f.mesh = q
-		var mt: StandardMaterial3D = sc._particle_mat(camada[0], sc._soft_disc(), 0.6)
+		var mt: StandardMaterial3D = sc._particle_mat(camada[0], load("res://assets/fx/flame_05.png"), 0.6)
 		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if float(camada[2]) > 0.0 else BaseMaterial3D.BLEND_MODE_MIX
 		f.material_override = mt
 		f.position = pos + Vector3(0, float(camada[2]), 0)
@@ -943,10 +979,9 @@ static func acampamento(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 	sc.put(K + "nature/campfire_stones", sc.em(fp, 0.0, 1.6 / cf.size.x), {"cores": {"stone": Color("#b8b0c0"), "dirt": Color("#8c6a5c"), "*": Color("#a87450")}, "tri": "chao_rocha.jpg", "tri_esc": 0.8})
 	sc.fire_light = chama(sc, fp + Vector3(0, 0.25, 0), 1.0)
 	sc.put(A + "Cauldron", sc.em(fp + Vector3(1.35, 0, -0.5), 20.0, 0.85), {})
-	var lg := MM.caixa(K + "nature/log")
 	for k in 2:
 		var a := 0.6 + k * 2.4
-		sc.put(K + "nature/log", sc.em(fp + Vector3(cos(a) * 1.9, 0, sin(a) * 1.9), 90.0 - rad_to_deg(a) + (0.0 if lg.size.x > lg.size.z else 90.0), 1.8 / maxf(lg.size.x, lg.size.z)), _madeira(pal, 0.5))
+		sc.put(A + "Bench", sc.em(fp + Vector3(cos(a) * 2.0, 0, sin(a) * 2.0), 90.0 - rad_to_deg(a), 0.9), {})
 	var brasas := CPUParticles3D.new()
 	brasas.amount = 20
 	brasas.lifetime = 1.8
@@ -984,8 +1019,7 @@ static func acampamento(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 		var t: Transform3D = sc.em(Vector3(sp.x, sc.terrain.height(sp.x, sp.y), sp.y), rad_to_deg(atan2(fogo.x - sp.x, fogo.y - sp.y)))
 		match i:
 			0:
-				var tc := MM.caixa(K + "nature/tent_detailedOpen")
-				sc.put(K + "nature/tent_detailedOpen", t * Transform3D(Basis.from_scale(Vector3.ONE * 3.6 / maxf(tc.size.x, tc.size.z)), Vector3.ZERO), {"cores": {"red": Color("#e8764c"), "wood": Color("#b07c54"), "*": Color("#f4d8a4")}, "tri": "T_Plaster.jpg", "tri_esc": 0.5})
+				sc.put("cidade/tenda", t * sc.em(Vector3.ZERO, 0.0, 0.8), {"pano": Color("#e8905c")})
 				sc.put(A + "Bag", t * sc.em(Vector3(1.9, 0, 0.7), 40.0, 1.1), {})
 			1:
 				sc.put(A + "Crate_Wooden", t * sc.em(Vector3(0, 0.1, 0), 20.0, 1.0), {})
@@ -996,8 +1030,9 @@ static func acampamento(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 				sc.put(V + "Corner_Exterior_Wood", t * Transform3D(Basis.from_scale(Vector3(1.4, 1.7, 1.4)), Vector3.ZERO), {})
 				sc.put(A + "Banner_1", t * sc.em(Vector3(0.05, 3.9, 0), 0.0, 1.3), {"pano": Color(1.1, 0.9, 0.8)})
 			3:
-				var sg := MM.caixa(K + "nature/sign")
-				sc.put(K + "nature/sign", t * Transform3D(Basis.from_scale(Vector3.ONE * 1.7 / sg.size.y), Vector3.ZERO), {"cores": {"*": Color("#c48c5c")}, "tri": "T_Trim_Furniture.jpg", "tri_esc": 0.6})
+				sc.put("cripta/post", t * sc.em(Vector3.ZERO, 0.0, 0.8), {})
+				for l in 2:
+					sc.put(V + "Floor_WoodDark", t * Transform3D(Basis(Vector3.UP, 0.25 - 0.6 * l) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.5, 1.0, 0.16)), Vector3(0.25 - 0.4 * l, 1.75 - 0.42 * l, 0.14)), {}, true, 80.0)
 				sc.put(A + "Bucket_Wooden_1", t * sc.em(Vector3(0.9, 0, 0.2), 0.0, 1.3), {})
 	for k in [-1.0, 1.0]:
 		var lp := center + Vector2(k * 3.5, -3.0)
@@ -1067,8 +1102,8 @@ static func _veu() -> GradientTexture2D:
 ## fundo. As estradas que saem e os rios ficam abertos.
 static func arredores(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 	var id: String = map.get("id", "")
-	if id == "ultima_eclusa":
-		return
+	if id in SUB:
+		return   # paredão de rocha (composicao.gd)
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
 	var sub: bool = pal["caverna"] > 0.0

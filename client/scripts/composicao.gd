@@ -457,7 +457,7 @@ func povoa() -> void:
 			saco.append(g)
 	if saco.is_empty():
 		return
-	var alvo := int(rotas.w * rotas.h / 330.0)
+	var alvo := int(rotas.w * rotas.h / (240.0 if sub else 330.0))
 	var feitos := 0
 	for t in alvo * 26:
 		if feitos >= alvo:
