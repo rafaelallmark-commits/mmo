@@ -16,6 +16,17 @@ func _run() -> void:
 	var Art: GDScript = load("res://scripts/art.gd")
 	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/maps.json")))["maps"]
 	var pasta: String = args.get("pasta", "/tmp")
+	if args.has("menu"):
+		var ms = load("res://scripts/menu_scene.gd").new()
+		root.add_child(ms)
+		for v in ["title", "login", "chars"]:
+			ms.set_view(v)
+			ms.camera.position = ms.VIEWS[v][0]
+			for k in 10:
+				await process_frame
+			root.get_texture().get_image().save_png("%s/menu_%s.png" % [pasta, v])
+		quit(0)
+		return
 	for id in str(args.get("mapa", "estrada_velha")).split(","):
 		var map: Dictionary = maps[id]
 		map["id"] = id

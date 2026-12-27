@@ -81,7 +81,7 @@ void fragment() {
 	if (calcamento > 0.5) {
 		vec3 pv = desenho(tex_calcada, p * 0.23);
 		// junta clareada: o desenho das pedras fica, sem o risco preto
-		pv = max(pv, vec3(0.50, 0.47, 0.52)) * vec3(1.02, 1.0, 0.96);
+		pv = max(pv, vec3(0.62, 0.58, 0.62)) * vec3(0.84, 0.83, 0.82);
 		vec3 cal = calcada * mix(vec3(1.0), pv, 0.75) * mix(vec3(0.90, 0.92, 1.0), vec3(1.08, 1.04, 0.96), mancha(p * 1.7));
 		// relva entre as pedras perto da margem
 		float junta = smoothstep(0.75, 0.45, lum(pv));

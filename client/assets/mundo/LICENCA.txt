@@ -1,0 +1,24 @@
+Modelos e texturas do cenário pintado (client/assets/mundo)
+===========================================================
+
+natureza/, vila/, aderecos/ e as texturas deles em texturas/ (Bark_*, Leaf*, Leaves*, Grass, Flowers, Mushrooms,
+PathRocks, Rocks, T_*):
+  Stylized Nature MegaKit, Medieval Village MegaKit e Fantasy Props MegaKit, de Quaternius (https://quaternius.com)
+  Licença: CC0 1.0 (domínio público) - https://creativecommons.org/publicdomain/zero/1.0/
+  Mudanças: só os modelos usados, sem mapas de normais, texturas reduzidas e recomprimidas.
+
+cristais/:
+  Lowpoly Crystals Pack, de iPoly3D - https://opengameart.org/content/lowpoly-crystals-pack
+  Licença: CC0 1.0
+
+texturas/chao_grama.jpg:
+  "Hand painted materials", de Oiva Kahri - https://opengameart.org/content/hand-painted-materials
+  Licença: Creative Commons Attribution 3.0 (CC-BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+  Mudanças: reduzida para 1024 px; o jogo usa só o claro/escuro da pincelada e pinta com a paleta de cada mapa.
+
+texturas/chao_relva.jpg:   "Groundcover", de Starry Skydancer - https://opengameart.org/content/groundcover - CC0 1.0
+texturas/chao_trilha.jpg:  "Handpainted stone way texture", de MELLE - https://opengameart.org/content/handpainted-stone-way-texture - CC0 1.0
+texturas/chao_calcada.jpg: "4 hand painted ground textures" (pavement_1), de Drummyfish - https://opengameart.org/content/4-hand-painted-ground-textures - CC0 1.0
+texturas/chao_rocha.jpg:   "Brushed rocks" (off-grey), de Starry Skydancer - https://opengameart.org/content/brushed-rocks - CC0 1.0
+texturas/chao_caverna.jpg: "Handpainted stone texture" (stone_6), de MELLE - https://opengameart.org/content/handpainted-stone-texture - CC0 1.0
+texturas/agua.jpg:         "Hand painted water texture 2k" (water_21), de PamNawi - https://opengameart.org/content/hand-painted-water-texture-2k - CC0 1.0

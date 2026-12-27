@@ -15,9 +15,11 @@ Modificações feitas pelo jogo, em tempo de execução: troca de materiais por 
 
 O crédito do Seed-san aparece no rodapé da tela de título, na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt` de cada pacote.
 
-## Modelos do cenário (Kenney, CC0)
+## Modelos do cenário (Quaternius, Kenney e iPoly3D, CC0)
 
-As peças prontas do cenário (D200) vêm de quatro kits de **Kenney (kenney.nl)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Nature Kit**, **Fantasy Town Kit**, **Castle Kit** e **Graveyard Kit**. Ficam em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta `Textures/colormap.png` e o `License.txt` de cada kit). O jogo junta as partes de cada modelo numa malha só, troca os materiais pelo cel shading do cenário e recolore folhas e grama com a paleta de cada mapa. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+O cenário pintado (D214) usa três kits de **Quaternius (quaternius.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Stylized Nature MegaKit** (árvores, arbustos, flores, relva, cogumelos e pedras), **Medieval Village MegaKit** (casas, telhados, portas, janelas, chaminés, heras, carroças e arcos) e **Fantasy Props MegaKit** (bancas, barris, caixas, lampiões, estandartes, bigorna, caldeirão...). Ficam em `client/assets/mundo/{natureza,vila,aderecos}/` (só os `.gltf`/`.bin` usados, com as texturas em `client/assets/mundo/texturas/`). Os cristais das cavernas são do **Lowpoly Crystals Pack** de **iPoly3D** (https://opengameart.org/content/lowpoly-crystals-pack), CC0, em `client/assets/mundo/cristais/`.
+
+O que não tem par nesses kits (muralha com ameias, torres, portão, fonte, colunas, tronco, toco, barraca, fogueira, placa, vitória-régia, roda) continua sendo de quatro kits de **Kenney (kenney.nl)**, licença **CC0 1.0**: **Nature Kit**, **Fantasy Town Kit**, **Castle Kit** e **Graveyard Kit**, em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta e o `License.txt` de cada kit), com uma textura pintada projetada por cima. Arquivo a arquivo em `client/assets/mundo/LICENCA.txt`; o crédito aparece também na tela **Créditos e licenças**.
 
 ## Modelos dos monstros (Quaternius, CC0)
 
@@ -26,9 +28,19 @@ Os monstros (D205) usam modelos 3D animados de **Quaternius (quaternius.com)**, 
 
 Os NPCs dos mapas (D206) usam pessoas animadas do **Ultimate Animated Character Pack** de **Quaternius (quaternius.com)**, baixado do OpenGameArt (https://opengameart.org/content/animated-characters-pack), licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). Ficam em `client/assets/npcs/`, só os 21 `.fbx` usados (sem `.blend`, `.obj` nem texturas: as cores vêm dos materiais do próprio arquivo). O jogo escolhe o modelo pelo NPC (ferreiro, armeiro, boticária, barqueira, mestres pela classe...), põe a arma do kit na mão dos mestres, troca o tom de pele e toca as animações do pacote (parado, andando, acenando, apanhando, caindo). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
 
-## Texturas do terreno (ambientCG, CC0)
+## Texturas do chão e da água (OpenGameArt, CC-BY 3.0 e CC0)
 
-As texturas do chão (D202) vêm de **ambientCG (https://ambientcg.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Grass004** (grama), **Ground037** (grama rala com terra), **Ground048** (terra e folhiço), **Ground054** (trilha de terra batida), **Rock030** (rocha) e **PavingStones070** (calçamento das cidades). Ficam em `client/assets/textures/terrain/`, só a cor e, para trilha, rocha e calçamento, o mapa de normais (NormalGL), reduzidas de 1K para 512 px. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+Texturas pintadas à mão, reduzidas para 1024 px, em `client/assets/mundo/texturas/`; o jogo aproveita o desenho da pincelada e pinta com a paleta de cada mapa:
+
+| Arquivo | Origem | Autor | Licença |
+|---|---|---|---|
+| `chao_grama.jpg` | [Hand painted materials](https://opengameart.org/content/hand-painted-materials) | **Oiva Kahri** | **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/), crédito obrigatório |
+| `chao_relva.jpg` | [Groundcover](https://opengameart.org/content/groundcover) | Starry Skydancer | CC0 1.0 |
+| `chao_trilha.jpg` | [Handpainted stone way texture](https://opengameart.org/content/handpainted-stone-way-texture) | MELLE | CC0 1.0 |
+| `chao_calcada.jpg` | [4 hand painted ground textures](https://opengameart.org/content/4-hand-painted-ground-textures) | Drummyfish | CC0 1.0 |
+| `chao_rocha.jpg` | [Brushed rocks](https://opengameart.org/content/brushed-rocks) | Starry Skydancer | CC0 1.0 |
+| `chao_caverna.jpg` | [Handpainted stone texture](https://opengameart.org/content/handpainted-stone-texture) | MELLE | CC0 1.0 |
+| `agua.jpg` | [Hand painted water texture 2k](https://opengameart.org/content/hand-painted-water-texture-2k) | PamNawi | CC0 1.0 |
 
 ## Ícone
 

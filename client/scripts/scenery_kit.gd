@@ -168,7 +168,7 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					var a := k * 2.4 + giro
 					var q := pos + Vector3(cos(a), 0, sin(a)) * (0.12 + 0.13 * k)
 					q.y = sc.terrain.height(q.x, q.z) - 0.05
-					sc.put(N + ("Grass_Wispy_Tall" if k % 2 else "Grass_Common_Tall"), sc.em(q, rad_to_deg(a), Vector3(0.75, s * (0.75 + 0.12 * (k % 3)), 0.75)), {"relva": 1, "tinta": (pal["grama"][2] if k % 2 else pal["arbusto"][2]) * 1.25}, false, 70.0)
+					sc.put(N + ("Grass_Wispy_Tall" if k % 2 else "Grass_Common_Tall"), sc.em(q, rad_to_deg(a), Vector3(0.75, s * (0.75 + 0.12 * (k % 3)), 0.75)), {"relva": 1, "tinta": (pal["grama"][2] if k % 2 else pal["arbusto"][2]) * 1.05}, false, 70.0)
 				if i % 2 == 0:
 					sc.put(N + "Plant_1", sc.em(pos + Vector3(0.5, 0, 0.3), giro, 0.8 * s), {}, false, 60.0)
 			"crystal":
@@ -354,7 +354,7 @@ static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
 		var z := rng.randf_range(r.position.y + 1.4, r.end.y - 1.4)
 		if sc.terrain.height(x, z) > -0.7 or sub:
 			continue
-		sc.put(K + "nature/lily_large", sc.em(Vector3(x, -0.37, z), rng.randf() * 360.0, rng.randf_range(0.7, 1.3) / lily.size.x), {"cores": {"purple": Color("#f4a8cc"), "red": Color("#f4a8cc"), "yellow": Color("#ffe08a"), "*": Color("#6cb46c")}}, false, 70.0)
+		sc.put(K + "nature/lily_large", sc.em(Vector3(x, -0.31, z), rng.randf() * 360.0, rng.randf_range(0.7, 1.3) / lily.size.x), {"cores": {"purple": Color("#f4a8cc"), "red": Color("#f4a8cc"), "yellow": Color("#ffe08a"), "*": Color("#4c9450")}}, false, 70.0)
 	var per := 2.0 * (r.size.x + r.size.y)
 	var d := 0.0
 	while d < per:
@@ -374,7 +374,7 @@ static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
 		if rng.randf() < 0.3 or sub:
 			sc.put(N + str(_escolhe(["Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3"], rng.randi())), sc.em(Vector3(q.x, y - 0.1, q.y), rng.randf() * 360.0, rng.randf_range(0.18, 0.42)), {"pedra": pal["pedra"]}, true, 80.0)
 		else:
-			sc.put(N + ("Grass_Wispy_Tall" if rng.randf() < 0.5 else "Grass_Common_Tall"), sc.em(Vector3(q.x, y - 0.05, q.y), rng.randf() * 360.0, Vector3(0.8, rng.randf_range(0.6, 1.0), 0.8)), {"relva": 1, "tinta": (pal["grama"][2] if rng.randf() < 0.5 else pal["arbusto"][2]) * 1.25}, false, 60.0)
+			sc.put(N + ("Grass_Wispy_Tall" if rng.randf() < 0.5 else "Grass_Common_Tall"), sc.em(Vector3(q.x, y - 0.05, q.y), rng.randf() * 360.0, Vector3(0.8, rng.randf_range(0.6, 1.0), 0.8)), {"relva": 1, "tinta": (pal["grama"][2] if rng.randf() < 0.5 else pal["arbusto"][2]) * 1.05}, false, 60.0)
 
 # ---------------- estruturas ----------------
 static func estruturas(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
@@ -508,7 +508,7 @@ static func _alvenaria(cor: Color, tx := "T_Brick.jpg", esc := 0.34) -> Dictiona
 	return {"cores": {"*": cor}, "tri": tx, "tri_esc": esc, "musgo": 0.35, "variacao": 0.02, "altura_tom": 3.0}
 
 static func _pedra_cidade(map: Dictionary) -> Color:
-	return Color("#b8b8cc") if map.get("id", "") == "vau_de_nacar" else Color("#dcc29c")
+	return Color("#d4d4e4") if map.get("id", "") == "vau_de_nacar" else Color("#f0d8b0")
 
 static func _telha_torre(map: Dictionary) -> Dictionary:
 	if map.get("id", "") == "vau_de_nacar":
@@ -636,8 +636,14 @@ static func capital(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 			var gx := clampf(gp.x, 0.5, w - 0.5)
 			var gz := clampf(gp.y, 0.5, h - 0.5)
 			var deitado := gp.y <= 1.5 or gp.y >= h - 1.5
-			var b := Basis(Vector3.UP, 0.0 if deitado else PI / 2.0) * Basis.from_scale(Vector3((float(r["w"]) + 4.2) / ga.size.x, 5.2 / ga.size.y, 2.0 / ga.size.z))
-			sc.put(K + "castle/gate", Transform3D(b, Vector3(gx, sc.terrain.height(gx, gz) - 0.1, gz)), _alvenaria(_pedra_cidade(map)))
+			var g := 0.0 if deitado else 90.0
+			var larg := float(r["w"]) + 1.6
+			var gy: float = sc.terrain.height(gx, gz) - 0.1
+			# folha de madeira do portão dentro de um arco de pedra, entre dois panos de muralha
+			var fl: AABB = MM.caixa(V + "DoorFrame_Round_Brick")
+			sc.put(K + "castle/gate", sc.em(Vector3(gx, gy, gz), g, Vector3(larg / ga.size.x, 4.3 / ga.size.y, 0.5 / ga.size.z)), {"cores": {"*": Color("#b07850")}, "tri": "T_WoodTrim.jpg", "tri_esc": 0.45, "altura_tom": 3.0})
+			for l in [0.0, 180.0]:
+				sc.put(V + "DoorFrame_Round_Brick", sc.em(Vector3(gx, gy, gz), g + l, Vector3((larg + 1.4) / fl.size.x, 4.9 / fl.size.y, 3.2)), {"tinta": Color(1.05, 0.98, 0.88)})
 	var k := 0
 	for lado in [[Vector2(0, 1.35), Vector2(1, 0), 0.0], [Vector2(0, h - 1.35), Vector2(1, 0), 180.0], [Vector2(1.35, 0), Vector2(0, 1), 90.0], [Vector2(w - 1.35, 0), Vector2(0, 1), -90.0]]:
 		var t := 6.0
@@ -659,7 +665,7 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 	root.rotation_degrees.y = float(p.get("rot", 0))
 	sc.add_child(root)
 	var relogio: bool = p.get("style", "balance") == "clock"
-	var pedra := Color("#b8bcd0") if relogio else Color("#dcc4a0")
+	var pedra := Color("#d4d8e8") if relogio else Color("#f0d8b0")
 	var fo := MM.caixa(K + "town/fountain-round-detail")
 	sc.put(K + "town/fountain-round-detail", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 4.4 / fo.size.x), {"cores": {"water": Color("#5cc4cc"), "*": pedra}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
 	for k in 10:
@@ -717,7 +723,7 @@ static func ruinas(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 	var y: float = sc.terrain.height(c.x, c.y)
 	var pc: Color = pal["pedra"]
 	var op := {"tinta": pc, "musgo": 0.6, "musgo_cor": pal["grama"][1], "altura_tom": 2.5}
-	var kc := _alvenaria(Color(0.84 * pc.r, 0.76 * pc.g, 0.68 * pc.b), "T_UnevenBrick.jpg", 0.4)
+	var kc := _alvenaria(Color(1.0 * pc.r, 0.92 * pc.g, 0.84 * pc.b), "T_UnevenBrick.jpg", 0.4)
 	kc["musgo"] = 0.7
 	kc["musgo_cor"] = pal["grama"][1]
 	var cx := MM.caixa(K + "castle/wall")
@@ -850,7 +856,7 @@ static func arena(sc: Node3D, pal: Dictionary) -> void:
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
 	var cx := MM.caixa(K + "castle/wall")
-	var op := _alvenaria(Color("#d8ac84"))
+	var op := _alvenaria(Color("#ecc49c"))
 	for face in 4:
 		var compr := w if face % 2 == 0 else h
 		var fora := (h if face % 2 == 0 else w) / 2.0

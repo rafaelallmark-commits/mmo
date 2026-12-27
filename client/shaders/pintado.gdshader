@@ -84,6 +84,7 @@ void fragment() {
 		float mu = smoothstep(0.55, 0.85, n.y + (ag - 0.5) * 0.5) * musgo_forca;
 		c = mix(c, musgo.rgb * (0.85 + 0.3 * ag), mu);
 	}
+	if (!(c.r + c.g + c.b < 20.0)) { c = tinta.rgb; }
 	ALBEDO = c;
 	EMISSION = emissao.rgb * (usa_tex ? c : vec3(1.0));
 	ROUGHNESS = 1.0;

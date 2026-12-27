@@ -30,7 +30,7 @@ var _t := 0.0
 ## Paleta pintada de cada mapa. grama: [sombra, meio, luz, flor]; copas: escalas de tinta das folhas (sombra, meio, luz).
 const TINTAS := {
 	"estrada_velha": {
-		"grama": [Color("#3f8a52"), Color("#74b04a"), Color("#b4d060"), Color("#e6d868")],
+		"grama": [Color("#3f8a52"), Color("#74ac54"), Color("#b2cc6a"), Color("#e6d868")],
 		"copas": [[Color("#2f8050"), Color("#6cb44c"), Color("#c8e068")], [Color("#28806c"), Color("#54ac70"), Color("#acdc88")], [Color("#4c8c4c"), Color("#98c04c"), Color("#e6e674")]],
 		"betula": [[Color("#c47038"), Color("#f4b048"), Color("#ffe07c")], [Color("#c86c80"), Color("#f8aaa0"), Color("#ffdcc0")]],
 		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#348050"), Color("#74b450"), Color("#cce270")]},
@@ -49,7 +49,7 @@ const TINTAS := {
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")],
 		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.12, 0.98, 1.0)},
 	"pedrambar": {
-		"grama": [Color("#4a8f50"), Color("#84b44a"), Color("#c4d660"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
+		"grama": [Color("#4a8f50"), Color("#82b054"), Color("#bed06c"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
 		"copas": [[Color("#38805a"), Color("#78b84c"), Color("#d2e46c")], [Color("#c47034"), Color("#f4b648"), Color("#ffe48c")]],
 		"betula": [[Color("#b0642c"), Color("#f0ae3c"), Color("#ffe07c")]],
 		"pinho": [Color("#1f6054"), Color("#3f8a5c"), Color("#90c06c")], "arbusto": [Color("#2f7a48"), Color("#74b048"), Color("#cce06c")]},
@@ -480,7 +480,7 @@ const SKIES := {
 ## Ajustes por mapa. Névoa por profundidade: limpa até um pouco além do personagem (o início acompanha o zoom em
 ## world.gd) e cheia em fog_end; fog_max é a opacidade máxima. Névoa de altura só abaixo de fog_height.
 const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog_height": -40.0, "fog_height_density": 0.0,
-	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.04, "under": false, "glow": 0.45, "volume": 0.0022}
+	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022}
 const LOOK := {
 	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.82, "amb_energy": 0.66, "volume": 0.004},
 	"oficina_soterrada": {"fog_end": 130.0, "fog_max": 0.8, "sun_energy": 0.78, "amb_energy": 0.64, "volume": 0.004},
