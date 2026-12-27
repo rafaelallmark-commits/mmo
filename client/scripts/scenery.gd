@@ -731,7 +731,7 @@ func _eclusa_chamber() -> void:
 	for v in map.get("valves", []):
 		var p := Vector3(float(v["x"]), 0, float(v["z"]))
 		var to_c := Vector2(w / 2.0 - p.x, h / 2.0 - p.z).normalized()
-		put("masmorra/column", em(p + Vector3(-to_c.x, 0, -to_c.y) * 1.2, 45.0, 1.0), {"tinta": Color(0.9, 0.66, 0.5)})
+		put("masmorra/column", em(p + Vector3(-to_c.x, 0, -to_c.y) * 1.0, 45.0, Vector3(1.2, 2.7 / MM.caixa("masmorra/column").size.y, 1.2)), {"tinta": Color(0.9, 0.66, 0.5)})
 		var wheel := Node3D.new()
 		wheel.position = p + Vector3(0, 1.6, 0)
 		wheel.rotation.y = atan2(to_c.x, to_c.y)
