@@ -55,11 +55,11 @@ static func clip_time(m: Dictionary, u: float) -> float:
 
 # ---------------- ataque básico ----------------
 const BASIC := {
-	"one": [["diagonal", 0.5, 0.47, ["sword_a", 0.0, 0.2, 0.43]], ["horizontal", 0.5, 0.47, ["sword_b", 0.0, 0.22, 0.5]], ["de_cima", 0.5, 0.47, ["one_chop", 0.32, 0.6, 0.95]]],
+	"one": [["diagonal", 0.5, 0.47, ["sword_a", 0.0, 0.2, 0.43]], ["horizontal", 0.5, 0.47, ["sword_b", 0.0, 0.22, 0.5]], ["de_cima", 0.5, 0.47, ["sword_attack", 0.18, 0.47, 0.95]]],
 	"claw": [["soco", 0.45, 0.46, ["punch_cross", 0.0, 0.18, 0.5]], ["gancho", 0.48, 0.46, ["hook", 0.0, 0.22, 0.47]], ["garra_de_cima", 0.5, 0.47, ["one_diag", 0.14, 0.42, 0.8]]],
-	"two": [["diagonal", 0.55, 0.5, ["two_slice", 0.06, 0.38, 0.8]], ["horizontal", 0.55, 0.5, ["sword_b", 0.0, 0.22, 0.52]], ["de_cima", 0.55, 0.5, ["two_chop", 0.36, 0.7, 1.1]]],
+	"two": [["diagonal", 0.55, 0.5, ["two_slice", 0.06, 0.38, 0.8]], ["horizontal", 0.55, 0.5, ["sword_b", 0.0, 0.22, 0.52]], ["de_cima", 0.55, 0.5, ["two_chop", 0.36, 0.78, 1.15]]],
 	"spear": [["estocada", 0.5, 0.5, ["two_stab", 0.1, 0.38, 0.8]], ["varrida", 0.55, 0.5, ["two_slice", 0.06, 0.38, 0.8]],
-		["de_cima", 0.55, 0.5, ["two_chop", 0.36, 0.7, 1.1]], ["diagonal", 0.55, 0.5, ["two_stab", 0.1, 0.38, 0.8]]],
+		["de_cima", 0.55, 0.5, ["two_chop", 0.36, 0.78, 1.15]], ["diagonal", 0.55, 0.5, ["two_stab", 0.1, 0.38, 0.8]]],
 	"staff": [["empurra", 0.55, 0.52, ["staff_attack", 0.08, 0.43, 0.74], {"release": 0.48}], ["varrida", 0.55, 0.5, ["two_slice", 0.06, 0.38, 0.8], {"release": 0.46}],
 		["de_cima", 0.55, 0.5, ["staff_spell1", 0.22, 0.56, 1.05], {"release": 0.46}]],
 	"wand": [["estalo", 0.5, 0.5, ["cast_shoot", 0.0, 0.2, 0.6], {"release": 0.46}], ["reves", 0.5, 0.5, ["one_horiz", 0.05, 0.3, 0.75], {"release": 0.46}],
@@ -71,7 +71,7 @@ const BASIC := {
 }
 ## Golpe crítico: a animação mais pesada da categoria (as do arco e da azagaia puxam mais fundo).
 const CRIT := {
-	"one": ["sword_c", 0.15, 0.65, 1.15], "claw": ["punch_cross", 0.0, 0.18, 0.7], "two": ["jump_chop", 0.36, 0.79, 1.15], "spear": ["jump_chop", 0.36, 0.72, 1.15],
+	"one": ["sword_c", 0.15, 0.65, 1.15], "claw": ["punch_cross", 0.0, 0.18, 0.7], "two": ["jump_chop", 0.36, 0.79, 1.15], "spear": ["jump_chop", 0.36, 0.79, 1.15],
 	"staff": ["staff_spell2", 0.3, 0.84, 1.35], "wand": ["cast_raise", 0.0, 0.35, 0.9], "bow": ["bow_full", 0.3, 1.27, 1.8], "javelin": ["kk_throw", 0.1, 0.65, 1.15],
 }
 

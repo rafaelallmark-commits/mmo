@@ -797,9 +797,15 @@ func drink_spark_in() -> float:
 	return maxf(0.0, DRINK_LEN * 0.74 - _drink_t) if _drink_t >= 0.0 else 0.0
 
 ## Curvas de _dp no tempo: [instante (s), _dp, curva até ele]. A animação de queda (death) toca por _dp.
-const FALL_LEN := 1.25
+const FALL_CLIP := 1.75     # trecho da animação de queda que é usado (o resto é o corpo já parado no chão)
 static func _fall_keys(d0: float) -> Array:
-	return [[0.0, d0, ""], [maxf(0.05, FALL_LEN * (2.0 - d0) * 0.5), 2.0, "lin"]]
+	var ks := [[0.0, d0, ""]]
+	var t := 0.0
+	if d0 < 1.0:
+		t += 0.34 * (1.0 - d0)
+		ks.append([t, 1.0, "lin"])
+	ks.append([t + 0.52 * clampf(2.0 - maxf(d0, 1.0), 0.05, 1.0), 2.0, "lin"])
+	return ks
 
 static func _rise_keys(d0: float) -> Array:
 	var ks := [[0.0, d0, ""]]
@@ -1374,7 +1380,7 @@ func _pose() -> void:
 			_seek("fall", (1.0 - _dp * 0.5) * _len("get_up") * 0.98)
 		else:
 			_clip("fall", "death")
-			_seek("fall", _dp * 0.5 * (_len("death") - 0.01))
+			_seek("fall", _dp * 0.5 * FALL_CLIP)
 	_mix("m_fall", fallen)
 	tree.advance(0.0)
 	_overlay(fallen)
