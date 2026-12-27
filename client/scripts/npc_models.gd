@@ -20,7 +20,7 @@ const BY_ID := {
 	"armorer_amaro": {"corpo": "casaca", "cabeca": "cab_velho", "hc": Color("#c8c0bc"), "a": Color("#7a5a9a", 0.85), "b": Color("#6e6458", 0.6), "idle": "idle_arms"},
 	"armorer_ines": {"corpo": "casaca", "cabeca": "cab_rosa", "hc": Color("#8a3a30"), "a": Color("#b5503c", 0.85), "b": Color("#5a4a44", 0.6), "idle": "idle_arms"},
 	"potions_resina": {"corpo": "dama", "cabeca": "cab_iris", "hc": Color("#dcd4dc"), "a": Color("#7fa866", 0.85), "b": Color("#efe0b8", 0.5)},
-	"potions_lume": {"corpo": "casaca", "cabeca": "cab_davi", "hc": Color("#d8d2d6"), "a": Color("#4a7fb0", 0.85), "b": Color("#ecd9a0", 0.5)},
+	"potions_lume": {"corpo": "casaca", "cabeca": "cab_nuno", "hc": Color("#d8d2d6"), "a": Color("#4a7fb0", 0.85), "b": Color("#ecd9a0", 0.5)},
 	"storage_ambar": {"corpo": "campones", "cabeca": "cab_leo", "hc": Color("#4a3430"), "a": Color("#c98a34", 0.8), "b": Color("#7a5a44", 0.7), "pele": 0.7, "idle": "idle_arms"},
 	"storage_nacre": {"corpo": "dama", "cabeca": "cab_lia", "hc": Color("#5a4a5c"), "a": Color("#6fa7ad", 0.85), "b": Color("#e4dccb", 0.5)},
 	"traveler_capital": {"corpo": "fidalgo", "cabeca": "cab_tomas", "hc": Color("#c99a52"), "a": Color("#5e5aa0", 0.85), "b": Color("#e0c89a", 0.6)},

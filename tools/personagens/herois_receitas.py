@@ -77,7 +77,7 @@ HEROIS['bastion'] = dict(corpo='paladino', medidas=dict(ombros=.86), camadas=[
         dict(re='cloth', regiao='a', nitidez=.7, tinta=[dict(op='rampa', cores=('4a1614', '9c3228', 'd8664a'), faixa=(3, 90)), dict(op='rampa', cores=('7a4a18', 'd89a40', 'ffe6a0'), so=[0, 360, 0, .95])]),
         dict(re='paladin', ossos_nao='Head|neck_01', regiao='bc', nitidez=1.25, tinta=BRONZE)]),
     rosto('majo', 1.2, ('2a120e', '6a3222', 'b87a50'), ('4a2008', 'c07a24', 'ffd27a'), {'Fcl_MTH_Fun': .35, 'Fcl_BRW_Angry': .25}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=3.0),
-    tiara(1.0), capa(('4a1216', '9a2c26', 'd8604a'), 1.12, .03)
+    tiara(1.13, 0, .01), capa(('4a1216', '9a2c26', 'd8604a'), 1.12, .03)
 ])
 S = [0, 1]
 def lados(ossos):
@@ -128,7 +128,7 @@ HEROIS['pikeman'] = dict(corpo='nobre', medidas=dict(ombros=1.06), camadas=[
     dict(de='diana', molas='x', grosso={'clavicle': 1.12, 'upperarm': 1.18, 'lowerarm': 1.2, 'calf': 1.25, 'thigh': 1.15, 'pelvis': 1.2}, pecas=[
         dict(re='Object023_B', ossos_nao='spine|Prop|hand|lowerarm', corte=[('ax', 0, .27)], regiao='c', tinta=PLACA), dict(re='.', tira=True)]),
     rosto('nobre', 1.10, ('17131c', '3c3140', '8f7a86'), ('1a2a4a', '4a78b8', 'b8dcff'), {'Fcl_MTH_Fun': .3}),
-    tiara(1.0)
+    tiara(1.13, 0, .01)
 ])
 VERDE = ('16301c', '3f7a3c', '9cc46a')
 HEROIS['warden'] = dict(corpo='capa', medidas=dict(), camadas=[
