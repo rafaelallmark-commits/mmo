@@ -427,7 +427,7 @@ const WEAPON_MODEL := {
 	"claw": {1: "garra_a", 5: "adaga_a", 9: "garra_a", 13: "adaga_a", 17: "garra_a", 20: "adaga_a", 21: "adaga_b", 25: "adaga_b"},
 	"shield": {1: "escudo_a", 5: "escudo_a", 9: "escudo_a", 13: "escudo_a", 17: "escudo_b", 20: "escudo_a", 21: "escudo_b", 25: "escudo_b"},
 	"light_shield": {1: "broquel_a", 5: "broquel_a", 9: "broquel_b", 13: "broquel_b", 17: "broquel_c", 20: "broquel_b", 21: "broquel_c", 25: "broquel_c"},
-	"quiver": {1: "aljava_a", 9: "aljava_b", 13: "aljava_b", 17: "aljava_b", 20: "aljava_b", 21: "aljava_b", 25: "aljava_b"}, "focus": {1: "livro_a"},
+	"quiver": {1: "aljava_b", 13: "aljava_b", 17: "aljava_b", 20: "aljava_b", 21: "aljava_b", 25: "aljava_b"}, "focus": {1: "livro_a"},
 }
 const PAINTED_DIR := "res://assets/characters/weapons/pintadas/"
 const ArmasDados := preload("res://scripts/armas_dados.gd")

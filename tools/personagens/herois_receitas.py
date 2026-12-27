@@ -216,7 +216,7 @@ HEROIS['casaca'] = morador('casaco',
     dict(de='casaco', pecas=[SEM, dict(PELE_C), dict(re='Tops', regiao='a', tinta=tecido(*CLARO)), dict(re='Bottoms', regiao='b', corte=[('y', .40, 9)], tinta=[dict(op='rampa', cores=('3a3430', '7a6c60', 'c0b09c'))]), dict(re='Shoes', tira=True)]), BOTAS(1.04))
 HEROIS['guarda'] = morador('casaco',
     dict(de='casaco', pecas=[SEM, dict(re='Body_00_SKIN', ossos_so=MAOS, tinta=[dict(op='rampa', cores=COURO)]), dict(re='Body_00', tira=True), dict(re='Tops', regiao='a', tinta=tecido('1c4a52', '3f8f94', 'a8dcd4')), dict(re='Bottoms', corte=[('y', .42, 9)], tinta=tecido('2a2838', '5a5670', '9a96b0')), dict(re='Shoes', tira=True)]), BOTAS(1.04),
-    dict(de='diana', molas='x', grosso={'clavicle': 1.2, 'upperarm': 1.3, 'lowerarm': 1.35, 'calf': 1.35, 'thigh': 1.25, 'pelvis': 1.3}, pecas=[dict(re='Object023_B', ossos_nao='spine|Prop|hand|lowerarm', corte=[('ax', 0, .27)], regiao='b', tinta=PLACA), dict(re='.', tira=True)]),
+    dict(de='diana', molas='x', grosso={'clavicle': 1.2, 'upperarm': 1.3, 'lowerarm': 1.35, 'calf': 1.35, 'thigh': 1.25, 'pelvis': 1.3}, pecas=[dict(re='Object023_B', ossos_nao='spine|Prop|hand|lowerarm', corte=[('ax', 0, .27), ('y', .7, 9)], regiao='b', tinta=PLACA), dict(re='.', tira=True)]),
     capa(('1c4a52', '2f7f88', '8ecfc8'), 1.04, .015))
 NEUTRO = ('5a4c48', 'a89c94', 'f4ece4')
 def cabeca(de, olho, cara=None, **k):
