@@ -489,7 +489,7 @@ func _find_string() -> void:
 		return
 	var best := 0.0
 	for ch in weapon_mesh.get_children():
-		if ch is MeshInstance3D and String(ch.name) != "Baked":
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh is CylinderMesh:
 			string_rest = ch
 			var h: float = ((ch as MeshInstance3D).mesh as CylinderMesh).height * 0.5
 			best = h

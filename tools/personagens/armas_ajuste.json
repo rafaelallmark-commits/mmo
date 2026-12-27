@@ -1,0 +1,49 @@
+{
+ "espada_d": {
+  "vira": 1
+ },
+ "cajado_c": {
+  "vira": 1,
+  "largo": 1.35
+ },
+ "cajado_d": {
+  "vira": 1
+ },
+ "cetro_b": {
+  "vira": 1
+ },
+ "varinha_b": {
+  "vira": 1
+ },
+ "adaga_b": {
+  "vira": 1,
+  "avesso": 1
+ },
+ "escudo_a": {
+  "rola": 24
+ },
+ "broquel_b": {
+  "gira": 180
+ },
+ "lanca_a": {
+  "largo": 1.5
+ },
+ "lanca_b": {
+  "largo": 1.7
+ },
+ "escudo_b": {
+  "luz": 0.55
+ },
+ "machado_c": {
+  "avesso": 1
+ },
+ "espada_c": {
+  "gira": 180
+ },
+ "machadao_b": {
+  "avesso": 1
+ },
+ "lanca_c": {
+  "avesso": 1
+ }
+}
