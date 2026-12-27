@@ -17,6 +17,10 @@ uniform vec4 region_b : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform vec4 region_c : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 // partes que não são de nenhuma região (metal, botões, linho): tinta multiplicada
 uniform vec4 region_rest : source_color = vec4(1.0);
+// tingimento: a máscara diz onde e a cor da região (alfa = força) entra por cima da pintura, com o claro-escuro dela
+// (region_ref: a luminância média da pintura em cada região)
+uniform bool dye_on = false;
+uniform vec3 region_ref = vec3(0.3);
 uniform float alpha_cut = 0.0;
 uniform vec4 shade_tint : source_color = vec4(0.66, 0.60, 0.88, 1.0);
 uniform float lit_level = 1.06;
@@ -51,6 +55,13 @@ void fragment() {
 		float k = pow(max(c.g, 0.0), 0.8) / pow(0.32, 0.8);
 		float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
 		c = pow(c, vec3(0.82)) * region_rest.rgb * rest + k * (region_a.rgb * m.r + region_b.rgb * m.g + region_c.rgb * m.b);
+	}
+	if (dye_on) {
+		vec3 m = texture(region_tex, UV).rgb;
+		vec3 q = clamp(dot(c, vec3(0.299, 0.587, 0.114)) / max(region_ref, vec3(0.02)), 0.0, 2.4);
+		c = mix(c, region_a.rgb * q.x, m.r * region_a.a);
+		c = mix(c, region_b.rgb * q.y, m.g * region_b.a);
+		c = mix(c, region_c.rgb * q.z, m.b * region_c.a);
 	}
 	// panos quase brancos: seguram a luz do sol sem estourar
 	c *= 1.0 - 0.3 * smoothstep(0.45, 0.95, dot(c, vec3(0.2126, 0.7152, 0.0722)));

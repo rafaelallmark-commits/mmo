@@ -604,7 +604,7 @@ def atlas(prims, rec, saida, nome, raiz):
             if (al < .05).any() and (al > .5).any():   # sem franja escura onde é transparente
                 ii = ndimage.distance_transform_edt(al < .5, return_distances=False, return_indices=True)
                 c[..., :3] = c[..., :3][ii[0], ii[1]]
-            L.append(dict(t=t, c=c, fora=fora, reg=reg, box=(x0, y0, x1, y1), dim=(W, H), w=(x1 - x0) * t['w'], h=(y1 - y0) * t['w']))
+            L.append(dict(t=t, c=c, fora=fora, reg=reg, metal=mt, box=(x0, y0, x1, y1), dim=(W, H), w=(x1 - x0) * t['w'], h=(y1 - y0) * t['w']))
         esc = 1.0
         PAD = 6
         while True:
@@ -656,14 +656,15 @@ def atlas(prims, rec, saida, nome, raiz):
             a = np.asarray(im).astype('f4') / 255
             b = np.pad(a, ((PAD // 2, PAD // 2), (PAD // 2, PAD // 2), (0, 0)), mode='edge')
             C[y:y + b.shape[0], x:x + b.shape[1]] = b
-            if t['reg']:
-                r = 'abc'.index(t['reg'])
-                f = 1 - np.asarray(Image.fromarray((t['fora'] * 255).astype('u1')).resize((w, h), Image.BILINEAR)).astype('f4') / 255
+            # 'bc': o metal da peça é a região b e o resto (couro, pano) a c
+            for letra, q in ([(t['reg'], 1 - t['fora'])] if len(t['reg']) == 1 else [(t['reg'][0], t['metal']), (t['reg'][1], 1 - t['metal'])] if t['reg'] else []):
+                r = 'abc'.index(letra)
+                f = np.asarray(Image.fromarray((q * 255).astype('u1')).resize((w, h), Image.BILINEAR)).astype('f4') / 255
                 f = np.pad(f, PAD // 2, mode='edge')
                 M[y:y + b.shape[0], x:x + b.shape[1], r] = f
                 v = (f > .5) & (b[..., 3] > .5)
                 lin = b[..., :3][v] ** 2.2
-                soma.setdefault(t['reg'], []).append((v.sum(), (lin @ [.299, .587, .114]).mean() if v.any() else .3))
+                soma.setdefault(letra, []).append((v.sum(), (lin @ [.299, .587, .114]).mean() if v.any() else .3))
             x0, y0, x1, y1 = t['box']
             W, H = t['dim']
             for p in t['t']['ps']:
@@ -689,6 +690,8 @@ def atlas(prims, rec, saida, nome, raiz):
         if soma:
             Image.fromarray((M * 255).round().astype('u1')).resize((lado // 2, lado // 2), Image.BILINEAR).save('%s/%s_%s_regioes.png' % (saida, nome, grupo))
             inf['ref'] = {k: round(float(sum(a * b for a, b in v) / max(sum(a for a, _ in v), 1)), 4) for k, v in soma.items()}
+        v = C[..., 3] > .5
+        inf['lum'] = round(float((C[..., :3][v] ** 2.2 @ [.299, .587, .114]).mean()), 4)
         info[grupo] = inf
         print('  atlas', nome, grupo, lado, 'escala', round(esc, 2), flush=True)
     return info
@@ -791,6 +794,19 @@ def escrever(prims, P, extra, saida, nome):
     w.save('%s/%s.glb' % (saida, nome))
 
 
+def gravar_gd(dados, arq):
+    """as correntes de mola e as medidas de tinta, para o jogo (client/scripts/herois_dados.gd)"""
+    L = ['extends RefCounted', '## Gerado por tools/personagens/montar_herois.py: não editar à mão.',
+         '## Por modelo: correntes de mola [tipo, primeiro osso, último osso], a luminância média de cada região de tinta (ref) e a do cabelo.', 'const DADOS := {']
+    for n in sorted(dados):
+        d = dados[n]
+        t = d['tex']
+        ref = t.get('corpo', {}).get('ref', {})
+        L.append('\t"%s": {"ref": Vector3(%s), "cabelo": %s,' % (n, ', '.join(str(ref.get(k, .3)) for k in 'abc'), t.get('cabelo', {}).get('lum', .3)))
+        L.append('\t\t"molas": %s},' % json.dumps([[m['tipo'], m['raiz'], m['fim']] for m in d['molas']]))
+    open(arq, 'w').write('\n'.join(L + ['}', '']))
+
+
 if __name__ == '__main__':
     raiz, saida = sys.argv[1], sys.argv[2]
     os.makedirs(saida, exist_ok=True)
@@ -799,3 +815,5 @@ if __name__ == '__main__':
     for n in sys.argv[3:] or R.HEROIS:
         dados[n] = montar(raiz, saida, n)
         json.dump(dados, open(f, 'w'), indent=1, ensure_ascii=False)
+    dados = {k: v for k, v in dados.items() if k in R.HEROIS}
+    gravar_gd(dados, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'client', 'scripts', 'herois_dados.gd'))

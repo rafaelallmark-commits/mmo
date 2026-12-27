@@ -1,5 +1,5 @@
 extends Node3D
-## Personagem jogável e dos outros jogadores: corpo modular CC0 (hero_body.gd, Quaternius) vestido pela classe e pelo
+## Personagem jogável e dos outros jogadores: um visual fixo por classe (hero_body.gd), tingido pelo
 ## equipamento, com animações autorais CC0 (Universal Animation Library, KayKit e RPG Characters, já transferidas para
 ## o esqueleto em heroes/animacoes.res). Documentação: docs/07-navegacao.md §7.6.
 ##
@@ -18,8 +18,8 @@ const MODELS := {"girl": {"body": "mulher"}, "boy": {"body": "homem"}}
 const LIB_PATH := "res://assets/characters/heroes/animacoes.res"
 ## Altura: a cabeça (osso) fica a 1,38 m, a medida em que o mundo, as armas e a interface foram feitos.
 const HEAD_Y := 1.38
-## Cabeça e mãos um pouco maiores que as reais: leem melhor de longe.
-const HEAD_K := 1.13
+## Os modelos novos já têm a cabeça na proporção do estilo.
+const HEAD_K := 1.0
 
 var class_id := ""
 var model_id := "girl"
@@ -84,6 +84,9 @@ func setup(p_model: String, p_look: Dictionary, p_weapon: String, p_accessories:
 		bones[k] = {"idx": skel.find_bone(BONE[k])}
 	var head_y := (skel.transform * skel.get_bone_global_rest(bones["head"]["idx"])).origin.y
 	model.scale = Vector3.ONE * (HEAD_Y / head_y)
+	_rosto = skel.get_node_or_null("H_rosto") as MeshInstance3D
+	_molas = skel.get_node_or_null("Molas") as SpringBoneSimulator3D
+	_piscar_em = randf_range(0.5, 4.0)
 	_measure()
 	_build_tree()
 	if weapon_family != "" and weapon_node != null:
@@ -135,6 +138,7 @@ func _redress() -> void:
 		_fx_restore()
 	recipe = _make_recipe()
 	HB.dress(model, recipe)
+	_molas = skel.get_node_or_null("Molas") as SpringBoneSimulator3D
 	_build_accessories()
 	if had_fx:
 		_fx_last = Vector3(-1.0, -1.0, 0.0)
@@ -215,7 +219,7 @@ func _worn() -> Array:
 		if mi.mesh == null or not mi.visible or (weapon_mesh != null and weapon_mesh.is_ancestor_of(mi)) or (_flask != null and _flask.is_ancestor_of(mi)):
 			continue
 		var nm := String(mi.name)
-		if nm.begins_with("M_") and not (nm.begins_with("M_Ranger") or nm.begins_with("M_Peasant") or nm.begins_with("M_Kit")):
+		if nm in ["H_corpo", "H_rosto", "H_cabelo"]:
 			continue
 		out.append(mi)
 	return out
@@ -702,9 +706,69 @@ func play_hurt() -> void:
 	_hurt_head = not _hurt_head
 	_clip("hurt", "hit_head" if _hurt_head else "hit_chest")
 
-## Os corpos novos não têm formas de rosto: o pedido de expressão é aceito e não muda nada.
-func express(_name: String, _weight: float, _seconds: float) -> void:
-	pass
+# ---------------- rosto e molas ----------------
+var _rosto: MeshInstance3D
+var _molas: SpringBoneSimulator3D
+var _cara := {}            # forma -> peso atual
+var _pedidos := {}         # forma pedida por express -> [peso, até quando (_t)]
+var _piscar_em := 2.0
+var _piscar_t := -1.0
+var _pos_antes := Vector3.INF
+## Distância (m) até onde cabelo, saia e capa balançam e o rosto se mexe.
+const MOLAS_MAX := 16.0
+
+## Expressão por um tempo: "feliz", "bravo", "triste", "boca" (aberta) ou "pisca".
+func express(p_name: String, weight: float, seconds: float) -> void:
+	_pedidos[p_name] = [clampf(weight, 0.0, 1.0), _t + seconds]
+
+## Piscar, a expressão do momento (esforço no golpe, dor, desmaio) e o liga-desliga das molas por distância.
+func _rosto_advance(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var perto := cam != null and cam.global_position.distance_to(global_position) < MOLAS_MAX * maxf(1.0, 40.0 / maxf(cam.fov, 1.0) * 0.6)
+	if _molas != null:
+		if _molas.active != perto:
+			_molas.active = perto
+			if perto:
+				_molas.reset()
+		elif perto and _pos_antes != Vector3.INF and _pos_antes.distance_to(global_position) > 2.5:
+			_molas.reset()   # teleporte: o pano não é arrastado pelo mapa
+	_pos_antes = global_position if is_inside_tree() else Vector3.INF
+	if _rosto == null or not perto:
+		return
+	var alvo := {}
+	for k in _pedidos.keys():
+		if _t > float(_pedidos[k][1]):
+			_pedidos.erase(k)
+		else:
+			alvo[k] = float(_pedidos[k][0])
+	if _down:
+		alvo["pisca"] = 1.0
+	elif _hurt >= 0.0:
+		alvo["triste"] = 0.8
+		alvo["pisca"] = 0.6
+	elif not _act.is_empty() and bool(_act.get("guard", true)):
+		alvo["bravo"] = 0.8
+		var u := _act_u()
+		alvo["boca"] = 0.55 * smoothstep(0.2, 0.4, u) * (1.0 - smoothstep(0.55, 0.8, u))
+	elif combat:
+		alvo["bravo"] = 0.45
+	_piscar_em -= delta
+	if _piscar_em <= 0.0:
+		_piscar_em = randf_range(2.2, 5.5)
+		_piscar_t = 0.0
+	if _piscar_t >= 0.0:
+		_piscar_t += delta
+		alvo["pisca"] = maxf(float(alvo.get("pisca", 0.0)), 1.0 - absf(_piscar_t / 0.08 - 1.0))
+		if _piscar_t > 0.16:
+			_piscar_t = -1.0
+	for k in ["pisca", "feliz", "bravo", "triste", "boca"]:
+		var v := float(_cara.get(k, 0.0))
+		var n: float = lerpf(v, float(alvo.get(k, 0.0)), 1.0 if k == "pisca" else clampf(delta * 12.0, 0.0, 1.0))
+		if absf(n - v) > 0.002 or (n != v and n in [0.0, 1.0]):
+			var i := _rosto.find_blend_shape_by_name(k)
+			if i >= 0:
+				_rosto.set_blend_shape_value(i, n)
+			_cara[k] = n
 
 # ---------------- estados do corpo inteiro (D186) ----------------
 ## Caído (morto, ou derrubado como o Caio) ou de pé. A queda e o levantar são animações
@@ -1292,6 +1356,7 @@ func _process(delta: float) -> void:
 			_hurt = -1.0
 	if _should_pose():
 		_pose()
+	_rosto_advance(delta)
 
 func _act_advance(delta: float) -> void:
 	for i in 2:

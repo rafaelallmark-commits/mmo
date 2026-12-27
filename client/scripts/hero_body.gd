@@ -1,228 +1,180 @@
 extends RefCounted
-## Corpos dos personagens e dos moradores: Universal Base Characters e Modular Character Outfits de Quaternius (CC0),
-## montados num GLB por corpo (tools/personagens/montar_corpos.py) com a cabeça, as mãos, os cabelos e todas as peças
-## das roupas no mesmo esqueleto. build() instancia o corpo, deixa só as peças pedidas e pinta cada uma com a luz de
-## toon_tex.gdshader; os materiais são compartilhados entre personagens iguais.
+## Corpos dos personagens e dos moradores: um visual autoral fixo por classe (e por morador), montado fora do jogo por
+## tools/personagens/montar_herois.py a partir de modelos VRoid e de armaduras com licença aberta (LICENCA.txt ao lado
+## dos arquivos). O jogador nunca escolhe cabelo, rosto ou roupa de VRoid: o equipamento só acrescenta peças nossas ou
+## abertas (diadema, capa, arma, escudo) e tinge os panos e metais. build() instancia o modelo, dress() liga as peças e
+## aplica os materiais, que são compartilhados entre personagens iguais.
 ##
-## Receita (dicionário): "body" ("homem"/"mulher"), "parts" (nomes de PARTS), "hair" (nome de HAIR ou ""), "beard",
-## "skin" (cor multiplicada na textura clara), "dark" (usa a textura de pele escura), "hair_color", e por roupa as cores
-## das três regiões da textura: "ranger" e "peasant" = [pano, segundo pano, couro, metal/linho].
+## Receita (dicionário): "modelo" (arquivo de DIR), "partes" (peças opcionais ligadas), "tinta" ({"a","b","c": Color com
+## a força no alfa}), "tinta_capa", "tinta_tiara", "cabelo" (Color; alfa 0 = o do modelo), "pele" (cor multiplicada),
+## "cabeca" (moradores: outro arquivo de onde vêm o rosto e o cabelo) e "barba".
 
-const DIR := "res://assets/characters/heroes/"
+const DIR := "res://assets/characters/herois/"
 const TOON_TEX := preload("res://shaders/toon_tex.gdshader")
 const TOON_TEX_2S := preload("res://shaders/toon_tex_2s.gdshader")
 const Skins := preload("res://scripts/skins.gd")
 const OUTLINE := preload("res://shaders/outline.gdshader")
+const Dados := preload("res://scripts/herois_dados.gd")
 
-## Nome curto da peça -> nome da malha (sem o "M_"; a comparação ignora maiúsculas e o plural do arquivo feminino).
-const PARTS := {
-	"r_body": "Ranger_Body", "r_belts": "Ranger_Body_Belts", "r_arms": "Ranger_Arms", "r_bracers": "Ranger_Arms_Bracer",
-	"r_legs": "Ranger_Legs", "r_boots": "Ranger_Feet_Boots", "r_knees": "Ranger_Feet_KneePads", "r_hood": "Ranger_Head_Hood",
-	"r_pauldron": "Ranger_Acc_Pauldron", "p_body": "Peasant_Body", "p_arms": "Peasant_Arms", "p_legs": "Peasant_Legs", "p_feet": "Peasant_Feet",
-	"r_pauldron_r": "Ranger_Acc_PauldronR", "k_hat": "Kit_Hat", "k_helm": "Kit_Helmet", "k_cape": "Kit_Cape", "k_robe": "Kit_Robe", "k_skirt": "Kit_Skirt",
-}
-## Peça -> grupo de cores da receita (cada uma pode ter o seu; sem ele, usa o da roupa).
-const PALETTES := {"Kit_Hat": "hat", "Kit_Helmet": "helm", "Kit_Cape": "cape", "Kit_Robe": "robe", "Kit_Skirt": "robe", "Ranger_Head_Hood": "hood",
-	"Ranger_Acc_Pauldron": "plate", "Ranger_Acc_Pauldrons": "plate", "Ranger_Acc_PauldronR": "plate", "Ranger_Arms_Bracer": "bracers", "Ranger_Feet_Boots": "boots",
-	"Ranger_Feet_KneePads": "boots", "Ranger_Feet_Kneepads": "boots", "Peasant_Feet": "boots"}
-const HAIR := {"long": "Hair_Long", "buns": "Hair_Buns", "buzz_f": "Hair_BuzzedFemale", "buzz": "Hair_Buzzed", "parted": "Hair_SimpleParted"}
-
-## Cada classe: corpo, cabelo, tipo de armadura de quando não veste nada ("heavy", "light", "robe") e o que é sempre dela.
+## Cada classe: o modelo, o tipo de armadura do ofício, as peças que são sempre dela e o que cada região de tinta é
+## ("pano", "pano2", "metal", "couro"), para a cor do equipamento cair no lugar certo.
 const CLASSES := {
-	"breaker": {"body": "homem", "hair": "buzz", "beard": true, "skin": Color(1.0, 0.93, 0.88), "kind": "heavy", "hair_color": Color("#9a4a24"),
-		"a": Color("#b5502a"), "b": Color("#d9b070"), "c": Color("#7a4526"), "metal": Color(1.0, 0.86, 0.68)},
-	"bastion": {"body": "homem", "hair": "parted", "beard": true, "skin": Color(1.0, 0.97, 0.94), "kind": "heavy", "hair_color": Color("#c79a52"),
-		"a": Color("#b07a2e"), "b": Color("#6b5a48"), "c": Color("#8a6030"), "metal": Color(1.0, 0.82, 0.5)},
-	"pikeman": {"body": "homem", "hair": "parted", "beard": false, "dark": true, "skin": Color(1.0, 0.98, 0.95), "kind": "heavy", "hair_color": Color("#3a2c30"),
-		"a": Color("#4a6a94"), "b": Color("#8f949e"), "c": Color("#5d6478"), "metal": Color(0.86, 0.94, 1.08), "extra": ["k_cape"], "cape": Color("#a3353a")},
-	"warden": {"body": "homem", "hair": "parted", "beard": false, "skin": Color(1.0, 0.95, 0.9), "kind": "light", "hair_color": Color("#a05a30"),
-		"a": Color("#5c8a3a"), "b": Color("#cdb98a"), "c": Color("#80522e"), "metal": Color(1.0, 1.0, 0.9), "extra": ["k_cape"], "cape": Color("#3f6b3c")},
-	"dawnshield": {"body": "mulher", "hair": "buns", "skin": Color(1.05, 1.0, 0.96), "kind": "heavy", "hair_color": Color("#e8b850"),
-		"a": Color("#e6d6ae"), "b": Color("#c9a45c"), "c": Color("#c08a38"), "metal": Color(1.12, 0.92, 0.56), "extra": ["k_cape"], "cape": Color("#d9a83c")},
-	"windwalker": {"body": "mulher", "hair": "buzz_f", "dark": true, "skin": Color(1.05, 1.0, 0.95), "kind": "light", "hair_color": Color("#e8e4ea"),
-		"a": Color("#3f9ea6"), "b": Color("#dcd6c4"), "c": Color("#7a5a48"), "metal": Color(0.9, 1.05, 1.05), "extra": ["k_skirt"], "skirt": Color("#2f8790")},
-	"veilsinger": {"body": "mulher", "hair": "long", "skin": Color(1.08, 1.02, 1.02), "kind": "robe", "hair_color": Color("#6a4a96"),
-		"a": Color("#a68fd6"), "b": Color("#e6ddee"), "c": Color("#7a5a9a"), "metal": Color(1.1, 1.0, 1.1), "extra": ["k_cape"], "cape": Color("#ded4ea")},
-	"emberweaver": {"body": "homem", "hair": "", "beard": true, "skin": Color(1.0, 0.95, 0.9), "kind": "robe", "hair_color": Color("#d9782e"),
-		"a": Color("#b23a2e"), "b": Color("#e8c890"), "c": Color("#7a3a26"), "metal": Color(1.15, 0.9, 0.5), "extra": ["k_hat"], "hat": Color("#a83028")},
+	"breaker": {"kind": "heavy", "regioes": {"a": "pano", "b": "metal"}},
+	"bastion": {"kind": "heavy", "regioes": {"a": "pano", "b": "metal", "c": "couro"}},
+	"pikeman": {"kind": "heavy", "regioes": {"a": "pano", "b": "pano2", "c": "metal"}},
+	"warden": {"kind": "light", "regioes": {"a": "pano", "b": "pano2", "c": "couro"}},
+	"dawnshield": {"kind": "heavy", "regioes": {"a": "pano2", "b": "pano", "c": "metal"}},
+	"windwalker": {"kind": "light", "regioes": {"a": "pano", "b": "pano2", "c": "couro"}},
+	"veilsinger": {"kind": "robe", "regioes": {"a": "pano", "b": "pano2"}},
+	"emberweaver": {"kind": "robe", "regioes": {"a": "pano", "b": "pano2"}},
 }
+## Quanto da cor do equipamento entra na roupa: a classe continua reconhecível em qualquer faixa.
+const FORCA := 0.62
+## A partir desta faixa a peça de corpo acrescenta a capa.
+const FAIXA_CAPA := 13
 
 ## A receita de um personagem de classe. skins: o que veste, por parte ("head", "body", "hands", "feet": dicionário de
-## Skins.of); w(faixa): quanto a cor do item puxa a da classe (Skins.TINT). Sem item numa parte, o visual da classe.
+## Skins.of). Sem item, o visual da classe como foi pintado. base: ajustes (mestres).
 static func class_recipe(class_id: String, skins := {}, base := {}) -> Dictionary:
-	var k: Dictionary = CLASSES.get(class_id, CLASSES["breaker"]).duplicate()
-	k.merge(base, true)
-	var r := {"body": k["body"], "hair": k["hair"], "beard": k.get("beard", false), "skin": k["skin"], "dark": k.get("dark", false), "hair_color": k["hair_color"]}
-	var parts: Array = (k.get("extra", []) as Array).duplicate()
+	var id := class_id if CLASSES.has(class_id) else "breaker"
+	var k: Dictionary = CLASSES[id]
+	var r := {"modelo": id, "partes": [], "tinta": {}}
 	var bs: Dictionary = skins.get("body", {})
 	var hs: Dictionary = skins.get("head", {})
 	var gs: Dictionary = skins.get("hands", {})
-	var fs: Dictionary = skins.get("feet", {})
-	var a: Color = k["a"]
-	var b: Color = k["b"]
-	var c: Color = k["c"]
-	var metal: Color = k["metal"]
-	var kind := _kind(bs, str(k["kind"]))
-	var tier := int(bs.get("tier", 1))
-	var w := float(Skins.TINT.get(tier, 0.6)) * 0.8 if not bs.is_empty() else 0.0
 	if not bs.is_empty():
-		a = a.lerp(Skins.body_tint(bs), w)
-		b = b.lerp(bs.get("cloth", b), w * 0.6)
-		c = c.lerp(bs["leather"], w)
-		metal = _metal(bs, metal, w)
-	if kind == "robe":
-		parts.append_array(["p_body", "k_robe"])
-		parts.append_array(["p_arms"] if k["body"] == "mulher" else ["r_arms", "r_bracers"])
-	else:
-		parts.append_array(["r_body", "r_belts", "r_arms", "r_legs"])
-		if kind == "heavy":
-			# cota: a túnica acolchoada fica da cor do metal, com ombreiras dos dois lados
-			parts.append_array(["r_pauldron", "r_pauldron_r"])
-			c = c.lerp(Color(0.56, 0.57, 0.62) * metal, 0.45)
-		elif tier >= 9:
-			parts.append("r_pauldron")
-	var hands_kind := _kind(gs, kind)
-	if hands_kind != "robe" and kind != "robe":
-		parts.append("r_bracers")
-	var feet_kind := _kind(fs, kind)
-	if feet_kind == "robe" and kind != "robe":
-		parts.append("p_feet")
-	else:
-		parts.append("r_boots")
-		if feet_kind == "heavy":
-			parts.append("r_knees")
+		var w := float(Skins.TINT.get(int(bs.get("tier", 1)), 0.6)) * FORCA
+		var cores := {"pano": Skins.body_tint(bs), "pano2": (bs["cloth"] as Color).lerp(bs["trim"], 0.35), "metal": bs["metal"], "couro": bs["leather"]}
+		for g in k["regioes"]:
+			var c: Color = cores[k["regioes"][g]]
+			r["tinta"][g] = Color(c.r, c.g, c.b, w)
+		if int(bs.get("tier", 1)) >= FAIXA_CAPA:
+			r["partes"].append("capa")
+			r["tinta_capa"] = Color(bs["cloth"], 1.0)
+	# o metal também segue as luvas (manoplas), um pouco
+	if not gs.is_empty() and k["regioes"].values().has("metal"):
+		var g2: String = k["regioes"].find_key("metal")
+		var m: Color = gs["metal"]
+		var t: Color = r["tinta"].get(g2, Color(m, 0.0))
+		var wg := float(Skins.TINT.get(int(gs.get("tier", 1)), 0.6)) * 0.25
+		r["tinta"][g2] = Color(t.lerp(m, 0.3), minf(0.7, t.a + wg))
 	if not hs.is_empty():
-		match _kind(hs, kind):
-			"heavy":
-				parts.append("k_helm")
-				r["hair"] = ""
-			"light":
-				parts.append("r_hood")
-				r["hair"] = ""
-	elif class_id == "warden":
-		parts.append("r_hood")
-		r["hair"] = ""
-	if "k_hat" in parts:
-		r["hair"] = ""
-	r["parts"] = parts
-	r["ranger"] = [a, b, c, metal]
-	r["peasant"] = [a, b, c, metal]
-	r["plate"] = [a, b, c, metal * 1.05]
-	r["robe"] = [(k.get("skirt", a) as Color).lerp(a, w), b, c, metal]
-	var cape: Color = k.get("cape", a)
-	r["cape"] = [cape.lerp((bs.get("cloth", cape) as Color), w * 0.7), b, c, metal]
-	var hat: Color = k.get("hat", a)
-	r["hat"] = [hat.lerp(hs.get("cloth", hat), _w(hs)), b, c, metal]
-	r["helm"] = [a, b, c, _metal(hs, metal, maxf(0.35, _w(hs)))]
-	r["hood"] = [a.lerp(hs.get("cloth", a), _w(hs) * 0.7), b, c.lerp(hs.get("leather", c), _w(hs)), metal]
-	r["bracers"] = [a, b, c.lerp(gs.get("leather", c), _w(gs)), _metal(gs, metal, _w(gs))]
-	r["boots"] = [a, b, c.lerp(fs.get("leather", c), _w(fs)).darkened(0.12), _metal(fs, metal, _w(fs))]
-	# conjunto completo do Custódio: a capa do conjunto em quem não tem uma
-	var full := str(bs.get("set", ""))
-	if full != "" and str(hs.get("set", "")) == full and str(gs.get("set", "")) == full and str(fs.get("set", "")) == full:
-		if not "k_cape" in parts:
-			parts.append("k_cape")
-		r["cape"] = [bs.get("cloth", cape), bs.get("trim", b), c, metal]
+		r["partes"].append("tiara")
+		var hk := Skins.armor_kind(str(hs.get("family", "")))
+		r["tinta_tiara"] = Color(hs["metal"] if hk == "heavy" else (hs["leather"] if hk == "light" else hs["trim"]), 0.75)
+	r.merge(base, true)
 	return r
 
-const HAIR_COLORS := [Color("#5a3a28"), Color("#8a5430"), Color("#c99a52"), Color("#3a2c30"), Color("#a8a4a8"), Color("#a04a2a"), Color("#e0c078"), Color("#6a4a3a")]
+## Moradores: um corpo, uma cabeça, a cor do cabelo e das roupas, sorteados pela semente entre os de NPC_CORPOS. As cores
+## vêm de look ("outfit", "trim") ou do sorteio.
+const CORPOS := {"mulher": ["aldea", "dama", "viajante"], "homem": ["campones", "fidalgo", "campones"]}
+const CABECAS := {"mulher": ["cab_lia", "cab_rosa", "cab_nina", "cab_clara", "cab_iris"], "homem": ["cab_tomas", "cab_davi", "cab_leo", "cab_nuno", "cab_velho"]}
+const CABELOS := [Color("#5a3a28"), Color("#8a5430"), Color("#c99a52"), Color("#3a2c30"), Color("#a8a4a8"), Color("#a04a2a"), Color("#e0c078"), Color("#6a4a3a")]
+const PANOS := [Color("#b8604a"), Color("#6f8f4e"), Color("#4f7f9a"), Color("#c99a48"), Color("#8a6a9a"), Color("#c07a86"), Color("#5a8f86"), Color("#a8785a")]
 
-## Morador: corpo, roupa e cabelo sorteados pela semente; as cores vêm de look ("outfit", "trim") ou do sorteio.
 static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var fem := sex == "mulher"
-	var a: Color = look.get("outfit", Color.from_hsv(rng.randf(), 0.42, 0.72))
-	var b: Color = (look.get("trim", Color("#d8c49a")) as Color).lerp(Color("#e2d3b0"), 0.55)
-	var c := Color("#7a5236").lerp(Color("#5c4634"), rng.randf())
-	var r := {"body": sex, "skin": Color(1.0, 0.98, 0.95).lerp(Color(1.04, 0.94, 0.86), rng.randf()), "dark": rng.randf() < 0.35,
-		"hair": (["long", "buns", "parted", "long", "buns"] if fem else ["parted", "buzz", "parted", "long", ""])[rng.randi() % 5],
-		"beard": not fem and rng.randf() < 0.5, "hair_color": look.get("hair", HAIR_COLORS[rng.randi() % HAIR_COLORS.size()]),
-		"parts": ["p_body", "p_arms", "p_legs", "p_feet"], "peasant": [a, b, c, Color(1, 0.95, 0.85)], "ranger": [a, b, c, Color(1, 0.95, 0.85)]}
-	if fem and rng.randf() < 0.6:
-		r["parts"].append("k_skirt" if rng.randf() < 0.4 else "k_robe")
-		r["robe"] = [a.lerp(b, 0.15), b, c, Color.WHITE]
-	return r
+	var fem := "mulher" if sex == "mulher" else "homem"
+	var corpos: Array = CORPOS[fem]
+	var cabs: Array = CABECAS[fem]
+	var a: Color = look.get("outfit", PANOS[rng.randi() % PANOS.size()])
+	var b: Color = PANOS[rng.randi() % PANOS.size()].lerp(Color("#e2d3b0"), 0.45)
+	var hc: Color = look.get("hair", CABELOS[rng.randi() % CABELOS.size()])
+	return {"modelo": corpos[rng.randi() % corpos.size()], "cabeca": cabs[rng.randi() % cabs.size()], "partes": [],
+		"tinta": {"a": Color(a, 0.85), "b": Color(b, 0.7)}, "cabelo": Color(hc, 0.9),
+		"pele": Color(1, 1, 1).lerp(Color(0.86, 0.72, 0.62), rng.randf())}
 
-static func _kind(s: Dictionary, fallback: String) -> String:
-	return Skins.armor_kind(str(s.get("family", ""))) if not s.is_empty() else fallback
-
-static func _w(s: Dictionary) -> float:
-	return float(Skins.TINT.get(int(s.get("tier", 1)), 0.6)) if not s.is_empty() else 0.0
-
-## O metal da textura é cinza-claro: vira a cor do metal do item como tinta multiplicada (clareada, para não apagar).
-static func _metal(s: Dictionary, base: Color, w: float) -> Color:
-	if s.is_empty():
-		return base
-	var m: Color = (s["metal"] as Color).lightened(0.12)
-	return base.lerp(Color(m.r * 1.5, m.g * 1.5, m.b * 1.5), w)
-
+# ---------------- arquivos ----------------
 static var _scenes := {}
 static var _requested := {}
 static var _mats := {}
 static var _tex := {}
 
 static func available() -> bool:
-	return ResourceLoader.exists(DIR + "homem.glb") and ResourceLoader.exists(DIR + "mulher.glb")
+	return ResourceLoader.exists(DIR + "bastion.glb") and ResourceLoader.exists(DIR + "bastion_corpo.res")
 
-## Pede os corpos em segundo plano (ao abrir a tela de personagens), para não travar um quadro no meio do jogo.
+## Pede os modelos das classes em segundo plano (ao abrir a tela de personagens), para não travar um quadro no jogo.
 static func preload_models() -> void:
-	for b in ["homem", "mulher"]:
-		var path: String = DIR + b + ".glb"
-		if _scenes.has(path) or _requested.has(path) or not ResourceLoader.exists(path):
-			continue
-		if ResourceLoader.load_threaded_request(path) == OK:
-			_requested[path] = true
+	for b in CLASSES:
+		for path in [DIR + b + ".glb", DIR + b + "_corpo.res"]:
+			if _scenes.has(path) or _requested.has(path) or not ResourceLoader.exists(path):
+				continue
+			if ResourceLoader.load_threaded_request(path) == OK:
+				_requested[path] = true
 
-static func scene(body: String) -> PackedScene:
-	var path := DIR + body + ".glb"
+static func _load(path: String) -> Resource:
 	if not _scenes.has(path):
-		var ps: PackedScene = null
+		var r: Resource = null
 		if _requested.has(path):
 			_requested.erase(path)
-			ps = ResourceLoader.load_threaded_get(path) as PackedScene
-		_scenes[path] = ps if ps != null else load(path)
+			r = ResourceLoader.load_threaded_get(path)
+		_scenes[path] = r if r != null else load(path)
 	return _scenes[path]
 
+static func scene(model: String) -> PackedScene:
+	return _load(DIR + model + ".glb") as PackedScene
+
 static func tex(name: String) -> Texture2D:
-	if not _tex.has(name):
-		_tex[name] = load(DIR + name)
-	return _tex[name]
+	return _load(DIR + name + ".res") as Texture2D
 
-static func _same(mesh_name: String, want: String) -> bool:
-	return mesh_name.trim_prefix("M_").to_lower().trim_suffix("s") == want.to_lower().trim_suffix("s")
-
+# ---------------- montagem ----------------
 static func build(r: Dictionary) -> Node3D:
-	var root: Node3D = scene(str(r.get("body", "homem"))).instantiate()
+	var root: Node3D = scene(str(r["modelo"])).instantiate()
+	var skel: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
+	if str(r.get("cabeca", "")) != "":
+		_trocar_cabeca(skel, str(r["cabeca"]))
 	dress(root, r)
+	_molas(skel, r)
 	return root
 
-## Veste (ou troca a roupa de) um corpo já instanciado: mostra só as peças da receita e aplica os materiais. As malhas
-## escondidas ficam no esqueleto (não custam desenho) e voltam quando o equipamento muda.
+## Moradores: tira o rosto e o cabelo do corpo e põe os de outro modelo. Os ossos do jogo têm os mesmos eixos em todos;
+## os do cabelo (molas) entram no esqueleto presos ao osso da cabeça.
+static func _trocar_cabeca(skel: Skeleton3D, model: String) -> void:
+	for mi in skel.find_children("H_*", "MeshInstance3D", true, false):
+		var g := String(mi.name).trim_prefix("H_")
+		if g.begins_with("rosto") or g.begins_with("cabelo"):
+			mi.get_parent().remove_child(mi)
+			mi.free()
+	var src: Node3D = scene(model).instantiate()
+	var s2: Skeleton3D = src.find_children("*", "Skeleton3D", true, false)[0]
+	for i in s2.get_bone_count():
+		var nm := s2.get_bone_name(i)
+		if skel.find_bone(nm) < 0 and nm.begins_with("S"):
+			var n := skel.add_bone(nm)
+			skel.set_bone_parent(n, skel.find_bone(s2.get_bone_name(s2.get_bone_parent(i))))
+			skel.set_bone_rest(n, s2.get_bone_rest(i))
+			skel.reset_bone_pose(n)
+	for mi in s2.find_children("H_*", "MeshInstance3D", true, false):
+		var g := String(mi.name).trim_prefix("H_")
+		if g.begins_with("rosto") or g.begins_with("cabelo"):
+			mi.owner = null
+			mi.get_parent().remove_child(mi)
+			skel.add_child(mi)
+			mi.skeleton = NodePath("..")
+			mi.set_meta("de", model)
+	src.free()
+
+## Liga as peças da receita e aplica os materiais. As peças desligadas ficam no esqueleto (não custam desenho).
 static func dress(root: Node3D, r: Dictionary) -> void:
-	var want := {}
-	for p in r.get("parts", []):
-		want[PARTS[p].to_lower().trim_suffix("s")] = true
-	var hair: String = HAIR.get(str(r.get("hair", "")), "")
-	for node in root.find_children("M_*", "MeshInstance3D", true, false):
+	var partes: Array = r.get("partes", [])
+	for node in root.find_children("H_*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
-		var nm := String(mi.name).trim_prefix("M_")
-		var show := true
-		if nm.begins_with("Ranger") or nm.begins_with("Peasant") or nm.begins_with("Kit"):
-			# debaixo da veste comprida só as botas aparecem
-			show = want.has(nm.to_lower().trim_suffix("s")) and not (nm.ends_with("_Legs") and want.has("kit_robe"))
-		elif nm == "Hair_Beard":
-			show = bool(r.get("beard", false))
-		elif nm.begins_with("Hair"):
-			show = nm == hair
-		elif nm == "Hands":
-			# as mangas do batedor e as da camponesa já trazem a luva; só a do camponês (e o braço nu) usa a mão
-			show = not (want.has("ranger_arm") or (want.has("peasant_arm") and str(r.get("body", "homem")) == "mulher"))
-		mi.visible = show
-		if show:
-			mi.set_surface_override_material(0, material(nm, r))
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-			mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		var nm := String(mi.name).trim_prefix("H_")
+		var parte := nm.get_slice("_", 1) if nm.contains("_") else ""
+		mi.visible = parte == "" or parte == "chapeu" or parte in partes
+		if not mi.visible:
+			continue
+		mi.set_surface_override_material(0, material(str(mi.get_meta("de", r["modelo"])), nm.get_slice("_", 0), parte, r))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mi.extra_cull_margin = 0.5
+	var sp := root.find_child("Molas", true, false)
+	if sp != null and sp.get_meta("capa", false) != ("capa" in partes):
+		var skel := sp.get_parent() as Skeleton3D
+		skel.remove_child(sp)
+		sp.free()
+		_molas(skel, r)
 
 static func _outline(m: ShaderMaterial, w: float) -> void:
 	var o := ShaderMaterial.new()
@@ -230,60 +182,111 @@ static func _outline(m: ShaderMaterial, w: float) -> void:
 	o.set_shader_parameter("thickness", w)
 	m.next_pass = o
 
-static func material(nm: String, r: Dictionary) -> ShaderMaterial:
-	var fem := str(r.get("body", "homem")) == "mulher"
-	var kind := nm.get_slice("_", 0)
-	var cols: Array = r.get(PALETTES.get(nm, ""), r.get(kind.to_lower(), [])) if kind in ["Ranger", "Peasant", "Kit"] else []
-	var skin: Color = r.get("skin", Color.WHITE)
-	var dark := bool(r.get("dark", false))
-	var hc: Color = r.get("hair_color", Color("#5a3a28"))
-	var key := ""
-	match kind:
-		"Head", "Hands":
-			key = "pele|%s|%s|%s" % [fem, dark, skin.to_html()]
-		"Hair", "Eyebrows":
-			key = "%s|%s" % [nm, hc.to_html()]
-		"Eyes":
-			key = "olhos|%s" % (r.get("eyes", Color.WHITE) as Color).to_html()
+## grupo: "corpo", "rosto" ou "cabelo"; parte: peça opcional ("capa", "tiara", "chapeu").
+static func material(model: String, grupo: String, parte: String, r: Dictionary) -> ShaderMaterial:
+	var tinta := {}
+	match parte:
+		"capa":
+			tinta = {"a": r.get("tinta_capa", Color(0, 0, 0, 0))}
+		"tiara":
+			tinta = {"c": r.get("tinta_tiara", Color(0, 0, 0, 0))}
 		_:
-			key = kind
-			for c in cols:
-				key += "|" + (c as Color).to_html()
+			tinta = r.get("tinta", {}) if grupo == "corpo" else {}
+	var pele: Color = r.get("pele", Color.WHITE) if grupo == "rosto" else Color.WHITE
+	var hc: Color = r.get("cabelo", Color(0, 0, 0, 0)) if grupo == "cabelo" and parte == "" else Color(0, 0, 0, 0)
+	var key := "%s|%s|%s|%s|%s" % [model, grupo, str(tinta), pele.to_html(), hc.to_html()]
 	if _mats.has(key):
 		return _mats[key]
+	var d: Dictionary = Dados.DADOS.get(model, {})
 	var m := ShaderMaterial.new()
-	m.shader = TOON_TEX
-	match kind:
-		"Head", "Hands":
-			m.set_shader_parameter("albedo_tex", tex("pele_%s_%s.jpg" % ["mulher" if fem else "homem", "escura" if dark else "clara"]))
-			m.set_shader_parameter("albedo", skin)
-			# pele: sombra quente e clara (rosto limpo, sem manchas)
-			m.set_shader_parameter("shade_tint", Color(0.86, 0.68, 0.80))
-			m.set_shader_parameter("threshold", 0.36)
+	m.shader = TOON_TEX if grupo == "rosto" else TOON_TEX_2S
+	m.set_shader_parameter("albedo_tex", tex(model + "_" + grupo))
+	m.set_shader_parameter("alpha_cut", 0.4)
+	match grupo:
+		"rosto":
+			# pele: sombra quente e clara (rosto limpo, sem manchas azuis)
+			m.set_shader_parameter("albedo", pele)
+			m.set_shader_parameter("shade_tint", Color(0.94, 0.76, 0.78))
+			m.set_shader_parameter("threshold", 0.27)
 			m.set_shader_parameter("softness", 0.09)
-			_outline(m, 0.004)
-		"Hair", "Eyebrows":
-			m.shader = TOON_TEX_2S if kind == "Hair" else TOON_TEX
-			m.set_shader_parameter("albedo_tex", tex("cabelo_1.jpg" if nm in ["Hair_Buns", "Hair_Long", "Hair_SimpleParted"] else "cabelo_2.jpg"))
-			m.set_shader_parameter("recolor_on", true)
-			m.set_shader_parameter("recolor", hc)
-			m.set_shader_parameter("ref_lum", 0.3)
-			m.set_shader_parameter("softness", 0.08)
-			if kind == "Hair":
-				_outline(m, 0.004)
-		"Eyes":
-			m.set_shader_parameter("albedo_tex", tex("olhos.png"))
-			m.set_shader_parameter("shade_tint", Color(0.9, 0.86, 0.95))
-			m.set_shader_parameter("rim_strength", 0.0)
-			m.set_shader_parameter("pop_rim", 0.0)
+			m.set_shader_parameter("lit_level", 1.0)
+			m.set_shader_parameter("rim_strength", 0.12)
+			m.set_shader_parameter("pop_rim", 0.04)
+		"cabelo":
+			m.set_shader_parameter("softness", 0.09)
+			m.set_shader_parameter("threshold", 0.36)
+			if hc.a > 0.0:
+				m.set_shader_parameter("recolor_on", true)
+				m.set_shader_parameter("recolor", Color(hc.r, hc.g, hc.b))
+				m.set_shader_parameter("recolor_mix", hc.a)
+				m.set_shader_parameter("ref_lum", d.get("cabelo", 0.3))
+			_outline(m, 0.0035)
 		_:
-			m.set_shader_parameter("albedo_tex", tex(kind.to_lower() + ("_cor.png" if kind == "Kit" else "_cor.jpg")))
-			m.set_shader_parameter("region_tex", tex(kind.to_lower() + "_regioes.png"))
-			m.set_shader_parameter("regions_on", true)
-			if kind == "Kit":
-				m.shader = TOON_TEX_2S   # capa e saia são folhas abertas
-			for i in mini(cols.size(), 4):
-				m.set_shader_parameter(["region_a", "region_b", "region_c", "region_rest"][i], cols[i])
+			m.set_shader_parameter("softness", 0.07)
+			var tem := false
+			for g in tinta:
+				tem = tem or (tinta[g] as Color).a > 0.0
+			if tem and ResourceLoader.exists(DIR + model + "_corpo_regioes.res"):
+				m.set_shader_parameter("dye_on", true)
+				m.set_shader_parameter("region_tex", tex(model + "_corpo_regioes"))
+				m.set_shader_parameter("region_ref", d.get("ref", Vector3(0.3, 0.3, 0.3)))
+				for g in ["a", "b", "c"]:
+					m.set_shader_parameter("region_" + g, tinta.get(g, Color(0, 0, 0, 0)))
 			_outline(m, 0.0045)
 	_mats[key] = m
 	return m
+
+# ---------------- molas (cabelo, saia, capa, mangas) ----------------
+## [rigidez, arrasto, gravidade, raio] por tipo de corrente.
+const MOLAS := {"cabelo": [1.6, 0.42, 0.25, 0.018], "saia": [1.1, 0.5, 0.7, 0.03], "capa": [0.45, 0.45, 1.3, 0.03], "manga": [1.4, 0.5, 0.5, 0.02]}
+## Cápsulas que as correntes não atravessam: [osso, osso seguinte, raio].
+const CAPSULAS := [["thigh_l", "calf_l", 0.085], ["thigh_r", "calf_r", 0.085], ["calf_l", "foot_l", 0.065], ["calf_r", "foot_r", 0.065], ["pelvis", "spine_02", 0.115], ["spine_02", "neck_01", 0.115]]
+
+static func _molas(skel: Skeleton3D, r: Dictionary) -> void:
+	var com_capa: bool = "capa" in r.get("partes", [])
+	var L := []
+	var cab := str(r.get("cabeca", ""))
+	for m in Dados.DADOS.get(str(r["modelo"]), {}).get("molas", []):
+		if m[0] == "cabelo" and cab != "":
+			continue
+		if m[0] == "capa" and not com_capa and not str(r["modelo"]) in ["pikeman", "warden"]:
+			continue
+		L.append(m)
+	if cab != "":
+		for m in Dados.DADOS.get(cab, {}).get("molas", []):
+			if m[0] == "cabelo":
+				L.append(m)
+	L = L.filter(func(m): return skel.find_bone(m[1]) >= 0 and skel.find_bone(m[2]) >= 0)
+	if L.is_empty():
+		return
+	var s := SpringBoneSimulator3D.new()
+	s.name = "Molas"
+	s.set_meta("capa", com_capa)
+	s.setting_count = L.size()
+	for i in L.size():
+		var p: Array = MOLAS[L[i][0]]
+		s.set_root_bone_name(i, L[i][1])
+		s.set_end_bone_name(i, L[i][2])
+		s.set_extend_end_bone(i, true)
+		s.set_end_bone_length(i, 0.06)
+		s.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_FROM_PARENT)
+		s.set_stiffness(i, p[0])
+		s.set_drag(i, p[1])
+		s.set_gravity(i, p[2])
+		s.set_radius(i, p[3])
+		s.set_enable_all_child_collisions(i, true)
+	for c in CAPSULAS:
+		var i0 := skel.find_bone(c[0])
+		var i1 := skel.find_bone(c[1])
+		if i0 < 0 or i1 < 0:
+			continue
+		var g0 := skel.get_bone_global_rest(i0)
+		var v := g0.affine_inverse() * skel.get_bone_global_rest(i1).origin
+		var k := SpringBoneCollisionCapsule3D.new()
+		k.radius = c[2]
+		k.height = v.length() + float(c[2]) * 2.0
+		s.add_child(k)
+		k.bone_name = c[0]
+		k.position_offset = v * 0.5
+		k.rotation_offset = Quaternion(Vector3.UP, v.normalized())
+	skel.add_child(s)
