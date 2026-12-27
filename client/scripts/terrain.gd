@@ -1,4 +1,5 @@
 extends RefCounted
+const Comp := preload("res://scripts/composicao.gd")
 ## Relevo visual do mapa: ondulações suaves, estradas e postos achatados, leito seco e lagoas
 ## escavados, colinas logo além da borda e montanhas no horizonte (o mundo não "acaba no vazio").
 ## O servidor é 2D; aqui só decidimos a altura em que cada coisa é desenhada. Determinístico.
@@ -16,6 +17,9 @@ var _segs := []          # [caixa, a, b, meia largura]
 var carves := []         # [{rect: Rect2, depth, kind}]
 var flats := []          # [Vector2 centro, raio]
 var amp := 0.5
+var pocas := []          # [centro, raio, tipo] (composicao.gd)
+var _poca_cel := {}
+var sub := false
 var serra := 1.0          # altura da cordilheira de fundo (o menu a baixa para o céu aparecer)
 
 func _init(p_map: Dictionary) -> void:
@@ -64,10 +68,22 @@ func _init(p_map: Dictionary) -> void:
 		var rect := Rect2(x0, z0, x1 - x0, z1 - z0)
 		var nm: String = b.get("name", "")
 		var small := minf(float(b["x1"]) - float(b["x0"]), float(b["z1"]) - float(b["z0"]))
-		if "Leito" in nm:
+		if "Fenda" in nm:
+			carves.append({"rect": rect, "depth": 3.4, "kind": "fenda", "round": 1.0, "wobble": 0.9})
+		elif "Canal" in nm:
+			carves.append({"rect": rect, "depth": 1.7, "kind": "canal", "round": 0.4, "wobble": 0.0})
+		elif "Leito" in nm:
 			carves.append({"rect": rect, "depth": 0.9, "kind": "dry", "round": small * 0.4, "wobble": 0.5})
-		elif "Lagoa" in nm or "água" in nm:
+		elif "Lagoa" in nm or "água" in nm or "Cisterna" in nm:
 			carves.append({"rect": rect, "depth": 1.1, "kind": "water", "round": small * 0.42, "wobble": 1.6})
+	sub = map.get("id", "") in Comp.SUB
+	pocas = Comp.pocas(map)
+	for c in pocas:
+		var pc: Vector2 = c[0]
+		var al := float(c[1]) + 5.0
+		for i in range(int(floor((pc.x - al) / 8.0)), int(floor((pc.x + al) / 8.0)) + 1):
+			for j in range(int(floor((pc.y - al) / 8.0)), int(floor((pc.y + al) / 8.0)) + 1):
+				_poca_cel[Vector2i(i, j)] = c
 	var gp: Dictionary = map.get("guardPost", {})
 	if not gp.is_empty():
 		flats.append([Vector2(float(gp["x"]), float(gp["z"])), minf(float(gp["safeRadius"]), 16.0)])
@@ -116,7 +132,17 @@ func carve_mask(x: float, z: float) -> Array:
 		inside -= (detail.get_noise_2d(x * 0.6, z * 0.6) * 0.5 + 0.5) * float(c["wobble"])
 		if inside <= 0.0:
 			return [0.0, c["kind"], 1.0 - smoothstep(0.0, 4.0, -inside)]
-		return [smoothstep(0.0, 2.6, inside) * float(c["depth"]), c["kind"], 1.0]
+		return [smoothstep(0.0, 1.3 if c["kind"] == "canal" else 2.6, inside) * float(c["depth"]), c["kind"], 1.0]
+	if not _poca_cel.is_empty():
+		var o = _poca_cel.get(Vector2i(int(floor(x / 8.0)), int(floor(z / 8.0))))
+		if o != null:
+			var pc: Vector2 = o[0]
+			var d := Vector2(x, z).distance_to(pc) + detail.get_noise_2d(x * 0.6, z * 0.6) * 0.5
+			var pr: float = o[1]
+			if d < pr:
+				return [smoothstep(0.0, 1.4, pr - d) * 0.75, "poca", 1.0]
+			if d < pr + 4.0:
+				return [0.0, "poca", 1.0 - smoothstep(0.6, 4.0, d - pr)]
 	return [0.0, "", 0.0]
 
 func outside_dist(x: float, z: float) -> float:
@@ -135,6 +161,8 @@ func height(x: float, z: float) -> float:
 	var out := outside_dist(x, z)
 	if out > 0.0:
 		var hn := hills.get_noise_2d(x, z) * 0.5 + 0.5
+		if sub:
+			y += smoothstep(0.6, 13.0, out) * (8.0 + hn * 9.0)   # paredão da caverna
 		y += smoothstep(0.0, 30.0, out) * (3.0 + hn * 13.0) + out * 0.04
 		# cordilheira ao longe (cristas)
 		var rn := ridges.get_noise_2d(x, z) * 0.5 + 0.5
@@ -192,9 +220,9 @@ func build_mesh(fine := 1.25, near := 18.0, far := 420.0) -> ArrayMesh:
 			var road := clampf(0.5 - road_dist(x, z) / 8.0, 0.0, 1.0) if out <= 2.0 else 0.0
 			var cm: Array = carve_mask(x, z)
 			var dirt := 0.0
-			if cm[1] == "dry":
+			if cm[1] == "dry" or cm[1] == "fenda":
 				dirt = clampf(float(cm[0]) / 0.5, 0.0, 1.0)
-			elif cm[1] == "water":
+			elif cm[1] != "":
 				dirt = clampf(float(cm[0]) / 0.6, 0.0, 1.0) * 0.85
 			var rocky := smoothstep(6.0, 26.0, out) * (0.55 + 0.45 * detail.get_noise_2d(x * 0.2, z * 0.2))
 			cols[k] = Color(road, noise.get_noise_2d(x * 2.0, z * 2.0) * 0.5 + 0.5, maxf(dirt, rocky), musgo(x, z))

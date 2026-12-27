@@ -94,6 +94,13 @@ func _vitrine(sc: Node3D, ids: PackedStringArray, cam: Camera3D, pasta: String) 
 	pm.size = Vector2(200, 200)
 	chao.mesh = pm
 	sc.add_child(chao)
+	if ids[0].ends_with("/*"):
+		var dir := ids[0].trim_suffix("/*")
+		ids = PackedStringArray()
+		for f in ResourceLoader.list_directory("res://assets/mundo/" + dir):
+			if f.get_extension() in ["glb", "gltf"]:
+				ids.append(dir + "/" + f.get_basename())
+		print(ids)
 	var col := int(ceil(sqrt(ids.size() * 1.8)))
 	for i in ids.size():
 		var mi := MeshInstance3D.new()
@@ -109,4 +116,4 @@ func _vitrine(sc: Node3D, ids: PackedStringArray, cam: Camera3D, pasta: String) 
 	cam.look_at(c)
 	for k in 4:
 		await process_frame
-	root.get_texture().get_image().save_png(pasta + "/vitrine.png")
+	root.get_texture().get_image().save_png(pasta + "/vitrine_%s.png" % ids[0].get_slice("/", 0))
