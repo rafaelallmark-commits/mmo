@@ -21,7 +21,6 @@ FONTES = {
     'hs_f': dict(arq=V + 'cc0_vroid_beta/HairSample_Female.vrm', tipo='vrm'),
     'vivi': dict(arq=V + 'cc0_vroid_beta/Vivi.vrm', tipo='vrm'),
     'vestido': dict(arq=A + '2454/2454.vrm', tipo='vrm'),
-    'shibu': dict(arq=A + '6538/6538.vrm', tipo='vrm'),
     'casaco': dict(arq=A + '2163/2163.vrm', tipo='vrm'),
     'gsan': dict(arq=A + '1365/1365.vrm', tipo='vrm'),
     'chunen': dict(arq=A + '1097/1097.vrm', tipo='vrm'),
@@ -200,8 +199,8 @@ HEROIS['aldea'] = morador('vestido',
     dict(de='vivi', molas='x', pecas=[SEM, dict(PELE_C), dict(re='Shoes', tira=True), dict(re='Tops', regiao='a', tinta=[dict(op='nivel', ganho=1.0)])]),
     dict(de='vestido', molas='x', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='b', cadeias=dict(colunas=6, juntas=3, segue=.55), degrade=[(.1, '6a6a6a'), (.5, '787878'), (.9, '6c6c6c')], tinta=[dict(op='rampa', cores=CLARO)]), dict(re='.', tira=True)]),
     BOTAS())
-HEROIS['dama'] = morador('shibu',
-    dict(de='shibu', molas='x', pecas=[SEM, dict(PELE_C), dict(re='Tops', regiao='a', cadeias=dict(colunas=6, juntas=3, segue=.55)), dict(re='.')]))
+HEROIS['dama'] = morador('vestido',
+    dict(de='vestido', molas='x', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops', regiao='a', cadeias=dict(colunas=6, juntas=3, segue=.55), tinta=[dict(op='rampa', cores=CLARO)]), dict(re='Tie', regiao='b'), dict(re='Shoes', tinta=tecido('2e1c14', '80543a', 'd0a070')), dict(re='.')]))
 HEROIS['viajante'] = morador('majo',
     dict(de='majo', pecas=[SEM, dict(PELE_C), dict(re='007_01_Tops|002_03_Tops_01_CLOTH_02', regiao='a', tinta=tecido(*CLARO)), dict(re='002_03_Tops', regiao='b'), dict(re='Bottoms|Onepiece|Shoes', tira=True), dict(re='.')]),
     dict(de='nobre', escala=.95, pecas=[dict(re='Bottoms', regiao='b', corte=[('y', .42, 9)], tinta=[dict(op='rampa', cores=('4a3c34', '8a7464', 'c8b49c'))]), dict(re='.', tira=True)]), BOTAS(.97))
@@ -223,7 +222,7 @@ def cabeca(de, olho, cara=None, **k):
     return dict(corpo=de, atlas=dict(cabelo=512, rosto=512), camadas=[rosto(de, 1.0, NEUTRO, olho, cara or {'Fcl_MTH_Fun': .4, 'Fcl_ALL_Fun': .15}, **k)], cabeca=True)
 CASTANHO, VERDE_O, AZUL_O, MEL = ('2a1408', '8a5524', 'd8a060'), ('1c4020', '58a050', 'c8f098'), ('1a2a4a', '4a78b8', 'b8dcff'), ('4a2410', 'c8842c', 'ffe08a')
 HEROIS['cab_lia'] = cabeca('vivi', CASTANHO)
-HEROIS['cab_rosa'] = cabeca('shibu', MEL)
+HEROIS['cab_rosa'] = cabeca('azul', MEL, extra=[dict(re='HAIR_02|Glasses', tira=True)])
 HEROIS['cab_nina'] = cabeca('hs_f', AZUL_O, extra=[dict(re=r'\|(16|17|18|19|20|21)$', tira=True)])   # sem as orelhas de gato
 HEROIS['cab_clara'] = cabeca('vestido', VERDE_O)
 HEROIS['cab_iris'] = cabeca('majo', CASTANHO)

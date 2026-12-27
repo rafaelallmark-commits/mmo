@@ -1,15 +1,14 @@
-Todos os arquivos desta pasta vêm de pacotes CC0 1.0 (domínio público, http://creativecommons.org/publicdomain/zero/1.0/),
-juntados, convertidos e recoloridos pelas ferramentas de tools/personagens/.
+Cada pasta tem as próprias condições; nenhuma está sob a licença do projeto.
 
-heroes/homem.glb, heroes/mulher.glb, texturas pele_*, cabelo_*, olhos
-    Universal Base Characters (Standard), Quaternius, https://quaternius.com
-heroes/ranger_*, heroes/peasant_* e as roupas dentro dos dois .glb
-    Modular Character Outfits - Fantasy (Standard), Quaternius, https://quaternius.com
-heroes/kit_* e as peças Kit_* dos dois .glb (elmo, chapéu, capa, veste, saia)
-    KayKit: Adventurers Character Pack 1.0, Kay Lousberg, https://www.kaylousberg.com
+herois/             modelos dos personagens e moradores: ver herois/LICENCA.txt (VRoid Hub, CC0 e CC BY 4.0)
+weapons/pintadas/   armas pintadas à mão: ver weapons/pintadas/LICENCA.txt (CC BY 4.0)
+
+Os arquivos abaixo vêm de pacotes CC0 1.0 (domínio público, http://creativecommons.org/publicdomain/zero/1.0/), juntados e
+convertidos pelas ferramentas de tools/personagens/:
+
 heroes/animacoes.res
-    Universal Animation Library 1 e 2 (Standard) e RPG Characters (nov. 2020), Quaternius
-    KayKit: Adventurers 1.0 e Skeletons 1.0, Kay Lousberg
-weapons/armas.res
+    Universal Animation Library 1 e 2 (Standard) e RPG Characters (nov. 2020), Quaternius, https://quaternius.com
+    KayKit: Adventurers 1.0 e Skeletons 1.0, Kay Lousberg, https://www.kaylousberg.com
+weapons/armas.res (hoje só a flecha e o frasco)
     Medieval Weapons Pack (set. 2018), RPG Characters e Fantasy Props MegaKit (Standard), Quaternius
     KayKit: Adventurers Character Pack 1.0, Kay Lousberg

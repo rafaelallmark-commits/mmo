@@ -15,8 +15,9 @@ var _t := 0.0
 const VIEWS := {
 	"title": [Vector3(-4, 3.2, 13), Vector3(-2, 2.6, -8)],
 	"login": [Vector3(6, 3.0, 11), Vector3(1, 2.4, -8)],
-	"chars": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
-	"create": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
+	# corpo inteiro no vão entre os painéis; na criação o painel do nome é mais alto, então o personagem sobe na tela
+	"chars": [Vector3(0, 1.2, 4.0), Vector3(0, 0.98, 0)],
+	"create": [Vector3(0, 1.1, 4.55), Vector3(0, 0.76, 0)],
 }
 
 func _ready() -> void:
@@ -186,6 +187,8 @@ func show_character(class_id: String, weapon: String, gear := {}) -> void:
 	preview.rotation.y = _spin
 	add_child(preview)
 	preview.visible = view in ["chars", "create"]
+	if preview.has_method("express"):
+		preview.express("feliz", 0.6, 2.5)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -196,6 +199,6 @@ func _process(delta: float) -> void:
 	camera.position = camera.position.lerp(pos, 1.0 - exp(-5.0 * delta))  # igual em qualquer FPS (D189)
 	camera.look_at(target[1], Vector3.UP)
 	if preview:
-		# giro lento e contínuo (vitrine), guardado para o próximo personagem continuar do mesmo ângulo
-		_spin = wrapf(_spin + delta * 0.35, -PI, PI)
+		# balanço lento de um lado a outro, sempre com o rosto à vista
+		_spin = 0.1 + 0.62 * sin(_t * 0.4)
 		preview.rotation.y = _spin

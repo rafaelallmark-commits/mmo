@@ -1,21 +1,70 @@
 # Créditos
 
-## Personagens, NPCs, armas e animações (Quaternius e KayKit, CC0)
+## Personagens, NPCs, armas e animações
 
-Todos os pacotes abaixo têm licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). As peças foram juntadas, convertidas e recoloridas pelas ferramentas de `tools/personagens/`; o detalhe por pasta está em `client/assets/characters/LICENCA.txt`.
+Os visuais das oito classes, dos guardas e dos moradores foram montados pelo projeto a partir de modelos do VRoid Hub, de modelos de exemplo do VRoid (CC0) e de peças de armadura do Sketchfab (CC BY 4.0). **Esses arquivos ficam fora da licença do projeto**: cada um segue os termos do autor de origem, no arquivo `LICENCA.txt` ao lado dele. As diretrizes do VRoid Studio não permitem oferecer ao jogador um editor que combine as partes; por isso o visual de cada classe é fixo.
 
-| O quê | Pacote | Autor | Origem |
+| Modelo | Autor | Licença | Página |
 |---|---|---|---|
-| Corpos, rostos, cabelos e olhos (`heroes/homem.glb`, `mulher.glb`, `pele_*`, `cabelo_*`, `olhos.png`) | Universal Base Characters (Standard) | Quaternius | <https://quaternius.itch.io/universal-base-characters> |
-| Roupas de batedor e de camponês (mesmos arquivos, `ranger_*`, `peasant_*`) | Modular Character Outfits - Fantasy (Standard) | Quaternius | <https://quaternius.itch.io/modular-character-outfits-fantasy> |
-| Elmo, chapéu, capa, veste e saia, ajustados aos corpos (`kit_*`) | KayKit: Adventurers 1.0 | Kay Lousberg | <https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0> |
-| Animações (`heroes/animacoes.res`), transferidas para o esqueleto dos corpos | Universal Animation Library 1 e 2 (Standard) | Quaternius | <https://quaternius.com> |
-| Arco, cajado e algumas de combate (mesmo arquivo) | RPG Characters (nov. 2020) | Quaternius | <https://opengameart.org/content/lowpoly-rpg-characters> |
-| Defesa, conjuração longa e golpes de duas mãos (mesmo arquivo) | KayKit: Adventurers 1.0 e Skeletons 1.0 | Kay Lousberg | <https://github.com/KayKit-Game-Assets> |
-| Armas, escudos, aljava, livro e frasco (`weapons/armas.res`) | Medieval Weapons Pack (set. 2018), RPG Characters, Fantasy Props MegaKit | Quaternius | <https://opengameart.org/content/lowpoly-medieval-weapons> e <https://quaternius.com> |
-| Escudos e armas de aventureiro (mesmo arquivo) | KayKit: Adventurers 1.0 | Kay Lousberg | (acima) |
+| 魔女 | つあ a.k.a 開星 ヨキ | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/8709531605683402840/models/5063585635226846051> |
+| Jade | Chu Sandre | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/667478024228466992/models/7441780578416454958> |
+| 【Free model】witch | 白い白米 | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/1245908975744054638/models/2338813411564378208> |
+| witch | 白い白米 | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/5216127528712133624/models/7641493879527461940> |
+| Celestio | Lethargi | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/8373406991620565971/models/324760453172233956> |
+| Leonidas Wolfsbane | BeanMChocolate | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/5040765116196254260/models/7750876252842035605> |
+| Savi Fantasy Formal Attire | 白い白米 | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/2429851961943508100/models/1927570257473516371> |
+| Savi Werewolf Style | 白い白米 | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/2429851961943508100/models/867335588203213060> |
+| Savi combat uniform | 白い白米 | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/2429851961943508100/models/5157455631028632402> |
+| 標準 | usuário 8638769 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/2481869449167410314/models/8962084954405819469> |
+| EPIC character :) | usuário 44482679 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/680961632499857702/models/751463467591914232> |
+| Gsan_v01 | usuário 7959534 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3661842172994643421/models/1386219654436732991> |
+| Chunen_v03_Hige | usuário 7959534 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3624782400610779254/models/6955542992265575478> |
+| Vivi, HairSample Female/Male, Sakurada Fumiriya | pixiv Inc. (exemplos do VRoid Studio) | CC0 1.0 | <https://vroid.com/studio> |
+| Paladin (armadura do Bastião de Bronze) | bumstrum | CC BY 4.0, alterado | <https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9> |
+| Olna Tornskölden, the Fortress (armadura do Quebraferro e o diadema de todas as classes) | nalhue_ | CC BY 4.0, alterado | <https://sketchfab.com/3d-models/aa9023e348cc472d83685bdfba034593> |
+| Diana, The Female Knight vol.2 (ombreiras e joelheiras do Lanceiro do Fosso e dos guardas) | outcast945 | CC BY 4.0, alterado | <https://sketchfab.com/3d-models/a71531292a9f4c41bacda65c740de274> |
+| Elf Guard (ombreiras do Escudeiro do Alvorecer) | karta2939694 | CC BY 4.0, alterado | <https://sketchfab.com/3d-models/baea8e0f9730431083c584599ce9545e> |
 
-O crédito aparece também no rodapé do título, na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt` de cada pacote.
+Armas, escudos, aljavas e livro (`client/assets/characters/weapons/pintadas/`), todos CC BY 4.0, alterados pelo projeto:
+
+| Modelo | Autor | Peças no jogo | Página |
+|---|---|---|---|
+| Simple Steel Sword | mmkh | espada_a | <https://sketchfab.com/3d-models/55de8709c57346faa718010cc366a8ae> |
+| Stylized Sword And Shield (lowpoly) | raystani50 | espada_b, escudo_a | <https://sketchfab.com/3d-models/e076a1a9fae84c97b8a6cdd5c9162ca2> |
+| Handpainted Low Poly Sword | igorskuhar | espada_c | <https://sketchfab.com/3d-models/41ec50ef7fc146339331913401fcb698> |
+| Fantasy Sword handpainted | xahe | espada_d | <https://sketchfab.com/3d-models/516d7439ad9c49eebb12deda51894b61> |
+| Stylized sword and shield | Avgust9 | montante_a | <https://sketchfab.com/3d-models/46c68918ea8a4d848a8f7d9a1faa11b3> |
+| stylised Greatsword And Hammer | guillaume.bolis | montante_b | <https://sketchfab.com/3d-models/979c74bf5382499c9a39540665b7a0ef> |
+| Great Sword of Frozen Night | zugzug | montante_c | <https://sketchfab.com/3d-models/f12a0a057b114e28ae84e4530c1e851b> |
+| Hand Painted Stylized Hatchet | davidteglassy | machado_a | <https://sketchfab.com/3d-models/88965eb5298d43d8afdaadaa6d8e1c2e> |
+| Axe based in Hand Painted Low Poly | luisservin89 | machado_b, machadao_s | <https://sketchfab.com/3d-models/6fa9093e02be4e989599d258c325b87d> |
+| Barbarian Axe | kuamoto | machado_c | <https://sketchfab.com/3d-models/aa25ade91b9e41b7882160aa4bb0cdde> |
+| Fantasy Axe And Shield | c3posw01 | machadao_a, broquel_c | <https://sketchfab.com/3d-models/b67795ad6d3647d393b5e17f72e98a5b> |
+| Hand Painted War Axe | kid.in.the.dark | machadao_b | <https://sketchfab.com/3d-models/d265fe8e46214a808a291278b11e1707> |
+| Axe Handpainting | vitcom0908 | machadao_c | <https://sketchfab.com/3d-models/21f7d96918df459c8b1d2eb5cf70be66> |
+| Simple Steel Mace | mmkh | martelo_a | <https://sketchfab.com/3d-models/c5b39a9c83c840ad80666ab6c26f65de> |
+| Viking Hammer - Lowpoly | rodrigo.rosa | martelo_b | <https://sketchfab.com/3d-models/776bedfa3a1c4c799c07755c1e25466e> |
+| Stylized Battle Hammer | em_kei | martelo_c | <https://sketchfab.com/3d-models/9cdb1647855b4b2fa9e2af2a20769711> |
+| Simple Medieval Spear | CaptainHC | lanca_a | <https://sketchfab.com/3d-models/8dda9ed2503f4169bd2547f89b636413> |
+| Medieval Spear | lacoral | lanca_b | <https://sketchfab.com/3d-models/0168a9897b6f47a180e7d63dca25085f> |
+| Pike Axe | soidev | lanca_c | <https://sketchfab.com/3d-models/dfa2dff747cc4257a3e17172db2e0e57> |
+| Alessandra's Spear | beyondmatter | lanca_d | <https://sketchfab.com/3d-models/fa16bff096644f2f9fd3a64fc2aadc27> |
+| Stylized Bow | Manuela.Reis | arco_a | <https://sketchfab.com/3d-models/2c1c2d60cc4b42759400891f80414411> |
+| Bow, Arrow & Quiver | DivyeSh.PanchAl | arco_b, aljava_a | <https://sketchfab.com/3d-models/767116d6f97a48c1b9dc23f770a8bd57> |
+| Stylized Forest Bow | KinanArts | arco_c, aljava_b | <https://sketchfab.com/3d-models/c2b6e4283c5f45d5ae337485f56109e2> |
+| Stylized Wood Staff | Manuela.Reis | cajado_a, varinha_a | <https://sketchfab.com/3d-models/be964c8b493041cab15b449c9f966c25> |
+| Wizard's Staff | TKenterprise | cajado_b, cetro_a | <https://sketchfab.com/3d-models/f76dac28f45048a6871f6fa00b28b261> |
+| Magma Staff | TwilightHunter | cajado_c, varinha_b | <https://sketchfab.com/3d-models/891292e7c89143db884c83cb976a0e54> |
+| Stylized Aztec/Jungle Staff | matthew.leiher | cajado_d, cetro_b | <https://sketchfab.com/3d-models/371b074e3c9f4dd58c6e7e96e2cf2336> |
+| Hand-painted Assassins Dagger | pipclank | adaga_a | <https://sketchfab.com/3d-models/8ea3ff4fa8a44f21a129cd3fab8155b9> |
+| Stylized Dagger | Manuela.Reis | adaga_b | <https://sketchfab.com/3d-models/2f482db3693f4da39556a8cdd2026bb2> |
+| Hand-painted weapons | MrLiang | garra_a | <https://sketchfab.com/3d-models/a5ecd831c0d0434a9987de5081128da5> |
+| Strigiform Shield (Owl Shield) | LachieRobertson | escudo_b | <https://sketchfab.com/3d-models/1975fe81c67746b588dceee03b315659> |
+| Medieval Shield | Multipainkiller_Studio | broquel_a | <https://sketchfab.com/3d-models/ca253834047c4403a34ed8daaaf2e57f> |
+| Stylized Shield | akonrad | broquel_b | <https://sketchfab.com/3d-models/233d6ebc5cda4549b6bc85b97b19e1be> |
+| Arcane Spellbook | kaylahill | livro_a | <https://sketchfab.com/3d-models/d3be15f30054493ab2bf5490426467b2> |
+
+Animações (`heroes/animacoes.res`), a flecha e o frasco (`weapons/armas.res`), CC0 1.0: Universal Animation Library 1 e 2, RPG Characters e Fantasy Props MegaKit, de Quaternius (<https://quaternius.com>); KayKit: Adventurers e Skeletons, de Kay Lousberg (<https://github.com/KayKit-Game-Assets>).
 
 ## Modelos do cenário (Quaternius, Kenney e iPoly3D, CC0)
 
