@@ -16,9 +16,9 @@ const OUTLINE := preload("res://shaders/monster_outline.gdshader")
 const MODELS := {
 	"rat": ["rat", 0.0, 2.29, "", 0.0], "wolf": ["wolf", 0.0, 2.68, "", 0.0], "fox": ["fox", 0.0, 2.67, "", 0.0],
 	"frog": ["frog", -0.02, 1.47, "", 0.0], "snake": ["snake", 0.0, 3.11, "", 0.0], "spider": ["spider", 0.0, 1.93, "", 0.0],
-	"stego": ["stego", -0.11, 10.5, "", 0.0], "croc": ["croc", -0.066, 1.284, "", 0.0], "boar": ["boar", -1.035, 2.122, "", 0.0],
+	"stego": ["stego", -0.11, 10.5, "", 0.0], "croc": ["croc", -0.066, 1.284, "", 0.0], "boar": ["boar", -1.035, 2.122, "", PI],
 	"mole": ["mole", -0.019, 1.41, "", 0.0], "roach": ["roach", 0.0, 0.427, "", 0.0], "larva": ["larva", 0.0, 0.57, "", 0.0],
-	"limule": ["limule", 0.0, 1.26, "", 0.0], "dredge": ["dredge", -0.6, 11.0, "", 0.0], "bat": ["bat", -0.2, 2.2, "", 0.0], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
+	"limule": ["limule", 0.0, 1.26, "", 0.0], "dredge": ["dredge", -0.6, 11.0, "", 0.0], "bat": ["bat", -0.2, 2.2, "", PI], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
 	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0], "trilobite": ["trilobite", 0.0, 2.389, "", 0.0],
 	"george": ["mech_george", 0.0, 6.455, "", 0.0], "leela": ["mech_leela", 0.0, 5.213, "", 0.0], "mike": ["mech_mike", 0.0, 5.287, "", 0.0], "stan": ["mech_stan", 0.0, 6.412, "", 0.0],
 	"clanker": ["kk_clanker", 0.0, 3.79, "large", 0.0], "4gtn": ["kk_4gtn", 0.0, 4.156, "large", 0.0], "forgotten": ["kk_4gtn_forgotten", 0.0, 4.156, "large", 0.0],
@@ -36,7 +36,7 @@ const MONSTERS := {
 	"ember_beetle": {"m": "roach", "h": 0.72, "t": Color("#d8552c"), "a": 0.75, "gain": 1.7, "glow": Color("#ff8a2a"), "ember": 0.35},
 	"rust_hound": {"m": "wolf", "h": 1.08, "t": Color("#9a5236"), "a": 0.95, "gain": 1.7, "parts": {"Main_Light": Color("#d9ab7c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
 	"ballast_lizard": {"m": "stego", "h": 1.05, "t": Color("#7fa05a"), "a": 0.85, "gain": 2.6, "thin": ["Brown"], "parts": {"DarkBrown": Color("#4f8a86"), "LightBrown": Color("#e6d9a0")}},
-	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#8d7f8e"), "a": 0.55, "gain": 1.5},
+	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#93818c"), "a": 0.7, "gain": 2.4},
 	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#b9764a"), "a": 0.4, "gain": 0.95, "met": 0.6, "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ff9a3a")},
 	# Várzea
 	"pump_toad": {"m": "frog", "h": 0.78, "t": Color("#6fb36a"), "a": 0.35, "gain": 1.35, "parts": {"Yellow": Color("#f0dc8a")}},
@@ -438,7 +438,8 @@ func _process(delta: float) -> void:
 		elif v > 0.15:
 			_play("walk", 0.2, 1.5)
 		else:
-			_play("idle", 0.25, 1.0)
+			# sem animação de parado (javali): a passada para no lugar e só o corpo respira
+			_play("idle", 0.25, 0.0 if _fly <= 0.0 and anim.get("idle", "") == "walk" else 1.0)
 	# susto (sem animação própria) e preparo do golpe avisado: o corpo inteiro recua e treme
 	var hurt := 0.0
 	if _hurt >= 0.0 and _cur != "hurt":
@@ -448,7 +449,7 @@ func _process(delta: float) -> void:
 		body.rotation.z = 0.0
 		if _fly > 0.0:
 			body.position.y = _base_y + sin(_t * 1.7) * 0.07
-		body.scale = Vector3(1.0 + 0.08 * hurt, 1.0 - 0.1 * hurt, 1.0 + 0.08 * hurt)
+		body.scale = Vector3(1.0 + 0.08 * hurt, 1.0 - 0.1 * hurt + 0.012 * sin(_t * 2.2), 1.0 + 0.08 * hurt)
 	if _windup >= 0.0:
 		_windup += delta
 		var w := clampf(_windup / _windup_len, 0.0, 1.0)

@@ -19,9 +19,21 @@ O crédito do Seed-san aparece no rodapé da tela de título, na tela **Crédito
 
 As peças prontas do cenário (D200) vêm de quatro kits de **Kenney (kenney.nl)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Nature Kit**, **Fantasy Town Kit**, **Castle Kit** e **Graveyard Kit**. Ficam em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta `Textures/colormap.png` e o `License.txt` de cada kit). O jogo junta as partes de cada modelo numa malha só, troca os materiais pelo cel shading do cenário e recolore folhas e grama com a paleta de cada mapa. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
 
-## Modelos dos monstros (Quaternius, CC0)
+## Modelos dos monstros (Quaternius, KayKit e OpenGameArt)
 
-Os monstros (D205) usam modelos 3D animados de **Quaternius (quaternius.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia), baixados do OpenGameArt.org: **Animated Monster Pack** (https://opengameart.org/content/lowpoly-animated-monsters: Bat, Dragon, Skeleton, Slime) e **Cute Animated Monsters** (https://opengameart.org/content/textured-cute-monster-pack: Alien, Alien_Tall, Bat, Bee, Crab, Cthulhu, Cyclops, Deer, Demon, Ghost, Panda, Skull, YellowDragon, Yeti). Ficam em `client/assets/monsters/` (só os `.fbx` usados — os do primeiro pacote com o prefixo `Lp_` —, a textura de 512 px de cada modelo do segundo pacote e o `License_AnimatedMonsterPack.txt`). O jogo recolore cada modelo por monstro, ajusta a altura pelo nível e posto (elite, chefe) e toca as animações dos próprios arquivos (parado, andar/voar, mordida/ataque, dano, morte). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+Os monstros (D214) usam modelos animados de vários autores, em `client/assets/monsters/`; o `LICENCA.txt` da pasta diz a origem de cada arquivo.
+
+- **Quaternius (quaternius.com)**, CC0 1.0: Ultimate Animated Animals (lobo, raposa), Easy Enemies (rato, sapo, serpente, aranha), Animated Dinosaurs (estegossauro), Animal Pack Vol. 2 (águia), Animated Mechs (George, Leela, Mike, Stan) e Sci-Fi Essentials Kit (EyeDrone, QuadShell).
+- **Kay Lousberg, KayKit (kaylousberg.com)**, CC0 1.0: Mystery Monthly Series (Clanker, 4GTN, Frost Golem, Black Knight, Necromancer, Robot), Character Pack: Skeletons (Rogue, Mage, machado, maça, besta), Character Animations, Dungeon Remastered (pilar, grade) e Prototype Bits (boneco, alvo).
+- **OpenGameArt.org**, CC0 1.0: Boar e Robot Enemy Pack (tehbucket), Crocodile (br-n518), Evil Giant Rat e Alien Bug Animated (cdmir), Vampire Bat Animated (Danimal), Limule (Snabisch), High-poly church bell (Lamoot).
+- **Roach, game-ready and animated**, de **Danimal** (https://opengameart.org/content/roach-game-ready-and-animated), licença **CC-BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0/): crédito obrigatório; alterado (textura reduzida, clipes cortados e renomeados, normais refeitas). O `roach.glb` continua sob a mesma licença.
+
+O jogo recolore cada modelo por monstro com um material pintado próprio, ajusta o tamanho pelo nível e posto (elite, chefe) e toca as animações dos arquivos. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
+
+## Texturas dos efeitos de habilidade (Kenney, CC0)
+
+As 38 texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. O jogo as tinge com a cor de cada classe.
+
 ## NPCs (Quaternius, CC0)
 
 Os NPCs dos mapas (D206) usam pessoas animadas do **Ultimate Animated Character Pack** de **Quaternius (quaternius.com)**, baixado do OpenGameArt (https://opengameart.org/content/animated-characters-pack), licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). Ficam em `client/assets/npcs/`, só os 21 `.fbx` usados (sem `.blend`, `.obj` nem texturas: as cores vêm dos materiais do próprio arquivo). O jogo escolhe o modelo pelo NPC (ferreiro, armeiro, boticária, barqueira, mestres pela classe...), põe a arma do kit na mão dos mestres, troca o tom de pele e toca as animações do pacote (parado, andando, acenando, apanhando, caindo). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
