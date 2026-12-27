@@ -186,6 +186,8 @@ func show_character(class_id: String, weapon: String, gear := {}) -> void:
 	preview.rotation.y = _spin
 	add_child(preview)
 	preview.visible = view in ["chars", "create"]
+	if "olhar_camera" in preview:
+		preview.olhar_camera = camera
 	if preview.has_method("express"):
 		preview.express("feliz", 0.6, 2.5)
 

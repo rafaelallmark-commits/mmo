@@ -34,6 +34,18 @@ uniform vec4 rim_color : source_color = vec4(1.0, 0.93, 0.78, 1.0);
 uniform float rim_strength = 0.30;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float pop_rim = 0.14;
+#ifdef HAIR
+// anel de brilho do cabelo, na cor da mecha, quebrado pelos fios da pintura
+uniform float gloss = 0.55;
+#endif
+#ifdef FACE
+// cor do vértice: R traço (sobrancelha, cílios), G íris, B branco do olho (montar_herois.py)
+varying flat vec3 mark;
+
+void vertex() {
+	mark = COLOR.rgb;
+}
+#endif
 
 #ifdef FX_BODY
 #include "res://shaders/fx_body.gdshaderinc"
@@ -67,14 +79,36 @@ void fragment() {
 		c = mix(c, region_b.rgb * q.y, m.g * region_b.a);
 		c = mix(c, region_c.rgb * q.z, m.b * region_c.a);
 	}
+#ifdef HAIR
+	{
+		vec3 vw = normalize(mat3(INV_VIEW_MATRIX) * VIEW);
+		vec3 nw = normalize(mat3(INV_VIEW_MATRIX) * NORMAL);
+		float l = dot(c, vec3(0.299, 0.587, 0.114));
+		float fio = sin(UV.x * 1900.0) * 0.5 + sin(UV.x * 760.0 + 1.3) * 0.5;
+		float e = nw.y - vw.y * 0.45 + fio * 0.035;
+		float faixa = smoothstep(0.42, 0.50, e) * (1.0 - smoothstep(0.56, 0.68, e));
+		float fina = smoothstep(0.24, 0.28, e) * (1.0 - smoothstep(0.29, 0.34, e)) * 0.4;
+		float ndv = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+		vec3 alto = c * 1.9 + vec3(0.10, 0.085, 0.07) * (0.5 + l);
+		c = mix(c, alto, clamp((faixa + fina) * smoothstep(0.35, 0.7, ndv) * gloss, 0.0, 1.0));
+		// nuca e parte de baixo mais fundas: o volume aparece sem riscar cada mecha
+		c *= mix(vec3(0.66, 0.56, 0.62), vec3(1.0), smoothstep(-0.55, 0.35, nw.y + ndv * 0.35));
+	}
+#endif
 	// panos quase brancos: seguram a luz do sol sem estourar
+#ifndef FACE
 	c *= 1.0 - 0.3 * smoothstep(0.45, 0.95, dot(c, vec3(0.2126, 0.7152, 0.0722)));
+#endif
 	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 emit = emission_color.rgb + c * smoothstep(0.6, 0.86, rim) * pop_rim;
 	// piso de cor e borda clara por cima, como nos monstros (monster_paint): a pessoa se solta do chão nos mapas escuros
 	float up = clamp((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).y * 0.5 + 0.5, 0.0, 1.0);
 	emit += c * vec3(0.10, 0.095, 0.14);
 	emit += mix(c, vec3(1.0, 0.93, 0.78), 0.35) * smoothstep(0.55, 0.85, rim) * (0.04 + 0.16 * up);
+#ifdef FACE
+	// o rosto não ganha filete nas bochechas; íris e branco têm luz própria e o olho fica vivo na sombra
+	emit = emission_color.rgb + c * vec3(0.10, 0.085, 0.085) + c * (mark.g * 0.42 + mark.b * 0.12);
+#endif
 	if (glow > 0.0) {
 		float g = texture(region_tex, UV).r * (0.35 + 0.65 * smoothstep(0.35, 0.95, rim));
 		emit += glow_color.rgb * glow * g * mix(1.0, 0.72 + 0.28 * sin(TIME * 2.6), pulse);

@@ -256,6 +256,8 @@ var _look_pos := Vector3.ZERO
 var _look_w := 0.0
 var _look_yaw := 0.0
 var _look_pitch := 0.0
+## Telas de seleção e de criação: a câmera para onde o rosto se volta (null no jogo).
+var olhar_camera: Camera3D = null
 var _idle_off := 0.0
 var _two_w := 0.0
 var _carry_w := 0.0
@@ -1074,6 +1076,9 @@ func _ensure_flask() -> void:
 const FX_SHADERS := {
 	"res://shaders/toon_tex.gdshader": preload("res://shaders/toon_tex_fx.gdshader"),
 	"res://shaders/toon_tex_2s.gdshader": preload("res://shaders/toon_tex_2s_fx.gdshader"),
+	"res://shaders/toon_face.gdshader": preload("res://shaders/toon_face_fx.gdshader"),
+	"res://shaders/toon_hair.gdshader": preload("res://shaders/toon_hair_fx.gdshader"),
+	"res://shaders/face_lines.gdshader": preload("res://shaders/face_lines_fx.gdshader"),
 	"res://shaders/toon.gdshader": preload("res://shaders/toon_fx.gdshader"),
 	"res://shaders/toon_vc.gdshader": preload("res://shaders/toon_vc_fx.gdshader"),
 	"res://shaders/toon_vc_spin.gdshader": preload("res://shaders/toon_vc_spin_fx.gdshader"),
@@ -1471,6 +1476,30 @@ func _rest_weapon(up: float) -> void:
 	var to := (g.inverse() * aim).normalized()
 	grip_node.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, to), smoothstep(0.0, 1.0, w)))
 
+## Queixo e olhos na horizontal: as animações de guarda baixam a cabeça e o rosto sumia da câmera do jogo. Parado ou
+## andando, a cabeça volta quase toda ao prumo, um pouco erguida; nos golpes, a animação manda. Na seleção e na
+## criação, o rosto acompanha a câmera.
+func _nivelar_cabeca(up: float) -> void:
+	var w := up * (0.7 if olhar_camera == null else 1.0)
+	if not _act.is_empty():
+		w *= 0.25
+	if _hurt >= 0.0 or w < 0.01:
+		return
+	var i: int = bones["head"]["idx"]
+	var rest := skel.get_bone_global_rest(i).basis.orthonormalized()
+	var g := skel.get_bone_global_pose(i)
+	var f := (g.basis.orthonormalized() * rest.inverse()) * Vector3(0, 0, 1)
+	var yaw := atan2(f.x, f.z) * 0.6
+	var pitch := 0.07
+	if olhar_camera != null and is_inside_tree() and olhar_camera.is_inside_tree():
+		var l := skel.global_transform.affine_inverse() * olhar_camera.global_position - g.origin
+		yaw = clampf(atan2(l.x, l.z), -0.95, 0.95)
+		pitch = clampf(atan2(l.y, Vector2(l.x, l.z).length()), -0.25, 0.3)
+	var alvo := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
+	var n: int = bones["neck"]["idx"]
+	_set_global_rot(n, Basis(Vector3.UP, yaw * 0.45) * skel.get_bone_global_rest(n).basis.orthonormalized(), w * 0.55)
+	_set_global_rot(i, alvo * rest, w)
+
 ## Ajustes por cima da animação: inclinação nas curvas, cabeça que olha o alvo, segunda mão, gole, corda e flecha.
 func _overlay(fallen: float) -> void:
 	var head: int = bones["head"]["idx"]
@@ -1478,6 +1507,7 @@ func _overlay(fallen: float) -> void:
 	var up := 1.0 - fallen
 	model.rotation = Vector3(_lean_f * up, 0.0, _lean_s * up)
 	model.position.y = 0.06 * fallen   # deitado, o corpo tem espessura: apoia no chão em vez de afundar nele
+	_nivelar_cabeca(up)
 	if up > 0.01 and (absf(_look_yaw) > 0.01 or absf(_look_pitch) > 0.01):
 		for p in [["neck", 0.35], ["head", 0.5]]:
 			var i: int = bones[p[0]]["idx"]

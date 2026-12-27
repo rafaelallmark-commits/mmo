@@ -5,6 +5,16 @@
 void light() {
 	float nl = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+#ifdef FACE
+	// rosto: duas faixas limpas sobre normais de esfera; a sombra projetada só aquece a pele, nunca a mancha
+	if (LIGHT_IS_DIRECTIONAL) {
+		float vf = nl * mix(0.72, 1.0, clamp(ATTENUATION, 0.0, 1.0));
+		float f = smoothstep(threshold - 0.03 - softness, threshold + 0.03 + softness, vf);
+		DIFFUSE_LIGHT += mix(shade_tint.rgb, vec3(1.0), f) * lit_level * LIGHT_COLOR / PI;
+	} else {
+		DIFFUSE_LIGHT += smoothstep(0.2, 0.8, nl) * ATTENUATION * lit_level * 0.8 * LIGHT_COLOR / PI;
+	}
+#else
 	if (LIGHT_IS_DIRECTIONAL) {
 		float v = nl * mix(0.42, 1.0, clamp(ATTENUATION, 0.0, 1.0));
 		float s = max(softness, 0.02) + 0.045;
@@ -19,5 +29,6 @@ void light() {
 		// lampiões, brasas e magias: uma faixa macia só
 		DIFFUSE_LIGHT += smoothstep(0.3, 0.72, nl) * ATTENUATION * lit_level * LIGHT_COLOR / PI;
 	}
+#endif
 	SPECULAR_LIGHT += vec3(0.0);
 }

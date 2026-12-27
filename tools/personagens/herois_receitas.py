@@ -35,8 +35,10 @@ FONTES = {
         thigh_=(.13, .93, .27), calf_=(.155, .5, .28), foot_=(.165, .12, .2), ball_=(.17, .05, .42))),
 }
 OURO = [[25, 58, .28, .45]]
-OLHOS = lambda d, m, l: [dict(op='rampa', cores=(d, m, l), faixa=(2, 98))]
-CABELO = lambda d, m, l, **k: [dict(op='rampa', cores=(d, m, l), **k)]
+OLHOS = lambda d, m, l: [dict(op='amplia'), dict(op='iris', cores=(d, m, l))]
+CILIOS = [dict(op='amplia'), dict(op='traco', cores=('140a10', '3a1a1c'), dil=3, alfa=.75)]
+SOBRANCELHA = lambda e, c, dil=11: [dict(op='amplia'), dict(op='traco', cores=(e, c), dil=dil, alfa=.45)]
+CABELO = lambda d, m, l, fios=.17, **k: [dict(op='rampa', cores=(d, m, l), **k), dict(op='fios', forca=fios)]
 
 GALAO = [25, 58, .28, .40]
 def tecido(d, m, l, poupa=None, **k):
@@ -48,14 +50,19 @@ MAOS = 'hand_|index|middle|ring|pinky|thumb'
 COURO = ('2c1a14', '7a4c2e', 'c08a58')
 
 
-def rosto(de, escala, cabelo, olho, cara=None, pele=None, tris=.45, extra=(), corpo='Body_00_SKIN', corte_cabelo=(), gama=1.35, iris='EyeIris', **k):
+def PINTURA(sob, grossa=11):
+    return [dict(re='Face_00_SKIN', nitidez=1.3), dict(re='FaceMouth', nitidez=.5), dict(re='EyeWhite', nitidez=.4),
+            dict(re='Brow', tinta=SOBRANCELHA(*sob, grossa), nitidez=1.5), dict(re='Face|EYE|FACE', tinta=CILIOS, nitidez=1.7)]
+
+
+def rosto(de, escala, cabelo, olho, cara=None, pele=None, tris=.45, extra=(), corpo='Body_00_SKIN', corte_cabelo=(), gama=1.35, iris='EyeIris', sob=('2a1614', '4a2a22'), grossa=11, **k):
     """camada da cabeça: pescoço, rosto, olhos e cabelo de um VRoid"""
     pt = pele or []
     c = CABELO(*cabelo, gama=gama) if cabelo else []
     return dict(de=de, escala=escala, cara=cara or {'Fcl_MTH_Fun': .4}, pecas=list(extra) + [
-        dict(re=corpo, ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto', tinta=pt),
-        dict(re='HairBack', tinta=c), dict(re='HAIR|Hair', tinta=c, tris=tris, corte=list(corte_cabelo)),
-        dict(re=iris, tinta=OLHOS(*olho) if olho else [], nitidez=2.0), dict(re='Face_00_SKIN', tinta=pt, nitidez=1.2), dict(re='FaceMouth', nitidez=.5), dict(re='EyeWhite', nitidez=.5), dict(re='Face|EYE|FACE', nitidez=1.3)], **k)
+        dict(re=corpo, ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto', tinta=pt, nitidez=.5),
+        dict(re='HairBack', tinta=c), dict(re='HAIR|Hair', tinta=c and [dict(op='amplia')] + c, nitidez=2.0, tris=tris, corte=list(corte_cabelo)),
+        dict(re=iris, tinta=OLHOS(*olho) if olho else [], nitidez=2.0), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(sob, grossa), **k)
 
 
 def tiara(escala, sobe=0.0, frente=0.0):
@@ -76,7 +83,7 @@ HEROIS['bastion'] = dict(corpo='paladino', medidas=dict(ombros=.86), camadas=[
         dict(re='weapons', tira=True),
         dict(re='cloth', regiao='a', nitidez=.7, tinta=[dict(op='rampa', cores=('4a1614', '9c3228', 'd8664a'), faixa=(3, 90)), dict(op='rampa', cores=('7a4a18', 'd89a40', 'ffe6a0'), so=[0, 360, 0, .95])]),
         dict(re='paladin', ossos_nao='Head|neck_01', regiao='bc', nitidez=1.25, tinta=BRONZE)]),
-    rosto('majo', 1.2, ('2a120e', '6a3222', 'b87a50'), ('4a2008', 'c07a24', 'ffd27a'), {'Fcl_MTH_Fun': .35, 'Fcl_BRW_Angry': .25}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=3.0),
+    rosto('majo', 1.2, ('4a160c', 'a8451e', 'f0a058'), ('4a1e06', 'd07f1e', 'ffe08a'), {'Fcl_MTH_Fun': .35, 'Fcl_BRW_Angry': .25}, tris=.7, corte_cabelo=[('y', 1.2, 9)], gama=1.5, sob=('4a1c10', '7a3018')),
     tiara(1.13, 0, .01), capa(('4a1216', '9a2c26', 'd8604a'), 1.12, .03)
 ])
 S = [0, 1]
@@ -107,9 +114,8 @@ HEROIS['breaker'] = dict(corpo='olna', medidas=dict(ombros=1.0), camadas=[
     dict(de='combate', molas='x', pecas=[dict(re='Body_00_SKIN', ossos_so=MAOS, tinta=[dict(op='rampa', cores=COURO)])], grosso={'hand': 1.12, 'index': 1.1, 'middle': 1.1, 'ring': 1.1, 'pinky': 1.1, 'thumb': 1.1}),
     dict(de='gsan', escala=1.13, molas='x', pecas=[
         dict(re='Hair001', corte=[('y', 1.2, 3)], encurta=(1.52, .16, .085), degrade=[(1.72, '5a4a48'), (1.86, '908884')], grupo='cabelo', tinta=CABELO('32160e', '6a3620', 'b07850'), tris=.35),
-        dict(re='FaceBrow', tinta=[dict(op='mul', cor='6a3a28')], nitidez=1.3),
         dict(re='Body_00_SKIN', ossos_so='neck_01|Head', corte=[('ax', 0, .16), ('y', 1.42, 3)], grupo='rosto', tinta=PELE_V),
-        dict(re='Face_00_SKIN', tinta=PELE_V, nitidez=1.3), dict(re='EyeIris', tinta=OLHOS('2a1408', '8a5524', 'd8a060'), nitidez=2), dict(re='Face|EYE|FACE', nitidez=1.2), dict(re='.', tira=True)]),
+dict(re='EyeIris', tinta=OLHOS('2a1408', '9a5f28', 'f0bc70'), nitidez=2), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(('2c1610', '5a3020'), 9) + [dict(re='.', tira=True)]),
     CABELO_Q,
     tiara(1.0), capa(('4a2a18', '94552c', 'd8a060'), 1.16, .045)
 ])
@@ -189,6 +195,12 @@ HEROIS['emberweaver'] = dict(corpo='rubra', medidas=dict(), camadas=[
     tiara(.95), capa(('360c14', '84221e', 'd2583a'), .97)
 ])
 
+# pintura do rosto (pintar_rosto.py): tom da pele, lábios e até onde a franja desce (0 = pé da sobrancelha, 1 = alto)
+for n, d in dict(bastion=dict(tom='f8d0b0', fem=True, labio='c25a4c'), breaker=dict(tom='e8b490', labio='a8604c'), pikeman=dict(tom='f2ccb0', labio='b87060'),
+                 warden=dict(tom='f0c4a0', labio='b06a54'), dawnshield=dict(tom='cf9468', labio='9a5440'), windwalker=dict(tom='fadcc8', fem=True, labio='d06a6a'),
+                 veilsinger=dict(tom='fbdccf', fem=True, labio='c8607a'), emberweaver=dict(tom='f8d2bc', fem=True, labio='b83a38')).items():
+    HEROIS[n]['rosto'] = d
+
 # ---------------- moradores ----------------
 # corpos sem cabeça (a, b: panos; c: pele das mãos e braços) e cabeças à parte: o jogo junta um corpo, uma cabeça e as
 # cores pela semente do morador. Pintura clara e neutra, para a tinta do jogo dar a cor.
@@ -222,7 +234,7 @@ HEROIS['guarda'] = morador('casaco',
 NEUTRO = ('5a4c48', 'a89c94', 'f4ece4')
 def cabeca(de, olho, cara=None, **k):
     """só a cabeça de um VRoid, com o cabelo claro e neutro para a tinta do jogo"""
-    return dict(corpo=de, atlas=dict(cabelo=512, rosto=512), camadas=[rosto(de, 1.0, NEUTRO, olho, cara or {'Fcl_MTH_Fun': .4, 'Fcl_ALL_Fun': .15}, **k)], cabeca=True)
+    return dict(corpo=de, atlas=dict(cabelo=1024, rosto=1024), camadas=[rosto(de, 1.0, NEUTRO, olho, cara or {'Fcl_MTH_Fun': .4, 'Fcl_ALL_Fun': .15}, **k)], cabeca=True)
 CASTANHO, VERDE_O, AZUL_O, MEL = ('2a1408', '8a5524', 'd8a060'), ('1c4020', '58a050', 'c8f098'), ('1a2a4a', '4a78b8', 'b8dcff'), ('4a2410', 'c8842c', 'ffe08a')
 HEROIS['cab_lia'] = cabeca('vivi', CASTANHO)
 HEROIS['cab_rosa'] = cabeca('azul', MEL, extra=[dict(re='HAIR_02|Glasses', tira=True)])
@@ -234,8 +246,11 @@ HEROIS['cab_davi'] = cabeca('chunen', CASTANHO)
 HEROIS['cab_leo'] = cabeca('combate', VERDE_O)
 HEROIS['cab_nuno'] = cabeca('hs_m', AZUL_O)
 _gsan = lambda corte: [dict(re='Hair001', encurta=corte, degrade=[(1.72, '5a4a48'), (1.86, '908884')], grupo='cabelo', tinta=CABELO(*NEUTRO), tris=.35),
-        dict(re='FaceBrow', nitidez=1.3), dict(re='Body_00_SKIN', ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto'),
-        dict(re='EyeIris', tinta=OLHOS(*CASTANHO), nitidez=2), dict(re='Face|EYE|FACE', nitidez=1.2), dict(re='.', tira=True)]
-HEROIS['cab_velho'] = dict(corpo='gsan', atlas=dict(cabelo=512, rosto=512), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.53, .6, .3)))])
-HEROIS['cab_barbado'] = dict(corpo='gsan', atlas=dict(cabelo=512, rosto=512), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.52, .16, .085))),
+        dict(re='Body_00_SKIN', ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto'),
+        dict(re='EyeIris', tinta=OLHOS(*CASTANHO), nitidez=2), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(('4a3a34', '7a6a60'), 9) + [dict(re='.', tira=True)]
+HEROIS['cab_velho'] = dict(corpo='gsan', atlas=dict(cabelo=1024, rosto=1024), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.53, .6, .3)))])
+HEROIS['cab_barbado'] = dict(corpo='gsan', atlas=dict(cabelo=1024, rosto=1024), cabeca=True, camadas=[dict(de='gsan', escala=1.0, molas='x', pecas=_gsan((1.52, .16, .085))),
     dict(de='celestio', escala=1.0, molas='x', pecas=[dict(re='Hair|HAIR', tris=.5, tinta=CABELO(*NEUTRO, gama=1.6)), dict(re='.', tira=True)])])
+
+for n in ('cab_lia', 'cab_rosa', 'cab_nina', 'cab_clara', 'cab_iris'):
+    HEROIS[n]['rosto'] = dict(fem=True)

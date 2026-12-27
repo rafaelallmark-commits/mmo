@@ -17,7 +17,11 @@ func _init() -> void:
 		img.generate_mipmaps()
 		var t := PortableCompressedTexture2D.new()
 		t.keep_compressed_buffer = true
-		t.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
+		# rosto e cabelo: BC7 direto, sem a perda do Basis, para o traço e a íris ficarem nítidos
+		var fino := (f.contains("_rosto") or f.contains("_cabelo")) and not f.contains("regioes")
+		if fino:
+			img.convert(Image.FORMAT_RGBA8)
+		t.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_BPTC if fino else PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
 		var out := a[1].path_join(f.get_basename() + ".res")
 		ResourceSaver.save(t, out, ResourceSaver.FLAG_COMPRESS)
 		var n := FileAccess.get_file_as_bytes(out).size()
