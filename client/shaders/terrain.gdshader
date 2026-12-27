@@ -28,20 +28,33 @@ uniform sampler2D tex_caverna : source_color, filter_linear_mipmap_anisotropic, 
 
 varying vec3 wpos;
 varying vec4 vcol;
+// cor média de cada textura (último mipmap), lida uma vez por vértice
+varying flat vec3 med_grama;
+varying flat vec3 med_relva;
+varying flat vec3 med_trilha;
+varying flat vec3 med_calcada;
+varying flat vec3 med_rocha;
+varying flat vec3 med_caverna;
+vec3 media_de(sampler2D t) { return max(textureLod(t, vec2(0.5), 10.0).rgb, vec3(0.03)); }
 
 float lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 // claro/escuro da pincelada em volta de 0
-float traco(sampler2D t, vec2 uv) {
-	float a = max(lum(textureLod(t, vec2(0.5), 10.0).rgb), 0.03);
-	return lum(texture(t, uv).rgb) / a - 1.0;
+float traco(sampler2D t, vec2 uv, vec3 media) {
+	return lum(texture(t, uv).rgb) / lum(media) - 1.0;
 }
-vec3 desenho(sampler2D t, vec2 uv) {
-	return texture(t, uv).rgb / max(textureLod(t, vec2(0.5), 10.0).rgb, vec3(0.03));
+vec3 desenho(sampler2D t, vec2 uv, vec3 media) {
+	return texture(t, uv).rgb / media;
 }
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vcol = COLOR;
+	med_grama = media_de(tex_grama);
+	med_relva = media_de(tex_relva);
+	med_trilha = media_de(tex_trilha);
+	med_calcada = media_de(tex_calcada);
+	med_rocha = media_de(tex_rocha);
+	med_caverna = media_de(tex_caverna);
 }
 
 void fragment() {
@@ -53,33 +66,33 @@ void fragment() {
 	// relva: duas pinceladas (folhas compridas e trevo), a segunda girada; de longe só a mancha
 	float dist = length(CAMERA_POSITION_WORLD - wpos);
 	float detalhe = 1.0 - smoothstep(25.0, 90.0, dist) * 0.75;
-	float t1 = traco(tex_grama, p * 0.16);
-	float t2 = traco(tex_relva, q * 0.12);
+	float t1 = traco(tex_grama, p * 0.16, med_grama);
+	float t2 = traco(tex_relva, q * 0.12, med_relva);
 	float tr = mix(t1 * 0.9, t2 * 1.1, mk) * detalhe;
 	vec3 c = cor_grama(p, clamp(tr * 1.3, -1.0, 1.0) - 0.05);
 	// chão de caverna: lajes de pedra pintadas com musgo da paleta nas manchas
 	if (caverna > 0.5) {
-		vec3 dl = max(desenho(tex_caverna, q * 0.10), vec3(0.52, 0.48, 0.60));
+		vec3 dl = max(desenho(tex_caverna, q * 0.10, med_caverna), vec3(0.52, 0.48, 0.60));
 		// entre as lajes, chão batido liso em manchas; as lajes só aparecem em parte do piso
 		float laje = smoothstep(0.38, 0.62, ruido(q * 0.13 + 71.0) + (n3 - 0.5) * 0.25);
-		vec3 pedra = mix(terra * 1.15 * mix(vec3(1.0), desenho(tex_rocha, p * 0.09), 0.55), rocha * dl, laje * 0.9);
+		vec3 pedra = mix(terra * 1.15 * mix(vec3(1.0), desenho(tex_rocha, p * 0.09, med_rocha), 0.55), rocha * dl, laje * 0.9);
 		pedra *= mix(vec3(0.84, 0.86, 1.02), vec3(1.14, 1.08, 1.0), mancha(p * 1.6));
 		c = mix(pedra, c, smoothstep(0.30, 0.62, vcol.a + (n3 - 0.5) * 0.3 + tr * 0.25));
 	}
 	if (areia > 0.5) {
-		c = mix(grama_meio, grama_luz, mancha(p * 2.0)) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13), 0.9);
+		c = mix(grama_meio, grama_luz, mancha(p * 2.0)) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 		c = mix(c, grama_sombra, smoothstep(0.55, 0.85, ruido(q * 0.3 + 5.0)) * 0.35);
 	}
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
 	float r = vcol.r + (n2 - 0.5) * 0.30 + (n3 - 0.5) * 0.16;
-	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13), 0.9);
+	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 	vec3 rd = mix(trilha_borda, trilha, smoothstep(0.42, 0.85, r)) * tt;
 	rd *= mix(vec3(0.90, 0.90, 0.98), vec3(1.07, 1.03, 0.96), ruido(q * 0.35));
 	// trilhos de roda, bem de leve
 	c *= 1.0 - 0.20 * smoothstep(0.18, 0.36, r) * (1.0 - smoothstep(0.36, 0.46, r));
 	float rb = smoothstep(0.36, 0.50, r + tr * 0.12);
 	if (calcamento > 0.5) {
-		vec3 pv = desenho(tex_calcada, p * 0.23);
+		vec3 pv = desenho(tex_calcada, p * 0.23, med_calcada);
 		// junta clareada: o desenho das pedras fica, sem o risco preto
 		pv = max(pv, vec3(0.62, 0.58, 0.62)) * vec3(0.84, 0.83, 0.82);
 		vec3 cal = calcada * mix(vec3(1.0), pv, 0.75) * mix(vec3(0.90, 0.92, 1.0), vec3(1.08, 1.04, 0.96), mancha(p * 1.7));
@@ -92,7 +105,7 @@ void fragment() {
 	// leito seco, fundo da lagoa e barrancos
 	float db = smoothstep(0.18, 0.55, vcol.b + (n2 - 0.5) * 0.22);
 	vec3 te = terra * tt;
-	vec3 rk = rocha * mix(vec3(1.0), desenho(tex_rocha, p * 0.10), 0.7);
+	vec3 rk = rocha * mix(vec3(1.0), desenho(tex_rocha, p * 0.10, med_rocha), 0.7);
 	// pedra pintada nas encostas, com faixas claras na horizontal
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float inc = 1.0 - wn.y;
@@ -100,10 +113,12 @@ void fragment() {
 	float pedreg = smoothstep(2.0, 14.0, fora);
 	c = mix(c, mix(te, rk, n2 * 0.5), db * (1.0 - pedreg));
 	float cliff = smoothstep(0.20, 0.36, inc + (n2 - 0.5) * 0.16) * (1.0 - smoothstep(0.5, 0.8, r));
-	vec2 cp = vec2(wpos.x * 0.8 + wpos.z * 0.6, wpos.y);
-	float camada = ruido(vec2(cp.x * 0.05, wpos.y * 0.55 + ruido(cp * 0.12) * 2.0));
-	vec3 pr = rocha * mix(vec3(1.0), desenho(tex_rocha, cp * 0.10), 0.6) * mix(vec3(0.80, 0.82, 0.95), vec3(1.15, 1.10, 1.02), smoothstep(0.3, 0.7, camada));
-	c = mix(c, pr, cliff);
+	if (cliff > 0.0) {
+		vec2 cp = vec2(wpos.x * 0.8 + wpos.z * 0.6, wpos.y);
+		float camada = ruido(vec2(cp.x * 0.05, wpos.y * 0.55 + ruido(cp * 0.12) * 2.0));
+		vec3 pr = rocha * mix(vec3(1.0), desenho(tex_rocha, cp * 0.10, med_rocha), 0.6) * mix(vec3(0.80, 0.82, 0.95), vec3(1.15, 1.10, 1.02), smoothstep(0.3, 0.7, camada));
+		c = mix(c, pr, cliff);
+	}
 	c = mix(c, pico, smoothstep(34.0, 56.0, wpos.y + n2 * 9.0) * 0.8);
 	// colinas de fundo: aguada na cor da distância
 	c = mix(c, longe_cor, smoothstep(30.0, 170.0, fora) * 0.55);

@@ -16,11 +16,13 @@ float ruido(vec2 p) {
 float mancha(vec2 p) {
 	return ruido(p * 0.045 + 3.7) * 0.6 + ruido(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.16) * 0.4;
 }
-// t: claro/escuro local (textura no chão, altura da folha na grama), -1..1
-vec3 cor_grama(vec2 p, float t) {
-	float m = mancha(p);
+// clareira florida: 0..1 em manchas largas
+float florida(vec2 p) { return smoothstep(0.62, 0.85, ruido(p * 0.06 + 40.0)) * 0.45; }
+// t: claro/escuro local (textura no chão, altura da folha na grama), -1..1; m = mancha(p), fl = florida(p)
+vec3 tinta_grama(float m, float fl, float t) {
 	float k = clamp(m * 0.92 + 0.10 + t * 0.32, 0.0, 1.0);
 	vec3 c = mix(grama_sombra, grama_meio, smoothstep(0.12, 0.5, k));
 	c = mix(c, grama_luz, smoothstep(0.5, 0.88, k));
-	return mix(c, grama_flor, smoothstep(0.62, 0.85, ruido(p * 0.06 + 40.0)) * 0.45 * smoothstep(0.35, 0.7, k));
+	return mix(c, grama_flor, fl * smoothstep(0.35, 0.7, k));
 }
+vec3 cor_grama(vec2 p, float t) { return tinta_grama(mancha(p), florida(p), t); }
