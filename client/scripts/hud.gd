@@ -438,6 +438,7 @@ class DollFigure extends SubViewportContainer:
 	var _node: Node3D
 	var _sig := ""
 	var _wait := 0.0
+	var _nova := 0   # quadros até mostrar a figura recém-montada: no primeiro, o esqueleto ainda está de braços abertos
 
 	func _init() -> void:
 		stretch = true
@@ -473,6 +474,10 @@ class DollFigure extends SubViewportContainer:
 	func _process(delta: float) -> void:
 		if main == null or not is_visible_in_tree() or main.ch.is_empty():
 			return
+		if _nova > 0:
+			_nova -= 1
+			if _nova == 0 and _node:
+				_node.show()
 		var g: Dictionary = Art.gear_from_items(main.ch.get("items", []))
 		var w: Dictionary = main.equipped_in("weapon")
 		var sig := "%s|%s|%s|%s" % [main.ch.get("classId", ""), w.get("defId", ""), w.get("enh", 0), g]
@@ -487,6 +492,8 @@ class DollFigure extends SubViewportContainer:
 			_node.queue_free()
 		_node = Art.character(str(main.ch.get("classId", "")), str(w.get("defId", "")), false, Color("#c9b07a"), 0, "?", "", int(w.get("enh", 0)), g)
 		_node.rotation.y = 0.35
+		_node.hide()
+		_nova = 2
 		_vp.add_child(_node)
 
 func _build_inventory(root: Control) -> void:

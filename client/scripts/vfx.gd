@@ -111,6 +111,7 @@ func warm_nodes() -> Array:
 	var p := CPUParticles3D.new()   # partículas desenham por instâncias: outra variante do mesmo material
 	p.amount = 4
 	p.lifetime = 0.5
+	p.local_coords = true   # no espaço do mundo, a bola ignora a escala de 0,01 e cobre a tela de luz ao chegar num mapa
 	p.mesh = ball
 	p.material_override = glow(Color(1.0, 0.7, 0.35), 1.0)
 	p.scale_amount_curve = Gear.shrink_curve()

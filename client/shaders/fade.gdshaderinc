@@ -34,7 +34,7 @@ bool occluder_cut(vec3 wp, vec3 cam, vec4 fragcoord) {
 	}
 	// colado na câmera: some por inteiro
 	fade = max(fade, 1.0 - smoothstep(3.0, 6.0, proj));
-	return fade * mix(0.86, 0.94, cima) > bayer8(fragcoord.xy) + 0.5 / 64.0;
+	return fade * mix(0.86, 1.0, cima) > bayer8(fragcoord.xy) + 0.5 / 64.0;
 }
 
 // Copa inteira entre a câmera e o personagem: 0..1 pela distância do centro dela até a linha do olhar.

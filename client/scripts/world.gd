@@ -181,6 +181,8 @@ func _label(text: String, size := 40, color := Color.WHITE) -> Label3D:
 	l.outline_modulate = Color("#33202e")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
+	l.outline_render_priority = 8   # por cima das copas e do mato, que também entram na fila dos transparentes
+	l.render_priority = 9
 	l.add_to_group("rotulos")
 	return l
 
