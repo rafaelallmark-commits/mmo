@@ -1,26 +1,30 @@
-// Cel shading com textura (modelos VRM), com iluminação calculada aqui mesmo (o material é
-// "unshaded"): direção e cor do sol vêm de parâmetros globais (project.godot → shader_globals,
-// atualizados pelo jogo). Assim o resultado não muda com sombras/passadas do renderizador.
-// Calibrado com --lightprobe: área iluminada ≈ cor pintada na textura após o tonemapping.
-global uniform vec3 sun_direction;
-global uniform vec4 sun_color;
-global uniform vec4 ambient_tint;
+// Personagens com textura pintada (heróis, moradores, monstros com textura): a cor da textura com a luz pintada de
+// toon_light.gdshaderinc. Recebe a sombra e o ambiente do motor (Environment do mapa).
+// recolor: uma cor para a peça inteira, mantendo o claro-escuro da textura (cabelo). regions: máscara com três regiões
+// (R pano, G segundo pano, B couro) em que a textura está em cinza (média 0,6) e a cor vem dos parâmetros: a mesma
+// roupa muda de cor por classe, morador e equipamento sem perder dobras e costuras.
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform bool recolor_on = false;
 uniform vec4 recolor : source_color = vec4(1.0);
 uniform float ref_lum = 0.5;
 uniform float recolor_mix = 1.0;
+uniform bool regions_on = false;
+uniform sampler2D region_tex : filter_linear_mipmap, repeat_enable, hint_default_black;
+uniform vec4 region_a : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+uniform vec4 region_b : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+uniform vec4 region_c : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+// partes que não são de nenhuma região (metal, botões, linho): tinta multiplicada
+uniform vec4 region_rest : source_color = vec4(1.0);
 uniform float alpha_cut = 0.0;
-uniform vec4 shade_tint : source_color = vec4(0.74, 0.68, 0.84, 1.0);
-uniform float lit_level = 0.72;
+uniform vec4 shade_tint : source_color = vec4(0.66, 0.60, 0.88, 1.0);
+uniform float lit_level = 0.86;
 uniform float threshold = 0.40;
 uniform float softness = 0.05;
-uniform vec4 rim_color : source_color = vec4(1.0, 0.95, 0.86, 1.0);
-uniform float rim_strength = 0.22;
+uniform vec4 rim_color : source_color = vec4(1.0, 0.93, 0.78, 1.0);
+uniform float rim_strength = 0.30;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-// D199: contorno de leitura também no lado da sombra (destaca o personagem do chão), na cor do céu
 uniform float pop_rim = 0.14;
 
 #ifdef FX_BODY
@@ -41,25 +45,26 @@ void fragment() {
 		vec3 rc = recolor.rgb * clamp(lum / max(ref_lum, 0.01), 0.0, 1.8);
 		c = mix(c, rc, recolor_mix);
 	}
-	vec3 L = normalize((VIEW_MATRIX * vec4(sun_direction, 0.0)).xyz);
-	vec3 N = normalize(NORMAL);
-	if (!FRONT_FACING) {
-		N = -N;
+	if (regions_on) {
+		vec3 m = texture(region_tex, UV).rgb;
+		// o cinza da textura está em sRGB (0,6 na tela = 0,32 linear): volta a ser fator em torno de 1
+		float k = pow(max(c.g, 0.0), 0.8) / pow(0.32, 0.8);
+		float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
+		c = pow(c, vec3(0.82)) * region_rest.rgb * rest + k * (region_a.rgb * m.r + region_b.rgb * m.g + region_c.rgb * m.b);
 	}
-	float ndl = dot(N, L) * 0.5 + 0.5;
-	// D202: sombreamento suave (Lambert com leve envolvimento), sem faixas de cel shading
-	float lit = smoothstep(0.12, 0.92, ndl);
-	vec3 band = mix(vec3(0.5) * mix(vec3(1.0), shade_tint.rgb, 0.25), vec3(1.0), lit) * lit_level;
-	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86);
-	vec3 light = band * sun_color.rgb + ambient_tint.rgb;
-	float rim = 1.0 - clamp(dot(N, VIEW), 0.0, 1.0);
-	rim = smoothstep(0.55, 0.95, rim) * lit * 0.35;
-	float pop = 0.0;
-	ALBEDO = c * light + rim * rim_color.rgb * rim_strength * sun_color.rgb + emission_color.rgb
-		+ pop * pop_rim * (ambient_tint.rgb * 2.0 + vec3(0.25, 0.28, 0.36));
+	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	vec3 emit = emission_color.rgb + c * smoothstep(0.6, 0.86, rim) * pop_rim;
 #ifdef FX_BODY
-	ALBEDO = mix(fx_color(ALBEDO), fx_edge.rgb * 1.6, fx_glow);
+	ALBEDO = fx_color(c) * (1.0 - fx_glow);
+	EMISSION = emit + fx_edge.rgb * 1.6 * fx_glow;
+#else
+	ALBEDO = c;
+	EMISSION = emit;
 #endif
-	ALPHA = t.a;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
+	ALPHA = t.a;
 }
+
+#include "res://shaders/toon_light.gdshaderinc"

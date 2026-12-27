@@ -1,5 +1,5 @@
-"""Monta client/assets/characters/heroes a partir dos pacotes CC0 de Quaternius já extraídos em <origem>
-(quaternius_universal_base_characters e quaternius_modular_outfits_fantasy): um GLB por corpo (homem, mulher) com a
+"""Monta client/assets/characters/heroes a partir dos pacotes CC0 já extraídos em <origem> (de Quaternius,
+quaternius_universal_base_characters e quaternius_modular_outfits_fantasy; de KayKit, kaykit_git: ver pecas_kit.py): um GLB por corpo (homem, mulher) com a
 cabeça, as mãos, os cabelos e todas as peças das roupas num esqueleto só, e as texturas em até 2048 px. Nas roupas, as
 regiões de pano, de forro e de couro são achatadas em cinza (o desenho pintado fica) e marcadas numa máscara
 (R pano, G segundo pano, B couro), para o jogo pintar cada classe e cada peça sem perder a textura.
@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageFilter
 from gltf_util import Gltf, Writer, cut
+import pecas_kit
 
 SRC, DST = sys.argv[1], sys.argv[2]
 OUT = glob.glob(SRC + '/quaternius_modular_outfits_fantasy/extracted/*/Exports/glTF*/Outfits')[0]
@@ -19,6 +20,7 @@ TEX = glob.glob(SRC + '/quaternius_modular_outfits_fantasy/extracted/*/Textures'
 BASE = glob.glob(SRC + '/quaternius_universal_base_characters/extracted/*/Base*/God*')[0]
 BTEX = glob.glob(SRC + '/quaternius_universal_base_characters/extracted/*/Base*/Textures')[0]
 HAIR = glob.glob(SRC + '/quaternius_universal_base_characters/extracted/*/Hair*/Rigged*/glTF*')[0]
+KK = pecas_kit.sources(SRC)
 HAIRS = ['Hair_Long', 'Hair_Buns', 'Hair_BuzzedFemale', 'Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard']
 
 
@@ -80,6 +82,13 @@ def body(sex, out):
     for h in HAIRS:
         for name, v in Gltf('%s/%s.gltf' % (HAIR, h)).meshes().items():
             parts[h] = v
+    # peças KayKit ajustadas (chapéu, elmo, capa, veste) e a ombreira espelhada para o outro ombro
+    ident = ref.acc(sk['inverseBindMatrices'])
+    for name, (at, tri) in pecas_kit.pieces(KK, sex, old, names).items():
+        parts[name] = (at, tri, ident, names)
+    for k in [k for k in parts if 'Pauldron' in k]:
+        at, tri, ibm, nm = parts[k]
+        parts['Ranger_Acc_PauldronR'] = (*pecas_kit.mirror(at, tri, names), ibm, nm)
     mats = {}
     for name, (at, tri, ibm, nm) in sorted(parts.items()):
         assert nm == names, name
@@ -147,6 +156,7 @@ def peasant(a, h, s, v):
 
 if __name__ == '__main__':
     os.makedirs(DST, exist_ok=True)
+    pecas_kit.palette(DST)
     body('Female', 'mulher')
     body('Male', 'homem')
     cloth('ranger', TEX + '/Ranger/T_Ranger_BaseColor.png', ranger)

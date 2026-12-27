@@ -179,7 +179,7 @@ func convert_clip(sk: Skeleton3D, ap: AnimationPlayer, an: String, c: Array, idx
 		for bn in order:
 			var bi := skel.find_bone(bn)
 			var pn := skel.get_bone_name(skel.get_bone_parent(bi))
-			var pg: Quaternion = g.get(pn, Quaternion.IDENTITY)
+			var pg: Quaternion = g.get(pn, rest_g[pn])
 			var q: Quaternion
 			var finger: bool = bn.begins_with("index") or bn.begins_with("middle") or bn.begins_with("ring") or bn.begins_with("pinky") or bn.begins_with("thumb")
 			if finger and (bn.substr(bn.length() - 1) in fists or not idx.has(bn)):
@@ -218,7 +218,7 @@ func convert_clip(sk: Skeleton3D, ap: AnimationPlayer, an: String, c: Array, idx
 		if o.get("lie", false):
 			# deitado: quem manda é o quadril da origem, não os pés
 			h.y = hp.y * kh
-		out.position_track_insert_key(tp, t, rest_p["pelvis"] + h - Vector3.ZERO)
+		out.position_track_insert_key(tp, t, skel.get_bone_global_rest(skel.get_bone_parent(skel.find_bone("pelvis"))).affine_inverse() * (rest_p["pelvis"] + h))
 		tips.append([pos["hand_r"] + h, pos["hand_l"] + h])
 	if o.get("loop", false):
 		# fecha o ciclo: o último quadro é o primeiro

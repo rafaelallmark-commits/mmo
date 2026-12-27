@@ -1,13 +1,13 @@
-// Sombreamento em faixas (cel shading) com sombra colorida e luz de borda. Corpo de toon.gdshader e de
+// Cor chapada com a luz pintada de toon_light.gdshaderinc. Corpo de toon.gdshader e de
 // toon_fx.gdshader (este com os efeitos do corpo de um personagem, FX_BODY: fx_body.gdshaderinc). Com VERTEX_COLOR
 // (toon_vc.gdshader e toon_vc_fx.gdshader, D192), a cor vem da cor de vértice das peças assadas (Gear.bake),
 // multiplicada por albedo; COLOR.a marca o gume, que brilha com o refino +4..+6 (glow, glow_color).
 
 uniform vec4 albedo : source_color = vec4(1.0);
-uniform vec4 shade_tint : source_color = vec4(0.50, 0.44, 0.64, 1.0);
+uniform vec4 shade_tint : source_color = vec4(0.62, 0.58, 0.86, 1.0);
 uniform float lit_level = 0.78;
-uniform float threshold = 0.48;
-uniform float softness = 0.03;
+uniform float threshold = 0.42;
+uniform float softness = 0.05;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);
 uniform float rim_strength = 0.45;
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -49,7 +49,8 @@ void fragment() {
 	vec3 base = albedo.rgb;
 	vec3 emit = emission.rgb;
 #endif
-	emit += pop_color.rgb * pop_rim * 0.0 * smoothstep(0.58, 0.78, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	// borda de leitura também no lado da sombra: a própria cor, um pouco mais clara
+	emit += base * pop_color.rgb * pop_rim * smoothstep(0.58, 0.78, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 #ifdef FX_BODY
 	float fx_glow = fx_cut((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	if (fx_glow < 0.0) {
@@ -61,15 +62,8 @@ void fragment() {
 	ALBEDO = base;
 	EMISSION = emit;
 #endif
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 }
 
-void light() {
-	// D202: Lambert suave com sombra de borda macia (antes: cel shading em faixas)
-	float ndl = clamp(dot(NORMAL, LIGHT) * 0.85 + 0.15, 0.0, 1.0);
-	float fall = clamp(ATTENUATION, 0.0, 1.0);
-	vec3 amb = mix(vec3(0.5), shade_tint.rgb, 0.25) * 0.35 * lit_level * (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.0);
-	DIFFUSE_LIGHT += ALBEDO * (vec3(lit_level) * ndl * fall + amb) * LIGHT_COLOR / PI;
-	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	rim = smoothstep(0.6, 0.95, rim) * ndl * fall;
-	DIFFUSE_LIGHT += rim * rim_color.rgb * rim_strength * 0.3 * LIGHT_COLOR / PI;
-}
+#include "res://shaders/toon_light.gdshaderinc"
