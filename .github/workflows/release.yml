@@ -345,7 +345,7 @@ jobs:
             echo "::error title=Licenças::o executável do Linux não gravou o arquivo de licenças (código $status)"
             exit 1
           fi
-          for trecho in "CINZAS DO MERIDIANO ${VERSAO} " "Universal Base Characters" "Godot Engine contributors" \
+          for trecho in "CINZAS DO MERIDIANO ${VERSAO} " "PERSONAGENS, NPCs E ANIMAÇÕES" "Godot Engine contributors" \
                         "The FreeType Project" "Mbed TLS" "==== Apache-2.0 ===="; do
             if ! grep -qF -- "$trecho" "$docs/LICENCAS-TERCEIROS.txt"; then
               echo "::error title=Licenças::falta \"$trecho\" em LICENCAS-TERCEIROS.txt"
