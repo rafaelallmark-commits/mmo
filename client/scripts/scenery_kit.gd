@@ -723,7 +723,7 @@ static func ruinas(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 	var y: float = sc.terrain.height(c.x, c.y)
 	var pc: Color = pal["pedra"]
 	var op := {"tinta": pc, "musgo": 0.6, "musgo_cor": pal["grama"][1], "altura_tom": 2.5}
-	var kc := _alvenaria(Color(1.0 * pc.r, 0.92 * pc.g, 0.84 * pc.b), "T_UnevenBrick.jpg", 0.4)
+	var kc := _alvenaria(Color(0.88 * pc.r, 0.86 * pc.g, 0.82 * pc.b), "T_UnevenBrick.jpg", 0.4)
 	kc["musgo"] = 0.7
 	kc["musgo_cor"] = pal["grama"][1]
 	var cx := MM.caixa(K + "castle/wall")
