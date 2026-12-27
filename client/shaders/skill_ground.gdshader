@@ -41,6 +41,8 @@ void fragment() {
 	if (half_angle < 3.14159) {
 		cut = 1.0 - smoothstep(half_angle - 0.22, half_angle, abs(ang) + (n - 0.5) * 0.12);
 	}
+	// marcas largas (metros): menos carregadas, para o chão e os personagens continuarem à vista
+	float big = smoothstep(1.6, 4.0, length(MODEL_MATRIX[0].xyz));
 	float v = 0.0;
 	if (mode == 0) {
 		float pr = max(progress, 0.01);
@@ -52,7 +54,8 @@ void fragment() {
 		float mark = at(tex, rot(p / pr, seed));
 		// área grande: o desenho ganha corpo da fumaça para não virar um borrão esticado
 		float wash = smoothstep(1.0, 0.35, r / pr) * smoothstep(0.35, 0.75, n) * 0.55;
-		v = max(mark, wash) * smoothstep(1.0 - fade - 0.05, 1.0 - fade + 0.35, n * 0.8 + 0.25);
+		mark *= mix(1.0, 0.42 + 0.3 * r, big);
+		v = max(mark, wash * mix(1.0, 0.7, big)) * smoothstep(1.0 - fade - 0.05, 1.0 - fade + 0.35, n * 0.8 + 0.25);
 	} else if (mode == 2) {
 		float pr = max(progress, 0.01);
 		v = at(tex, rot(p / pr, seed)) * mix(0.55, 1.2, n);
@@ -68,7 +71,8 @@ void fragment() {
 	}
 	vec3 col = mix(edge.rgb, tint.rgb, smoothstep(0.06, 0.32, v));
 	float hot = smoothstep(0.55, 0.95, v);
+	hot *= mix(1.0, 0.45, big);
 	col = mix(col, tint2.rgb, hot);
 	ALBEDO = col * mix(1.0, glow, hot);
-	ALPHA = clamp(v * 1.2, 0.0, 0.95) * fade * cut;
+	ALPHA = clamp(v * 1.2, 0.0, mix(0.95, 0.72, big)) * fade * cut;
 }
