@@ -42,7 +42,7 @@ func maps() -> Dictionary:
 				rig["%s_%s_%s" % [f, n, s]] = "DEF-%s.%s.%s" % ["thumb" if f == "thumb" else "f_" + f, n, S]
 		for p in [["upperarm", "upperarm"], ["lowerarm", "lowerarm"], ["hand", "hand"], ["thigh", "upperleg"], ["calf", "lowerleg"], ["foot", "foot"], ["ball", "toes"]]:
 			kk["%s_%s" % [p[0], s]] = "%s.%s" % [p[1], s]
-		for p in [["clavicle", "Shoulder"], ["upperarm", "UpperArm"], ["lowerarm", "LowerArm"], ["hand", "Palm"], ["thigh", "UpperLeg"], ["calf", "LowerLeg"], ["foot", "Foot"]]:
+		for p in [["clavicle", "Shoulder"], ["upperarm", "UpperArm"], ["lowerarm", "LowerArm"], ["hand", "Fist"], ["thigh", "UpperLeg"], ["calf", "LowerLeg"], ["foot", "Foot"]]:
 			rpg["%s_%s" % [p[0], s]] = "%s.%s" % [p[1], S]
 	return {"ue": ue, "rig": rig, "kk": kk, "rpg": rpg}
 
