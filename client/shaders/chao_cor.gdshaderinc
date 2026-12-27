@@ -19,7 +19,7 @@ float mancha(vec2 p) {
 // t: claro/escuro local (textura no chão, altura da folha na grama), -1..1
 vec3 cor_grama(vec2 p, float t) {
 	float m = mancha(p);
-	float k = clamp(m * 1.1 - 0.05 + t * 0.34, 0.0, 1.0);
+	float k = clamp(m * 0.92 + 0.10 + t * 0.32, 0.0, 1.0);
 	vec3 c = mix(grama_sombra, grama_meio, smoothstep(0.12, 0.5, k));
 	c = mix(c, grama_luz, smoothstep(0.5, 0.88, k));
 	return mix(c, grama_flor, smoothstep(0.62, 0.85, ruido(p * 0.06 + 40.0)) * 0.45 * smoothstep(0.35, 0.7, k));

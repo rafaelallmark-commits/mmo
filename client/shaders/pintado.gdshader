@@ -28,6 +28,8 @@ varying vec3 wpos;
 varying vec3 wnrm;
 
 void vertex() {
+	// triângulo degenerado de algum modelo vem sem normal: sem isto ela vira NaN e o brilho espalha um clarão branco
+	if (!(dot(NORMAL, NORMAL) > 1e-4)) { NORMAL = vec3(0.0, 1.0, 0.0); }
 	inst = MODEL_MATRIX[3].xyz;
 	if (balanco > 0.0) {
 		float k = max(abs(VERTEX.y), 0.0);
@@ -45,6 +47,7 @@ float rn(vec2 p) {
 }
 
 void fragment() {
+	if (!(dot(NORMAL, NORMAL) > 0.01)) { NORMAL = VIEW; }
 	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
 		discard;
 	}

@@ -506,12 +506,12 @@ static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
 	sun.rotation_degrees = Vector3(-50, -40, 0)
 	sun.light_color = sun_color(map_id)
 	sun.light_energy = float(look(map_id)["sun_energy"])
-	sun.light_angular_distance = 1.2
+	sun.light_angular_distance = 0.0   # com ângulo, a penumbra das peças finas sai pontilhada
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_split_1 = 0.3
 	sun.directional_shadow_max_distance = 85.0
-	sun.shadow_blur = 2.0
+	sun.shadow_blur = 1.4
 
 ## Luz ambiente dos materiais unshaded (personagens VRM; global ambient_tint, D190): a cor ambiente do mapa numa
 ## fração fixa, para acompanhar o clima do lugar sem lavar o personagem.
@@ -558,7 +558,7 @@ static func environment(map_id: String) -> Environment:
 	e.fog_depth_curve = lk["fog_curve"]
 	e.fog_height = lk["fog_height"]
 	e.fog_height_density = lk["fog_height_density"]
-	e.fog_sky_affect = 0.25
+	e.fog_sky_affect = 0.06
 	# D214: sem curva de filme. O AgX (D213) desbota os meios-tons, que é justamente onde mora a tinta; as cores já
 	# saem dos shaders na faixa certa, então o tom é linear e a paleta chega à tela como foi escolhida.
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
@@ -581,7 +581,7 @@ static func environment(map_id: String) -> Environment:
 	e.volumetric_fog_albedo = cfg["fog"]
 	e.volumetric_fog_anisotropy = 0.35
 	e.volumetric_fog_length = 64.0
-	e.volumetric_fog_sky_affect = 0.15
+	e.volumetric_fog_sky_affect = 0.0
 	e.volumetric_fog_ambient_inject = 0.2
 	e.adjustment_enabled = true
 	e.adjustment_contrast = lk["contrast"]

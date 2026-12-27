@@ -41,7 +41,7 @@ void vertex() {
 	w += b * length(MODEL_MATRIX[1].xyz) * altura * 0.5;
 	wpos = w;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
-	vec3 nl = normalize(mix(normalize(NORMAL), normalize(VERTEX - copa + vec3(0.0, 0.001, 0.0)), redonda));
+	vec3 nl = normalize(mix(normalize(NORMAL + vec3(0.0, 1e-4, 0.0)), normalize(VERTEX - copa + vec3(0.0, 0.001, 0.0)), redonda));
 	nrm = (VIEW_MATRIX * vec4(normalize(mat3(MODEL_MATRIX) * nl), 0.0)).xyz;
 	tom = h21(inst.xz);
 }
@@ -50,7 +50,7 @@ void fragment() {
 	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
 		discard;
 	}
-	NORMAL = normalize(nrm);   // não vira nas costas da folha
+	NORMAL = dot(nrm, nrm) > 1e-6 ? normalize(nrm) : VIEW;   // não vira nas costas da folha
 	vec4 t = texture(tex, UV);
 	// os mipmaps "comem" a folha de longe: devolve a cobertura
 	vec2 dx = dFdx(UV * 512.0); vec2 dy = dFdy(UV * 512.0);

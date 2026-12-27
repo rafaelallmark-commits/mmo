@@ -16,6 +16,7 @@ var _segs := []          # [caixa, a, b, meia largura]
 var carves := []         # [{rect: Rect2, depth, kind}]
 var flats := []          # [Vector2 centro, raio]
 var amp := 0.5
+var serra := 1.0          # altura da cordilheira de fundo (o menu a baixa para o céu aparecer)
 
 func _init(p_map: Dictionary) -> void:
 	map = p_map
@@ -45,6 +46,7 @@ func _init(p_map: Dictionary) -> void:
 		for i in pts.size() - 1:
 			var cx := Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(float(r["w"]) * 0.5 + PERTO)
 			_segs.append([cx, pts[i], pts[i + 1], float(r["w"]) * 0.5])
+	serra = float(map.get("serra", 1.0))
 	for b in map.get("blocked", []):
 		var x0 := float(b["x0"])
 		var z0 := float(b["z0"])
@@ -136,7 +138,7 @@ func height(x: float, z: float) -> float:
 		y += smoothstep(0.0, 30.0, out) * (3.0 + hn * 13.0) + out * 0.04
 		# cordilheira ao longe (cristas)
 		var rn := ridges.get_noise_2d(x, z) * 0.5 + 0.5
-		y += smoothstep(45.0, 240.0, out) * (14.0 + rn * rn * 75.0)
+		y += smoothstep(45.0, 240.0, out) * (14.0 + rn * rn * 75.0) * serra
 	y -= float(cm[0])
 	return y
 

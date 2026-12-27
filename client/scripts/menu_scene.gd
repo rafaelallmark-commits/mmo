@@ -43,7 +43,7 @@ func _build_cenario() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var c := Vector2(40, 40)
-	var m := {"id": "estrada_velha", "size": [80, 80], "npcs": [{"id": "menu", "x": c.x, "z": c.y}], "props": [],
+	var m := {"id": "estrada_velha", "size": [80, 80], "serra": 0.0, "npcs": [{"id": "menu", "x": c.x, "z": c.y}], "props": [],
 		"roads": [{"w": 4.5, "pts": [[34, -20], [34, 26], [36, 38], [44, 52], [62, 60], [100, 62]]}],
 		"blocked": [{"name": "Lagoa do menu", "x0": 0, "z0": 27, "x1": 80, "z1": 35}],
 		"structures": [{"type": "house", "x": 20, "z": 14, "w": 7, "d": 6, "rot": 0, "style": 0}, {"type": "house", "x": 47, "z": 13, "w": 6, "d": 5, "rot": 0, "style": 1}]}

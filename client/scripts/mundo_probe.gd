@@ -24,6 +24,7 @@ func _run() -> void:
 			ms.camera.position = ms.VIEWS[v][0]
 			for k in 10:
 				await process_frame
+				_preto(v)
 			root.get_texture().get_image().save_png("%s/menu_%s.png" % [pasta, v])
 		quit(0)
 		return
@@ -66,12 +67,25 @@ func _run() -> void:
 			sc.follow(foco)
 			for k in 4:
 				await process_frame
+				_preto(id)
 			root.get_texture().get_image().save_png("%s/%s_%d.png" % [pasta, id, n])
 			print("draw calls ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triângulos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 			n += 1
 		root3.queue_free()
 		await process_frame
 	quit(0)
+
+## Avisa quando aparece um ponto preto puro no quadro: nesta paleta só um NaN dá isso.
+func _preto(onde: String) -> void:
+	var img := root.get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	var d := img.get_data()
+	var i := 0
+	while i < d.size():
+		if d[i] == 0 and d[i + 1] == 0 and d[i + 2] == 0:
+			print("draw NaN em ", onde, " ", Vector2i((i / 3) % img.get_width(), (i / 3) / img.get_width()))
+			return
+		i += 3
 
 func _vitrine(sc: Node3D, ids: PackedStringArray, cam: Camera3D, pasta: String) -> void:
 	var MM: GDScript = load("res://scripts/mundo_models.gd")
