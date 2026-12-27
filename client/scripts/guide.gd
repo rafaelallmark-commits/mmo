@@ -328,7 +328,8 @@ func _make_mark(w: Node3D, id: String) -> void:
 	if role in ["master", "smith", "shop", "storage", "armorer"]:
 		badge = Sprite3D.new()
 		badge.texture = Glyphs.role_texture(role)
-		badge.pixel_size = 0.011
+		badge.pixel_size = 0.0085
+		badge.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		badge.no_depth_test = true
 		badge.render_priority = 2
