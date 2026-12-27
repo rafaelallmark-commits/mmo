@@ -71,7 +71,7 @@ const BASIC := {
 }
 ## Golpe crítico: a animação mais pesada da categoria (as do arco e da azagaia puxam mais fundo).
 const CRIT := {
-	"one": ["sword_c", 0.15, 0.65, 1.15], "claw": ["punch_cross", 0.0, 0.18, 0.7], "two": ["jump_chop", 0.36, 0.72, 1.15], "spear": ["jump_chop", 0.36, 0.72, 1.15],
+	"one": ["sword_c", 0.15, 0.65, 1.15], "claw": ["punch_cross", 0.0, 0.18, 0.7], "two": ["jump_chop", 0.36, 0.79, 1.15], "spear": ["jump_chop", 0.36, 0.72, 1.15],
 	"staff": ["staff_spell2", 0.3, 0.84, 1.35], "wand": ["cast_raise", 0.0, 0.35, 0.9], "bow": ["bow_full", 0.3, 1.27, 1.8], "javelin": ["kk_throw", 0.1, 0.65, 1.15],
 }
 
@@ -108,7 +108,7 @@ const LK := {"lock": true, "force_legs": true}
 const SKILLS := {
 	"strike": {
 		"*": [["golpe_forte", 0.75, 0.4, ["sword_attack", 0.05, 0.38, 1.1]], ["corte_ascendente", 0.7, 0.46, ["one_diag", 0.1, 0.42, 0.95]]],
-		"two": [["golpe_ao_chao", 0.8, 0.42, ["jump_chop", 0.3, 0.72, 1.3]], ["corte_ascendente", 0.75, 0.48, ["two_slice", 0.0, 0.38, 1.05]]],
+		"two": [["golpe_ao_chao", 0.8, 0.42, ["jump_chop", 0.3, 0.79, 1.3]], ["corte_ascendente", 0.75, 0.48, ["two_slice", 0.0, 0.38, 1.05]]],
 		"staff": [["golpe_ao_chao", 0.8, 0.42, ["two_chop", 0.3, 0.7, 1.3]], ["corte_ascendente", 0.75, 0.48, ["two_slice", 0.0, 0.38, 1.05]]],
 		"spear": [["estocada_longa", 0.75, 0.4, ["two_stab", 0.05, 0.38, 1.1]]],
 		"bow": [["disparo_carregado", 0.8, 0.54, ["bow_full", 0.1, 1.27, 1.85], {"hold": 0.42, "arrow": [0.1, 0.5]}], ["tiro_com_passo", 0.62, 0.42, ["bow_full", 0.7, 1.27, 1.8], {"arrow": [0.08, 0.38]}]],
@@ -131,7 +131,7 @@ const SKILLS := {
 	},
 	"aoe_strike": {"*": [["giro", 0.8, 0.8, ["two_spin", 0.3, 1.5, 1.95]]], "two": [["giro", 0.8, 1.0, ["two_spin", 0.3, 0.3, 1.95]]],
 		"spear": [["giro_haste", 0.8, 1.0, ["two_spin", 0.3, 0.3, 1.95]]], "staff": [["giro_haste", 0.8, 1.0, ["two_spin", 0.3, 0.3, 1.95]]]},
-	"charge": {"*": [["investida", 0.75, 0.4, ["sword_dash", 0.0, 0.32, 1.0], LK]], "two": [["investida", 0.75, 0.4, ["jump_chop", 0.3, 0.72, 1.25], LK]],
+	"charge": {"*": [["investida", 0.75, 0.4, ["sword_dash", 0.0, 0.32, 1.0], LK]], "two": [["investida", 0.75, 0.4, ["jump_chop", 0.3, 0.79, 1.25], LK]],
 		"spear": [["investida", 0.75, 0.4, ["two_stab", 0.08, 0.38, 1.05], LK]], "staff": [["investida", 0.75, 0.4, ["two_stab", 0.08, 0.38, 1.05], LK]],
 		"escudo": [["investida", 0.75, 0.4, ["shield_dash", 0.0, 0.4, 1.0], LK]]},
 	"dash": {"*": [["passo_de_recuo", 0.55, 0.42, ["dodge_b", 0.0, 0.17, 0.4], LK]], "bow": [["passo_de_recuo", 0.55, 0.3, ["dodge_b", 0.0, 0.13, 0.4], LK]]},

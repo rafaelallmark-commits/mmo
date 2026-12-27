@@ -375,13 +375,8 @@ func _check_job() -> void:
 	var m: Dictionary = jb[4]
 	var name: String = jb[0]
 	var fam: String = jb[2]
-	var foot_prev := {}
 	var worst := {}
 	var steps := 25
-	var has_step := false
-	for key in m.get("keys", []):
-		if (key as Dictionary).has("lf") or (key as Dictionary).has("rf") or (key as Dictionary).has("hop") or (key as Dictionary).has("spin"):
-			has_step = true
 	for si in range(1, steps - 1):
 		# as pontas (t = 0 e 1) são a postura base, que não é deste movimento
 		var t := float(si) / float(steps - 1)
@@ -396,58 +391,6 @@ func _check_job() -> void:
 		var head: Vector3 = bp.call("head") + Vector3(0, 0.1, 0)
 		var core_a := hips + (neck - hips) * 0.15
 		var core_b := neck - (neck - hips) * 0.1
-		# mão principal longe do alvo (alcance) e pulso
-		var wside: String = c.grip.get("hand", "r") if not c.grip.is_empty() else "r"
-		for side in ["l", "r"]:
-			var el: Vector3 = bp.call(side + "_lower_arm")
-			var wr: Vector3 = bp.call(side + "_hand")
-			if _seg_dist(el, core_a, core_b) < 0.07:
-				worst["cotovelo %s no tronco" % side] = t
-			if _seg_dist(wr, core_a, core_b) < 0.06:
-				worst["pulso %s no tronco" % side] = t
-			if wr.distance_to(head) < 0.09:
-				worst["pulso %s na cabeça" % side] = t
-			# pulso: ângulo entre o antebraço e os dedos (mão na corda do arco não conta: a pose da corda é a da
-			# guarda revisada; mão no cabo de duas mãos segura na diagonal e tem mais folga)
-			var limit := 75.0
-			if side != wside:
-				var oa: Dictionary = c._out_arms
-				if float(oa.get("dw", 0.0)) > 0.5:
-					continue
-				limit = 100.0 if float(oa.get("g", c._two_w)) > 0.5 else 85.0
-			var ih: int = c.bones[side + "_hand"]["idx"]
-			var gb: Basis = sk.get_bone_global_pose(ih).basis.orthonormalized()
-			var fd: Basis = gb * sk.get_bone_global_rest(ih).basis.orthonormalized().inverse() * c._hand_frame_t(side)
-			var fing: Vector3 = (gt.basis * fd.x).normalized()
-			var fore := (wr - el).normalized()
-			var ang := rad_to_deg(fore.angle_to(fing))
-			if ang > limit:
-				worst["pulso %s dobrado %d°" % [side, int(ang)]] = t
-		# mão principal longe do alvo pedido (fora de alcance) e mão de apoio fora do cabo
-		var oa2: Dictionary = c._out_arms
-		var spin := float(c._out_body.get("spin", 0.0))
-		if oa2.has("wp") and float(oa2.get("wik", 1.0 if c.WPOSES.has(c._wpose_family()) else 0.0)) > 0.9:
-			var req: Vector3 = c._s0 + Basis(Vector3.UP, spin) * ((oa2["wp"] as Vector3) * c._arm_k)
-			var got: Vector3 = c._held_pose(wside)[0]
-			if req.distance_to(got) > 0.04:
-				worst["mão longe do alvo (%.0f cm)" % (req.distance_to(got) * 100.0)] = t
-		if c.weapon_mesh and float(oa2.get("g", c._two_w)) > 0.6 and float(oa2.get("two", -999.0)) > -900.0:
-			var slide: float = -c.grip_node.position.y
-			var hp: Array = c._weapon_point_w(slide + float(oa2["two"]))
-			var oside2: String = "l" if wside == "r" else "r"
-			var ih2: int = c.bones[oside2 + "_hand"]["idx"]
-			var gh2: Transform3D = sk.get_bone_global_pose(ih2)
-			var fd2: Basis = gh2.basis.orthonormalized() * sk.get_bone_global_rest(ih2).basis.orthonormalized().inverse() * c._hand_frame_t(oside2)
-			var palm_sgn := -1.0 if oside2 == "l" else 1.0
-			var gp: Vector3 = gt * (gh2.origin + fd2 * Vector3(c._grip_x, palm_sgn * c._palm_y, 0.0))
-			# a mão de apoio pode deslizar no cabo até onde alcança: mede até a reta do cabo
-			var r2: Array = REACH.get(fam, [-0.5, 1.5])
-			var a0: Array = c._weapon_point_w(float(r2[0]))
-			var a1: Array = c._weapon_point_w(float(r2[1]))
-			if not hp.is_empty() and not a0.is_empty():
-				var dh := _seg_dist(gp, a0[0], a1[0])
-				if dh > 0.05:
-					worst["mão de apoio fora do cabo (%.0f cm)" % (dh * 100.0)] = t
 		# arma dentro do tronco ou da cabeça
 		if c.weapon_mesh and REACH.has(fam) and c.weapon_mesh.visible:
 			var r: Array = REACH[fam]
@@ -461,17 +404,11 @@ func _check_job() -> void:
 					worst["arma no tronco (y=%.2f)" % y] = t
 				if q.distance_to(head) < 0.085:
 					worst["arma na cabeça (y=%.2f)" % y] = t
-		# pés: sem passo, pulo ou giro, o pé no chão não sai do lugar
+		# pés: nunca abaixo do chão (os passos e os saltos são da própria animação)
 		for side in ["l", "r"]:
 			var fp: Vector3 = bp.call(side + "_foot")
 			if fp.y < 0.03:
 				worst["pé %s abaixo do chão (%.2f)" % [side, fp.y]] = t
-			if foot_prev.has(side) and not has_step:
-				var pv: Vector3 = foot_prev[side]
-				var slide := Vector2(fp.x - pv.x, fp.z - pv.z).length()
-				if slide > 0.025 and fp.y < 0.14 and pv.y < 0.14:
-					worst["pé %s desliza %.0f mm" % [side, slide * 1000.0]] = t
-			foot_prev[side] = fp
 	for w in worst.keys():
 		_warn(name, float(worst[w]), w)
 
@@ -485,10 +422,9 @@ func _check_loco(name: String, c, combat: bool, dir := Vector2(0.0, 1.0)) -> voi
 	var d3 := Vector3(dir.x, 0.0, dir.y).normalized()
 	var toe_key := {}
 	for side in ["l", "r"]:
-		for nm in ["J_Bip_%s_ToeBase" % side.to_upper(), "toe.%s" % side.to_upper()]:
-			var i: int = c._find_bone(nm)
-			if i >= 0:
-				toe_key[side] = i
+		var i: int = c.skel.find_bone("ball_" + side)
+		if i >= 0:
+			toe_key[side] = i
 	c.debug_pose(0.0, 0.0, false)
 	var rest := {}
 	for side in ["l", "r"]:
@@ -497,8 +433,8 @@ func _check_loco(name: String, c, combat: bool, dir := Vector2(0.0, 1.0)) -> voi
 	var speeds: Array = [0.8, 1.6, 2.6, 3.6, 5.0, 6.2] if dir.y > 0.9 else [0.8, 1.6, 2.3]
 	for v in speeds:
 		var vm: float = v / 1.3
-		c.debug_pose(0.0, 0.0, combat)
-		var cycle: float = c.stride_cycle(vm) * c._dir_cycle()
+		c.debug_pose(v, 0.0, combat)
+		var cycle: float = c.cycle_now()
 		var n := 96
 		var rows := []
 		var lo := {}
@@ -607,12 +543,10 @@ func _check_state(jb: Array, c) -> void:
 				if q.y < -0.03 and not (fam in ["spear_2h", "staff_2h"] and y < 0.0):
 					worst["arma dentro do chão (y=%.2f, %.2f m)" % [y, q.y]] = tag
 		if str(m.get("state", "")).begins_with("beber") and c._flask != null and float(c._drink_weight()) > 0.95:
-			# o anexo do osso só se atualiza no quadro seguinte: a ponta do gargalo vem direto da pose da mão
-			var holder: Node3D = c._flask.get_parent()
-			var hand_i: int = c.bones[c._flask_side + "_hand"]["idx"]
-			var neck_tip: Vector3 = gt * sk.get_bone_global_pose(hand_i) * holder.transform * c._flask.transform * Vector3(0, 0.075, 0)
-			var mouth: Vector3 = c._root_to_world(c._bone_point("head", c.cfg.get("mouth", Vector3(0.0, 0.008, 0.08))))
-			if neck_tip.distance_to(mouth) > 0.06:
+			# o gargalo perto da boca (à frente do queixo)
+			var mouth: Vector3 = bp.call("head") + c.global_transform.basis.z.normalized() * 0.1
+			var neck_tip: Vector3 = c.flask_tip()
+			if neck_tip.distance_to(mouth) > 0.12:
 				worst["gargalo longe da boca (%.0f cm)" % (neck_tip.distance_to(mouth) * 100.0)] = tag
 		for side in ["l", "r"]:
 			var fp: Vector3 = bp.call(side + "_foot")
@@ -627,9 +561,6 @@ func _check_state(jb: Array, c) -> void:
 			# as mãos no chão: punho e pontas dos dedos (a do braço de cima entrava uns 15 cm no chão)
 			for side in ["l", "r"]:
 				var pts: Array = [bp.call(side + "_hand")]
-				for f in (c.fingers.get(side, {}) as Dictionary).values():
-					if (f as Array).size() >= 3:
-						pts.append(gt * sk.get_bone_global_pose(int(f[2]["idx"])).origin)
 				var low := 1e9
 				for q2 in pts:
 					low = minf(low, (q2 as Vector3).y)

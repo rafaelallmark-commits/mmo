@@ -328,18 +328,37 @@ const STANCES := {
 }
 ## Passadas: [animação, instante em que o pé esquerdo toca o chão (0..1)].
 const GAIT := {"walk": 0.95, "jog": 0.017, "sprint": 0.17, "staff_run": 0.68, "strafe_l": 0.18, "strafe_r": 0.18}
-## Metros por ciclo (dois passos) conforme a velocidade (m/s do personagem).
-const STRIDE := [[0.6, 1.0], [1.25, 1.25], [2.0, 1.6], [2.8, 2.05], [3.85, 2.5], [4.8, 2.9]]
+## Quanto da corrida entra na passada conforme a velocidade (m/s do personagem). A corrida pura cobre RUN_CYCLE metros
+## por ciclo: devagar demais para as velocidades do jogo pareceria câmera lenta, então a caminhada encurta a passada e a
+## cadência fica perto de um ciclo por segundo, com o pé de apoio parado no chão.
+const RUN_W := [[1.25, 0.0], [2.0, 0.25], [2.8, 0.45], [3.85, 0.7], [4.8, 0.9], [5.4, 1.0]]
+const WALK_CYCLE := 1.15
+const RUN_CYCLE := 5.04
+const STAFF_CYCLE := 4.39
+const SIDE_CYCLE := 3.2
+const SIDE_AMP := 0.7      # de lado (só devagar): a passada lateral misturada com a pose parada
 
+## Metros por ciclo (dois passos) na velocidade vm, para armas sem cajado.
 static func stride_cycle(vm: float) -> float:
-	if vm <= float(STRIDE[0][0]):
-		return float(STRIDE[0][1])
-	for i in range(1, STRIDE.size()):
-		if vm <= float(STRIDE[i][0]):
-			var a: Array = STRIDE[i - 1]
-			var b: Array = STRIDE[i]
-			return lerpf(float(a[1]), float(b[1]), (vm - float(a[0])) / (float(b[0]) - float(a[0])))
-	return float(STRIDE[STRIDE.size() - 1][1])
+	return lerpf(WALK_CYCLE, RUN_CYCLE, _run_of(vm))
+
+static func _run_of(v: float) -> float:
+	for i in range(1, RUN_W.size()):
+		if v <= float(RUN_W[i][0]):
+			var a: Array = RUN_W[i - 1]
+			return lerpf(float(a[1]), float(RUN_W[i][1]), clampf((v - float(a[0])) / (float(RUN_W[i][0]) - float(a[0])), 0.0, 1.0))
+	return 1.0
+
+func _run_target() -> float:
+	var w := _run_of(_speed_s)
+	return minf(1.0, w * 1.15) if weapon_family == "staff_2h" else w
+
+func _side_w() -> float:
+	return clampf((absf(_mdir.x) - 0.6) / 0.3, 0.0, 1.0)
+
+## Metros por ciclo da mistura de passadas em uso.
+func cycle_now() -> float:
+	return lerpf(lerpf(WALK_CYCLE, STAFF_CYCLE if weapon_family == "staff_2h" else RUN_CYCLE, _run), SIDE_CYCLE * SIDE_AMP, _side_w())
 
 func _measure() -> void:
 	var g := func(k: String) -> Vector3: return skel.get_bone_global_rest(bones[k]["idx"]).origin
@@ -1121,7 +1140,7 @@ func debug_pose(p_speed: float, phase01: float, p_combat: bool, attack_t := -1.0
 	combat = p_combat
 	_speed_s = p_speed / maxf(0.2, scale.x)
 	_amp = smoothstep(0.04, 0.55, _speed_s)
-	_run = _run_of(_speed_s)
+	_run = _run_target()
 	_combat_w = 1.0 if p_combat else 0.0
 	_carry_w = 1.0 if _stance()[2] != "" else 0.0
 	_phase = phase01 * TAU
@@ -1220,9 +1239,6 @@ func _should_pose() -> bool:
 	_skip += 1
 	return d < 26.0 or _skip % (2 if d < 45.0 else 4) == 0
 
-static func _run_of(v: float) -> float:
-	return smoothstep(1.3, 2.4, v)
-
 func _process(delta: float) -> void:
 	if skel == null:
 		return
@@ -1235,7 +1251,7 @@ func _process(delta: float) -> void:
 	var sc := maxf(0.2, scale.x)
 	_speed_s = lerpf(_speed_s, speed / sc, clampf(delta * 10.0, 0.0, 1.0))
 	_amp = lerpf(_amp, smoothstep(0.04, 0.55, _speed_s), clampf(delta * 10.0, 0.0, 1.0))
-	_run = lerpf(_run, _run_of(_speed_s), clampf(delta * 6.0, 0.0, 1.0))
+	_run = lerpf(_run, _run_target(), clampf(delta * 6.0, 0.0, 1.0))
 	var fighting := not _act.is_empty() and bool(_act.get("guard", true))
 	_combat_w = lerpf(_combat_w, 1.0 if combat or fighting else 0.0, clampf(delta * 5.0, 0.0, 1.0))
 	_carry_w = 1.0 if _stance()[2] != "" else 0.0
@@ -1248,7 +1264,7 @@ func _process(delta: float) -> void:
 		_back = false
 	# salto e investida: o corpo desliza com as pernas da ação; a passada não corre junto
 	if _act.is_empty() or not bool(_act.get("force_legs", false)):
-		var cycle := stride_cycle(_speed_s) * (0.75 if _back else 1.0)
+		var cycle := cycle_now()
 		_phase += (TAU * _speed_s * delta / cycle) * (-1.0 if _back else 1.0) + absf(turn) * delta * 1.4 * (1.0 - _amp)
 	_lean_f = lerpf(_lean_f, clampf(accel * 0.008, -0.1, 0.08), clampf(delta * 6.0, 0.0, 1.0))
 	_lean_s = lerpf(_lean_s, clampf(-turn * speed * 0.016, -0.2, 0.2), clampf(delta * 6.0, 0.0, 1.0))
@@ -1329,13 +1345,13 @@ func _pose() -> void:
 	_seek("run", fposmod(u + float(GAIT[gait]), 1.0) * _len(gait))
 	_mix("m_stand", _combat_w)
 	_mix("m_gait", _run)
-	var side := clampf((absf(_mdir.x) - 0.6) / 0.3, 0.0, 1.0)
+	var side := _side_w()
 	if side > 0.0:
 		var sc := "strafe_l" if _mdir.x > 0.0 else "strafe_r"
 		_clip("side", sc)
 		_seek("side", fposmod((-u if _back else u) + float(GAIT[sc]), 1.0) * _len(sc))
 	_mix("m_side", side)
-	_mix("m_move", _amp)
+	_mix("m_move", _amp * lerpf(1.0, SIDE_AMP, side))
 	_seek("carry", fmod(_t + _idle_off, _len(st[2] if st[2] != "" else st[1])))
 	_mix("m_carry", _carry_w * _amp * 0.85)
 	for i in 2:
@@ -1369,6 +1385,7 @@ func _overlay(fallen: float) -> void:
 	skel.set_bone_pose_scale(head, Vector3.ONE * HEAD_K)
 	var up := 1.0 - fallen
 	model.rotation = Vector3(_lean_f * up, 0.0, _lean_s * up)
+	model.position.y = 0.06 * fallen   # deitado, o corpo tem espessura: apoia no chão em vez de afundar nele
 	if up > 0.01 and (absf(_look_yaw) > 0.01 or absf(_look_pitch) > 0.01):
 		for p in [["neck", 0.35], ["head", 0.5]]:
 			var i: int = bones[p[0]]["idx"]
@@ -1518,6 +1535,16 @@ func _pose_drink(up: float) -> void:
 	var off := (to * from.inverse()) * (Vector3(_palm * 0.92 * sgn, -_palm * 0.34, 0.012) * k)
 	_ik_two_bone(side, grip_p - off, w)
 	_set_global_rot(ih, hand, w)
+
+## Ponta do gargalo no mundo, pela pose do instante (o anexo do osso só se atualiza no quadro seguinte); para a sonda.
+func flask_tip() -> Vector3:
+	var att := _flask.get_parent() as Node3D
+	var rel := Transform3D.IDENTITY
+	while att != null and not att is BoneAttachment3D:
+		rel = att.transform * rel
+		att = att.get_parent() as Node3D
+	var ih: int = bones[_drink_side() + "_hand"]["idx"]
+	return skel.global_transform * skel.get_bone_global_pose(ih) * rel * _flask.transform * Vector3(0, 0.1, 0)
 
 # ---------------- a corda e a flecha ----------------
 ## Corda do arco em dois segmentos (ponta de cima → mão → ponta de baixo) enquanto é puxada.
