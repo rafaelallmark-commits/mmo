@@ -1450,6 +1450,27 @@ func _pose() -> void:
 	tree.advance(0.0)
 	_overlay(fallen)
 
+## Em descanso a arma não cruza o corpo nem a saia: gira na mão até a direção REST_AIM da categoria (x = para fora,
+## y = para cima, z = para a frente do personagem). Em guarda, andando ou golpeando volta à empunhadura de sempre.
+const REST_AIM := {"one": Vector3(0.42, -0.42, 0.8), "javelin": Vector3(0.12, 1.0, 0.08), "spear": Vector3(0.12, 1.0, 0.08)}
+
+func _rest_weapon(up: float) -> void:
+	if grip_node == null or weapon_holder == null:
+		return
+	grip_node.basis = Basis.IDENTITY
+	var aim: Vector3 = REST_AIM.get(Moves.category(weapon_family), Vector3.ZERO) if weapon_family != "" else Vector3.ZERO
+	var w := (1.0 - _combat_w) * (1.0 - _amp) * up
+	for s in _slots:
+		w *= 1.0 - float(s["w"])
+	if aim == Vector3.ZERO or w < 0.01:
+		return
+	var side := str(grip["hand"])
+	if side == "r":
+		aim.x = -aim.x
+	var g := (skel.get_bone_global_pose(bones[side + "_hand"]["idx"]).basis * weapon_holder.transform.basis).orthonormalized()
+	var to := (g.inverse() * aim).normalized()
+	grip_node.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, to), smoothstep(0.0, 1.0, w)))
+
 ## Ajustes por cima da animação: inclinação nas curvas, cabeça que olha o alvo, segunda mão, gole, corda e flecha.
 func _overlay(fallen: float) -> void:
 	var head: int = bones["head"]["idx"]
@@ -1465,6 +1486,7 @@ func _overlay(fallen: float) -> void:
 			_set_global_rot(i, r * g.basis, 1.0)
 	if grip_node != null and grip.has("slide"):
 		grip_node.position.y = 0.0
+	_rest_weapon(up)
 	if _two_w > 0.01 and grip.has("two") and weapon_mesh != null and weapon_mesh.visible:
 		_second_hand(_two_w * up)
 	if _shield != null:

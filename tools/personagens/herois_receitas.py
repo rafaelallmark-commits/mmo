@@ -90,7 +90,8 @@ def olna(nome, *ossos, **k):
 PELE_V = [dict(op='mul', cor='f6d8c0')]
 ACO = [dict(op='rampa', cores=('2f3038', '8b8f9c', 'eef0ee'), so=[150, 280, .02], faixa=(3, 99)), dict(op='mul', cor='ffffff')]
 LARANJA = [dict(op='rampa', cores=('5a1d10', 'b9481e', 'f2a24a'), so=[190, 250, .25], faixa=(2, 98), gama=1.1)]
-CABELO_Q = dict(de='celestio', escala=1.13, molas='x', pecas=[dict(re='Hair|HAIR', tris=.5, tinta=CABELO('2a1410', '6a3a24', 'b87c50', gama=1.6)), dict(re='.', tira=True)])
+# cabelo penteado para trás, sem franja: o rosto do veterano fica à vista (grisalho nas pontas claras)
+CABELO_Q = dict(de='chunen', escala=1.13, molas='x', pecas=[dict(re='Hair|HAIR', tris=.5, franja=(1.70, .04), tinta=CABELO('241310', '5e3626', 'b79a88', gama=1.75)), dict(re='.', tira=True)])
 HEROIS['breaker'] = dict(corpo='olna', medidas=dict(ombros=1.0), camadas=[
     dict(de='olna', molas='x', grosso={'spine_03': (1.02, 1, 1.0)}, pecas=[
         dict(re='M_Body|M_Hair|Crown|Material|Glove|Hand-buckle|^Eyes', tira=True)]

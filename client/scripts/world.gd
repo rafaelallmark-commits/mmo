@@ -23,9 +23,9 @@ var vfx: Vfx
 var cam_pivot: Node3D
 var camera: Camera3D
 var cam_yaw := -0.6        # alvo da rotação (teclas Q/E e botão direito)
-## D202: câmera de MMO clássico, alta e afastada (~46° de inclinação, 30 m; antes 18 m), com zoom de 8 a 60 m
+## D202: câmera de MMO clássico, alta e afastada (~46° de inclinação, 21 m: o herói e a arma se leem, e os avisos de golpe continuam na tela), com zoom de 8 a 60 m
 const CAM_PITCH_DEFAULT := 0.8
-const CAM_DIST_DEFAULT := 30.0
+const CAM_DIST_DEFAULT := 21.0
 var cam_pitch := CAM_PITCH_DEFAULT
 var cam_dist := CAM_DIST_DEFAULT       # alvo do zoom
 var _cam_yaw := -0.6

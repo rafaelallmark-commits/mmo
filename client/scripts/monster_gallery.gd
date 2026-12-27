@@ -127,6 +127,11 @@ func start(dir: String) -> void:
 				_tag(["parado", "andando", "golpe", "dano", "queda"][j], Vector3(m.position.x, 0.1, m.position.z + 1.4))
 		_states.append(row)
 	_shots.append(["estados", Vector3(sx, 7.0, 10.0), Vector3(sx, 0.4, -4.4)])
+	# --only=a,b: só as fotos cujo nome contém um dos trechos (conferência rápida)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			var quer := a.trim_prefix("--only=").split(",")
+			_shots = _shots.filter(func(s): return Array(quer).any(func(q): return str(s[0]).contains(q)))
 	cam = Camera3D.new()
 	cam.fov = 43.0
 	add_child(cam)

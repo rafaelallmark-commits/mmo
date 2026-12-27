@@ -15,7 +15,7 @@ uniform float ember = 0.0;                            // brasa nas partes escura
 uniform float hot = 0.0;                              // brasa nas partes de cor viva do modelo (cristais do golem)
 uniform float metal = 0.0;
 uniform vec4 rim : source_color = vec4(1.0, 0.95, 0.82, 1.0);
-uniform float rim_level = 0.5;
+uniform float rim_level = 0.8;
 uniform vec4 under : source_color = vec4(0.0);        // cor do ventre e das partes de baixo (a = quanto entra)
 uniform vec4 back : source_color = vec4(0.0);         // cor do lombo e das partes de cima (a = quanto entra)
 uniform vec4 accent : source_color = vec4(0.0);       // cor das partes vivas (saturadas) da textura do modelo

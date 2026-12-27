@@ -71,7 +71,7 @@ static func game_text(version: String) -> String:
 		"  • Besouro-Brasa, Perseguidor de Prova e Morcego de Eco: 3D Characters, de GDQuest (github.com/gdquest-demos/godot-4-3D-Characters), alterados — licença CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
 		"  • Rato de Sulco e Draga Viva: Animated Rat e Animated Crab, de CoinCoin (opengameart.org/content/animated-rat-0, opengameart.org/content/animated-crab), alterados — licença CC-BY 4.0.",
 		"  • Soldador Cego: Robo Welder, de Bartheinz (opengameart.org/content/robo-welder), alterado — licença CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/).",
-		"  • Sanguessuga Fervente: Space Worm, de Benji Smith (opengameart.org/content/space-worm), alterado — licença CC-BY 3.0.",
+		"  • Enguia de Lodo e Sanguessuga Fervente: eel e duneshk, do construtor de criaturas de WanderDelve (pacote monster-models), alterados — licença CC0.",
 		"",
 		"EFEITOS DAS HABILIDADES",
 		"As texturas pintadas dos efeitos são do Particle Pack de Kenney (kenney.nl), e os círculos de runas, do 4 summoning circles de Luke.RUSTLTD (opengameart.org/content/4-summoning-circles), licença CC0 (domínio público), tingidos pelo jogo.",

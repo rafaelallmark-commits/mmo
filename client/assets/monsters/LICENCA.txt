@@ -19,13 +19,15 @@ Kay Lousberg — KayKit (https://kaylousberg.com)
   p_pillar, p_pillar_decorated, p_wall_gated    Dungeon Remastered
   p_dummy_base, p_target_stand_b     Prototype Bits
 
+monster-models (construtor de criaturas de WanderDelve)
+  eel, sucker (duneshk; só a variação padrão, clipes renomeados)
+
 OpenGameArt.org
   boar      Boar, tehbucket                     https://opengameart.org/content/boar
   croc      Crocodile, br-n518                  https://opengameart.org/content/crocodile-0
   mole      Evil Giant Rat, cdmir               https://opengameart.org/content/evil-giant-rat
   dragon    Cethiel's Dragon 3D, Cethiel e Drummyfish   https://opengameart.org/content/cethiels-dragon-3d
   shellbug  Shell Bug, br-n518                  https://opengameart.org/content/shell-bug
-  esox      Esox animated fish, CDmir           https://opengameart.org/content/esox-animated-fish
   bell      High-poly church bell, Lamoot       https://opengameart.org/content/high-poly-church-bell
 
 CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — crédito obrigatório
@@ -39,7 +41,6 @@ CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — crédito obrigatór
 CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — crédito obrigatório
 
   robo_welder Robo Welder, Bartheinz            https://opengameart.org/content/robo-welder
-  worm        Space Worm, Benji Smith           https://opengameart.org/content/space-worm
 
 Alterações em todos: convertidos para .glb, só os clipes usados, texturas de até 1024 px, sem mapas de normal,
 normais suavizadas, a toupeira (rato) sem o rabo, clipes cortados e renomeados. O javali vinha com meia malha

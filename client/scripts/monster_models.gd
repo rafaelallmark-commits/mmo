@@ -20,7 +20,7 @@ const MODELS := {
 	"mole": ["mole", -0.019, 1.41, "", 0.0],
 	
 	"rat_patch": ["rat_patch", 0.0, 1.10, "", 0.0], "beetle_bot": ["beetle_bot", -0.065, 0.97, "", 0.0], "bee_bot": ["bee_bot", -0.42, 1.31, "", 0.0], "bat_gd": ["bat_gd", -0.35, 0.71, "", 0.0],
-	"dragon": ["dragon", -0.314, 0.72, "", 0.0], "shellbug": ["shellbug", 0.0, 2.57, "", 0.0], "worm": ["worm", -2.72, 3.35, "", PI], "esox": ["esox", -0.07, 0.133, "", 0.0],
+	"dragon": ["dragon", -0.314, 0.72, "", 0.0], "shellbug": ["shellbug", 0.0, 2.57, "", 0.0], "eel": ["eel", -0.069, 0.537, "", 0.0], "sucker": ["sucker", -0.412, 7.92, "", 0.0],
 	"heron": ["heron", -0.42, 1.6, "", PI], "robo": ["robo_welder", 0.0, 0.0414, "", 0.0], "minecrab": ["minecrab", -0.037, 1.53, "", 0.0],
 	"sk_golem": ["kk_skeleton_golem", 0.0, 4.23, "large", 0.0], "paladin": ["kk_paladin_with_helmet", 0.0, 2.39, "medium", 0.0],
 	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0],
@@ -36,43 +36,43 @@ const MODELS := {
 ## acesa, ember = brasa nas partes escuras, met = metal, ghost = espectro, parts = cor de cada material do modelo.
 const MONSTERS := {
 	# Estrada Velha
-	"furrow_rat": {"m": "rat_patch", "h": 0.95, "t": Color("#d99a5c"), "a": 0.6, "gain": 2.9, "under": Color("#f0d9ae"), "accent": Color("#e2786a"), "brush": 0.35, "parts": {"oeil": Color("#ffcf4a")}},
+	"furrow_rat": {"m": "rat_patch", "h": 0.95, "t": Color("#a884b0"), "a": 0.8, "gain": 2.9, "back": Color("#6a4a78", 0.6), "under": Color("#f6e2b8"), "accent": Color("#ee8878"), "brush": 0.35, "parts": {"oeil": Color("#ffcf4a")}},
 	"ember_beetle": {"m": "beetle_bot", "h": 0.62, "t": Color("#e0562c"), "a": 0.12, "gain": 1.05, "glow": Color("#ffb347"), "lit": ["Led"], "face": ["FaceMat"], "under": Color("#6a4a7a", 0.5), "back": Color("#ff8a3c", 0.45)},
 	"rust_hound": {"m": "wolf", "h": 1.12, "t": Color("#a85a38"), "a": 0.95, "gain": 1.8, "back": Color("#5f3f4e", 0.8), "under": Color("#efc28a", 0.7), "parts": {"Main_Light": Color("#efcf9c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
 	"ballast_lizard": {"m": "stego", "h": 1.12, "t": Color("#7fa85a"), "a": 0.85, "gain": 2.6, "under": Color("#f2e2ae", 0.9), "thin": ["Brown"], "parts": {"DarkBrown": Color("#3f8f86"), "LightBrown": Color("#f0dfa0"), "Brown": Color("#f0934a")}},
 	"ash_boar": {"m": "boar", "h": 1.04, "t": Color("#8f7f8c"), "a": 0.7, "gain": 2.5, "under": Color("#d8b79a", 0.6), "back": Color("#55465e", 0.7), "accent": Color("#c98a5a"), "brush": 0.3},
 	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#c9743c"), "a": 0.55, "gain": 1.25, "met": 0.6, "accent": Color("#4f9ca0"), "under": Color("#6a4a68", 0.5), "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ffb14a")},
 	# Várzea
-	"pump_toad": {"m": "frog", "h": 0.8, "t": Color("#6fc06a"), "a": 0.3, "gain": 1.35, "back": Color("#2f8a78", 0.75), "under": Color("#fbe6a0", 0.8), "parts": {"Yellow": Color("#f6e08a"), "Red": Color("#ff9a3a")}},
-	"silt_eel": {"m": "esox", "h": 0.52, "sc": Vector3(1.15, 1.0, 1.6), "t": Color("#4fa08c"), "a": 0.85, "gain": 3.2, "fly": 0.28, "back": Color("#2c5a72", 0.85), "under": Color("#f4dc9a", 0.95), "brush": 0.5},
+	"pump_toad": {"m": "frog", "h": 0.8, "t": Color("#f2b03c"), "a": 0.85, "gain": 1.6, "back": Color("#e0603a", 0.8), "under": Color("#fff0b8", 0.85), "parts": {"Yellow": Color("#fff0b0"), "Red": Color("#7a2f5c")}},
+	"silt_eel": {"m": "eel", "h": 0.44, "sc": Vector3(1.05, 1.0, 0.42), "t": Color("#8a5cc8"), "a": 1.0, "gain": 5.0, "fly": 0.04, "back": Color("#b48af0", 0.6), "under": Color("#ffd98a", 0.9), "parts": {"belly": Color("#ffe09a"), "markings": Color("#ffa04a"), "eyes": Color("#fff06a"), "dark": Color("#3a1f4a")}},
 	"errant_valve": {"m": "eyedrone", "h": 0.92, "t": Color("#d8a24a"), "a": 0.75, "gain": 1.7, "met": 1.0, "fly": 0.8, "under": Color("#3f7f8c", 0.75), "glow": Color("#7fe0ff")},
 	"rust_heron": {"m": "heron", "h": 0.36, "t": Color("#c9764a"), "a": 0.0, "fly": 1.25, "back": Color("#7a4a5a", 0.35), "parts": {"Wings": Color("#cf7446"), "Head": Color("#f4ead2"), "Beak": Color("#f0b03a"), "Claws": Color("#e0903a")}},
-	"boiling_leech": {"m": "worm", "h": 0.8, "pitch": 0.32, "marks": Color("#ffc05a", 0.75), "t": Color("#c22f4c"), "a": 0.92, "gain": 1.6, "fly": 0.03, "back": Color("#6a2352", 0.8), "under": Color("#ff9a5a", 0.9), "accent": Color("#d83a4e"), "brush": 0.45, "glow": Color("#ff7a3a"), "ember": 0.25},
+	"boiling_leech": {"m": "sucker", "h": 1.0, "sc": Vector3(1.25, 1.0, 0.62), "t": Color("#e03450"), "a": 1.0, "gain": 1.5, "back": Color("#8a2460", 0.75), "under": Color("#ff9a5a", 0.6), "parts": {"belly": Color("#ff9a62"), "teeth": Color("#fff2c8"), "dark": Color("#4a1024"), "eyes": Color("#ffd04a")}},
 	"master_pump": {"m": "mike", "h": 1.45, "t": Color("#d8732e"), "a": 0.7, "gain": 1.2, "met": 0.8, "accent": Color("#2f9aa0"), "under": Color("#5a3f6a", 0.5), "glow": Color("#ffb14a")},
 	# Fábrica
-	"digger_automaton": {"m": "stan", "h": 1.55, "t": Color("#eeb02e"), "a": 0.8, "gain": 1.5, "met": 0.6, "accent": Color("#c8553a"), "under": Color("#5a5478", 0.55), "glow": Color("#ffd87a")},
+	"digger_automaton": {"m": "stan", "h": 1.55, "t": Color("#ffd040"), "a": 0.85, "gain": 1.7, "met": 0.6, "accent": Color("#c8553a"), "under": Color("#5a5478", 0.55), "glow": Color("#ffd87a")},
 	"gear_rat": {"m": "rat", "h": 0.76, "t": Color("#8fb0be"), "a": 0.9, "gain": 2.8, "met": 1.0, "back": Color("#d8903e", 0.9), "under": Color("#5a5a84", 0.6), "parts": {"Pink": Color("#f0b44a")}},
-	"blind_welder": {"m": "robo", "h": 1.5, "t": Color("#d8683a"), "a": 0.0, "gain": 1.1, "met": 0.5, "back": Color("#ffb06a", 0.25), "under": Color("#5a4a78", 0.4), "glow": Color("#8fe4ff")},
+	"blind_welder": {"m": "robo", "h": 1.5, "t": Color("#58b8b0"), "a": 0.7, "gain": 1.3, "met": 0.5, "accent": Color("#58b8b0"), "back": Color("#c8f4e4", 0.35), "under": Color("#5a4a78", 0.4), "glow": Color("#8fe4ff")},
 	"belt_blade": {"m": "quadshell", "h": 0.92, "t": Color("#9ac0c4"), "a": 0.5, "gain": 1.6, "met": 1.0, "back": Color("#d85a3a", 0.75), "under": Color("#4a4a70", 0.6), "glow": Color("#ff7a4a")},
 	"shift_supervisor": {"m": "george", "h": 1.6, "t": Color("#4f8fc0"), "a": 0.35, "gain": 1.45, "met": 0.8, "accent": Color("#e8a03a"), "back": Color("#8fd0e0", 0.3), "under": Color("#44407a", 0.5), "glow": Color("#ffd35a")},
 	# Galerias do Eco
-	"echo_bat": {"m": "bat_gd", "h": 0.62, "t": Color("#8f6ad0"), "a": 0.55, "gain": 1.1, "fly": 1.2, "back": Color("#5a48a8", 0.5), "under": Color("#f0a8d0", 0.6), "accent": Color("#8a70e0")},
+	"echo_bat": {"m": "bat_gd", "h": 0.62, "t": Color("#f07ab8"), "a": 0.85, "gain": 1.2, "fly": 1.2, "back": Color("#ff9ac0", 0.5), "under": Color("#ffe0c8", 0.7), "accent": Color("#f08ac8")},
 	"thermal_larva": {"m": "shellbug", "h": 0.8, "t": Color("#e88a30"), "a": 0.6, "gain": 1.5, "back": Color("#8a2f3c", 0.85), "under": Color("#ffe08a", 0.9), "accent": Color("#ffae3a"), "glow": Color("#ff8a2a"), "ember": 0.45, "brush": 0.4},
 	"echoer": {"m": "sk_rogue", "h": 1.5, "t": Color("#3f9ad8"), "ghost": true, "glow": Color("#a8e6ff"), "gain": 1.6, "atk": "slash"},
 	"gallery_guardian": {"m": "sk_golem", "h": 1.65, "t": Color("#b8894a"), "a": 0.55, "gain": 1.35, "met": 0.8, "accent": Color("#4a7fb0"), "back": Color("#f0cf8a", 0.4), "under": Color("#5a4468", 0.55), "r": ["w_sword", 1.0], "l": ["w_shield", 1.0], "atk": "slash", "glow": Color("#ffd35a")},
-	"conduit_spider": {"m": "spider", "h": 0.8, "t": Color("#6a5ab0"), "a": 0.9, "gain": 3.0, "back": Color("#3fb0a8", 0.8), "under": Color("#3a2c5a", 0.6), "parts": {"Material.001": Color("#ffc23a")}},
+	"conduit_spider": {"m": "spider", "h": 0.8, "t": Color("#8fd860"), "a": 0.9, "gain": 3.4, "back": Color("#d8f07a", 0.8), "under": Color("#2f8a78", 0.6), "parts": {"Material.001": Color("#ff6a3a")}},
 	"echo_mother": {"m": "necromancer", "h": 1.6, "t": Color("#7a58d0"), "ghost": true, "glow": Color("#d8b8ff"), "gain": 1.8, "atk": "cast"},
 	# Comporta / Última Eclusa
-	"gate_watcher": {"m": "leela", "h": 1.5, "t": Color("#4fa08a"), "a": 0.4, "gain": 1.5, "met": 0.8, "accent": Color("#e8b04a"), "back": Color("#a8e0c0", 0.3), "under": Color("#3c4a74", 0.55), "glow": Color("#ffe07a")},
+	"gate_watcher": {"m": "leela", "h": 1.5, "t": Color("#5f8ae0"), "a": 0.7, "gain": 1.6, "met": 0.8, "accent": Color("#ffb84a"), "back": Color("#d0e4ff", 0.4), "under": Color("#3c4a74", 0.55), "glow": Color("#ffe07a")},
 	"living_dredge": {"m": "minecrab", "h": 1.45, "t": Color("#4a9a98"), "a": 0.75, "gain": 1.7, "met": 0.8, "back": Color("#8fd8c8", 0.35), "parts": {"crab": Color("#f08a5a"), "crab.001": Color("#f08a5a"), "eyes": Color("#ffe04a")}, "keep": ["woodPlank"]},
 	"pressure_slag": {"m": "golem", "h": 1.5, "t": Color("#6a4a5c"), "a": 0.95, "gain": 0.7, "glow": Color("#ff6a1c"), "hot": 1.3, "ember": 0.5, "atk": "smash"},
-	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#6fc0a4"), "a": 0.75, "gain": 0.9, "met": 0.8, "back": Color("#d8fbe0", 0.35), "under": Color("#3f5a8a", 0.7), "accent": Color("#f0b84a"), "glow": Color("#8ff0d0"), "atk": "smash"},
+	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#86a4ec"), "a": 0.8, "gain": 1.0, "met": 0.8, "back": Color("#e4f0ff", 0.4), "under": Color("#3f5a8a", 0.7), "accent": Color("#f0b84a"), "glow": Color("#8ff0d0"), "atk": "smash"},
 	"lock_custodian": {"m": "4gtn", "h": 4.8, "t": Color("#e09a24"), "a": 0.85, "gain": 0.8, "met": 1.0, "back": Color("#ffd05a", 0.45), "under": Color("#7a3f5c", 0.75), "accent": Color("#3f9ab8"), "glow": Color("#7ff0ff"), "lev": 2.6, "atk": "slam"},
 	# A Cava Primeira
-	"cistern_salamander": {"m": "dragon", "h": 1.15, "sc": Vector3(1.0, 0.82, 1.12), "t": Color("#e0603a"), "a": 0.6, "gain": 2.3, "back": Color("#4a3560", 0.55), "under": Color("#ffd884", 0.75), "glow": Color("#ff8a2a"), "ember": 0.22, "brush": 0.25},
-	"bronze_bellringer": {"m": "paladin", "h": 1.65, "t": Color("#d8953a"), "a": 0.35, "gain": 1.3, "met": 1.0, "accent": Color("#2f8f94"), "under": Color("#6a3f5a", 0.45), "r": ["w_mace", 0.55], "l": ["bell", 0.1], "atk": "slash", "glow": Color("#ffe08a")},
+	"cistern_salamander": {"m": "dragon", "h": 1.15, "sc": Vector3(1.0, 0.82, 1.12), "t": Color("#46d6cc"), "a": 1.0, "gain": 2.6, "back": Color("#8af4e0", 0.55), "under": Color("#fff0b0", 0.85), "accent": Color("#46d6cc"), "glow": Color("#38a8c0"), "ember": 0.2, "brush": 0.25},
+	"bronze_bellringer": {"m": "paladin", "h": 1.65, "t": Color("#ffd05a"), "a": 0.65, "gain": 1.55, "met": 1.0, "accent": Color("#38b0c0"), "back": Color("#fff0b0", 0.4), "under": Color("#3f5a8c", 0.5), "r": ["w_mace", 0.55], "l": ["bell", 0.1], "atk": "slash", "glow": Color("#ffe08a")},
 	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#3fb58a"), "ghost": true, "glow": Color("#b8ffd8"), "gain": 1.6, "atk": "cast"},
-	"basalt_mole": {"m": "mole", "h": 0.98, "t": Color("#6f6a94"), "a": 0.7, "gain": 2.2, "back": Color("#3f3a5c", 0.75), "under": Color("#e0a08a", 0.7), "glow": Color("#ff9a5a"), "brush": 0.3},
+	"basalt_mole": {"m": "mole", "h": 0.98, "t": Color("#a8a4e4"), "a": 0.85, "gain": 2.8, "back": Color("#d0ccff", 0.55), "under": Color("#ffc8a8", 0.7), "glow": Color("#ff9a5a"), "brush": 0.3},
 	"deep_sealer": {"m": "forgotten", "h": 1.65, "t": Color("#5aa0a0"), "a": 0.35, "gain": 1.25, "met": 0.5, "glow": Color("#7ff0ff"), "atk": "slam"},
 	# prova de classe
 	"trial_construct": {"m": "robot_one", "h": 1.5, "t": Color("#b8b0c8"), "a": 0.4, "gain": 1.2, "met": 0.6, "atk": "punch"},
@@ -135,10 +135,6 @@ static func build(def: Dictionary) -> Node3D:
 	model.rotation.y = float(m[4])
 	root._fly = float(c.get("fly", 0.0))
 	model.position.y = -float(m[1]) * k + root._fly
-	if c.has("pitch"):
-		# a sanguessuga ergue a cabeça (a boca com dentes fica à vista)
-		model.rotation.x = float(c["pitch"])
-		model.position.y += h * 0.04
 	_paint(model, id, c, rank, h)
 	for side in ["r", "l"]:
 		if c.has(side):

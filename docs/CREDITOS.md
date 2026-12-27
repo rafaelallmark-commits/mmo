@@ -79,11 +79,11 @@ Os monstros (D218) usam modelos animados de vários autores, em `client/assets/m
 
 - **Quaternius (quaternius.com)**, CC0 1.0: Ultimate Animated Animals (lobo, raposa), Easy Enemies (rato, sapo, aranha), Animated Dinosaurs (estegossauro), Animal Pack Vol. 2 (águia, alterada para virar garça), Animated Mechs (George, Leela, Mike, Stan) e Sci-Fi Essentials Kit (EyeDrone, QuadShell).
 - **Kay Lousberg, KayKit (kaylousberg.com)**, CC0 1.0: Mystery Monthly Series (Clanker, 4GTN, Frost Golem, Black Knight, Necromancer, Robot), Paladin, Character Pack: Skeletons (Rogue, Mage, Golem, machado, maça, besta), Character Animations, Dungeon Remastered (pilar, grade) e Prototype Bits (boneco, alvo).
-- **OpenGameArt.org**, CC0 1.0: Boar (tehbucket), Crocodile e Shell Bug (br-n518), Evil Giant Rat e Esox animated fish (CDmir), Cethiel's Dragon 3D (Cethiel e Drummyfish), High-poly church bell (Lamoot).
+- **OpenGameArt.org**, CC0 1.0: Boar (tehbucket), Crocodile e Shell Bug (br-n518), Evil Giant Rat (CDmir), Cethiel's Dragon 3D (Cethiel e Drummyfish), High-poly church bell (Lamoot).
 - **GDQuest 3D Characters Repository** (Beetle Bot, Bee Bot, Bat), de **GDQuest** (https://github.com/gdquest-demos/godot-4-3D-Characters), licença **CC-BY 4.0** (https://creativecommons.org/licenses/by/4.0/), crédito obrigatório: Besouro-Brasa, Perseguidor de Prova e Morcego de Eco.
 - **Animated Rat** (https://opengameart.org/content/animated-rat-0) e **Animated Crab** (https://opengameart.org/content/animated-crab), de **CoinCoin**, licença **CC-BY 4.0**, crédito obrigatório: Rato de Sulco e Draga Viva.
 - **Robo Welder**, de **Bartheinz** (https://opengameart.org/content/robo-welder), licença **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/), crédito obrigatório: Soldador Cego.
-- **Space Worm**, de **Benji Smith** (https://opengameart.org/content/space-worm), licença **CC-BY 3.0**, crédito obrigatório: Sanguessuga Fervente.
+- **monster-models** (eel e duneshk, do construtor de criaturas de WanderDelve), CC0 1.0: Enguia de Lodo e Sanguessuga Fervente.
 
 Todos convertidos para `.glb`, com os clipes cortados e renomeados, texturas reduzidas e cores mudadas pelo jogo. Nenhum monstro usa mais arquivo CC-BY-SA.
 
