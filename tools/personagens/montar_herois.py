@@ -415,7 +415,8 @@ def montar(raiz, saida, nome):
                 recorta(p, p['F'][~(b & (np.abs(p['V'][:, 0]) > larg))[p['F']].any(1)])
                 b = p['V'][:, 1] < y0
                 p['V'][b, 1] = y0 + (p['V'][b, 1] - y0) * k
-                p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
+                if larg < 1:
+                    p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
             if 'pesos' in regra:
                 p['bones'] = regra['pesos']
                 p['J'], p['W'] = seg_pesos(p['V'], J, regra['pesos'], regra.get('dureza', 30.0))
@@ -669,6 +670,8 @@ def atlas(prims, rec, saida, nome, raiz):
                 ii = ndimage.distance_transform_edt(al < .5, return_distances=False, return_indices=True)
                 c[..., :3] = c[..., :3][ii[0], ii[1]]
             L.append(dict(t=t, c=c, fora=fora, reg=reg, metal=mt, box=(x0, y0, x1, y1), dim=(W, H), w=(x1 - x0) * t['w'], h=(y1 - y0) * t['w']))
+        if grupo == 'corpo' and 'atlas' not in rec and sum(t['w'] * t['h'] for t in L) > 2.2 * lado * lado:
+            lado = 4096     # roupa de textura grande: sem isto os galões e as dobras perdiam mais da metade da nitidez
         esc = 1.0
         PAD = 6
         while True:
@@ -754,7 +757,7 @@ def atlas(prims, rec, saida, nome, raiz):
         Image.fromarray((np.clip(C, 0, 1) * 255).round().astype('u1')).save('%s/%s_%s.png' % (saida, nome, grupo))
         inf = {}
         if soma:
-            Image.fromarray((M * 255).round().astype('u1')).resize((lado // 2, lado // 2), Image.BILINEAR).save('%s/%s_%s_regioes.png' % (saida, nome, grupo))
+            Image.fromarray((M * 255).round().astype('u1')).resize((1024, 1024) if lado >= 2048 else (lado // 2, lado // 2), Image.BILINEAR).save('%s/%s_%s_regioes.png' % (saida, nome, grupo))
             inf['ref'] = {k: round(float(sum(a * b for a, b in v) / max(sum(a for a, _ in v), 1)), 4) for k, v in soma.items()}
         v = C[..., 3] > .5
         inf['lum'] = round(float((C[..., :3][v] ** 2.2 @ [.299, .587, .114]).mean()), 4)

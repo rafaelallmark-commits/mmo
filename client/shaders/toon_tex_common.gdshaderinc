@@ -36,7 +36,7 @@ uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float pop_rim = 0.14;
 #ifdef HAIR
 // anel de brilho do cabelo, na cor da mecha, quebrado pelos fios da pintura
-uniform float gloss = 0.55;
+uniform float gloss = 0.8;
 #endif
 #ifdef FACE
 // cor do vértice: R traço (sobrancelha, cílios), G íris, B branco do olho (montar_herois.py)
@@ -89,7 +89,7 @@ void fragment() {
 		float faixa = smoothstep(0.42, 0.50, e) * (1.0 - smoothstep(0.56, 0.68, e));
 		float fina = smoothstep(0.24, 0.28, e) * (1.0 - smoothstep(0.29, 0.34, e)) * 0.4;
 		float ndv = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-		vec3 alto = c * 1.9 + vec3(0.10, 0.085, 0.07) * (0.5 + l);
+		vec3 alto = c * mix(1.9, 1.12, smoothstep(0.12, 0.5, l)) + vec3(0.10, 0.085, 0.07) * (0.5 + l);
 		c = mix(c, alto, clamp((faixa + fina) * smoothstep(0.35, 0.7, ndv) * gloss, 0.0, 1.0));
 		// nuca e parte de baixo mais fundas: o volume aparece sem riscar cada mecha
 		c *= mix(vec3(0.66, 0.56, 0.62), vec3(1.0), smoothstep(-0.55, 0.35, nw.y + ndv * 0.35));
@@ -104,7 +104,11 @@ void fragment() {
 	// piso de cor e borda clara por cima, como nos monstros (monster_paint): a pessoa se solta do chão nos mapas escuros
 	float up = clamp((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).y * 0.5 + 0.5, 0.0, 1.0);
 	emit += c * vec3(0.10, 0.095, 0.14);
+#ifdef HAIR
+	emit += c * smoothstep(0.6, 0.9, rim) * (0.04 + 0.2 * up);
+#else
 	emit += mix(c, vec3(1.0, 0.93, 0.78), 0.35) * smoothstep(0.55, 0.85, rim) * (0.04 + 0.16 * up);
+#endif
 #ifdef FACE
 	// o rosto não ganha filete nas bochechas; íris e branco têm luz própria e o olho fica vivo na sombra
 	emit = emission_color.rgb + c * vec3(0.10, 0.085, 0.085) + c * (mark.g * 0.42 + mark.b * 0.12);

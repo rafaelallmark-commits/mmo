@@ -163,25 +163,25 @@ def pele(C, prims, lado, est):
             k = mescla(k, quente, sm(m['sob'][1] + .012 * u, m['sob'][1] + .05 * u, y) * .62)                # sombra do cabelo na testa
             k = mescla(k, quente, sm(.052, .092, x) * .7)                                                # lados do rosto
             k = mescla(k, quente, sm(bo - .012 * u, m['queixo'] - .002 * u, y) * .45)                         # queixo
-            k = mescla(k, quente, sm(1.25, .5, d(ey + .017 * u, ex, .012, .027)) * .55)                      # pálpebra
-            k = mescla(k, funda, sm(1.2, .3, d(ey + .012 * u, ex + .018, .010, .014)) * (.55 if fem else .4))   # canto de fora
+            k = mescla(k, quente, sm(1.25, .5, d(ey + .017 * u, ex, .012, .027)) * .42)                      # pálpebra
+            k = mescla(k, funda, sm(1.2, .3, d(ey + .012 * u, ex + .018, .010, .014)) * (.42 if fem else .3))   # canto de fora
             k = mescla(k, quente, sm(1.2, .3, d(ey - .018 * u, ex, .006, .024)) * .3)                       # olheira macia
-            k = mescla(k, quente, sm(1.1, .2, d(ey + .004 * u, .010, .020, .009)) * .5)                      # lado do nariz
-            k = mescla(k, tom * [1.0, .60, .56], sm(1.15, .0, d(ey - .030 * u, ex + .012, .013, .024)) * (.52 if fem else .36) * frente)   # blush
+            k = mescla(k, quente, sm(1.1, .2, d(ey + .004 * u, .009, .020, .007)) * .17)                      # lado do nariz
+            k = mescla(k, tom * [1.0, .60, .56], sm(1.15, .0, d(ey - .030 * u, ex + .012, .013, .024)) * (.34 if fem else .2) * frente)   # blush
             k = mescla(k, tom * [1.0, .70, .65], sm(1.2, .1, d(na[1], 0, .008, .010)) * .45)
             k = mescla(k, funda * .85, sm(1.1, .5, d(na[1] - .0062 * u, .0042, .0017, .0030)) * .62)           # narinas
             k = mescla(k, quente, sm(1.1, .2, d(na[1] - .007 * u, 0, .003, .009)) * .55)
             k = mescla(k, np.minimum(tom * 1.12 + .05, 1), sm(1.0, .2, d(na[1] + .003 * u, 0, .0042, .0028)) * .75)
             k = mescla(k, np.minimum(tom * 1.08 + .03, 1), sm(1.0, .1, d(ey - .021 * u, ex + .002, .006, .017)) * .4)
             # lábios: o de cima mais escuro, o de baixo com brilho
-            fo = .9 if fem else .42
-            cima = sm(1.12, .8, d(bo + .0012 * u, 0, .0048, .0165)) * (y > bo)
-            baixo = sm(1.12, .75, d(bo - .0008 * u, 0, .0078, .0140)) * (y <= bo)
+            fo = .72 if fem else .3
+            cima = sm(1.12, .8, d(bo + .0004 * u, 0, .0034, .0118)) * (y > bo)
+            baixo = sm(1.12, .75, d(bo - .0004 * u, 0, .0062, .0098)) * (y <= bo)
             k = mescla(k, lab * .82, cima * fo)
             k = mescla(k, lab * .75 + tom * .25, baixo * fo)
-            k = mescla(k, np.minimum(lab * .4 + .6, 1), sm(1, .2, d(bo - .0044 * u, 0, .0014, .0050)) * .55 * fo)
+            k = mescla(k, np.minimum(lab * .4 + .6, 1), sm(1, .2, d(bo - .0036 * u, 0, .0012, .0036)) * .6 * fo)
             k = mescla(k, quente, sm(1.1, .2, d(bo - .0125 * u, 0, .0030, .011)) * .55)
-            k = mescla(k, lab * .30, sm(1.1, .55, d(bo, 0, .00085, .0170)) * .85)                                    # linha da boca
+            k = mescla(k, lab * .30, sm(1.1, .4, d(bo, 0, .00075, .0150)) * .7)                                    # linha da boca
         else:
             k = mescla(k, funda, sm(m['queixo'] - .055 * u, m['queixo'] + .005 * u, y) * .55)
         k = k * (np.clip(fina, .3, 1.1) ** 1.25)[..., None]
@@ -203,6 +203,12 @@ def normais(prims):
         V = p['V']
         if p['grupo'] == 'rosto':
             t = TIPO(p['mat'])
+            if t == 'iris':      # íris um pouco maior: o olhar fica mais doce, sem branco em volta
+                for s in (-1, 1):
+                    q = V[:, 0] * s > 0
+                    if q.any():
+                        o = (V[q].min(0) + V[q].max(0)) / 2
+                        V[q, :2] = o[:2] + (V[q, :2] - o[:2]) * 1.09
             p['marca'] = {'traco': (1, 0, 0), 'iris': (0, 1, 0), 'branco': (0, 0, 1)}.get(t, (0, 0, 0))
             e = (V - c) * [1, .55, 1.15]
             e /= np.linalg.norm(e, axis=1, keepdims=True)
@@ -222,7 +228,7 @@ def franja(prims, op):
     """recolhe a franja: as mechas da frente encurtam até logo acima da sobrancelha, com as pontas inteiras"""
     m = marcos(prims)
     u, ol = m['u'], m['olho']
-    b = m['sob'][0] + (m['sob'][1] - m['sob'][0]) * op.get('ate', .55)
+    b = m['sob'][0] + (m['sob'][1] - m['sob'][0]) * op.get('ate', .45)
     hs = [p for p in prims if p['grupo'] == 'cabelo' and not p['parte'] and not re.search('HairBack', p['mat']) and p['src'] != 'gsan']
     if not hs:
         return
@@ -232,13 +238,13 @@ def franja(prims, op):
     s = (V[:, 2] > ol[2] - .012 * u) & (np.abs(V[:, 0]) < L) & (V[:, 1] < yt) & (V[:, 1] > ol[1] - .07 * u)
     if not s.any():
         return
-    lo = np.percentile(V[s, 1], 3)
+    lo = np.percentile(V[s, 1], 12)
     if lo >= b:
         return
-    k = (yt - b) / (yt - lo)
+    k = max((yt - b) / (yt - lo), op.get('minimo', .66))
     print('  franja', round(k, 2), flush=True)
     for p in hs:
         v = p['V']
-        w = sm(ol[2] - .035 * u, ol[2] - .008 * u, v[:, 2]) * sm(L * 1.45, L * .95, np.abs(v[:, 0]))
+        w = sm(ol[2] - .035 * u, ol[2] - .008 * u, v[:, 2]) * sm(L * 1.75, L * .8, np.abs(v[:, 0]))
         y = np.where(v[:, 1] < yt, yt - (yt - v[:, 1]) * k, v[:, 1])
         v[:, 1] = v[:, 1] * (1 - w) + y * w

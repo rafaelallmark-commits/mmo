@@ -15,9 +15,10 @@ var _t := 0.0
 const VIEWS := {
 	"title": [Vector3(-4, 3.2, 13), Vector3(-2, 2.6, -8)],
 	"login": [Vector3(6, 3.0, 11), Vector3(1, 2.4, -8)],
-	# corpo inteiro no vão entre os painéis; na criação o painel do nome é mais alto, então o personagem sobe na tela
-	"chars": [Vector3(0, 1.2, 4.0), Vector3(0, 0.98, 0)],
-	"create": [Vector3(0, 1.1, 4.55), Vector3(0, 0.76, 0)],
+	# do joelho para cima no vão entre os painéis, com a câmera na altura do rosto; na criação o painel do nome é mais
+	# alto, então o personagem sobe na tela
+	"chars": [Vector3(0, 1.58, 2.55), Vector3(0, 1.27, 0)],
+	"create": [Vector3(0, 1.52, 2.95), Vector3(0, 1.06, 0)],
 }
 
 func _ready() -> void:
@@ -111,15 +112,16 @@ func _build_stage() -> void:
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stage.add_child(ring)
 	var key := SpotLight3D.new()
-	key.position = Vector3(1.6, 3.2, 3.0)
+	# três quartos: a luz quente vem do alto, de um lado do rosto
+	key.position = Vector3(-1.5, 2.7, 2.3)
 	key.light_color = Color("#ffe2b8")
-	key.light_energy = 1.7
+	key.light_energy = 1.0
 	key.spot_range = 9.0
 	key.spot_angle = 28.0
 	stage.add_child(key)
-	key.look_at_from_position(key.position, Vector3(0, 0.9, 0), Vector3.UP)
+	key.look_at_from_position(key.position, Vector3(0, 1.35, 0), Vector3.UP)
 	var rim := OmniLight3D.new()
-	rim.position = Vector3(-1.2, 2.0, -1.4)
+	rim.position = Vector3(1.2, 2.1, -1.4)
 	rim.light_color = Color("#8fd0ff")
 	rim.light_energy = 1.4
 	rim.omni_range = 4.0
@@ -201,5 +203,5 @@ func _process(delta: float) -> void:
 	camera.look_at(target[1], Vector3.UP)
 	if preview:
 		# balanço lento de um lado a outro, sempre com o rosto à vista
-		_spin = 0.1 + 0.62 * sin(_t * 0.4)
+		_spin = 0.22 + 0.34 * sin(_t * 0.4)
 		preview.rotation.y = _spin
