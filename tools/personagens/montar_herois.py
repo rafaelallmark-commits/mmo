@@ -366,6 +366,8 @@ def montar(raiz, saida, nome):
             for ax, lo, hi in regra.get('corte', []):
                 q = np.abs(c[:, 0]) if ax == 'ax' else c[:, 'xyz'.index(ax)]
                 m &= (q >= lo) & (q <= hi)
+            if 'franja' in regra:       # corta a franja: na frente, só o cabelo acima de y
+                m &= (c[:, 2] < regra['franja'][1]) | (c[:, 1] > regra['franja'][0])
             if 'comp' in regra:
                 m &= np.isin(componentes(p), regra['comp'])
             if 'ossos_so' in regra or 'ossos_nao' in regra:
@@ -381,6 +383,7 @@ def montar(raiz, saida, nome):
                 y0, k = regra['encurta']
                 b = p['V'][:, 1] < y0
                 p['V'][b, 1] = y0 + (p['V'][b, 1] - y0) * k
+                p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
             if 'pesos' in regra:
                 p['bones'] = regra['pesos']
                 p['J'], p['W'] = seg_pesos(p['V'], J, regra['pesos'], regra.get('dureza', 30.0))
@@ -666,6 +669,21 @@ def atlas(prims, rec, saida, nome, raiz):
             for p in t['t']['ps']:
                 u = p['UV'] * [W, H]
                 p['UV'] = np.stack([(x + PAD // 2 + (u[:, 0] - x0) / (x1 - x0) * w) / lado, (y + PAD // 2 + (u[:, 1] - y0) / (y1 - y0) * h) / lado], 1)
+        # degradê pintado (barra mais escura, ombro mais claro): a altura de cada ponto da peça escolhe a tinta
+        for t in L:
+            feito = np.zeros((lado, lado), bool)
+            for p in t['t']['ps']:
+                dg = p['regra'].get('degrade')
+                if dg:
+                    Y, ok = altura_uv(p, lado)
+                    x, y = t['pos']
+                    ok[:, :x] = ok[:, x + max(1, int(t['w'] * esc)) + PAD:] = False
+                    ok &= ~feito
+                    feito |= ok
+                    ys = [q[0] for q in dg]
+                    cs = np.array([cor(q[1]) for q in dg])
+                    mul = np.stack([np.interp(Y, ys, cs[:, k]) for k in range(3)], -1) * 2
+                    C[..., :3][ok] = np.clip(C[..., :3][ok] * mul[ok], 0, 1)
         Image.fromarray((np.clip(C, 0, 1) * 255).round().astype('u1')).save('%s/%s_%s.png' % (saida, nome, grupo))
         inf = {}
         if soma:
@@ -674,6 +692,29 @@ def atlas(prims, rec, saida, nome, raiz):
         info[grupo] = inf
         print('  atlas', nome, grupo, lado, 'escala', round(esc, 2), flush=True)
     return info
+
+
+def altura_uv(p, lado):
+    """altura (y) da peça em cada ponto do atlas, e quais pontos ela usa"""
+    Y, ok = np.zeros((lado, lado), 'f4'), np.zeros((lado, lado), bool)
+    uv, y = p['UV'] * lado, p['V'][:, 1]
+    for f in p['F']:
+        a, b, c = uv[f]
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(d) < 1e-6:
+            continue
+        x0, y0 = np.maximum(np.floor(uv[f].min(0)).astype(int) - 1, 0)
+        x1, y1 = np.minimum(np.ceil(uv[f].max(0)).astype(int) + 2, lado)
+        gx, gy = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
+        w1 = ((gx - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (gy - a[1])) / d
+        w2 = ((b[0] - a[0]) * (gy - a[1]) - (gx - a[0]) * (b[1] - a[1])) / d
+        e = 1.5 / max(abs(d) ** .5, 1e-3)
+        m = (w1 > -e) & (w2 > -e) & (w1 + w2 < 1 + e)
+        q = y[f[0]] * (1 - w1 - w2) + y[f[1]] * w1 + y[f[2]] * w2
+        novo = m & ~ok[y0:y1, x0:x1]
+        Y[y0:y1, x0:x1][novo] = q[novo]
+        ok[y0:y1, x0:x1] |= m
+    return Y, ok
 
 
 def escrever(prims, P, extra, saida, nome):
