@@ -29,7 +29,7 @@ const CLASSES := {
 	"emberweaver": {"kind": "robe", "regioes": {"a": "pano", "b": "pano2"}},
 }
 ## Quanto da cor do equipamento entra na roupa: a classe continua reconhecível em qualquer faixa.
-const FORCA := 0.62
+const FORCA := {"pano": 0.2, "pano2": 0.25, "metal": 0.6, "couro": 0.5}
 ## A partir desta faixa a peça de corpo acrescenta a capa.
 const FAIXA_CAPA := 13
 
@@ -43,14 +43,14 @@ static func class_recipe(class_id: String, skins := {}, base := {}) -> Dictionar
 	var hs: Dictionary = skins.get("head", {})
 	var gs: Dictionary = skins.get("hands", {})
 	if not bs.is_empty():
-		var w := float(Skins.TINT.get(int(bs.get("tier", 1)), 0.6)) * FORCA
+		var w := float(Skins.TINT.get(int(bs.get("tier", 1)), 0.6))
 		var cores := {"pano": Skins.body_tint(bs), "pano2": (bs["cloth"] as Color).lerp(bs["trim"], 0.35), "metal": bs["metal"], "couro": bs["leather"]}
 		for g in k["regioes"]:
 			var c: Color = cores[k["regioes"][g]]
-			r["tinta"][g] = Color(c.r, c.g, c.b, w)
+			r["tinta"][g] = Color(c.r, c.g, c.b, w * float(FORCA[k["regioes"][g]]))
 		if int(bs.get("tier", 1)) >= FAIXA_CAPA:
 			r["partes"].append("capa")
-			r["tinta_capa"] = Color(bs["cloth"], 1.0)
+			r["tinta_capa"] = Color(bs["cloth"], 0.2)
 	# o metal também segue as luvas (manoplas), um pouco
 	if not gs.is_empty() and k["regioes"].values().has("metal"):
 		var g2: String = k["regioes"].find_key("metal")
@@ -205,7 +205,7 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 	match grupo:
 		"rosto":
 			# pele: sombra quente e clara (rosto limpo, sem manchas azuis)
-			m.set_shader_parameter("albedo", pele)
+			m.set_shader_parameter("albedo", pele * Color(1.0, 0.955, 0.915))
 			m.set_shader_parameter("shade_tint", Color(0.94, 0.76, 0.78))
 			m.set_shader_parameter("threshold", 0.27)
 			m.set_shader_parameter("softness", 0.09)

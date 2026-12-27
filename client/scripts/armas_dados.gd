@@ -12,6 +12,7 @@ const ARMAS := {
 	"machado_a": [0.254, 0.209],
 	"machado_b": [0.35, 0.125],
 	"machado_c": [0.272, 0.141],
+	"machadao_s": [0.35, 0.125],
 	"machadao_a": [0.308, 0.182],
 	"machadao_b": [0.258, 0.212],
 	"machadao_c": [0.489, 0.132],

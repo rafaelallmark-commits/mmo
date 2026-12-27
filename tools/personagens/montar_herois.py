@@ -195,6 +195,13 @@ def tingir(im, ops, metal=None):
     c, al = a[..., :3].copy(), a[..., 3]
     fora = np.zeros(al.shape, 'f4')
     for op in ops:
+        if op['op'] == 'espelha':   # apaga a sombra que outra peça deixou no alto do pano: o trecho de baixo, espelhado
+            h = int(op['y'] * len(c))
+            n0 = min(h, len(c) - h)
+            b = c[h:h + n0][::-1]
+            v = al[h:h + n0][::-1] > .5
+            c[h - n0:h][v] = b[v]
+            continue
         base = c.copy()
         w = np.ones(al.shape, 'f4')
         H, S, L = hsv(c)
@@ -380,7 +387,9 @@ def montar(raiz, saida, nome):
             if not m.all():
                 recorta(p, p['F'][m])
             if 'encurta' in regra:      # barba comprida vira barba curta: aperta o que passa abaixo de y0
-                y0, k = regra['encurta']
+                y0, k, larg = regra['encurta']
+                b = p['V'][:, 1] < y0
+                recorta(p, p['F'][~(b & (np.abs(p['V'][:, 0]) > larg))[p['F']].any(1)])
                 b = p['V'][:, 1] < y0
                 p['V'][b, 1] = y0 + (p['V'][b, 1] - y0) * k
                 p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
@@ -472,6 +481,8 @@ def montar(raiz, saida, nome):
                 p['V'] = p['V'] + np.array(regra['move'])
             if regra.get('liso'):
                 liso(p)
+            if 'fora' in regra:
+                fora(p, prims, regra['fora'], P['pelvis'][1] - .1)
             if 'cadeias' in regra:
                 molas += pano(p, regra['cadeias'], P, extra, '%d_%d' % (ci, len(prims)))
             prims.append(p)
@@ -494,6 +505,30 @@ def montar(raiz, saida, nome):
         tri[k] = tri.get(k, 0) + len(p['F'])
     print(nome, 'tris', tri, sum(tri.values()), 'molas', len(molas), 'altura', round(max(p['V'][:, 1].max() for p in prims), 2), 'cabeça', round(P['Head'][1], 3), flush=True)
     return dict(molas=molas, tex=tex)
+
+
+def fora(p, prims, margem, y1):
+    """capa por fora da armadura: empurra cada ponto para trás do que houver no corpo naquela altura e deixa cair"""
+    B = np.concatenate([q['V'][np.unique(q['F'])] for q in prims if q['grupo'] == 'corpo' and not q['parte']])
+    B = B[(B[:, 2] < .02) & (np.abs(B[:, 0]) < .2)]
+    V = p['V']
+    ys = np.arange(V[:, 1].max(), V[:, 1].min() - .02, -.02)
+    xs = np.arange(-.24, .25, .04)
+    Z = np.array([[min((B[(np.abs(B[:, 1] - y) < .035) & (np.abs(B[:, 0] - x) < .05), 2].min(initial=0.)), 0) for x in xs] for y in ys])
+    d = np.zeros((len(ys), len(xs)))
+    lim = 0
+    for i, y in enumerate(ys):      # quanto falta recuar em cada altura; abaixo da cintura só mantém
+        s = np.abs(V[:, 1] - y) < .04
+        for j, x in enumerate(xs):
+            q = s & (np.abs(V[:, 0] - x) < .06)
+            z = V[q, 2].min() if q.any() else 0
+            d[i, j] = max(0, z - (Z[i, j] - margem)) if q.any() and y > y1 else 0
+        lim = np.maximum(lim * .985, d[i])
+        d[i] = lim
+    d = ndimage.gaussian_filter(np.maximum(d, d.mean(1, keepdims=True) * .9), (2, 1.5), mode='nearest')
+    fi = np.interp(-V[:, 1], -ys, np.arange(len(ys)))
+    fj = np.interp(V[:, 0], xs, np.arange(len(xs)))
+    V[:, 2] -= ndimage.map_coordinates(d, [fi, fj], order=1, mode='nearest')
 
 
 def pano(p, op, P, extra, tag):
@@ -540,6 +575,8 @@ def pano(p, op, P, extra, tag):
     for i in range(len(V)):
         f = np.clip((y0 - V[i, 1]) / max(y0 - y1, 1e-6), 0, 1) * m
         if V[i, 1] >= y0:
+            if arco:            # o alto da capa segue as costas, não os braços
+                J[i], W[i] = oi(osso), [1, 0, 0, 0]
             continue
         if arco:
             u = np.clip((np.degrees((a[i] - np.radians(arco[0]) + np.pi) % (2 * np.pi) - np.pi) + arco[1]) / (2 * arco[1]), 0, 1) * (n - 1)

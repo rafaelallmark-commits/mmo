@@ -7,10 +7,12 @@
   "largo": 1.35
  },
  "cajado_d": {
-  "vira": 1
+  "vira": 1,
+  "largo": 0.75
  },
  "cetro_b": {
-  "vira": 1
+  "vira": 1,
+  "largo": 0.8
  },
  "varinha_b": {
   "vira": 1
@@ -44,6 +46,10 @@
   "avesso": 1
  },
  "lanca_c": {
-  "avesso": 1
+  "avesso": 1,
+  "largo": 0.62
+ },
+ "machadao_s": {
+  "largo": 0.8
  }
 }

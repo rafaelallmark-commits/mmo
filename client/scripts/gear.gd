@@ -416,7 +416,7 @@ const WEAPON_MODEL := {
 	"sword_1h": {1: "espada_a", 5: "espada_b", 9: "espada_a", 13: "espada_b", 17: "espada_c", 20: "espada_d", 21: "espada_c", 25: "espada_d"},
 	"sword_2h": {1: "montante_a", 5: "montante_a", 9: "montante_b", 13: "montante_b", 17: "montante_b", 20: "montante_c", 21: "montante_c", 25: "montante_c"},
 	"axe_1h": {1: "machado_a", 5: "machado_a", 9: "machado_b", 13: "machado_b", 17: "machado_c", 20: "machado_c", 21: "machado_c", 25: "machado_c"},
-	"axe_2h": {1: "machadao_a", 5: "machadao_a", 9: "machadao_a", 13: "machadao_b", 17: "machadao_b", 20: "machadao_c", 21: "machadao_c", 25: "machadao_c"},
+	"axe_2h": {1: "machadao_s", 5: "machadao_s", 9: "machadao_s", 13: "machadao_a", 17: "machadao_b", 20: "machadao_c", 21: "machadao_c", 25: "machadao_c"},
 	"hammer_1h": {1: "martelo_a", 5: "martelo_a", 9: "martelo_c", 13: "martelo_b", 17: "martelo_c", 20: "martelo_b", 21: "martelo_c", 25: "martelo_b"},
 	"spear_2h": {1: "lanca_a", 5: "lanca_a", 9: "lanca_b", 13: "lanca_a", 17: "lanca_c", 20: "lanca_c", 21: "lanca_c", 25: "lanca_c"},
 	"javelin": {1: "lanca_b", 5: "lanca_b", 9: "lanca_d", 13: "lanca_b", 17: "lanca_d", 20: "lanca_a", 21: "lanca_a", 25: "lanca_a"},
@@ -433,7 +433,7 @@ const PAINTED_DIR := "res://assets/characters/weapons/pintadas/"
 const ArmasDados := preload("res://scripts/armas_dados.gd")
 const TOON_TEX := preload("res://shaders/toon_tex_2s.gdshader")
 # peças feitas do mesmo modelo dividem a textura
-const PAINTED_TEX := {"cetro_a": "cajado_b", "cetro_b": "cajado_d", "varinha_a": "cajado_a", "varinha_b": "cajado_c"}
+const PAINTED_TEX := {"cetro_a": "cajado_b", "cetro_b": "cajado_d", "varinha_a": "cajado_a", "varinha_b": "cajado_c", "machadao_s": "machado_b"}
 # força da tinta da faixa no metal pintado (0 = a pintura como veio); as peças únicas ficam com a pintura
 const PAINTED_DYE := {1: 0.0, 5: 0.5, 9: 0.3, 13: 0.35, 17: 0.4, 20: 0.0, 21: 0.42, 25: 0.5}
 static var _painted := {}
@@ -465,7 +465,7 @@ static func painted_mat(nm: String, s: Dictionary, enh := 0) -> ShaderMaterial:
 	var a := _c(s, "metal").lerp(_c(s, "edge"), 0.3)
 	a.a = k
 	var b := _c(s, "trim")
-	b.a = k * 0.8
+	b.a = 0.0 if nm.begins_with("cajado") or nm.begins_with("cetro") else k * 0.8
 	m.set_shader_parameter("region_a", a)
 	m.set_shader_parameter("region_b", b)
 	m.set_shader_parameter("region_c", Color(0, 0, 0, 0))
