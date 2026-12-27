@@ -70,7 +70,7 @@ const MONSTERS := {
 	"lock_custodian": {"m": "4gtn", "h": 4.8, "t": Color("#e09a24"), "a": 0.85, "gain": 0.8, "met": 1.0, "back": Color("#ffd05a", 0.45), "under": Color("#7a3f5c", 0.75), "accent": Color("#3f9ab8"), "glow": Color("#7ff0ff"), "lev": 2.6, "atk": "slam"},
 	# A Cava Primeira
 	"cistern_salamander": {"m": "dragon", "h": 1.15, "sc": Vector3(1.0, 0.82, 1.12), "t": Color("#46d6cc"), "a": 1.0, "gain": 2.6, "back": Color("#8af4e0", 0.55), "under": Color("#fff0b0", 0.85), "accent": Color("#46d6cc"), "glow": Color("#38a8c0"), "ember": 0.2, "brush": 0.25},
-	"bronze_bellringer": {"m": "paladin", "h": 1.65, "t": Color("#ffd05a"), "a": 0.65, "gain": 1.55, "met": 1.0, "accent": Color("#38b0c0"), "back": Color("#fff0b0", 0.4), "under": Color("#3f5a8c", 0.5), "r": ["w_mace", 0.55], "l": ["bell", 0.1], "atk": "slash", "glow": Color("#ffe08a")},
+	"bronze_bellringer": {"m": "paladin", "h": 1.65, "t": Color("#ffd05a"), "a": 0.65, "gain": 1.55, "met": 1.0, "accent": Color("#f0b040"), "back": Color("#fff0b0", 0.4), "under": Color("#3f5a8c", 0.5), "r": ["w_mace", 0.55], "l": ["bell", 0.1], "atk": "slash", "glow": Color("#ffe08a")},
 	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#3fb58a"), "ghost": true, "glow": Color("#b8ffd8"), "gain": 1.6, "atk": "cast"},
 	"basalt_mole": {"m": "mole", "h": 0.98, "t": Color("#a8a4e4"), "a": 0.85, "gain": 2.8, "back": Color("#d0ccff", 0.55), "under": Color("#ffc8a8", 0.7), "glow": Color("#ff9a5a"), "brush": 0.3},
 	"deep_sealer": {"m": "forgotten", "h": 1.65, "t": Color("#5aa0a0"), "a": 0.35, "gain": 1.25, "met": 0.5, "glow": Color("#7ff0ff"), "atk": "slam"},
