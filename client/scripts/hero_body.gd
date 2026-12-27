@@ -10,7 +10,9 @@ extends RefCounted
 ## "cabeca" (moradores: outro arquivo de onde vêm o rosto e o cabelo) e "barba".
 
 const DIR := "res://assets/characters/herois/"
-const TOON_TEX := preload("res://shaders/toon_tex.gdshader")
+const TOON_FACE := preload("res://shaders/toon_face.gdshader")
+const TOON_HAIR := preload("res://shaders/toon_hair.gdshader")
+const FACE_LINES := preload("res://shaders/face_lines.gdshader")
 const TOON_TEX_2S := preload("res://shaders/toon_tex_2s.gdshader")
 const Skins := preload("res://scripts/skins.gd")
 const OUTLINE := preload("res://shaders/outline.gdshader")
@@ -188,9 +190,13 @@ static func dress(root: Node3D, r: Dictionary) -> void:
 		sp.free()
 		_molas(skel, r)
 
-static func _outline(m: ShaderMaterial, w: float) -> void:
+static func _outline(m: ShaderMaterial, w: float, recuo: float, textura: String, tom: Color) -> void:
 	var o := ShaderMaterial.new()
 	o.shader = OUTLINE
+	o.set_shader_parameter("recuo", recuo)
+	o.set_shader_parameter("local_mix", 0.92)
+	o.set_shader_parameter("local_tint", tom)
+	o.set_shader_parameter("local_tex", tex(textura))
 	o.set_shader_parameter("thickness", w)
 	m.next_pass = o
 
@@ -217,19 +223,23 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 		return _mats[key]
 	var d: Dictionary = Dados.DADOS.get(model, {})
 	var m := ShaderMaterial.new()
-	m.shader = TOON_TEX if grupo == "rosto" else TOON_TEX_2S
+	m.shader = TOON_FACE if grupo == "rosto" else (TOON_HAIR if grupo == "cabelo" and parte == "" else TOON_TEX_2S)
 	m.set_shader_parameter("albedo_tex", tex(model + "_" + grupo))
 	m.set_shader_parameter("alpha_cut", 0.4)
 	match grupo:
 		"rosto":
-			# pele: sombra quente e clara (rosto limpo, sem manchas azuis)
-			m.set_shader_parameter("albedo", pele * Color(1.0, 0.955, 0.915))
-			m.set_shader_parameter("shade_tint", Color(0.94, 0.76, 0.78))
-			m.set_shader_parameter("threshold", 0.27)
-			m.set_shader_parameter("softness", 0.09)
+			# pele: sombra quente e clara, em faixa única; sobrancelhas e cílios voltam por cima da franja
+			m.set_shader_parameter("albedo", pele)
+			m.set_shader_parameter("shade_tint", Color(0.90, 0.69, 0.68))
+			m.set_shader_parameter("threshold", 0.40)
+			m.set_shader_parameter("softness", 0.05)
 			m.set_shader_parameter("lit_level", 1.0)
-			m.set_shader_parameter("rim_strength", 0.12)
-			m.set_shader_parameter("pop_rim", 0.04)
+			var tr := ShaderMaterial.new()
+			tr.shader = FACE_LINES
+			tr.set_shader_parameter("albedo_tex", tex(model + "_rosto"))
+			tr.set_shader_parameter("albedo", pele)
+			_outline(m, 0.0016, 0.012, model + "_rosto", pele)
+			m.next_pass.next_pass = tr
 		"cabelo":
 			m.set_shader_parameter("softness", 0.09)
 			m.set_shader_parameter("threshold", 0.36)
@@ -238,7 +248,7 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 				m.set_shader_parameter("recolor", Color(hc.r, hc.g, hc.b).darkened(0.35 * smoothstep(0.55, 0.95, hc.get_luminance())))
 				m.set_shader_parameter("recolor_mix", hc.a)
 				m.set_shader_parameter("ref_lum", d.get("cabelo", 0.3))
-			_outline(m, 0.0035)
+			_outline(m, 0.0022, 0.045, model + "_cabelo", Color(hc, 1.0) if hc.a > 0.0 else Color.WHITE)
 		_:
 			m.set_shader_parameter("softness", 0.07)
 			var tem := false
@@ -255,7 +265,7 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 					if str(panos.get(g, "")).begins_with("pano"):
 						c = _mesmo_tom(c, ref["abc".find(g)])
 					m.set_shader_parameter("region_" + g, c)
-			_outline(m, 0.0045)
+			_outline(m, 0.0026, 0.012, model + "_corpo", Color.WHITE)
 	_mats[key] = m
 	return m
 

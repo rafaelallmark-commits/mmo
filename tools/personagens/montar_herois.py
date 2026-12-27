@@ -21,6 +21,7 @@ from meshoptimizer._loader import lib as meshopt
 from gltf_util import Gltf, Writer
 from herois_fontes import Source
 import herois_receitas as R
+import pintar_rosto as PR
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(AQUI, 'esqueleto.json')
@@ -195,6 +196,21 @@ def tingir(im, ops, metal=None):
     c, al = a[..., :3].copy(), a[..., 3]
     fora = np.zeros(al.shape, 'f4')
     for op in ops:
+        if op['op'] == 'amplia':     # traço fino (íris, sobrancelha): pinta no dobro da resolução da fonte
+            q = Image.fromarray((np.dstack([c, al]) * 255).round().astype('u1')).resize((c.shape[1] * 2, c.shape[0] * 2), Image.BICUBIC)
+            q = np.asarray(q).astype('f4') / 255
+            c, al = q[..., :3].copy(), q[..., 3]
+            fora = np.zeros(al.shape, 'f4')
+            continue
+        if op['op'] == 'iris':
+            c, al = PR.iris(c, al, op['cores'])
+            continue
+        if op['op'] == 'traco':
+            c, al = PR.traco(c, al, *op['cores'], op.get('dil', 1), op.get('alfa', .6))
+            continue
+        if op['op'] == 'fios':
+            c = PR.fios(c, op.get('forca', .16))
+            continue
         if op['op'] == 'espelha':   # apaga a sombra que outra peça deixou no alto do pano: o trecho de baixo, espelhado
             h = int(op['y'] * len(c))
             n0 = min(h, len(c) - h)
@@ -399,7 +415,8 @@ def montar(raiz, saida, nome):
                 recorta(p, p['F'][~(b & (np.abs(p['V'][:, 0]) > larg))[p['F']].any(1)])
                 b = p['V'][:, 1] < y0
                 p['V'][b, 1] = y0 + (p['V'][b, 1] - y0) * k
-                p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
+                if larg < 1:
+                    p['V'][b, 0] *= .5 + .5 * np.clip(1 - (y0 - p['V'][b, 1]) / .12, 0, 1)
             if 'pesos' in regra:
                 p['bones'] = regra['pesos']
                 p['J'], p['W'] = seg_pesos(p['V'], J, regra['pesos'], regra.get('dureza', 30.0))
@@ -504,6 +521,10 @@ def montar(raiz, saida, nome):
         r = p['regra'].get('tris')
         if r:
             reduzir(p, r if r > 1 else int(len(p['F']) * r))
+    cab = any(p['grupo'] == 'rosto' for p in prims)
+    if cab:
+        PR.franja(prims, rec.get('franja', {}))
+        PR.normais(prims)
     tex = atlas(prims, rec, saida, nome, raiz)
     escrever(prims, P, extra, saida, nome)
     tri = {}
@@ -617,7 +638,7 @@ def pano(p, op, P, extra, tag):
 def atlas(prims, rec, saida, nome, raiz):
     info = {}
     for grupo in sorted({p['grupo'] for p in prims}):
-        lado = rec.get('atlas', {}).get(grupo, {'corpo': 2048, 'cabelo': 1024, 'rosto': 1024}[grupo])
+        lado = rec.get('atlas', {}).get(grupo, {'corpo': 2048, 'cabelo': 2048, 'rosto': 2048}[grupo])
         tiles = {}
         for p in prims:
             if p['grupo'] != grupo:
@@ -649,6 +670,8 @@ def atlas(prims, rec, saida, nome, raiz):
                 ii = ndimage.distance_transform_edt(al < .5, return_distances=False, return_indices=True)
                 c[..., :3] = c[..., :3][ii[0], ii[1]]
             L.append(dict(t=t, c=c, fora=fora, reg=reg, metal=mt, box=(x0, y0, x1, y1), dim=(W, H), w=(x1 - x0) * t['w'], h=(y1 - y0) * t['w']))
+        if grupo == 'corpo' and 'atlas' not in rec and sum(t['w'] * t['h'] for t in L) > 2.2 * lado * lado:
+            lado = 4096     # roupa de textura grande: sem isto os galões e as dobras perdiam mais da metade da nitidez
         esc = 1.0
         PAD = 6
         while True:
@@ -729,10 +752,12 @@ def atlas(prims, rec, saida, nome, raiz):
                     cs = np.array([cor(q[1]) for q in dg])
                     mul = np.stack([np.interp(Y, ys, cs[:, k]) for k in range(3)], -1) * 2
                     C[..., :3][ok] = np.clip(C[..., :3][ok] * mul[ok], 0, 1)
+        if grupo == 'rosto':
+            PR.pele(C, prims, lado, rec.get('rosto', {}))
         Image.fromarray((np.clip(C, 0, 1) * 255).round().astype('u1')).save('%s/%s_%s.png' % (saida, nome, grupo))
         inf = {}
         if soma:
-            Image.fromarray((M * 255).round().astype('u1')).resize((lado // 2, lado // 2), Image.BILINEAR).save('%s/%s_%s_regioes.png' % (saida, nome, grupo))
+            Image.fromarray((M * 255).round().astype('u1')).resize((1024, 1024) if lado >= 2048 else (lado // 2, lado // 2), Image.BILINEAR).save('%s/%s_%s_regioes.png' % (saida, nome, grupo))
             inf['ref'] = {k: round(float(sum(a * b for a, b in v) / max(sum(a for a, _ in v), 1)), 4) for k, v in soma.items()}
         v = C[..., 3] > .5
         inf['lum'] = round(float((C[..., :3][v] ** 2.2 @ [.299, .587, .114]).mean()), 4)
@@ -825,6 +850,9 @@ def escrever(prims, P, extra, saida, nome):
                                'JOINTS_0': w.acc(J.astype('<u2'), 'VEC4', 34962), 'WEIGHTS_0': w.acc(Wq, 'VEC4', 34962)},
                 'indices': w.acc(F2.astype('<u2') if len(V) < 65536 else F2.astype('<u4'), 'SCALAR', 34963), 'material': 0}
         w.j['accessors'][prim['attributes']['WEIGHTS_0']]['normalized'] = True
+        if any('marca' in p for p in ps):    # o que é traço, íris e branco do olho, para o shader do rosto
+            K = np.concatenate([np.tile(np.array([*p.get('marca', (0, 0, 0)), 1], '<f4'), (len(p['V']), 1)) for p in ps])
+            prim['attributes']['COLOR_0'] = w.acc(K, 'VEC4', 34962)
         m = {'name': nm, 'primitives': [prim]}
         if mk:
             prim['targets'] = [{'POSITION': w.acc(np.concatenate(D[k]).astype('<f4'), 'VEC3', None, True)} for k in mk]
