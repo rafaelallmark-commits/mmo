@@ -20,7 +20,7 @@ static func game_text(version: String) -> String:
 		"PERSONAGENS, NPCs E ANIMAÇÕES",
 		"Os visuais das classes, dos guardas e dos moradores foram montados pelo jogo a partir dos modelos abaixo, cortados, simplificados e repintados. Eles não fazem parte da licença do projeto: cada um segue os termos do seu autor.",
 		"Do VRoid Hub (uso comercial, modificação e redistribuição permitidos): 魔女, de つあ a.k.a 開星 ヨキ; Jade, de Chu Sandre; 【Free model】witch, de 白い白米; witch, de 白い白米; Celestio, de Lethargi; Leonidas Wolfsbane, de BeanMChocolate; Savi Fantasy Formal Attire, de 白い白米; Savi Werewolf Style, de 白い白米; Savi combat uniform, de 白い白米; 標準, de usuário 8638769 do VRoid Hub; EPIC character :), de usuário 44482679 do VRoid Hub; Gsan_v01, de usuário 7959534 do VRoid Hub; Chunen_v03_Hige, de usuário 7959534 do VRoid Hub.",
-		"Modelos de exemplo do VRoid Studio, da pixiv Inc., CC0: Vivi, HairSample Female, HairSample Male e Sakurada Fumiriya.",
+		"Modelos de exemplo do VRoid Studio, da pixiv Inc., CC0: Vivi, HairSample Female, HairSample Male e Sakurada Fumiriya. Capa do equipamento: KayKit, de Kay Lousberg, CC0.",
 		"Armaduras, licença Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), alteradas:",
 		"  • Paladin — bumstrum — https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9",
 		"  • Olna Tornskölden, the Fortress — nalhue_ — https://sketchfab.com/3d-models/aa9023e348cc472d83685bdfba034593",

@@ -45,17 +45,19 @@ empresas e pessoas permitido, modificação permitida, redistribuição permitid
     https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9
   - "Olna Tornskölden, the Fortress", de nalhue_: armadura do Quebraferro e o diadema de todas as classes
     https://sketchfab.com/3d-models/aa9023e348cc472d83685bdfba034593
-  - "Diana, The Female Knight vol.2", de outcast945: ombreiras e joelheiras do Lanceiro do Fosso e dos guardas
+  - "Diana, The Female Knight vol.2", de outcast945: ombreiras, cinto e joelheiras do Lanceiro do Fosso e dos guardas
     https://sketchfab.com/3d-models/a71531292a9f4c41bacda65c740de274
   - "Elf Guard", de karta2939694: ombreiras do Escudeiro do Alvorecer
     https://sketchfab.com/3d-models/baea8e0f9730431083c584599ce9545e
+
+4) CAPA DO EQUIPAMENTO (CC0 1.0)
+  - capa do "Black Knight", KayKit: Mystery Monthly Series, de Kay Lousberg, https://www.kaylousberg.com
 
 DIRETRIZES DO VROID STUDIO (pixiv Inc., https://vroid.com/en/studio/guidelines)
 Os modelos dos itens 1 e 2 foram feitos no VRoid Studio e trazem partes dele. As diretrizes não permitem usar essas partes
 para oferecer aos usuários um serviço ou jogo em que eles montem avatares combinando-as (criador ou editor de personagens).
 Por isso, no jogo:
   - cada classe tem um só corpo, rosto, cabelo e roupa, fixos; o jogador escolhe a classe, nunca essas partes;
-  - o equipamento só liga peças que não são do VRoid (diadema, armas, escudos) ou a capa pronta da própria classe, e tinge
-    panos e metais;
+  - o equipamento só liga peças que não são do VRoid (diadema, capa, armas, escudos) e tinge panos e metais;
   - os moradores são combinações fixas ou sorteadas pelo programa, sem escolha do jogador.
 Quem mudar o jogo deve manter essa regra: não crie telas que deixem o jogador trocar cabelo, rosto ou roupa destes modelos.
