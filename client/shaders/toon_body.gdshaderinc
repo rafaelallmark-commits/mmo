@@ -39,7 +39,9 @@ void vertex() {
 
 void fragment() {
 #ifdef VERTEX_COLOR
-	vec3 base = albedo.rgb * COLOR.rgb;
+	// a cor de vértice vem em sRGB (Gear.bake)
+	vec3 vc = mix(pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	vec3 base = albedo.rgb * vc;
 	// COLOR.a: 0 parte comum; 1 gume (brilho do refino); 0,5 parte que brilha sozinha (peças de armadura assadas
 	// numa superfície só, Gear.piece: gemas, brasas e filetes sem precisar de uma superfície própria)
 	float self_emit = step(0.25, COLOR.a) * step(COLOR.a, 0.75);

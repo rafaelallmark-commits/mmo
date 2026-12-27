@@ -90,6 +90,29 @@ def st(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def ring_only(P, T, C):
+    """Só o pano que dá a volta no corpo (tira livro, bolsa e fivela soltos na cintura)."""
+    _, inv = np.unique(np.round(P * 1000).astype('i8'), axis=0, return_inverse=True)
+    lab = np.arange(inv.max() + 1)
+    t = inv.reshape(-1)[T]
+    while True:
+        m = lab[t].min(1)
+        new = lab.copy()
+        for k in range(3):
+            np.minimum.at(new, t[:, k], m)
+        new = new[new]
+        if (new == lab).all():
+            break
+        lab = new
+    comp = lab[t[:, 0]]
+    ok = np.zeros(len(T), bool)
+    for c in np.unique(comp):
+        q = P[T[comp == c]].reshape(-1, 3)
+        ok[comp == c] = q[:, 0].min() < -0.25 and q[:, 0].max() > 0.25 and q[:, 2].min() < -0.15 and q[:, 2].max() > 0.15
+    used, i2 = np.unique(T[ok], return_inverse=True)
+    return P[used], i2.reshape(-1, 3), C[used]
+
+
 def pieces(kk, sex, rest, names):
     """rest: osso -> posição em repouso; devolve nome -> (atributos, triângulos)."""
     out = {}
@@ -141,7 +164,7 @@ def pieces(kk, sex, rest, names):
     cut = 0.60
     keep = (P0[T0][:, :, 1] < cut + 0.02).all(1)
     used, inv = np.unique(T0[keep], return_inverse=True)
-    P1, T1, C1 = P0[used], inv.reshape(-1, 3), C0[used]
+    P1, T1, C1 = ring_only(P0[used], inv.reshape(-1, 3), C0[used])
     r0 = np.hypot(P1[:, 0], P1[:, 2])
     P1, T1, C1 = split(P1, T1, C1, 2)
     reg = region(C1)
@@ -152,13 +175,13 @@ def pieces(kk, sex, rest, names):
     big = 0.42
     waist = B['spine_01'][1] - 0.03
     for nm, bottom, rx, rz in [('Robe', 0.13, 0.33, 0.33), ('Skirt', 0.55, 0.285, 0.265)]:
-        tx, tz = (0.185, 0.155) if fem else (0.21, 0.17)
+        tx, tz = (0.205, 0.18) if fem else (0.24, 0.205)
         e = d ** 0.62
         fold = 1 + 0.045 * np.cos(ang * 9) * d
         k = np.clip(r / big, 0.0, 1.08) / np.maximum(1.0, 1e-6)
         Q = np.stack([np.sin(ang) * (tx + (rx - tx) * e) * fold * k, waist - d * (waist - bottom), np.cos(ang) * (tz + (rz - tz) * e) * fold * k - 0.025], 1)
-        s = st(-0.13, 0.13, Q[:, 0])
-        low = st(0.15, 1.0, d) * 0.72
+        s = st(-0.1, 0.1, Q[:, 0])
+        low = st(0.1, 0.8, d) * 0.9
         done(nm, Q, T1, C1, reg, [('pelvis', 1 - low), ('thigh_l', low * s), ('thigh_r', low * (1 - s))])
     return out
 

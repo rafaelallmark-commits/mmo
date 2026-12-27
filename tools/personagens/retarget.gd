@@ -290,6 +290,18 @@ func _init() -> void:
 	source(kk2, m["kk"], "T-Pose", [["Taunt", "taunt"], ["Spellcast_Summon", "cast_summon"], ["1H_Melee_Attack_Jump_Chop", "jump_chop"], ["Idle_Combat", "kk_guard", L]])
 	source(rpg + "Ranger.fbx", m["rpg"], "", [["Bow_Attack_Draw", "bow_draw"], ["Bow_Attack_Shoot", "bow_shoot"], ["Idle_Weapon", "bow_idle", L], ["Idle_Attacking", "bow_guard", L]])
 	source(rpg + "Wizard.fbx", m["rpg"], "", [["Staff_Attack", "staff_attack"], ["Spell1", "staff_spell1"], ["Spell2", "staff_spell2"], ["Idle_Weapon", "staff_idle", L], ["Idle_Attacking", "staff_guard", L], ["Run_Weapon", "staff_run", L]])
+	# arco: puxar e soltar numa animação só
+	var full := (lib.get_animation("bow_draw") as Animation).duplicate(true) as Animation
+	var shot := lib.get_animation("bow_shoot")
+	var at := full.length
+	full.length = at + shot.length
+	for i in shot.get_track_count():
+		var j := full.find_track(shot.track_get_path(i), shot.track_get_type(i))
+		for k in range(1, shot.track_get_key_count(i)):
+			full.track_insert_key(j, at + shot.track_get_key_time(i, k), shot.track_get_key_value(i, k))
+	lib.add_animation("bow_full", full)
+	lib.remove_animation("bow_draw")
+	lib.remove_animation("bow_shoot")
 	var err := ResourceSaver.save(lib, HEROES + "animacoes.res", ResourceSaver.FLAG_COMPRESS)
 	print("gravado: ", error_string(err), "  ", lib.get_animation_list().size(), " animações, ", FileAccess.get_file_as_bytes(HEROES + "animacoes.res").size() / 1024, " KB")
 	quit()

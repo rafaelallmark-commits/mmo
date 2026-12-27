@@ -125,6 +125,25 @@ static func class_recipe(class_id: String, skins := {}, base := {}) -> Dictionar
 		r["cape"] = [bs.get("cloth", cape), bs.get("trim", b), c, metal]
 	return r
 
+const HAIR_COLORS := [Color("#5a3a28"), Color("#8a5430"), Color("#c99a52"), Color("#3a2c30"), Color("#a8a4a8"), Color("#a04a2a"), Color("#e0c078"), Color("#6a4a3a")]
+
+## Morador: corpo, roupa e cabelo sorteados pela semente; as cores vêm de look ("outfit", "trim") ou do sorteio.
+static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var fem := sex == "mulher"
+	var a: Color = look.get("outfit", Color.from_hsv(rng.randf(), 0.42, 0.72))
+	var b: Color = (look.get("trim", Color("#d8c49a")) as Color).lerp(Color("#e2d3b0"), 0.55)
+	var c := Color("#7a5236").lerp(Color("#5c4634"), rng.randf())
+	var r := {"body": sex, "skin": Color(1.0, 0.98, 0.95).lerp(Color(1.04, 0.94, 0.86), rng.randf()), "dark": rng.randf() < 0.35,
+		"hair": (["long", "buns", "buzz_f", "long", "parted"] if fem else ["parted", "buzz", "parted", "long", ""])[rng.randi() % 5],
+		"beard": not fem and rng.randf() < 0.5, "hair_color": look.get("hair", HAIR_COLORS[rng.randi() % HAIR_COLORS.size()]),
+		"parts": ["p_body", "p_arms", "p_legs", "p_feet"], "peasant": [a, b, c, Color(1, 0.95, 0.85)], "ranger": [a, b, c, Color(1, 0.95, 0.85)]}
+	if fem and rng.randf() < 0.6:
+		r["parts"].append("k_skirt" if rng.randf() < 0.4 else "k_robe")
+		r["robe"] = [a.lerp(b, 0.15), b, c, Color.WHITE]
+	return r
+
 static func _kind(s: Dictionary, fallback: String) -> String:
 	return Skins.armor_kind(str(s.get("family", ""))) if not s.is_empty() else fallback
 
