@@ -70,10 +70,10 @@ tools/audio/montar_sons.py (a tabela de lá diz de qual pacote sai cada tomada).
   origem: https://opengameart.org/content/rpg-sound-pack
   uso: golpes no ar, vozes de monstro, magia, tônico
 
-- Monster Sound Pack, volume 2; Battle Sound Effects
+- Monster Sound Pack; Battle Sound Effects
   autor: Ogrebane
   licença: CC0
-  origem: https://opengameart.org/content/monster-sound-pack
+  origem: https://opengameart.org/content/monster-sound-pack-volume-1
   uso: vozes de monstro, arco e golpes no ar
 
 - Magic Spell SFX

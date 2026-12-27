@@ -99,7 +99,7 @@ Músicas, ambientes e efeitos são **gravações e composições de autor**, cor
 | [30 CC0 SFX Loops; 80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | rubberduck | CC0 | oficina, canal, vapor; lâminas, pedras, fogo, bichos |
 | [RPG Audio; Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 | impactos, sinos, passos em pedra, papel, moedas |
 | [RPG Sound Pack; Swishes Sound Pack](https://opengameart.org/content/rpg-sound-pack) | artisticdude | CC0 | golpes no ar, vozes de monstro, magia, tônico |
-| [Monster Sound Pack, volume 2; Battle Sound Effects](https://opengameart.org/content/monster-sound-pack) | Ogrebane | CC0 | vozes de monstro, arco e golpes no ar |
+| [Monster Sound Pack; Battle Sound Effects](https://opengameart.org/content/monster-sound-pack-volume-1) | Ogrebane | CC0 | vozes de monstro, arco e golpes no ar |
 | [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | JaggedStone | CC0 | magia sagrada, reforços, portal |
 | [Level up, power up, coin](https://opengameart.org/content/level-up-power-up-coin-get-13-sounds) | wobbleboxx | CC0 | efeito negativo |
 | [Fantasy Sound Effects Library](https://opengameart.org/content/fantasy-sound-effects-library) | Little Robot Sound Factory (littlerobotsoundfactory.com) | CC BY 3.0 | passos em terra e lama, fanfarras, clique, gruta, rugido, estrondos |

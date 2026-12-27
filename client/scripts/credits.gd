@@ -68,7 +68,7 @@ static func game_text(version: String) -> String:
 		"  • 30 CC0 SFX Loops; 80 CC0 RPG SFX — rubberduck — CC0 — https://opengameart.org/content/80-cc0-rpg-sfx",
 		"  • RPG Audio; Impact Sounds — Kenney (kenney.nl) — CC0 — https://kenney.nl/assets/impact-sounds",
 		"  • RPG Sound Pack; Swishes Sound Pack — artisticdude — CC0 — https://opengameart.org/content/rpg-sound-pack",
-		"  • Monster Sound Pack, volume 2; Battle Sound Effects — Ogrebane — CC0 — https://opengameart.org/content/monster-sound-pack",
+		"  • Monster Sound Pack; Battle Sound Effects — Ogrebane — CC0 — https://opengameart.org/content/monster-sound-pack-volume-1",
 		"  • Magic Spell SFX — JaggedStone — CC0 — https://opengameart.org/content/magic-spell-sfx",
 		"  • Level up, power up, coin — wobbleboxx — CC0 — https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
 		"  • Fantasy Sound Effects Library — Little Robot Sound Factory (littlerobotsoundfactory.com) — CC BY 3.0 — https://opengameart.org/content/fantasy-sound-effects-library",
