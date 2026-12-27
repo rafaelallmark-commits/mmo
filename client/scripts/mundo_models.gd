@@ -46,9 +46,22 @@ const TOM := {
 static var _mesh := {}
 static var _mat := {}
 static var _crua := {}
+static var _tex := {}
 
+## Textura com mipmaps. A importação padrão do Godot não os gera (e os .import não vão para o repositório): sem eles a
+## superfície cintila de longe e a média de cor que os shaders leem no último nível sai errada.
 static func tex(nome: String) -> Texture2D:
-	return load(TEX + nome)
+	if _tex.has(nome):
+		return _tex[nome]
+	var t: Texture2D = load(TEX + nome)
+	var img := t.get_image() if t else null
+	if img and not img.has_mipmaps():
+		if img.is_compressed():
+			img.decompress()
+		img.generate_mipmaps()
+		t = ImageTexture.create_from_image(img)
+	_tex[nome] = t
+	return t
 
 ## Malha "pasta/modelo" (ex.: "natureza/CommonTree_1", "kenney/nature/log"). Opções (todas opcionais):
 ##   folha: [sombra, meio, luz]; tinta: Color sobre tudo; telha: Color e telha_sat; pano: Color;

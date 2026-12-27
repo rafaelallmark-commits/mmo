@@ -109,13 +109,9 @@ func build(p_map: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
 		return # sem tela (testes automáticos): só o relevo, para as alturas
 	var pal := tintas(str(map.get("id", "")))
-	var t0 := Time.get_ticks_msec()
 	_build_terrain(pal)
-	print("T terreno ", Time.get_ticks_msec() - t0)
 	SceneryKit.props(self, map, pal)
-	print("T pecas ", Time.get_ticks_msec() - t0)
 	_build_ground_cover(pal)
-	print("T relva ", Time.get_ticks_msec() - t0)
 	_build_water(pal)
 	SceneryKit.estruturas(self, map, pal)
 	if map.get("id", "") == "ultima_eclusa":
@@ -123,9 +119,7 @@ func build(p_map: Dictionary) -> void:
 	SceneryKit.acampamento(self, map, pal)
 	SceneryKit.portais(self, map, pal)
 	SceneryKit.arredores(self, map, pal)
-	print("T estr ", Time.get_ticks_msec() - t0)
 	descarrega()
-	print("T descarga ", Time.get_ticks_msec() - t0)
 	_build_motes()
 
 func height(x: float, z: float) -> float:

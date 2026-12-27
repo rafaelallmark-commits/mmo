@@ -243,7 +243,7 @@ static func _cristal(sc: Node3D, pal: Dictionary, i: int, pos: Vector3, giro: fl
 	var id: String = "cristais/crystal_%d" % int(_escolhe([2, 4, 18, 19, 14], i * 3 + int(pos.x)))
 	var cx := MM.caixa(id)
 	var e := s * 1.9 / maxf(cx.size.y, maxf(cx.size.x, cx.size.z) * 0.8)
-	sc.put(id, sc.em(pos - Vector3(0, cx.position.y * e + 0.12, 0), giro, e), {"cores": {"*": c.lightened(0.15)}, "emissao": c * 0.62, "altura_tom": 1.6}, true, 0.0)
+	sc.put(id, sc.em(pos - Vector3(0, cx.position.y * e + 0.12, 0), giro, e), {"cores": {"*": c.lightened(0.1)}, "emissao": c * 0.34, "altura_tom": 1.8}, true, 0.0)
 	if i % 3 == 0:
 		sc.put(N + "Rock_Medium_2", sc.em(pos + Vector3(0.55, -0.12, 0.3) * s, giro, 0.28 * s), {"pedra": pal["pedra"]}, false, 60.0)
 	if i % 4 == 0:
@@ -662,11 +662,6 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 	var pedra := Color("#b8bcd0") if relogio else Color("#dcc4a0")
 	var fo := MM.caixa(K + "town/fountain-round-detail")
 	sc.put(K + "town/fountain-round-detail", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 4.4 / fo.size.x), {"cores": {"water": Color("#5cc4cc"), "*": pedra}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
-	# água de verdade no espelho da fonte
-	var disco := CylinderMesh.new()
-	disco.top_radius = 1.75
-	disco.bottom_radius = 1.75
-	disco.height = 0.02
 	for k in 10:
 		var a := k * TAU / 10.0
 		var q := root.position + Vector3(cos(a), 0, sin(a)) * 2.75
@@ -823,7 +818,7 @@ static func esteira(sc: Node3D, r: Rect2, pal: Dictionary) -> void:
 					sc.put(A + "Crate_Metal", sc.em(q, g, 1.3), {})
 				1:
 					sc.put(N + "Rock_Medium_2", sc.em(q, g, 0.45), {"pedra": Color(1.2, 0.9, 1.2)})
-					sc.put("cristais/crystal_2", sc.em(q + Vector3(0.6, 0.0, 0.2), g, 0.6), {"cores": {"*": pal["cristais"][0]}, "emissao": pal["cristais"][0] * 0.5})
+					_cristal(sc, pal, 1, q + Vector3(0.7, 0.1, 0.2), g, 0.55)
 				2:
 					sc.put(A + "Barrel", sc.em(q, g, 1.3), {})
 					sc.put(A + "Chain_Coil", sc.em(q + Vector3(1.3, 0, 0), g, 1.2), {})
