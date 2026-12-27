@@ -100,7 +100,7 @@ const TINTA_PADRAO := {"trilha": Color("#ecca92"), "trilha_borda": Color("#a88c5
 	"calcada": Color("#e0d6c8"), "caverna": 0.0, "casca": Color.WHITE, "pedra": Color.WHITE, "agua": [Color("#1f7890"), Color("#6cc8bc")],
 	"cristais": [Color("#7ad8ff"), Color("#c79aff")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(1.0, 1.0, 0.8)}
 ## Segundo campo do mapa: [cor, força]. Capim dourado, urze, musgo claro... quebra o verde de uma ponta à outra.
-const CAMPO := {"estrada_velha": [Color("#d8c464"), 0.75], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
+const CAMPO := {"estrada_velha": [Color("#c2b552"), 0.5], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
 	"pedrambar": [Color("#d4c860"), 0.4], "vau_de_nacar": [Color("#a0d8b4"), 0.5], "oficina_soterrada": [Color("#7c9c78"), 0.5],
 	"galerias_eco": [Color("#8c78cc"), 0.7], "cava_primeira": [Color("#a86438"), 0.6]}
 
@@ -218,6 +218,9 @@ func tinta(cor: Color, textura := "", esc := 0.35, emissao := Color(0, 0, 0)) ->
 		m.set_shader_parameter("tex", MM.tex(textura))
 		m.set_shader_parameter("usa_tex", true)
 		m.set_shader_parameter("tri", esc)
+	var veu: ShaderMaterial = m.duplicate()
+	veu.shader = MM.VEU
+	m.next_pass = veu
 	_mats[key] = m
 	return m
 
@@ -291,12 +294,12 @@ func _paleta_grama(m: ShaderMaterial, pal: Dictionary) -> void:
 	m.set_shader_parameter("grama_alt_f", cp[1])
 
 ## Relva (tufos do kit em blocos com alcance de visão), canteiros de flores, trevos, samambaias e pedrinhas.
-const RELVA := {"oficina_soterrada": 1.7, "galerias_eco": 1.7, "cava_primeira": 1.7, "arena_prova": 0.0, "ultima_eclusa": 0.0,
-	"brejo_bombas": 2.3, "canais_eclusa": 1.9, "pedrambar": 2.0, "vau_de_nacar": 2.0}
+const RELVA := {"oficina_soterrada": 2.6, "galerias_eco": 2.6, "cava_primeira": 2.6, "arena_prova": 0.0, "ultima_eclusa": 0.0,
+	"brejo_bombas": 4.0, "canais_eclusa": 3.6, "pedrambar": 3.4, "vau_de_nacar": 3.6}
 
 func _build_ground_cover(pal: Dictionary) -> void:
 	var id: String = map.get("id", "")
-	var dens: float = RELVA.get(id, 2.2)
+	var dens: float = RELVA.get(id, 4.2)
 	var sub: bool = pal["caverna"] > 0.0
 	if dens <= 0.0 and not sub:
 		return
@@ -553,18 +556,18 @@ const SKIES := {
 
 ## Ajustes por mapa. Névoa por profundidade: limpa até um pouco além do personagem (o início acompanha o zoom em
 ## world.gd) e cheia em fog_end; fog_max é a opacidade máxima. Névoa de altura só abaixo de fog_height.
-const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog_height": -40.0, "fog_height_density": 0.0,
-	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022, "sol": Vector2(-50, -40), "gente": 0.30}
+const LOOK_DEFAULT := {"fog_end": 230.0, "fog_max": 0.55, "fog_curve": 1.8, "fog_height": -40.0, "fog_height_density": 0.0,
+	"sun_energy": 0.98, "amb_energy": 0.50, "contrast": 1.10, "saturation": 1.04, "under": false, "glow": 0.28, "volume": 0.0, "sol": Vector2(-50, -40), "gente": 0.30}
 const LOOK := {
-	"brejo_bombas": {"fog_end": 105.0, "fog_max": 0.86, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.90, "amb_energy": 0.60, "contrast": 1.05, "saturation": 1.08, "volume": 0.006, "sol": Vector2(-36, -72)},
-	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
-	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95, "sol": Vector2(-46, -62)},
-	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92, "sol": Vector2(-52, -18)},
-	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-62, -30), "gente": 0.34},
-	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.92, "volume": 0.0035, "sol": Vector2(-40, -58)},
-	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.44, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-54, -66), "gente": 0.40},
-	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.46, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-56, -52), "gente": 0.40},
-	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.92, "amb_energy": 0.58, "sol": Vector2(-38, -64)},
+	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.7, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.04, "amb_energy": 0.52, "contrast": 1.10, "saturation": 1.12, "volume": 0.002, "sol": Vector2(-36, -72)},
+	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.0025, "sol": Vector2(-42, -78)},
+	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 1.0, "sol": Vector2(-46, -62)},
+	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 1.06, "sol": Vector2(-52, -18)},
+	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-62, -30), "gente": 0.34},
+	"canais_eclusa": {"fog_end": 135.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 1.06, "volume": 0.001, "sol": Vector2(-40, -58)},
+	"cava_primeira": {"fog_end": 80.0, "fog_max": 0.95, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.44, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-54, -66), "gente": 0.40},
+	"ultima_eclusa": {"fog_end": 80.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.60, "amb_energy": 0.46, "contrast": 1.08, "saturation": 1.08, "under": true, "glow": 0.85, "volume": 0.0025, "sol": Vector2(-56, -52), "gente": 0.40},
+	"arena_prova": {"fog_end": 170.0, "sun_energy": 1.06, "amb_energy": 0.52, "sol": Vector2(-38, -64)},
 }
 
 static func look(map_id: String) -> Dictionary:
@@ -583,10 +586,16 @@ static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
 	sun.light_energy = float(look(map_id)["sun_energy"])
 	sun.light_angular_distance = 0.0   # com ângulo, a penumbra das peças finas sai pontilhada
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_split_1 = 0.3
-	sun.directional_shadow_max_distance = 85.0
-	sun.shadow_blur = 1.4
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	# câmera a uns 20 m: a segunda faixa (15 a 27 m) é a do personagem e fica com mais pontos por metro
+	sun.directional_shadow_split_1 = 0.20
+	sun.directional_shadow_split_2 = 0.36
+	sun.directional_shadow_split_3 = 0.60
+	sun.directional_shadow_max_distance = 75.0
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 0.75
 
 ## Luz ambiente dos materiais unshaded (personagens VRM; global ambient_tint, D190): a cor ambiente do mapa numa
 ## fração fixa, para acompanhar o clima do lugar sem lavar o personagem.
@@ -641,17 +650,18 @@ static func environment(map_id: String) -> Environment:
 	# D213: oclusão e luz indireta de tela e névoa volumétrica leve, só no Forward+; world.apply_graphics desliga no
 	# modo leve. A oclusão entra larga e fraca, como uma aguada no pé das coisas.
 	e.ssao_enabled = true
-	e.ssao_radius = 1.6
-	e.ssao_intensity = 1.3
-	e.ssao_power = 1.3
-	e.ssao_detail = 0.2
+	e.ssao_radius = 0.9
+	e.ssao_intensity = 2.4
+	e.ssao_power = 1.5
+	e.ssao_detail = 0.5
+	e.ssao_light_affect = 0.22
 	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	e.ssil_enabled = fplus   # no OpenGL 3 o Godot avisa a cada Environment; lá só não liga
 	e.ssil_radius = 4.0
-	e.ssil_intensity = 0.5
+	e.ssil_intensity = 0.35
 	e.sdfgi_enabled = false
 	e.ssr_enabled = false
-	e.volumetric_fog_enabled = fplus
+	e.volumetric_fog_enabled = fplus and float(lk["volume"]) > 0.0
 	e.volumetric_fog_density = lk["volume"]
 	e.volumetric_fog_albedo = cfg["fog"]
 	e.volumetric_fog_anisotropy = 0.35
@@ -665,8 +675,8 @@ static func environment(map_id: String) -> Environment:
 	e.glow_enabled = true
 	e.glow_intensity = lk["glow"]
 	e.glow_strength = 1.0
-	e.glow_bloom = 0.03
-	e.glow_hdr_threshold = 0.95
+	e.glow_bloom = 0.0
+	e.glow_hdr_threshold = 1.05
 	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	for i in range(1, 8):
 		e.set("glow_levels/%d" % i, 1.0 if i in [2, 3, 4, 5] else 0.0)

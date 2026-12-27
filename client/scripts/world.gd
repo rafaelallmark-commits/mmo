@@ -1414,19 +1414,39 @@ func use_skill(skill_id: String) -> void:
 ## Número ou palavra que salta sobre a cabeça (D189): nasce pequeno e estoura com sobrepasso, fica inteiro por quase
 ## meio segundo e só então desbota; a deriva vai para o lado da tela (não do mundo), para golpes seguidos se abrirem em
 ## leque qualquer que seja o giro da câmera.
+var _saltos: Array[Label3D] = []   # números no ar
+
+## Vaga livre para um número novo: sobe em degraus e abre para os lados até não cair em cima de outro que ainda está no ar.
+func _vaga_do_salto(at: Vector3, side: Vector3, k: float, letras: int) -> Vector3:
+	_saltos.assign(_saltos.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion()))
+	var larg := (0.35 + 0.22 * letras) * k
+	for d in [Vector2(0, 0), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, 2), Vector2(1, 2), Vector2(-1, 2), Vector2(0, 3)]:
+		var p: Vector3 = at + side * float(d.x) * larg * 1.15 + Vector3(0, float(d.y) * 0.62 * k, 0)
+		var livre := true
+		for o in _saltos:
+			var v: Vector3 = o.position - p
+			if absf(v.dot(side)) < larg and absf(v.y) < 0.55 * k:
+				livre = false
+				break
+		if livre:
+			return p
+	return at + Vector3(0, 2.4 * k, 0)
+
 func _float_text(at: Vector3, text: String, color: Color, size := 46, crit := false) -> void:
 	var l := _label(text, size, color)
 	l.remove_from_group("rotulos")   # o salto anima a própria escala
 	if camera:
 		l.pixel_size *= 1.2 * label_factor(camera.global_position.distance_to(at))
 	var side: Vector3 = camera.global_basis.x if camera else Vector3.RIGHT
-	var drift := side * randf_range(-0.5, 0.5)
-	l.position = at + Vector3(0, 2.4, 0) + drift * 0.25
+	var k := l.pixel_size / 0.0108 * float(size) / 46.0
+	l.position = _vaga_do_salto(at + Vector3(0, 2.4, 0), side, k, text.length())
+	var drift := side * (l.position - at).dot(side) * 0.35
+	_saltos.append(l)
 	l.scale = Vector3.ONE * (0.5 if crit else 0.6)
 	add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "scale", Vector3.ONE * (1.25 if crit else 1.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(l, "position", l.position + drift + Vector3(0, 1.6 + randf_range(0.0, 0.35), 0), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "position", l.position + drift + Vector3(0, 1.6, 0), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.45).set_delay(0.45)
 	tw.tween_callback(l.queue_free)
 
@@ -1496,7 +1516,10 @@ func on_hit(m: Dictionary) -> void:
 	var strike := func():
 		var cur: Dictionary = entities.get(dst_id, {})
 		var at: Vector3 = (cur["node"] as Node3D).position if not cur.is_empty() else dst_at
-		_float_text(at, text, col, 52 if crit else 46, crit)
+		# briga dos outros e golpe errado falam mais baixo que o meu dano
+		var meu := src_id == my_eid or dst_id == my_eid
+		var corpo := (52 if crit else 46) if meu else (38 if crit else 32)
+		_float_text(at, text, Color(col, 1.0 if meu else 0.75) if not miss or blocked else Color(0.86, 0.86, 0.9, 0.85), corpo - 12 if miss and not blocked and meu else corpo, crit)
 		_hit_voice(m, dst, at)
 		if miss:
 			return
@@ -2106,7 +2129,7 @@ func _apply_env_quality(light_mode: bool) -> void:
 	world_env.ssao_enabled = not light_mode
 	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	world_env.ssil_enabled = fplus and not light_mode
-	world_env.volumetric_fog_enabled = fplus and not light_mode
+	world_env.volumetric_fog_enabled = fplus and not light_mode and world_env.volumetric_fog_density > 0.0
 
 ## Sombras ligadas ou não (opções; o modo leve desliga). Vale na hora.
 func apply_graphics(gfx: Dictionary) -> void:

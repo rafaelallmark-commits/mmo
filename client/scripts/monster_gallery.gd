@@ -95,7 +95,7 @@ func start(dir: String) -> void:
 	# de perto, na altura da câmera do jogo: elites, chefe e os bichos mais pedidos, três por foto
 	var trios := [["cracked_foreman", "master_pump", "shift_supervisor"], ["echo_mother", "custodian_shard", "deep_sealer"], ["lock_custodian"],
 		["furrow_rat", "ember_beetle", "silt_eel"], ["rust_heron", "boiling_leech", "pump_toad"], ["thermal_larva", "echo_bat", "conduit_spider"],
-		["cistern_salamander", "basalt_mole", "living_dredge"], ["blind_welder", "bronze_bellringer", "gallery_guardian"], ["trial_runner", "gear_rat", "ash_boar"]]
+		["cistern_salamander", "basalt_mole", "living_dredge"], ["blind_welder", "bronze_bellringer", "gallery_guardian"], ["trial_runner", "gear_rat", "ash_boar"], ["ash_boar", "rust_hound", "furrow_rat"]]
 	for t in trios.size():
 		var ox := 700.0 + t * 60.0
 		var big: bool = trios[t].size() == 1

@@ -106,6 +106,13 @@ func _process(delta: float) -> void:
 	var m: Dictionary = main.map_def()
 	var p: Vector3 = main.world.my_pos()
 	info.text = "%s  (%d, %d)" % [m.get("name", "?"), int(round(p.x)), int(round(p.z))]
+	# nome comprido: a letra encolhe até caber na placa
+	var f := info.get_theme_font("font")
+	var corpo := 12
+	while corpo > 8 and f.get_string_size(info.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x > SIZE - 12.0:
+		corpo -= 1
+	if corpo != info.get_theme_font_size("font_size"):
+		info.add_theme_font_size_override("font_size", corpo)
 	view.queue_redraw()
 
 func _draw_view() -> void:

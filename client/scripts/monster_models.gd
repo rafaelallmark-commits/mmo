@@ -7,6 +7,7 @@ extends "res://scripts/rig.gd"
 ## tocam as animações do modelo; os bonecos da KayKit dividem as animações de dois arquivos (Rig_Large e
 ## Rig_Medium), carregadas uma vez. As peças paradas da prova e a Trava da Comporta também saem daqui (piece()).
 
+const MM := preload("res://scripts/mundo_models.gd")
 const DIR := "res://assets/monsters/"
 const PAINT := preload("res://shaders/monster_paint.gdshader")
 const SPIRIT := preload("res://shaders/monster_spirit.gdshader")
@@ -36,11 +37,11 @@ const MODELS := {
 ## acesa, ember = brasa nas partes escuras, met = metal, ghost = espectro, parts = cor de cada material do modelo.
 const MONSTERS := {
 	# Estrada Velha
-	"furrow_rat": {"m": "rat_patch", "h": 0.95, "t": Color("#a884b0"), "a": 0.8, "gain": 2.9, "back": Color("#6a4a78", 0.6), "under": Color("#f6e2b8"), "accent": Color("#ee8878"), "brush": 0.35, "parts": {"oeil": Color("#ffcf4a")}},
+	"furrow_rat": {"m": "rat_patch", "h": 0.95, "t": Color("#a884b0"), "a": 0.8, "gain": 2.9, "back": Color("#6a4a78", 0.6), "under": Color("#f6e2b8"), "accent": Color("#d88f84"), "parts": {"oeil": Color("#ffcf4a")}},
 	"ember_beetle": {"m": "beetle_bot", "h": 0.62, "t": Color("#e0562c"), "a": 0.12, "gain": 1.05, "glow": Color("#ffb347"), "lit": ["Led"], "face": ["FaceMat"], "under": Color("#6a4a7a", 0.5), "back": Color("#ff8a3c", 0.45)},
-	"rust_hound": {"m": "wolf", "h": 1.12, "t": Color("#a85a38"), "a": 0.95, "gain": 1.8, "back": Color("#5f3f4e", 0.8), "under": Color("#efc28a", 0.7), "parts": {"Main_Light": Color("#efcf9c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
+	"rust_hound": {"m": "wolf", "h": 1.12, "t": Color("#a85a38"), "a": 0.95, "gain": 1.8, "back": Color("#5f3f4e", 0.8), "under": Color("#efc28a", 0.7), "focinho": 0.8, "pelo": 0.9, "parts": {"Main_Light": Color("#efcf9c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
 	"ballast_lizard": {"m": "stego", "h": 1.12, "t": Color("#7fa85a"), "a": 0.85, "gain": 2.6, "under": Color("#f2e2ae", 0.9), "thin": ["Brown"], "parts": {"DarkBrown": Color("#3f8f86"), "LightBrown": Color("#f0dfa0"), "Brown": Color("#f0934a")}},
-	"ash_boar": {"m": "boar", "h": 1.04, "t": Color("#8f7f8c"), "a": 0.7, "gain": 2.5, "under": Color("#d8b79a", 0.6), "back": Color("#55465e", 0.7), "accent": Color("#c98a5a"), "brush": 0.3},
+	"ash_boar": {"m": "boar", "h": 1.04, "t": Color("#8a6858"), "a": 0.8, "gain": 2.5, "under": Color("#c9a184", 0.6), "back": Color("#4a3a44", 0.85), "focinho": 0.9, "pelo": 1.0, "contraste": 0.25, "rosto": {"osso": "head", "olho": Vector3(0.105, 0.60, 0.575), "presa": Vector3(0.07, 0.42, 0.70)}},
 	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#c9743c"), "a": 0.55, "gain": 1.25, "met": 0.6, "accent": Color("#4f9ca0"), "under": Color("#6a4a68", 0.5), "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ffb14a")},
 	# Várzea
 	"pump_toad": {"m": "frog", "h": 0.8, "t": Color("#f2b03c"), "a": 0.85, "gain": 1.6, "back": Color("#e0603a", 0.8), "under": Color("#fff0b8", 0.85), "parts": {"Yellow": Color("#fff0b0"), "Red": Color("#7a2f5c")}},
@@ -136,6 +137,8 @@ static func build(def: Dictionary) -> Node3D:
 	root._fly = float(c.get("fly", 0.0))
 	model.position.y = -float(m[1]) * k + root._fly
 	_paint(model, id, c, rank, h)
+	if c.has("rosto"):
+		_rosto(model, c["rosto"])
 	for side in ["r", "l"]:
 		if c.has(side):
 			_hold(model, side, c, id, rank, h)
@@ -260,6 +263,8 @@ static func _hold(model: Node3D, side: String, c: Dictionary, id: String, rank: 
 ## Material pintado de cada superfície (um por monstro e material, dividido entre as cópias), com o contorno.
 static func _paint(model: Node3D, id: String, c: Dictionary, rank: String, h: float) -> void:
 	var ghost: bool = c.get("ghost", false)
+	if not ghost:
+		_corpo_parado(model)
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.mesh == null:
@@ -273,6 +278,119 @@ static func _paint(model: Node3D, id: String, c: Dictionary, rank: String, h: fl
 			if not _mats.has(ck):
 				_mats[ck] = _material(src as BaseMaterial3D, nm, c, rank, ghost, h)
 			mi.set_surface_override_material(i, _mats[ck])
+
+## Guarda em cada vértice o lugar e a normal do corpo parado (CUSTOM0/1, na altura do bicho = 1): a pincelada do
+## shader segue o corpo em vez de escorregar nele, e os modelos sem UV ganham desenho de superfície.
+static var _parados := {}
+static func _corpo_parado(model: Node3D) -> void:
+	var pecas := model.find_children("*", "MeshInstance3D", true, false).filter(func(x): return x.mesh is ArrayMesh and x.mesh.get_blend_shape_count() == 0)
+	var feitas := pecas.all(func(x): return _parados.has(x.mesh))
+	if feitas:
+		for mi in pecas:
+			mi.mesh = _parados[mi.mesh]
+		return
+	var pos := []
+	var caixa := AABB()
+	var primeira := true
+	for mi in pecas:
+		var xf := Transform3D(Basis(Vector3.UP, model.rotation.y), Vector3.ZERO) * _ate(mi, model)
+		var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if sk and mi.skin and mi.skin.get_bind_count() > 0:
+			var osso: int = mi.skin.get_bind_bone(0)
+			if osso < 0:
+				osso = sk.find_bone(mi.skin.get_bind_name(0))
+			if osso >= 0:
+				xf = Transform3D(Basis(Vector3.UP, model.rotation.y), Vector3.ZERO) * _ate(sk, model) * sk.get_bone_global_rest(osso) * mi.skin.get_bind_pose(0)
+		pos.append(xf)
+		var b: AABB = xf * mi.mesh.get_aabb()
+		caixa = b if primeira else caixa.merge(b)
+		primeira = false
+	var h := maxf(caixa.size.y, 1e-6)
+	var meio := Vector3(caixa.get_center().x, caixa.position.y, caixa.get_center().z)
+	for i in pecas.size():
+		var velha: ArrayMesh = pecas[i].mesh
+		if not _parados.has(velha):
+			var nova := ArrayMesh.new()
+			var xf: Transform3D = pos[i]
+			var gira := xf.basis.orthonormalized()
+			for s in velha.get_surface_count():
+				var a := velha.surface_get_arrays(s)
+				var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+				var c0 := PackedFloat32Array()
+				var c1 := PackedFloat32Array()
+				for v in vs.size():
+					var p := (xf * vs[v] - Vector3(caixa.get_center().x, caixa.position.y, caixa.get_center().z)) / h
+					var q := gira * ns[v] if v < ns.size() else Vector3.UP
+					c0.append_array([p.x, p.y, p.z])
+					c1.append_array([q.x, q.y, q.z])
+				a[Mesh.ARRAY_CUSTOM0] = c0
+				a[Mesh.ARRAY_CUSTOM1] = c1
+				var fl: int = (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+				fl |= velha.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+				nova.add_surface_from_arrays(velha.surface_get_primitive_type(s), a, [], {}, fl)
+				nova.surface_set_material(s, velha.surface_get_material(s))
+				nova.surface_set_name(s, velha.surface_get_name(s))
+			nova.set_meta("caixa", [meio, h])
+			_parados[velha] = nova
+			_parados[nova] = nova
+		pecas[i].mesh = _parados[velha]
+
+## Olhos acesos e presas no osso da cabeça, para o bicho sem rosto na textura. Medidas na altura do bicho = 1.
+static func _rosto(model: Node3D, r: Dictionary) -> void:
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	var pecas := model.find_children("*", "MeshInstance3D", true, false).filter(func(x): return x.mesh != null and x.mesh.has_meta("caixa"))
+	if sks.is_empty() or pecas.is_empty():
+		return
+	var sk: Skeleton3D = sks[0]
+	var cx: Array = pecas[0].mesh.get_meta("caixa")
+	var osso := sk.find_bone(r["osso"])
+	if osso < 0:
+		return
+	var liga := BoneAttachment3D.new()
+	sk.add_child(liga)
+	liga.bone_name = r["osso"]
+	var volta := (Transform3D(Basis(Vector3.UP, model.rotation.y), Vector3.ZERO) * _ate(sk, model) * sk.get_bone_global_rest(osso)).affine_inverse()
+	var para := volta * Transform3D(Basis.from_scale(Vector3.ONE * float(cx[1])), cx[0])
+	for lado in [-1.0, 1.0]:
+		var o: Vector3 = r["olho"]
+		_peca_rosto(liga, para * Transform3D(Basis.from_scale(Vector3.ONE * 0.046), Vector3(o.x * lado, o.y, o.z)), SphereMesh.new(), Color("#2a1418"), 0.0)
+		_peca_rosto(liga, para * Transform3D(Basis.from_scale(Vector3.ONE * 0.034), Vector3((o.x + 0.012) * lado, o.y + 0.004, o.z + 0.008)), SphereMesh.new(), Color("#ffb43a"), 1.0)
+		var p: Vector3 = r["presa"]
+		var de := Vector3(p.x * lado, p.y, p.z)
+		for k in 2:
+			var ate := de + (Vector3(0.045 * lado, 0.045, 0.03) if k == 0 else Vector3(0.008 * lado, 0.075, -0.004))
+			var cone := CylinderMesh.new()
+			cone.height = 1.0
+			cone.bottom_radius = 0.022 if k == 0 else 0.016
+			cone.top_radius = 0.016 if k == 0 else 0.002
+			cone.radial_segments = 10
+			var d := ate - de
+			_peca_rosto(liga, para * Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())) * Basis.from_scale(Vector3(1, d.length(), 1)), (de + ate) * 0.5), cone, Color("#f4e6c4"), 0.0)
+			de = ate
+
+static func _peca_rosto(pai: Node3D, xf: Transform3D, malha: Mesh, cor: Color, brilho: float) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = PAINT
+	m.set_shader_parameter("base", cor)
+	m.set_shader_parameter("rim_level", 0.3)
+	if brilho > 0.0:
+		m.set_shader_parameter("glow", cor)
+		m.set_shader_parameter("glow_tex", _white())
+		m.set_shader_parameter("glow_level", brilho)
+	var mi := MeshInstance3D.new()
+	mi.mesh = malha
+	mi.material_override = m
+	mi.transform = xf
+	pai.add_child(mi)
+
+static func _ate(n: Node, raiz: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	while n != null and n != raiz:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
 
 static func _material(src: BaseMaterial3D, nm: String, c: Dictionary, rank: String, ghost: bool, h: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -305,6 +423,14 @@ static func _material(src: BaseMaterial3D, nm: String, c: Dictionary, rank: Stri
 	if float(c.get("brush", 0.0)) > 0.0:
 		mat.set_shader_parameter("brush", float(c["brush"]))
 		mat.set_shader_parameter("brush_tex", load("res://assets/fx/smoke_08.png"))
+	mat.set_shader_parameter("usa_albedo", tex != null)
+	mat.set_shader_parameter("contraste", float(c.get("contraste", 1.0)))
+	if not keep and not (own and nm.to_lower().contains("ey")):
+		var met := float(c.get("met", 0.0)) > 0.0
+		mat.set_shader_parameter("pelo_tex", MM.tex("ferro.jpg" if met else str(c.get("pele", "chao_grama.jpg"))))
+		mat.set_shader_parameter("pelo", float(c.get("pelo", 0.35 if met else 0.8)))
+		mat.set_shader_parameter("pelo_esc", float(c.get("pelo_esc", 1.0)))
+	mat.set_shader_parameter("focinho", float(c.get("focinho", 0.0)) if not own else 0.0)
 	mat.set_shader_parameter("metal", float(c.get("met", 0.0)))
 	mat.set_shader_parameter("hot", float(c.get("hot", 0.0)))
 	mat.set_shader_parameter("ember", 0.0 if own else float(c.get("ember", 0.0)))

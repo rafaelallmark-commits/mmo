@@ -47,6 +47,13 @@ vec3 desenho(sampler2D t, vec2 uv, vec3 media) {
 	return texture(t, uv).rgb / media;
 }
 
+// textura pintada sem repetição à vista: duas leituras giradas, com a troca seguindo manchas de ruído
+vec3 pintura(sampler2D t, vec2 uv, vec3 media, float troca) {
+	vec3 a = texture(t, uv).rgb;
+	vec3 b = texture(t, mat2(vec2(-0.6, 0.8), vec2(-0.8, -0.6)) * uv * 0.87 + 0.37).rgb;
+	return mix(a, b, troca) / media;
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vcol = COLOR;
@@ -70,7 +77,12 @@ void fragment() {
 	float t1 = traco(tex_grama, p * 0.16, med_grama);
 	float t2 = traco(tex_relva, q * 0.12, med_relva);
 	float tr = mix(t1 * 0.9, t2 * 1.1, mk) * detalhe;
-	vec3 c = cor_grama(p, clamp(tr * 1.3, -1.0, 1.0) - 0.05);
+	float troca = smoothstep(0.42, 0.58, ruido(p * 0.19 + 53.0) + (n3 - 0.5) * 0.3);
+	vec3 c = cor_grama(p, clamp(tr * 1.6, -1.0, 1.0) - 0.05);
+	// a pincelada da textura entra inteira (folhas desenhadas, com o verde fundo entre elas), não só como claro/escuro
+	vec3 folhas = mix(pintura(tex_grama, p * 0.33, med_grama, troca), desenho(tex_relva, q * 0.19, med_relva), mk * 0.55);
+	folhas = pow(max(folhas, vec3(0.02)), vec3(mix(1.0, 1.9, detalhe)));
+	c *= mix(vec3(1.0), folhas, 0.85);
 	// campo aberto: baixadas de relva funda, sol de pincel e clareiras de terra batida com a margem roída
 	if (caverna + calcamento + piso + areia < 0.5) {
 		float baixa = smoothstep(0.52, 0.72, ruido(q * 0.115 + 27.0) + (n3 - 0.5) * 0.22);
@@ -113,7 +125,7 @@ void fragment() {
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
 	float de = (0.5 - vcol.r) * 8.0 + (n2 - 0.5) * 0.7 + (n3 - 0.5) * 0.35;   // metros até a borda
 	float r = 1.0 - smoothstep(-0.5, 1.0, de);
-	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
+	vec3 tt = mix(vec3(1.0), pow(pintura(tex_trilha, p * 0.17, med_trilha, troca) * mix(vec3(1.0), desenho(tex_rocha, q * 0.13, med_rocha), 0.45), vec3(1.35)), 0.95);
 	vec3 rd = mix(trilha_borda, trilha, smoothstep(0.42, 0.85, r)) * tt;
 	rd *= mix(vec3(0.90, 0.90, 0.98), vec3(1.07, 1.03, 0.96), ruido(q * 0.35));
 	if (caverna > 0.5) {
@@ -127,8 +139,9 @@ void fragment() {
 	if (calcamento > 0.5) {
 		vec3 pv = desenho(tex_calcada, p * 0.23, med_calcada);
 		// junta clareada: o desenho das pedras fica, sem o risco preto
-		pv = max(pv, vec3(0.62, 0.58, 0.62)) * vec3(0.84, 0.83, 0.82);
-		vec3 cal = calcada * mix(vec3(1.0), pv, 0.75) * mix(vec3(0.90, 0.92, 1.0), vec3(1.08, 1.04, 0.96), mancha(p * 1.7));
+		pv = max(pv, vec3(0.34, 0.32, 0.38)) * vec3(0.90, 0.89, 0.88);
+		vec3 cal = calcada * mix(vec3(1.0), pv, 0.95) * mix(vec3(0.90, 0.92, 1.0), vec3(1.08, 1.04, 0.96), mancha(p * 1.7));
+		cal *= vec3(0.72, 0.72, 0.75);   // ao sol a pedra não estoura: o desenho dela aparece
 		// relva entre as pedras perto da margem
 		float junta = smoothstep(0.75, 0.45, lum(pv));
 		cal = mix(cal, c * 0.9, junta * (1.0 - smoothstep(0.5, 0.95, r)));
@@ -155,6 +168,16 @@ void fragment() {
 	c = mix(c, pico, smoothstep(34.0, 56.0, wpos.y + n2 * 9.0) * 0.8);
 	// colinas de fundo: aguada na cor da distância
 	c = mix(c, longe_cor, smoothstep(30.0, 170.0, fora) * 0.55);
+	// relevo tirado da própria pintura (pedra da calçada, laje, folha): a luz do sol pega na borda de cima
+	if (detalhe > 0.4) {
+		float h = lum(c);
+		vec3 px = dFdx(VERTEX); vec3 py = dFdy(VERTEX);
+		vec3 r1 = cross(py, NORMAL); vec3 r2 = cross(NORMAL, px);
+		float det = dot(px, r1);
+		vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+		vec3 nn = abs(det) * NORMAL - g * 0.045 * detalhe;
+		if (dot(nn, nn) > 1e-20) { NORMAL = normalize(nn); }
+	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 }

@@ -2,7 +2,7 @@
 // (sombra, meio, luz) escolhida pela luz, pela altura na copa e por manchas de pincel. As normais do kit já vêm
 // "infladas" pela copa, o que dá volumes macios. Recebe sombra do sol e deixa passar luz por trás.
 shader_type spatial;
-render_mode cull_disabled, specular_disabled;
+render_mode cull_disabled, specular_disabled, alpha_to_coverage_and_one, depth_draw_always;
 
 #include "res://shaders/fade.gdshaderinc"
 
@@ -47,25 +47,28 @@ void vertex() {
 	tom = h21(inst.xz);
 	float esc = length(MODEL_MATRIX[1].xyz);
 	float alt_m = altura * esc;
-	some = (some_perto && alt_m > 3.0) ? occluder_whole(inst + vec3(0.0, alt_m * 0.62, 0.0), alt_m * 0.42, CAMERA_POSITION_WORLD) : 0.0;
+	some = 0.0;
+	if (some_perto) {
+		vec3 meio_c = inst + vec3(0.0, alt_m * 0.62, 0.0);
+		// a planta some por inteiro, nunca em pedaços; o ramo baixo segue o funil da parede
+		some = alt_m > 3.0 ? occluder_whole(meio_c, alt_m * 0.42, CAMERA_POSITION_WORLD) : occluder_fade(meio_c, CAMERA_POSITION_WORLD);
+	}
 }
 
 void fragment() {
-	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
-		discard;
-	}
-	if (some > 0.0 && some * 0.72 > bayer8(FRAGCOORD.xy) + 0.5 / 64.0) {
-		discard;
-	}
 	NORMAL = dot(nrm, nrm) > 1e-6 ? normalize(nrm) : VIEW;   // não vira nas costas da folha
 	vec4 t = texture(tex, UV);
 	// os mipmaps "comem" a folha de longe: devolve a cobertura
 	vec2 dx = dFdx(UV * 512.0); vec2 dy = dFdy(UV * 512.0);
 	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
-	ALPHA = clamp(t.a * (1.0 + lod * 0.28), 0.0, 1.0);
-	ALPHA_SCISSOR_THRESHOLD = recorte;
-	ALPHA_ANTIALIASING_EDGE = 0.3;
-	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(tex, 0));
+	float cob = clamp(t.a * (1.0 + lod * 0.28), 0.0, 1.0);
+	// borda da folha nítida: a passagem ocupa um ponto da tela, resolvido pelas amostras do MSAA
+	cob = clamp((cob - recorte) / max(fwidth(cob), 0.02) + 0.5, 0.0, 1.0);
+	if (some_perto && !IN_SHADOW_PASS) {
+		cob *= degrau4(1.0 - some * (1.0 - VEU));
+	}
+	if (cob < 0.02) { discard; }
+	ALPHA = cob;
 	vec3 c;
 	if (usa_cor_tex) {
 		c = t.rgb / max(t.a, 0.5) * tinta;
@@ -76,8 +79,10 @@ void fragment() {
 		float pincel = rn(wpos.xz * 1.6 + wpos.y * 1.1) * 0.6 + rn(wpos.xy * 3.7 + wpos.z) * 0.4;
 		float k = cima * 0.55 + smoothstep(0.25, 1.0, alto) * 0.45 + (pincel - 0.5) * 0.42 + (tom - 0.5) * 0.18;
 		c = mix(sombra, meio, smoothstep(0.18, 0.52, k));
-		c = mix(c, luz, smoothstep(0.60, 1.05, k));
-		c *= tinta;
+		c = mix(c, luz, smoothstep(0.70, 1.15, k));
+		// desenho da folha (nervura e recorte do kit) por cima da aguada: a copa deixa de ser uma mancha lisa
+		float fl = dot(t.rgb, vec3(0.3, 0.59, 0.11)) / max(dot(textureLod(tex, vec2(0.5), 5.0).rgb, vec3(0.3, 0.59, 0.11)), 0.05);
+		c *= tinta * mix(1.0, clamp(fl, 0.72, 1.5), 0.8) * vec3(0.76, 0.80, 0.80);
 	}
 	if (!(c.r + c.g + c.b < 20.0)) { c = meio; }
 	ALBEDO = c;
@@ -92,7 +97,7 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		float b = smoothstep(-0.45, 0.15, ndl) * 0.45 + smoothstep(0.15, 0.75, ndl) * 0.55;
 		// a sombra da copa em si mesma entra pela metade: menos picote entre as folhas
-		float s = mix(0.55, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
+		float s = mix(0.28, 1.0, smoothstep(0.0, 0.9, ATTENUATION));
 		soma = lc * b * s;
 		float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 2.0) * 0.55;
 		soma += lc * vec3(1.0, 0.95, 0.45) * tras * s;
