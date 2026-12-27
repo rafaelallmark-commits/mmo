@@ -237,6 +237,7 @@ static func bake(root: Node3D, light := false, single := false) -> Dictionary:
 	for k in 3:
 		acc.append({"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "i": PackedInt32Array()})
 	var keep := []
+	var paint := []
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null or not mi.visible:
@@ -247,6 +248,9 @@ static func bake(root: Node3D, light := false, single := false) -> Dictionary:
 			if n is Node3D:
 				xf = (n as Node3D).transform * xf
 			n = n.get_parent()
+		if mi.has_meta("painted"):
+			paint.append([mi.mesh, xf] + (mi.get_meta("painted") as Array))
+			continue
 		if mi.has_meta("keep"):
 			keep.append([mi.mesh, mi.material_override, xf])
 			continue
@@ -284,7 +288,7 @@ static func bake(root: Node3D, light := false, single := false) -> Dictionary:
 		arr[Mesh.ARRAY_INDEX] = a["i"]
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		kinds.append(k)
-	return {"mesh": am, "kinds": kinds, "keep": keep}
+	return {"mesh": am, "kinds": kinds, "keep": keep, "paint": paint}
 
 static func _append(a: Dictionary, mesh: Mesh, xf: Transform3D, c: Color) -> void:
 	var nb := xf.basis.inverse().transposed()
@@ -334,7 +338,18 @@ static func baked_instance(b: Dictionary, enh := 0, spin := false) -> Node3D:
 	var kinds: Array = b["kinds"]
 	for i in kinds.size():
 		mi.set_surface_override_material(i, vc_mat(int(kinds[i]), enh, spin))
-	w.add_child(mi)
+	var paint: Array = b.get("paint", [])
+	if kinds.is_empty() and not paint.is_empty():
+		mi.free()
+	else:
+		w.add_child(mi)
+	for i in paint.size():
+		var p := MeshInstance3D.new()
+		p.name = "Pintada%d" % i
+		p.mesh = paint[i][0]
+		p.transform = paint[i][1]
+		p.material_override = painted_mat(paint[i][2], paint[i][3], enh)
+		w.add_child(p)
 	for k in b["keep"]:
 		var m2 := MeshInstance3D.new()
 		m2.mesh = k[0]
@@ -395,24 +410,86 @@ static func armory(nm: String) -> ArrayMesh:
 			_armory[lib.get_item_name(id)] = lib.get_item_mesh(id)
 	return _armory.get(nm)
 
-## Modelo de cada família por faixa (a silhueta muda com a faixa, as cores são as da skin).
+## Modelo de cada família por faixa (armas pintadas à mão; a silhueta muda com a faixa e a tinta é a da skin). Malhas em
+## weapons/pintadas/armas.glb e texturas ao lado, feitas por tools/personagens/montar_armas_pintadas.py.
 const WEAPON_MODEL := {
-	"sword_1h": {1: "sword_a", 5: "sword_b", 9: "sword_c", 13: "sword_a", 17: "sword_gold", 20: "sword_gold", 21: "sword_b", 25: "sword_gold"},
-	"sword_2h": {1: "great_a", 5: "great_a", 9: "great_c", 13: "great_b", 17: "great_b", 20: "great_c", 21: "great_c", 25: "great_b"},
-	"axe_1h": {1: "axe_a", 5: "axe_a", 9: "axe_b", 13: "axe_c", 17: "axe_b", 20: "axe_c", 21: "axe_c", 25: "axe_b"},
-	"axe_2h": {1: "gaxe_a", 5: "gaxe_a", 9: "gaxe_a", 13: "gaxe_b", 17: "gaxe_a", 20: "gaxe_b", 21: "gaxe_b", 25: "gaxe_b"},
-	"hammer_1h": {1: "hammer_a", 5: "hammer_a", 9: "hammer_a", 13: "hammer_b", 17: "hammer_a", 20: "hammer_b", 21: "hammer_b", 25: "hammer_b"},
-	"spear_2h": {1: "spear"}, "javelin": {1: "spear"},
-	"bow": {1: "bow_a", 5: "bow_b", 9: "bow_b", 13: "bow_c", 17: "bow_d", 20: "bow_c", 21: "bow_d", 25: "bow_c"},
-	"wand": {1: "wand"}, "scepter": {1: "scepter"},
-	"staff_2h": {1: "staff_a", 5: "staff_a", 9: "staff_b", 13: "staff_c", 17: "staff_b", 20: "staff_c", 21: "staff_b", 25: "staff_c"},
-	"claw": {1: "dagger"},
-	"shield": {1: "shield_b", 5: "shield_a", 9: "shield_c", 13: "shield_a", 17: "shield_c", 20: "shield_gold", 21: "shield_c", 25: "shield_gold"},
-	"light_shield": {1: "round_a", 5: "round_b", 9: "round_c", 13: "round_b", 17: "round_c", 20: "round_b", 21: "round_c", 25: "round_b"},
-	"quiver": {1: "quiver"}, "focus": {1: "book"},
+	"sword_1h": {1: "espada_a", 5: "espada_b", 9: "espada_a", 13: "espada_b", 17: "espada_c", 20: "espada_d", 21: "espada_c", 25: "espada_d"},
+	"sword_2h": {1: "montante_a", 5: "montante_a", 9: "montante_b", 13: "montante_b", 17: "montante_b", 20: "montante_c", 21: "montante_c", 25: "montante_c"},
+	"axe_1h": {1: "machado_a", 5: "machado_a", 9: "machado_b", 13: "machado_b", 17: "machado_c", 20: "machado_c", 21: "machado_c", 25: "machado_c"},
+	"axe_2h": {1: "machadao_s", 5: "machadao_s", 9: "machadao_s", 13: "machadao_a", 17: "machadao_b", 20: "machadao_c", 21: "machadao_c", 25: "machadao_c"},
+	"hammer_1h": {1: "martelo_a", 5: "martelo_a", 9: "martelo_c", 13: "martelo_b", 17: "martelo_c", 20: "martelo_b", 21: "martelo_c", 25: "martelo_b"},
+	"spear_2h": {1: "lanca_a", 5: "lanca_a", 9: "lanca_b", 13: "lanca_a", 17: "lanca_c", 20: "lanca_c", 21: "lanca_c", 25: "lanca_c"},
+	"javelin": {1: "lanca_b", 5: "lanca_b", 9: "lanca_d", 13: "lanca_b", 17: "lanca_d", 20: "lanca_a", 21: "lanca_a", 25: "lanca_a"},
+	"bow": {1: "arco_b", 5: "arco_b", 9: "arco_c", 13: "arco_c", 17: "arco_a", 20: "arco_a", 21: "arco_c", 25: "arco_a"},
+	"wand": {1: "varinha_a", 5: "varinha_a", 9: "varinha_b", 13: "varinha_a", 17: "varinha_b", 20: "varinha_b", 21: "varinha_b", 25: "varinha_b"},
+	"scepter": {1: "cetro_a", 17: "cetro_b", 20: "cetro_a", 21: "cetro_b", 25: "cetro_b"},
+	"staff_2h": {1: "cajado_a", 5: "cajado_a", 9: "cajado_c", 13: "cajado_c", 17: "cajado_c", 20: "cajado_b", 21: "cajado_d", 25: "cajado_d"},
+	"claw": {1: "garra_a", 5: "adaga_a", 9: "garra_a", 13: "adaga_a", 17: "garra_a", 20: "adaga_a", 21: "adaga_b", 25: "adaga_b"},
+	"shield": {1: "escudo_a", 5: "escudo_a", 9: "escudo_a", 13: "escudo_a", 17: "escudo_b", 20: "escudo_a", 21: "escudo_b", 25: "escudo_b"},
+	"light_shield": {1: "broquel_a", 5: "broquel_a", 9: "broquel_b", 13: "broquel_b", 17: "broquel_c", 20: "broquel_b", 21: "broquel_c", 25: "broquel_c"},
+	"quiver": {1: "aljava_b", 13: "aljava_b", 17: "aljava_b", 20: "aljava_b", 21: "aljava_b", 25: "aljava_b"}, "focus": {1: "livro_a"},
 }
+const PAINTED_DIR := "res://assets/characters/weapons/pintadas/"
+const ArmasDados := preload("res://scripts/armas_dados.gd")
+const TOON_TEX := preload("res://shaders/toon_tex_2s.gdshader")
+# peças feitas do mesmo modelo dividem a textura
+const PAINTED_TEX := {"cetro_a": "cajado_b", "cetro_b": "cajado_d", "varinha_a": "cajado_a", "varinha_b": "cajado_c", "machadao_s": "machado_b"}
+# força da tinta da faixa no metal pintado (0 = a pintura como veio); as peças únicas ficam com a pintura
+const PAINTED_DYE := {1: 0.0, 5: 0.5, 9: 0.3, 13: 0.35, 17: 0.4, 20: 0.0, 21: 0.42, 25: 0.5}
+static var _painted := {}
 
-const FOCUS_GEM := {"staff_2h": Color("#f08a3c"), "scepter": Color("#a98af0"), "wand": Color("#6fc6e8")}
+static func painted(nm: String) -> Mesh:
+	if _painted.is_empty():
+		var root: Node = (load(PAINTED_DIR + "armas.glb") as PackedScene).instantiate()
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			_painted[String(mi.name)] = (mi as MeshInstance3D).mesh
+		root.free()
+	return _painted.get(nm)
+
+## Material de uma arma pintada: a textura, a tinta da faixa no metal e na guarnição, o contorno e o refino.
+static func painted_mat(nm: String, s: Dictionary, enh := 0) -> ShaderMaterial:
+	var tier := _tier(s)
+	var key := "p|%s|%d|%s|%d" % [nm, tier, str(s.get("set", "")), enh]
+	if _vc_mats.has(key):
+		return _vc_mats[key]
+	var tx: String = PAINTED_TEX.get(nm, nm)
+	var lum: Array = ArmasDados.ARMAS[nm]
+	var m := ShaderMaterial.new()
+	m.shader = TOON_TEX
+	m.set_shader_parameter("albedo_tex", load(PAINTED_DIR + tx + ".res"))
+	m.set_shader_parameter("region_tex", load(PAINTED_DIR + tx + "_regioes.res"))
+	m.set_shader_parameter("lit_level", 1.08)
+	var k: float = PAINTED_DYE.get(tier, 0.0)
+	m.set_shader_parameter("dye_on", k > 0.0)
+	m.set_shader_parameter("region_ref", Vector3(maxf(float(lum[0]), 0.05), maxf(float(lum[1]), 0.05), 1.0))
+	var a := _c(s, "metal").lerp(_c(s, "edge"), 0.3)
+	a.a = k
+	var b := _c(s, "trim")
+	b.a = 0.0 if nm.begins_with("cajado") or nm.begins_with("cetro") else k * 0.8
+	m.set_shader_parameter("region_a", a)
+	m.set_shader_parameter("region_b", b)
+	m.set_shader_parameter("region_c", Color(0, 0, 0, 0))
+	if enh > 0:
+		m.set_shader_parameter("rim_color", Skins.REFINE)
+		m.set_shader_parameter("rim_strength", 0.5 + 0.13 * mini(enh, 3))
+	if enh >= 4:
+		m.set_shader_parameter("glow_color", Skins.REFINE_GLOW)
+		m.set_shader_parameter("glow", 0.3 + 0.25 * (enh - 4))
+		m.set_shader_parameter("pulse", 0.0 if light_mode else 1.0)
+	var o := ShaderMaterial.new()
+	o.shader = OUTLINE
+	o.set_shader_parameter("thickness", VC_OUTLINE)
+	m.next_pass = o
+	_vc_mats[key] = m
+	return m
+
+## Põe uma arma pintada entre as partes soltas (bake a leva inteira, com a própria textura).
+static func add_painted(parent: Node3D, nm: String, s: Dictionary, xf := Transform3D.IDENTITY) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = painted(nm)
+	mi.transform = xf
+	mi.set_meta("painted", [nm, s])
+	parent.add_child(mi)
 
 static func model_name(s: Dictionary) -> String:
 	var m: Dictionary = WEAPON_MODEL.get(str(s.get("family", "")), {})
@@ -440,50 +517,34 @@ static func authored(parent: Node3D, nm: String, s: Dictionary, xf := Transform3
 		if reg == "edge":
 			_edge(mi)
 
-## A arma de um item: o modelo da família e da faixa, com o comprimento e a largura da silhueta da skin.
+## A arma de um item: o modelo da família e da faixa, um pouco mais larga nas faixas altas.
 static func build_weapon(s: Dictionary) -> Node3D:
 	var w := Node3D.new()
 	var fam := str(s.get("family", ""))
 	var nm := model_name(s)
 	if nm == "":
 		return w
-	if s.has("accent"):
-		s = s.duplicate()
-		s["trim"] = s["accent"]
-	if FOCUS_GEM.has(fam) and _tier(s) == 1:
-		# o foco de aprendiz já traz a cor da magia (o vidro turvo da faixa 1 sumia no cinza)
-		s = s.duplicate()
-		s["gem"] = FOCUS_GEM[fam]
-		s["gem_glow"] = 0.0
-		s["trim"] = Color("#b98f52")
-	var wid := lerpf(1.0, _sil(s, "wid"), 0.45)
+	var wid := lerpf(1.0, _sil(s, "wid"), 0.25)
 	match fam:
-		"claw":
-			# três lâminas curvas presas ao punho
-			for i in 3:
-				authored(w, nm, s, Transform3D(Basis(Vector3(0, 0, 1), (i - 1) * 0.12).scaled(Vector3(1, 0.95, 1)), Vector3((i - 1) * 0.045, 0.02, 0.0)))
 		"javelin":
-			authored(w, nm, s, Transform3D(Basis.from_scale(Vector3(0.95 * wid, 0.72, 0.95 * wid)), Vector3(0, -0.02, 0)), {"wood": "wood", "leather": "wrap"})
-		"spear_2h":
-			authored(w, nm, s, Transform3D(Basis.from_scale(Vector3(1.25 * wid, 1.0, 1.25)), Vector3.ZERO))
+			add_painted(w, nm, s, Transform3D(Basis.from_scale(Vector3(wid, 0.72, wid)), Vector3(0, -0.02, 0)))
 		"bow":
-			var swap := {}
-			if nm in ["bow_a", "bow_b"]:
-				swap = {"leather": "wood", "wood": "leather"}
-			authored(w, nm, s, Transform3D.IDENTITY, swap)
+			add_painted(w, nm, s)
 			var t := bow_tips(s)
-			var string := part(w, cyl(0.004, 0.004, (t[0] as Vector3).y * 2.0, 4), mat(Color("#efe6d2"), false), Vector3(0, 0, (t[0] as Vector3).z))
+			var string := part(w, cyl(0.004, 0.004, (t[0] as Vector3).y - (t[1] as Vector3).y, 4), mat(Color("#efe6d2"), false), ((t[0] as Vector3) + (t[1] as Vector3)) * 0.5)
 			string.set_meta("keep", true)
 			string.name = "Corda"
+		"spear_2h", "staff_2h", "scepter":
+			add_painted(w, nm, s)
 		_:
-			authored(w, nm, s, Transform3D(Basis.from_scale(Vector3(wid, 1.0, lerpf(1.0, wid, 0.5))), Vector3.ZERO))
+			add_painted(w, nm, s, Transform3D(Basis.from_scale(Vector3(wid, 1.0, lerpf(1.0, wid, 0.5))), Vector3.ZERO))
 	return w
 
 ## Pontas do arco (onde a corda prende), no espaço da arma.
 static func bow_tips(s: Dictionary) -> Array:
-	var m := armory(model_name(s))
-	var b := m.get_aabb() if m else AABB(Vector3(0, -0.54, -0.11), Vector3(0, 1.08, 0.2))
-	return [Vector3(0, b.end.y * 0.97, b.position.z + 0.01), Vector3(0, b.position.y * 0.97, b.position.z + 0.01)]
+	var d: Array = ArmasDados.ARMAS[model_name(s)]
+	var h := (float(d[2]) - float(d[3])) * 0.5   # a corda é dobrada na mão: pontas iguais dos dois lados
+	return [Vector3(0, h, float(d[4])), Vector3(0, -h, float(d[4]))]
 
 # ---------------- únicas do Custódio e peças com detalhe próprio ----------------
 # ---------------- peças de equipamento (presas aos ossos pelo personagem) ----------------
@@ -1078,19 +1139,19 @@ static func shield_skin(s: Dictionary, r: float) -> Node3D:
 	# deitado (a face para +Y) como o ícone e o braço esperam; r: meia largura
 	var n := Node3D.new()
 	var nm := model_name(s)
-	var k := r / maxf(0.05, armory(nm).get_aabb().size.x * 0.5)
-	authored(n, nm, s, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * k), Vector3(0, 0.02, 0)))
+	var k := r / maxf(0.05, painted(nm).get_aabb().size.x * 0.5)
+	add_painted(n, nm, s, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * k), Vector3(0, 0.03, 0)))
 	return n
 
 ## Aljava por skin: couro e anéis da faixa, flechas com a pena no pano da faixa. Eixo +Y para cima.
 static func quiver_skin(s: Dictionary) -> Node3D:
 	var n := Node3D.new()
-	authored(n, "quiver", s, Transform3D.IDENTITY, {"wood": "leather"})
+	add_painted(n, model_name(s), s)
 	return n
 
 ## Foco (mágico): livro de feitiços com a capa no pano da faixa.
 static func focus_skin(s: Dictionary) -> Node3D:
 	var n := Node3D.new()
-	authored(n, "book", s, Transform3D.IDENTITY, {"edge": "trim2", "wood": "trim"})
+	add_painted(n, model_name(s), s, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
 	return n
 

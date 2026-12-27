@@ -8,6 +8,7 @@ extends SceneTree
 ## proporção da altura, corrigido para o pé mais baixo ficar na mesma altura do chão. O pacote KayKit não tem dedos,
 ## clavículas nem pescoço: as mãos fecham com os dedos da pose de espada e o resto segue o osso de cima.
 
+## homem.glb (o esqueleto de destino) não fica no repositório: gere antes com montar_corpos.py e apague depois.
 const HEROES := "res://assets/characters/heroes/"
 const FPS := 30.0
 

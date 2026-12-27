@@ -17,6 +17,14 @@ uniform vec4 region_b : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform vec4 region_c : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 // partes que não são de nenhuma região (metal, botões, linho): tinta multiplicada
 uniform vec4 region_rest : source_color = vec4(1.0);
+// tingimento: a máscara diz onde e a cor da região (alfa = força) entra por cima da pintura, com o claro-escuro dela
+// (region_ref: a luminância média da pintura em cada região)
+uniform bool dye_on = false;
+uniform vec3 region_ref = vec3(0.3);
+// o gume do refino (+4 em diante): o metal da máscara (R) acende devagar; armas em gear.gd
+uniform vec4 glow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float glow = 0.0;
+uniform float pulse = 0.0;
 uniform float alpha_cut = 0.0;
 uniform vec4 shade_tint : source_color = vec4(0.66, 0.60, 0.88, 1.0);
 uniform float lit_level = 1.06;
@@ -52,10 +60,21 @@ void fragment() {
 		float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
 		c = pow(c, vec3(0.82)) * region_rest.rgb * rest + k * (region_a.rgb * m.r + region_b.rgb * m.g + region_c.rgb * m.b);
 	}
+	if (dye_on) {
+		vec3 m = texture(region_tex, UV).rgb;
+		vec3 q = clamp(dot(c, vec3(0.299, 0.587, 0.114)) / max(region_ref, vec3(0.02)), 0.0, 2.4);
+		c = mix(c, region_a.rgb * q.x, m.r * region_a.a);
+		c = mix(c, region_b.rgb * q.y, m.g * region_b.a);
+		c = mix(c, region_c.rgb * q.z, m.b * region_c.a);
+	}
 	// panos quase brancos: seguram a luz do sol sem estourar
 	c *= 1.0 - 0.3 * smoothstep(0.45, 0.95, dot(c, vec3(0.2126, 0.7152, 0.0722)));
 	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 emit = emission_color.rgb + c * smoothstep(0.6, 0.86, rim) * pop_rim;
+	if (glow > 0.0) {
+		float g = texture(region_tex, UV).r * (0.35 + 0.65 * smoothstep(0.35, 0.95, rim));
+		emit += glow_color.rgb * glow * g * mix(1.0, 0.72 + 0.28 * sin(TIME * 2.6), pulse);
+	}
 #ifdef FX_BODY
 	ALBEDO = fx_color(c) * (1.0 - fx_glow);
 	EMISSION = emit + fx_edge.rgb * 1.6 * fx_glow;

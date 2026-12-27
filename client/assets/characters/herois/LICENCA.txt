@@ -1,0 +1,63 @@
+MODELOS DOS PERSONAGENS (client/assets/characters/herois/)
+
+IMPORTANTE: estes arquivos NÃO estão sob a licença do projeto Cinzas do Meridiano. Cada modelo de origem segue os termos do
+próprio autor, listados abaixo. Quem reutilizar um arquivo daqui deve cumprir os termos do modelo de origem.
+
+Os arquivos .glb e .res foram montados fora do jogo por tools/personagens/montar_herois.py (receitas em
+herois_receitas.py): peças escolhidas de cada fonte, levadas para o esqueleto do jogo, cortadas, simplificadas e repintadas.
+Cada classe tem um visual fixo, feito pelo projeto.
+
+1) MODELOS DO VROID HUB
+Condições de uso do VRoid Hub em cada página, conferidas em 27/12/2026: uso como avatar por todos, uso comercial por
+empresas e pessoas permitido, modificação permitida, redistribuição permitida, crédito não exigido (mantido por cortesia).
+  - "魔女", de つあ a.k.a 開星 ヨキ
+    https://hub.vroid.com/characters/8709531605683402840/models/5063585635226846051
+  - "Jade", de Chu Sandre
+    https://hub.vroid.com/characters/667478024228466992/models/7441780578416454958
+  - "【Free model】witch", de 白い白米
+    https://hub.vroid.com/characters/1245908975744054638/models/2338813411564378208
+  - "witch", de 白い白米
+    https://hub.vroid.com/characters/5216127528712133624/models/7641493879527461940
+  - "Celestio", de Lethargi
+    https://hub.vroid.com/characters/8373406991620565971/models/324760453172233956
+  - "Leonidas Wolfsbane", de BeanMChocolate
+    https://hub.vroid.com/characters/5040765116196254260/models/7750876252842035605
+  - "Savi Fantasy Formal Attire", de 白い白米
+    https://hub.vroid.com/characters/2429851961943508100/models/1927570257473516371
+  - "Savi Werewolf Style", de 白い白米
+    https://hub.vroid.com/characters/2429851961943508100/models/867335588203213060
+  - "Savi combat uniform", de 白い白米
+    https://hub.vroid.com/characters/2429851961943508100/models/5157455631028632402
+  - "標準", de usuário 8638769 do VRoid Hub
+    https://hub.vroid.com/characters/2481869449167410314/models/8962084954405819469
+  - "EPIC character :)", de usuário 44482679 do VRoid Hub
+    https://hub.vroid.com/characters/680961632499857702/models/751463467591914232
+  - "Gsan_v01", de usuário 7959534 do VRoid Hub
+    https://hub.vroid.com/characters/3661842172994643421/models/1386219654436732991
+  - "Chunen_v03_Hige", de usuário 7959534 do VRoid Hub
+    https://hub.vroid.com/characters/3624782400610779254/models/6955542992265575478
+
+2) MODELOS DE EXEMPLO DO VROID (CC0 1.0, domínio público, https://creativecommons.org/publicdomain/zero/1.0/)
+  - Vivi, HairSample_Female, HairSample_Male e Sakurada Fumiriya, modelos de exemplo do VRoid Studio (pixiv Inc.)
+
+3) PEÇAS DE ARMADURA (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/; alteradas pelo projeto)
+  - "Paladin", de bumstrum: armadura do Bastião de Bronze
+    https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9
+  - "Olna Tornskölden, the Fortress", de nalhue_: armadura do Quebraferro e o diadema de todas as classes
+    https://sketchfab.com/3d-models/aa9023e348cc472d83685bdfba034593
+  - "Diana, The Female Knight vol.2", de outcast945: ombreiras, cinto e joelheiras do Lanceiro do Fosso e dos guardas
+    https://sketchfab.com/3d-models/a71531292a9f4c41bacda65c740de274
+  - "Elf Guard", de karta2939694: ombreiras do Escudeiro do Alvorecer
+    https://sketchfab.com/3d-models/baea8e0f9730431083c584599ce9545e
+
+4) CAPA DO EQUIPAMENTO (CC0 1.0)
+  - capa do "Black Knight", KayKit: Mystery Monthly Series, de Kay Lousberg, https://www.kaylousberg.com
+
+DIRETRIZES DO VROID STUDIO (pixiv Inc., https://vroid.com/en/studio/guidelines)
+Os modelos dos itens 1 e 2 foram feitos no VRoid Studio e trazem partes dele. As diretrizes não permitem usar essas partes
+para oferecer aos usuários um serviço ou jogo em que eles montem avatares combinando-as (criador ou editor de personagens).
+Por isso, no jogo:
+  - cada classe tem um só corpo, rosto, cabelo e roupa, fixos; o jogador escolhe a classe, nunca essas partes;
+  - o equipamento só liga peças que não são do VRoid (diadema, capa, armas, escudos) e tinge panos e metais;
+  - os moradores são combinações fixas ou sorteadas pelo programa, sem escolha do jogador.
+Quem mudar o jogo deve manter essa regra: não crie telas que deixem o jogador trocar cabelo, rosto ou roupa destes modelos.
