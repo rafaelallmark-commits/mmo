@@ -20,6 +20,13 @@ static func skill_texture(skill_id: String, _s: Dictionary) -> Texture2D:
 	var t := Icons._load(DIR + "habilidades/%s.webp" % skill_id)
 	return t if t != null else Icons.seal("tome")
 
+## Emblema de cada classe (retrato, cartões da seleção e da criação): a pintura mais marcante das habilidades dela.
+const CLASS_EMBLEM := {"breaker": "deep_cut", "bastion": "living_bastille", "pikeman": "moat_wheel", "warden": "trail_mark",
+	"dawnshield": "oath", "windwalker": "tailwind", "veilsinger": "vigil_chant", "emberweaver": "glass_spark"}
+
+static func class_texture(class_id: String) -> Texture2D:
+	return Icons._load(DIR + "habilidades/%s.webp" % CLASS_EMBLEM[class_id]) if CLASS_EMBLEM.has(class_id) else null
+
 ## Selo do papel do NPC (vê-se de longe sobre a cabeça).
 static func role_texture(role: String) -> Texture2D:
 	var t := Icons.seal(role)

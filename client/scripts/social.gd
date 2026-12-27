@@ -55,10 +55,8 @@ func build(h, root: Control) -> void:
 	duel_label.position = Vector2(-200, 150)
 	duel_label.custom_minimum_size = Vector2(400, 0)
 	duel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	duel_label.add_theme_color_override("font_color", Color("#ffb07a"))
-	duel_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	duel_label.add_theme_constant_override("outline_size", 6)
-	duel_label.add_theme_font_size_override("font_size", 20)
+	Theme_.as_title(duel_label, 26)
+	Theme_.on_world(duel_label, Color("#ffd0a0"), 7)
 	duel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	duel_label.visible = false
 	root.add_child(duel_label)
@@ -322,9 +320,9 @@ func _fill_side(r: RichTextLabel, side: Dictionary, who: String) -> void:
 	r.clear()
 	var head := "[b]%s[/b]" % who
 	if side.get("locked", false):
-		head += "  [color=#6fd06a]travada[/color]"
+		head += "  [color=#39701f]travada[/color]"
 	if side.get("confirmed", false):
-		head += "  [color=#6fd06a]✓ confirmou[/color]"
+		head += "  [color=#39701f]✓ confirmou[/color]"
 	r.append_text(head + "\n")
 	var any := false
 	for it in side.get("items", []):
@@ -334,7 +332,7 @@ func _fill_side(r: RichTextLabel, side: Dictionary, who: String) -> void:
 		r.append_text(" " + ItemText.item_name(main.defs, it) + "\n")
 		any = true
 	if not any:
-		r.append_text("[color=#9a927f](nenhum item)[/color]\n")
+		r.append_text("[color=#75593c](nenhum item)[/color]\n")
 	r.append_text("Ouro: %d" % int(side.get("gold", 0)))
 
 func _on_trade(t: Dictionary) -> void:

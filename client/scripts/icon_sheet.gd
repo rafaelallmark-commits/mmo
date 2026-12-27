@@ -1,5 +1,5 @@
 extends Node
-## Folha de contato dos ícones (D192, etapa 3): --iconsheet=pasta faz os ícones dos 262 itens do zero , mede o tempo (total, montagem por ícone e leitura) e salva folhas com as células da interface (borda da
+## Folha de contato dos ícones (D192, etapa 3): --iconsheet=pasta lê as pinturas dos 262 itens, mede o tempo (total, montagem por ícone e leitura) e salva folhas com as células da interface (borda da
 ## raridade, selo do refino): icones_armas, icones_armaduras, icones_outros e icones_celulas. Sai com 0 (1 se faltar
 ## algum ícone).
 

@@ -4,9 +4,8 @@ extends RefCounted
 ## de nível. Nada é desenhado pelo jogo.
 ##
 ## Uso: Icons.texture(defId) devolve a textura na hora. O refino não muda o ícone (o selo "+N" é desenhado no canto pela
-## célula, cell()). model() continua aqui: é a malha do item, usada no saque caído no chão (world.gd).
+## célula, cell()). O saque no chão (world.gd) usa a mesma pintura.
 
-const Gear := preload("res://scripts/gear.gd")
 const Skins := preload("res://scripts/skins.gd")
 const Theme_ := preload("res://scripts/ui_theme.gd")
 const DIR := "res://assets/ui/"

@@ -25,7 +25,7 @@ func _ready() -> void:
 	offset_right = -14.0
 	offset_top = 10.0
 	offset_bottom = 10.0 + SIZE + 26.0
-	# minimapa redondo (D203): máscara circular (clip_children) e moldura de metal escuro com fio âmbar por cima
+	# minimapa redondo (D203): máscara circular (clip_children) e o aro de ouro pintado por cima
 	var mask := Control.new()
 	mask.size = Vector2(SIZE, SIZE)
 	mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
@@ -42,15 +42,7 @@ func _ready() -> void:
 	ring.size = Vector2(SIZE, SIZE)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(func():
-		var c := Vector2(SIZE, SIZE) / 2.0
-		var r := SIZE / 2.0
-		ring.draw_arc(c, r - 4.0, 0, TAU, 96, Color("#141110"), 9.0, true)
-		ring.draw_arc(c, r - 1.0, 0, TAU, 96, Color("#4a4038"), 2.0, true)
-		ring.draw_arc(c, r - 7.5, 0, TAU, 96, Color("#8a6a3a"), 1.5, true)
-		# rebites nos quatro pontos cardeais
-		for i in 4:
-			var a := TAU * float(i) / 4.0 + PI / 4.0
-			ring.draw_circle(c + Vector2(cos(a), sin(a)) * (r - 4.0), 3.0, Color("#6b5a44")))
+		ring.draw_texture_rect(Theme_.image("aro"), Rect2(-4, -4, SIZE + 8, SIZE + 8), false))
 	add_child(ring)
 	# botões de zoom e do mapa grande (o resto do minimapa deixa o clique passar para o mundo)
 	var col := VBoxContainer.new()
@@ -61,17 +53,15 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = spec[0]
 		b.custom_minimum_size = Vector2(22, 22)
-		b.add_theme_stylebox_override("normal", _round_btn())
+		for st in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(st, _round_btn(st))
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 12)
 		b.pressed.connect(spec[1])
 		b.tooltip_text = {"+": "Aproximar (+)", "−": "Afastar (−)", "M": "Mapa grande (M)"}[spec[0]]
 		col.add_child(b)
 	var info_bg := Panel.new()
-	var ib := StyleBoxFlat.new()
-	ib.bg_color = Color(0.06, 0.05, 0.04, 0.78)
-	ib.set_corner_radius_all(4)
-	info_bg.add_theme_stylebox_override("panel", ib)
+	info_bg.add_theme_stylebox_override("panel", Theme_.tag_style())
 	info_bg.position = Vector2(0, SIZE + 2)
 	info_bg.size = Vector2(SIZE, 22)
 	info_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,11 +69,10 @@ func _ready() -> void:
 	info = Label.new()
 	info.position = Vector2(0, SIZE + 2)
 	info.size = Vector2(SIZE, 22)
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 12)
 	info.add_theme_color_override("font_color", Theme_.TEXT)
-	info.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	info.add_theme_constant_override("outline_size", 4)
 	info.clip_text = true
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(info)
@@ -219,10 +208,10 @@ func _edge_marker(center: Vector2, target: Vector2, inner: Rect2, col: Color, is
 func _in(p: Vector2) -> bool:
 	return p.distance_to(view.size / 2.0) <= view.size.x / 2.0 - 12.0
 
-func _round_btn() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#1d1916", 0.9)
-	sb.border_color = Color("#6b5a44")
-	sb.set_border_width_all(1)
+func _round_btn(st: String) -> StyleBoxFlat:
+	var sb := Theme_.tag_style()
+	sb.bg_color = {"normal": Color("#fbf1d9"), "hover": Color("#ffe6a8"), "pressed": Color("#e3cb98")}[st]
 	sb.set_corner_radius_all(11)
+	sb.content_margin_left = 0
+	sb.content_margin_right = 0
 	return sb

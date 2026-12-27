@@ -169,3 +169,12 @@ a[..., 3] *= m
 top = ouro(img(np.clip(a * [1.25, 1.25, 1.25, 1], 0, 1)), escuro="#8f5f26")
 bb = top.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()
 salvar(top.crop(bb), "enfeite")
+
+# só a crista (alto da barra de habilidades) e a crista com um pouco da linha, sumindo nas pontas (títulos)
+enf = Image.open(os.path.join(OUT, "enfeite.webp")).convert("RGBA")
+w, h = enf.size
+salvar(enf.crop((int(w * 0.36), 0, int(w * 0.64), h)), "enfeite_centro")
+a = arr(enf.crop((int(w * 0.1), 0, int(w * 0.9), h)))
+x = np.linspace(-1, 1, a.shape[1])[None, :]
+a[..., 3] *= np.clip((1 - np.abs(x)) / 0.35, 0, 1)
+salvar(img(a), "enfeite_linha")

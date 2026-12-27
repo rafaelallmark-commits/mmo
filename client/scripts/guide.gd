@@ -76,10 +76,7 @@ func _ready() -> void:
 # ================= rastreador =================
 func _build_tracker() -> void:
 	_panel = PanelContainer.new()
-	var st := Theme_.panel_style(0.55)
-	st.bg_color = Color("#14110e", 0.55)
-	st.border_color = Color("#4d4136", 0.6)
-	st.set_content_margin_all(6)
+	var st := Theme_.plate(0.95, 7)
 	_panel.add_theme_stylebox_override("panel", st)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	# compacto, logo abaixo do minimapa redondo (D203)
@@ -141,7 +138,7 @@ func _rebuild_tracker() -> void:
 		row.custom_minimum_size = Vector2(238, 0)
 		row.add_theme_font_size_override("font_size", 13 if on else 11)
 		row.add_theme_color_override("font_color", Theme_.AMBER if on else Theme_.TEXT)
-		row.add_theme_color_override("font_hover_color", Color("#ffcf7a"))
+		row.add_theme_color_override("font_hover_color", Color("#b0660f"))
 		var qid := str(q["id"])
 		row.pressed.connect(func():
 			_tracked = qid
@@ -158,7 +155,7 @@ func _rebuild_tracker() -> void:
 				var txt := str(o.get("text", ""))
 				if need > 1:
 					txt += "  %d/%d" % [int(o.get("cur", 0)), need]
-				_line(("✔ " if o.get("done", false) else "• ") + txt, Theme_.GREEN if o.get("done", false) else Color("#cfc8b8"), 12)
+				_line(("✔ " if o.get("done", false) else "• ") + txt, Theme_.GREEN if o.get("done", false) else Theme_.TEXT, 12)
 		_dist_label = _line("", Theme_.NACRE, 12)
 
 func _line(text: String, col: Color, fs: int) -> Label:
@@ -339,7 +336,7 @@ func _make_mark(w: Node3D, id: String) -> void:
 	q.font_size = 150
 	q.pixel_size = 0.008
 	q.outline_size = 24
-	q.outline_modulate = Color("#2a1a08")
+	q.outline_modulate = Theme_.SHADE
 	q.modulate = Color("#ffd23a")
 	q.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	q.no_depth_test = true
@@ -416,9 +413,7 @@ func _tick_3d(delta: float) -> void:
 # ================= interação com F =================
 func _build_prompt() -> void:
 	_prompt = PanelContainer.new()
-	var st := Theme_.panel_style(0.85)
-	st.border_color = Theme_.AMBER
-	st.set_content_margin_all(8)
+	var st := Theme_.plate(1.0, 8)
 	_prompt.add_theme_stylebox_override("panel", st)
 	# acima da barra central (D203): nada no meio da tela
 	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -434,7 +429,7 @@ func _build_prompt() -> void:
 	_prompt_label = Label.new()
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.add_theme_font_size_override("font_size", 14)
-	_prompt_label.add_theme_color_override("font_color", Color("#ffe39a"))
+	_prompt_label.add_theme_color_override("font_color", Theme_.TEXT)
 	_prompt.add_child(_prompt_label)
 
 func _find_near() -> Dictionary:
@@ -490,10 +485,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================= primeiros passos =================
 func _build_tips() -> void:
 	_tip_panel = PanelContainer.new()
-	var st := Theme_.panel_style(0.6)
-	st.bg_color = Color("#14110e", 0.6)
-	st.set_content_margin_all(6)
-	st.border_color = Color(Theme_.NACRE, 0.5)
+	var st := Theme_.plate(0.95, 7)
 	_tip_panel.add_theme_stylebox_override("panel", st)
 	# abaixo do quadro de vida e mana (o pai não ocupa a tela toda: âncora no canto, posição fixa)
 	_tip_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)

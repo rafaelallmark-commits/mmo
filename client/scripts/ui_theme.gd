@@ -70,6 +70,24 @@ static func panel_style(alpha := 0.94) -> StyleBox:
 static func plate(alpha := 0.9, margin := 9) -> StyleBox:
 	return _box("painel_leve", [32, 30, 33, 35], [13, 11, 14, 16], [margin + 3, margin, margin + 3, margin], Color(1, 1, 1, alpha))
 
+## Etiqueta pequena de papel (número do orbe, nome do lugar no minimapa).
+static func tag_style(alpha := 1.0) -> StyleBoxFlat:
+	var s := _flat(Color("#fbf1d9", alpha), Color("#c08f42"), 1, 9, 0)
+	s.content_margin_left = 8
+	s.content_margin_right = 8
+	s.shadow_color = Color("#4a345c", 0.35)
+	s.shadow_size = 3
+	s.shadow_offset = Vector2(0, 1)
+	return s
+
+## Cartão rebaixado no papel (linhas da ficha, objetivos).
+static func inset_style(strong := true) -> StyleBoxFlat:
+	return _flat(Color("#fffaf0", 0.75) if strong else Color("#e6d5b0", 0.45), Color("#cfa964") if strong else Color("#cdb68c"), 1, 9, 6)
+
+## Véu violeta suave atrás das janelas (pausa, opções, queda): escurece o mundo sem apagar a cor.
+static func veil(alpha := 0.45) -> Color:
+	return Color(0.23, 0.17, 0.33, alpha)
+
 static func bar_style(c: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = c
