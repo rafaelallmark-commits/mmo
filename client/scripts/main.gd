@@ -1390,7 +1390,7 @@ func show_loading(map_name: String, map_id := "") -> void:
 	ui.add_child(loading)
 	var path := "res://assets/ui/telas/%s.jpg" % map_id
 	var photo: Texture2D = load(path) if map_id != "" and ResourceLoader.exists(path) else null
-	var page := PanelContainer.new() if photo != null else Panel.new()
+	var page: Control = PanelContainer.new() if photo != null else Panel.new()
 	page.add_theme_stylebox_override("panel", Theme_.panel_style())
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6 if photo != null else 14)
