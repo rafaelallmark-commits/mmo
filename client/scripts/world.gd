@@ -200,6 +200,97 @@ func _scale_labels() -> void:
 		var f := label_factor(eye.distance_to(n.global_position))
 		if not is_equal_approx(n.scale.x, f):
 			n.scale = Vector3.ONE * f
+	_declutter_labels()
+
+## Nomes sem trombada (D219): cada rótulo fixo ou de criatura tem um peso ("peso") e um alcance a partir de quem joga
+## ("alcance", m). Do mais pesado ao mais leve, quem cairia em cima de outro sobe uma ou duas linhas; se ainda bate, some
+## aos poucos até a câmera ou as pessoas mudarem de lugar. Longe do alcance, o nome também se apaga. O alvo escolhido e
+## quem joga nunca somem. Conta feita umas 7 vezes por segundo; o apagar corre a cada quadro.
+const LABEL_EVERY_MS := 140
+var _labels_at := 0
+var _label_goal := {}   # id do rótulo -> [rótulo, transparência desejada, subida desejada (px do texto)]
+
+func _peso(l: Label3D, weight: float, reach: float) -> Label3D:
+	l.set_meta("peso", weight)
+	l.set_meta("alcance", reach)
+	return l
+
+func _declutter_labels() -> void:
+	var now := Time.get_ticks_msec()
+	if now >= _labels_at:
+		_labels_at = now + LABEL_EVERY_MS
+		_plan_labels()
+	var k := 1.0 - exp(-9.0 * get_process_delta_time())
+	for id in _label_goal:
+		var g: Array = _label_goal[id]
+		if not is_instance_valid(g[0]):
+			continue
+		var l: Label3D = g[0]
+		if not is_equal_approx(l.transparency, g[1]):
+			l.transparency = lerpf(l.transparency, g[1], k) if absf(l.transparency - float(g[1])) > 0.02 else float(g[1])
+		if not is_equal_approx(l.offset.y, g[2]):
+			l.offset.y = lerpf(l.offset.y, g[2], k) if absf(l.offset.y - float(g[2])) > 0.5 else float(g[2])
+
+func _plan_labels() -> void:
+	_label_goal.clear()
+	var view := get_viewport().get_visible_rect()
+	var mine := me()
+	var focus: Vector3 = (mine["node"] as Node3D).global_position if not mine.is_empty() else camera.global_position
+	var chosen: Label3D = entities[selected]["label"] if entities.has(selected) else null
+	var own: Label3D = mine["label"] if not mine.is_empty() else null
+	var far := clampf((_cam_dist - 26.0) / 14.0, 0.0, 1.0)   # câmera alta: os nomes de gente encurtam o alcance
+	var px := view.size.y / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	var list := []
+	for x in get_tree().get_nodes_in_group("rotulos"):
+		var l := x as Label3D
+		if l == null or not l.has_meta("peso") or not l.is_visible_in_tree() or l.text == "":
+			continue
+		var at := l.global_position
+		if camera.is_position_behind(at):
+			continue
+		var c := camera.unproject_position(at)
+		if not view.grow(160.0).has_point(c):
+			continue
+		var w := float(l.get_meta("peso"))
+		var reach := float(l.get_meta("alcance"))
+		if w == 3.0:
+			reach = lerpf(reach, reach * 0.45, far)
+		var d := Vector2(at.x - focus.x, at.z - focus.z).length()
+		var clear := smoothstep(reach * 0.8, reach, d)
+		if l == chosen or l == own:
+			w = 100.0
+			clear = 0.0
+		var depth := maxf(1.0, -(camera.global_transform.affine_inverse() * at).z)
+		var unit := px * l.pixel_size * l.global_transform.basis.get_scale().x / depth   # um px do texto na tela
+		var box := l.get_aabb()   # em metros, com o deslocamento atual
+		var rows := box.size / l.pixel_size
+		var low := (box.position.y / l.pixel_size) - l.offset.y
+		list.append([w - d * 0.002, l, clear, c, unit, rows, low])
+	list.sort_custom(func(a, b): return a[0] > b[0])
+	var taken: Array[Rect2] = []
+	for q in list:
+		var l: Label3D = q[1]
+		if q[2] >= 0.99:
+			_label_goal[l.get_instance_id()] = [l, 1.0, 0.0]
+			continue
+		var size := Vector2(q[5].x, q[5].y) * float(q[4])
+		var line: float = float(l.font_size) * 1.25
+		var done := false
+		for up in ([0.0, line, line * 2.0] if q[0] < 90.0 else [0.0]):
+			var bottom: float = q[3].y - (float(q[6]) + up) * float(q[4])
+			var r := Rect2(q[3].x - size.x * 0.5, bottom - size.y, size.x, size.y).grow_individual(4, 0, 4, 0)
+			var free := true
+			for t in taken:
+				if t.intersects(r):
+					free = false
+					break
+			if free or q[0] > 90.0:
+				taken.append(r)
+				_label_goal[l.get_instance_id()] = [l, q[2], up]
+				done = true
+				break
+		if not done:
+			_label_goal[l.get_instance_id()] = [l, 1.0, 0.0]
 
 ## Coroa da equipe (D209): cria na primeira vez, depois só mostra ou esconde; o nome sobe junto.
 func _set_crown(e: Dictionary, on: bool) -> void:
@@ -247,6 +338,7 @@ func _build_map(map: Dictionary) -> void:
 		var cx := float(b["x0"]) + sx / 2.0
 		var cz := float(b["z0"]) + sz / 2.0
 		var bl := _label(b["name"], 34, Color("#e8dccb"))
+		_peso(bl, 2.0, 60.0)
 		bl.position = _gpos(cx, cz) + Vector3(0, 5.2, 0)
 		add_child(bl)
 	var gp: Dictionary = map.get("guardPost", {})
@@ -267,6 +359,7 @@ func _build_map(map: Dictionary) -> void:
 			var rmi := Art.part(self, ring, rm, gpos + Vector3(0, 0.25, 0), Vector3(1, 0.3, 1))
 			rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var gl := _label(gp["name"], 48, Color("#ffcf7a"))
+		_peso(gl, 6.0, 120.0)
 		gl.position = gpos + Vector3(0, 4.2, -3)
 		add_child(gl)
 	for n in map.get("npcs", []):
@@ -293,6 +386,7 @@ func _build_map(map: Dictionary) -> void:
 		npc.rotation.y = home
 		add_child(npc)
 		var nl := _label("%s\n‹%s›" % [n["name"], ROLE_NAMES.get(n.get("role", ""), "")], 36, Color("#ffe39a"))
+		_peso(nl, 3.0, 40.0)
 		nl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		nl.position = npc.position + Vector3(0, 2.55, 0)
 		add_child(nl)
@@ -305,6 +399,7 @@ func _build_map(map: Dictionary) -> void:
 			gate.position = op
 			add_child(gate)
 			var ol2 := _label(o["name"], 36, Color("#ffcf7a"))
+			_peso(ol2, 5.0, 90.0)
 			ol2.position = op + Vector3(0, 6.4, 0)
 			add_child(ol2)
 			object_nodes[o["id"]] = {"pos": op, "data": o, "node": gate, "static": true}
@@ -321,6 +416,7 @@ func _build_map(map: Dictionary) -> void:
 		var top := _node_top(obj) + 0.45
 		var gem := Art.part(self, Art.sphere(0.13, 4), Art.toon(Color("#9fd3d1"), true, Color(0.2, 0.45, 0.45)), op + Vector3(0, top, 0), Vector3(1.0, 1.6, 1.0))
 		var ol := _label(o["name"], 30, Color("#bfeeee"))
+		_peso(ol, 2.5, 36.0)
 		ol.position = op + Vector3(0, top + 0.5, 0)
 		add_child(ol)
 		object_nodes[o["id"]] = {"pos": op, "data": o, "node": obj, "static": true, "gem": gem, "gem_y": top, "label": ol}
@@ -336,12 +432,14 @@ func _build_map(map: Dictionary) -> void:
 		var dest: Dictionary = main.defs.get("maps", {}).get(pt["to"], {})
 		var lvl := int(pt.get("minLevel", 1))
 		var pl := _label("→ %s%s" % [dest.get("title", dest.get("name", pt["to"])), (" (nível %d)" % lvl) if lvl > 1 else ""], 42, Color("#ffcf7a"))
+		_peso(pl, 5.5, 120.0)
 		pl.position = pp + Vector3(0, 4.4, 0)
 		add_child(pl)
 		portal_nodes[pt["id"]] = {"pos": pp, "data": pt}
 	for sp in map.get("spawns", []):
 		var md: Dictionary = main.defs.get("monsters", {}).get(sp["monster"], {})
 		var sl := _label("%s (nv %d)" % [md.get("name", sp["monster"]), int(md.get("level", 1))], 30, Color(1, 1, 1, 0.45))
+		_peso(sl, 1.0, 40.0)
 		sl.visibility_range_end = 42.0   # de longe, a letra apagada vira só um borrão
 		sl.position = _gpos(float(sp["x"]), float(sp["z"]) + float(sp["radius"]) + 1) + Vector3(0, 0.4, 0)
 		add_child(sl)
@@ -626,6 +724,7 @@ func _spawn_entity(d: Dictionary) -> Dictionary:
 	label.position.y = 2.1 if d["k"] in ["p", "a"] else (2.5 if d["k"] == "e" else (3.6 if root.has_meta("armor") else (float(root.get_meta("label_y")) if root.has_meta("label_y") else 1.8)))
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	label.position.y -= 0.15
+	_peso(label, 4.0 if d["k"] != "p" else 3.5, 60.0)
 	root.add_child(label)
 	var x := float(d["x"])
 	var z := float(d["z"])

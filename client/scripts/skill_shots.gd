@@ -28,7 +28,7 @@ const SHOTS := [
 	["dawnshield", "sword_1h", "shield", ["solar_cut", "noon_blade", "daybreak"]],
 	["windwalker", "javelin", "light_shield", ["return_throw", "cutting_gust", "eye_of_storm"]],
 	["veilsinger", "scepter", "?", ["clear_note", "shared_light", "sustain_chant"]],
-	["emberweaver", "staff_2h", "?", ["glass_spark", "soot_circle", "incandescent_thread"]],
+	["emberweaver", "staff_2h", "?", ["glass_spark", "soot_circle", "incandescent_thread", "furnace_heart"]],
 ]
 
 var out_dir := ""
@@ -40,6 +40,7 @@ var skills := {}
 
 func start(dir: String) -> void:
 	out_dir = dir
+	Engine.time_scale = 0.12   # sem placa são poucos quadros por segundo: devagar, a foto pega o instante certo
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	seed(403)
 	var f := FileAccess.open(ProjectSettings.globalize_path("res://").path_join("../data/skills.json"), FileAccess.READ)
@@ -171,8 +172,10 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	img.save_png(path)
 	print("[skillshots] ", path)
 	# segundo quadro logo depois do golpe: o rastro do gume e a poeira já correram
-	await _wait(0.07)
+	await _wait(0.16)
 	await RenderingServer.frame_post_draw
 	var img2 := get_viewport().get_texture().get_image()
 	img2.save_png(out_dir.path_join("%s_%s_b.png" % [cls, sid]))
-	await _wait(1.7)
+	Engine.time_scale = 1.0
+	await _wait(1.8)
+	Engine.time_scale = 0.12
