@@ -47,10 +47,40 @@ static func is_water(name: String) -> bool:
 static func P(off: Vector2, s: float, x, z) -> Vector2:
 	return off + Vector2(float(x), float(z)) * s
 
+## O mapa visto de cima, fotografado do próprio cenário (tools/interface/fotos_dos_mapas.sh). Com mipmaps feitos aqui,
+## porque os .import não vão para o repositório; sem a foto (ou sem vídeo) valem os blocos de cor.
+static var _photos := {}
+
+static func photo(id: String) -> Texture2D:
+	if not _photos.has(id):
+		_photos[id] = null
+		var path := "res://assets/ui/mapas/%s.jpg" % id
+		if DisplayServer.get_name() != "headless" and ResourceLoader.exists(path):
+			var img: Image = (load(path) as Texture2D).get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				img.generate_mipmaps()
+				_photos[id] = ImageTexture.create_from_image(img)
+	return _photos[id]
+
 ## Chão, estradas, casas e áreas bloqueadas (água em azul, leitos secos em marrom, ruínas em cinza).
 static func terrain(ci: CanvasItem, m: Dictionary, off: Vector2, s: float) -> void:
 	var size: Array = m.get("size", [160, 100])
 	var full := Rect2(off, Vector2(float(size[0]), float(size[1])) * s)
+	var pic := photo(str(m.get("id", "")))
+	if pic != null:
+		ci.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		ci.draw_texture_rect(pic, full, false)
+		ci.draw_rect(full, Color(1.0, 0.95, 0.82, 0.16))   # véu de pergaminho: marcas e nomes ficam na frente
+		for b in m.get("blocked", []):
+			var br := Rect2(P(off, s, b["x0"], b["z0"]), Vector2(float(b["x1"]) - float(b["x0"]), float(b["z1"]) - float(b["z0"])) * s)
+			var bc := C_WATER if is_water(str(b.get("name", ""))) else C_RUIN
+			ci.draw_rect(br, Color(bc, 0.22))
+			ci.draw_rect(br, Color(C_EDGE, 0.55), false, 1.0)
+		_post(ci, m, off, s)
+		ci.draw_rect(full, C_EDGE, false, 2.0)
+		return
 	ci.draw_rect(full, C_GROUND_CITY if m.get("city", false) else (C_GROUND_CAVE if str(m.get("id", "")) in CAVES else C_GROUND))
 	# leve textura: uma grade fraca a cada 20 m ajuda a medir distância
 	var step := 20.0
@@ -84,15 +114,18 @@ static func terrain(ci: CanvasItem, m: Dictionary, off: Vector2, s: float) -> vo
 		var rr := Rect2(P(off, s, float(st["x"]) - hw, float(st["z"]) - hd), Vector2(hw * 2.0, hd * 2.0) * s)
 		ci.draw_rect(rr, C_HOUSE)
 		ci.draw_rect(rr, C_EDGE, false, 1.0)
-	# zona segura do posto de guarda
+	_post(ci, m, off, s)
+	ci.draw_rect(full, C_EDGE, false, 2.0)
+
+## Zona segura do posto de guarda.
+static func _post(ci: CanvasItem, m: Dictionary, off: Vector2, s: float) -> void:
 	var gp: Dictionary = m.get("guardPost", {})
 	if not gp.is_empty():
 		var sr := float(gp.get("safeRadius", 0))
 		if sr > 0.0 and sr < 30.0:
 			var c := P(off, s, gp["x"], gp["z"])
 			ci.draw_circle(c, sr * s, Color(C_POST, 0.12))
-			ci.draw_arc(c, sr * s, 0.0, TAU, 40, Color(C_POST, 0.7), 1.5, true)
-	ci.draw_rect(full, C_EDGE, false, 2.0)
+			ci.draw_arc(c, sr * s, 0.0, TAU, 40, Color(C_POST, 0.9), 2.0, true)
 
 static func diamond(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])

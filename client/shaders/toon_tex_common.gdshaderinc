@@ -71,6 +71,10 @@ void fragment() {
 	c *= 1.0 - 0.3 * smoothstep(0.45, 0.95, dot(c, vec3(0.2126, 0.7152, 0.0722)));
 	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 emit = emission_color.rgb + c * smoothstep(0.6, 0.86, rim) * pop_rim;
+	// piso de cor e borda clara por cima, como nos monstros (monster_paint): a pessoa se solta do chão nos mapas escuros
+	float up = clamp((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).y * 0.5 + 0.5, 0.0, 1.0);
+	emit += c * vec3(0.10, 0.095, 0.14);
+	emit += mix(c, vec3(1.0, 0.93, 0.78), 0.35) * smoothstep(0.55, 0.85, rim) * (0.04 + 0.16 * up);
 	if (glow > 0.0) {
 		float g = texture(region_tex, UV).r * (0.35 + 0.65 * smoothstep(0.35, 0.95, rim));
 		emit += glow_color.rgb * glow * g * mix(1.0, 0.72 + 0.28 * sin(TIME * 2.6), pulse);

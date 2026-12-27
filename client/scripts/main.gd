@@ -1379,27 +1379,48 @@ func _name_edit_text() -> String:
 	return e.text if e else ""
 
 # ---------------- CARREGANDO ----------------
-func show_loading(map_name: String) -> void:
+# Com foto do lugar (assets/ui/telas/<mapa>.jpg, do próprio cenário, tools/interface/fotos_dos_mapas.sh), a tela mostra a
+# paisagem inteira e o nome numa faixa de pergaminho embaixo; sem foto, a página de pergaminho de sempre.
+func show_loading(map_name: String, map_id := "") -> void:
 	hide_loading()
 	loading = ColorRect.new()
 	loading.add_to_group("tela_carregando")   # o passeio de capturas espera ela sumir
 	loading.color = Theme_.BG
 	loading.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(loading)
-	var page := Panel.new()
+	var path := "res://assets/ui/telas/%s.jpg" % map_id
+	var photo: Texture2D = load(path) if map_id != "" and ResourceLoader.exists(path) else null
+	var page := PanelContainer.new() if photo != null else Panel.new()
 	page.add_theme_stylebox_override("panel", Theme_.panel_style())
-	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 26)
-	loading.add_child(page)
-	var c := CenterContainer.new()
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	loading.add_child(c)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	c.add_child(v)
+	v.add_theme_constant_override("separation", 6 if photo != null else 14)
+	if photo != null:
+		var pic := TextureRect.new()
+		pic.texture = photo
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.pivot_offset_ratio = Vector2(0.5, 0.5)
+		pic.scale = Vector2.ONE * 1.05
+		loading.add_child(pic)
+		create_tween().tween_property(pic, "scale", Vector2.ONE, 6.0)   # a paisagem respira enquanto carrega
+		page.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 28)
+		page.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		page.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		page.custom_minimum_size.x = 640
+		loading.add_child(page)
+		page.add_child(v)
+	else:
+		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 26)
+		loading.add_child(page)
+		var c := CenterContainer.new()
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		loading.add_child(c)
+		c.add_child(v)
 	var t := Label.new()
 	t.text = map_name
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Theme_.as_title(t, 58)
+	Theme_.as_title(t, 40 if photo != null else 58)
 	v.add_child(t)
 	v.add_child(_ornament(420.0))
 	var tip := Label.new()
@@ -1409,6 +1430,7 @@ func show_loading(map_name: String) -> void:
 	v.add_child(tip)
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(420, 8)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	bar.add_theme_stylebox_override("background", Theme_.bar_bg())
@@ -1441,7 +1463,7 @@ func enter_world(cid: int) -> void:
 	for c in chars_cache:
 		if int(c["id"]) == cid:
 			row = c
-	show_loading(defs.get("maps", {}).get(row.get("mapId", "estrada_velha"), {}).get("name", "Cinzas do Meridiano"))
+	show_loading(defs.get("maps", {}).get(row.get("mapId", "estrada_velha"), {}).get("name", "Cinzas do Meridiano"), str(row.get("mapId", "estrada_velha")))
 	Net.request("enter", {"charId": cid}, func(r):
 		if not r["ok"]:
 			hide_loading()
@@ -1557,7 +1579,7 @@ func _follow_transfer(tr: Dictionary) -> void:
 	in_world = false
 	_kicked_reason = ""
 	var dest: String = defs.get("maps", {}).get(str(tr.get("mapId", "")), {}).get("name", "Cinzas do Meridiano")
-	show_loading(dest)
+	show_loading(dest, str(tr.get("mapId", "")))
 	Sfx.ui("portal")
 	server_hello = {}
 	_hello_waiters.clear()
@@ -1652,7 +1674,7 @@ func _on_zone(m: Dictionary) -> void:
 			hud.hide_trial()  # saiu da arena (vitória, derrota ou queda): o painel da prova não fica
 		if not m["char"].get("dead", false):
 			hud.hide_death()
-	show_loading(map_def().get("title", map_def().get("name", map_id)))
+	show_loading(map_def().get("title", map_def().get("name", map_id)), str(map_def().get("id", map_id)))
 	Sfx.ui("portal")
 	_rebuild_world()
 	Sfx.set_zone(map_id)

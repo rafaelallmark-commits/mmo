@@ -177,8 +177,8 @@ func _label(text: String, size := 40, color := Color.WHITE) -> Label3D:
 	l.font_size = size
 	l.pixel_size = 0.009
 	l.modulate = color
-	l.outline_size = 10
-	l.outline_modulate = Color("#1a1210")
+	l.outline_size = 16   # contorno largo: o nome se lê também sobre o calçamento claro das cidades
+	l.outline_modulate = Color("#33202e")
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.add_to_group("rotulos")

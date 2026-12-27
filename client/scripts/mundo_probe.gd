@@ -54,6 +54,11 @@ func _run() -> void:
 			return
 		sc.build(map)
 		print("montagem de ", id, ": ", Time.get_ticks_msec() - t0, " ms")
+		if args.has("planta"):
+			await _planta(sc, map, we, sun, cam, pasta)
+			root3.queue_free()
+			await process_frame
+			continue
 		var pts: PackedStringArray = str(args.get("pontos", "27,53.5,20,0.72,0.6")).split(";")
 		var n := 0
 		for p in pts:
@@ -64,7 +69,7 @@ func _run() -> void:
 			cam.look_at(foco)
 			we.environment.fog_depth_begin = v[2] + 8.0
 			we.environment.fog_depth_end = maxf(Scenery.look(id)["fog_end"], v[2] + 58.0)   # só nas vistas largas
-			RenderingServer.global_shader_parameter_set("focus_pos", foco - Vector3(0, 1, 0))
+			RenderingServer.global_shader_parameter_set("focus_pos", cam.position + dir * 900.0 if args.has("tela") else foco - Vector3(0, 1, 0))   # --tela: foto das telas de carregar, sem o vazado
 			sc.follow(foco)
 			for k in 4:
 				await process_frame
@@ -75,6 +80,39 @@ func _run() -> void:
 		root3.queue_free()
 		await process_frame
 	quit(0)
+
+## --planta: o mapa visto de cima (câmera sem perspectiva, norte no alto, sem névoa), que o mapa grande e o minimapa usam
+## de fundo (assets/ui/mapas/<mapa>.jpg, gravado por tools/interface/fotos_dos_mapas.sh).
+func _planta(sc: Node3D, map: Dictionary, we: WorldEnvironment, sun: DirectionalLight3D, cam: Camera3D, pasta: String) -> void:
+	var w := float(map["size"][0])
+	var d := float(map["size"][1])
+	var k := minf(1280.0 / maxf(w, d), 16.0)
+	var sv := SubViewport.new()
+	sv.size = Vector2i(roundi(w * k), roundi(d * k))
+	sv.msaa_3d = Viewport.MSAA_4X
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sv)
+	we.environment.fog_enabled = false
+	we.environment.volumetric_fog_enabled = false
+	sun.directional_shadow_max_distance = 160.0
+	cam.current = false
+	for n in sc.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).visibility_range_end = 0.0
+		if n is GPUParticles3D or n is CPUParticles3D:
+			n.visible = false
+	var c := Camera3D.new()
+	c.projection = Camera3D.PROJECTION_ORTHOGONAL
+	c.size = d
+	c.far = 200.0
+	sv.add_child(c)
+	c.position = Vector3(w * 0.5, 90.0, d * 0.5)
+	c.rotation = Vector3(-PI / 2.0, 0, 0)
+	c.current = true
+	RenderingServer.global_shader_parameter_set("focus_pos", Vector3(w * 0.5, 400.0, d * 0.5))
+	for i in 6:
+		await process_frame
+	sv.get_texture().get_image().save_png("%s/%s.png" % [pasta, map["id"]])
+	sv.queue_free()
 
 ## Avisa quando aparece um ponto preto puro no quadro: nesta paleta só um NaN dá isso.
 func _preto(onde: String) -> void:
