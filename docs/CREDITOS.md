@@ -1,19 +1,21 @@
 # Créditos
 
-## Modelos de personagem (VRM)
+## Personagens, NPCs, armas e animações (Quaternius e KayKit, CC0)
 
-Os personagens jogáveis e os NPCs usam dois modelos VRM de exemplo publicados pelo VRM Consortium no repositório oficial da especificação VRM (`vrm-c/vrm-specification`, pasta `samples/`). Os arquivos foram renomeados de `.vrm` para `.glb` (o VRM é um glTF binário) e ficam em `client/assets/characters/`.
+Todos os pacotes abaixo têm licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). As peças foram juntadas, convertidas e recoloridas pelas ferramentas de `tools/personagens/`; o detalhe por pasta está em `client/assets/characters/LICENCA.txt`.
 
-| Arquivo no projeto | Modelo original | Autor / direitos | Licença |
+| O quê | Pacote | Autor | Origem |
 |---|---|---|---|
-| `seed_san.glb` | **Seed-san** | **Seed-san model by VirtualCast, Inc.** | VRM Public License 1.0 — crédito obrigatório |
-| `pixiv_sample.glb` | VRM1_Constraint_Twist_Sample | (c) 2022 pixiv Inc. | VRM Public License 1.0 — crédito dispensado (mantido por cortesia) |
+| Corpos, rostos, cabelos e olhos (`heroes/homem.glb`, `mulher.glb`, `pele_*`, `cabelo_*`, `olhos.png`) | Universal Base Characters (Standard) | Quaternius | <https://quaternius.itch.io/universal-base-characters> |
+| Roupas de batedor e de camponês (mesmos arquivos, `ranger_*`, `peasant_*`) | Modular Character Outfits - Fantasy (Standard) | Quaternius | <https://quaternius.itch.io/modular-character-outfits-fantasy> |
+| Elmo, chapéu, capa, veste e saia, ajustados aos corpos (`kit_*`) | KayKit: Adventurers 1.0 | Kay Lousberg | <https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0> |
+| Animações (`heroes/animacoes.res`), transferidas para o esqueleto dos corpos | Universal Animation Library 1 e 2 (Standard) | Quaternius | <https://quaternius.com> |
+| Arco, cajado e algumas de combate (mesmo arquivo) | RPG Characters (nov. 2020) | Quaternius | <https://opengameart.org/content/lowpoly-rpg-characters> |
+| Defesa, conjuração longa e golpes de duas mãos (mesmo arquivo) | KayKit: Adventurers 1.0 e Skeletons 1.0 | Kay Lousberg | <https://github.com/KayKit-Game-Assets> |
+| Armas, escudos, aljava, livro e frasco (`weapons/armas.res`) | Medieval Weapons Pack (set. 2018), RPG Characters, Fantasy Props MegaKit | Quaternius | <https://opengameart.org/content/lowpoly-medieval-weapons> e <https://quaternius.com> |
+| Escudos e armas de aventureiro (mesmo arquivo) | KayKit: Adventurers 1.0 | Kay Lousberg | (acima) |
 
-Permissões conferidas nos metadados gravados em cada arquivo (`VRMC_vrm.meta`): uso como avatar por qualquer pessoa (`avatarPermission: everyone`), uso comercial inclusive por empresas (`commercialUsage: corporation`), redistribuição permitida (`allowRedistribution: true`), modificação e redistribuição de versões modificadas permitidas (`modification: allowModificationRedistribution`) e uso em conteúdo com violência permitido (`allowExcessivelyViolentUsage: true`). Licença: <https://vrm.dev/licenses/1.0/>.
-
-Modificações feitas pelo jogo, em tempo de execução: troca de materiais por cel shading próprio, recolorização de cabelo, olhos e roupa, ocultação do braço robótico e da mochila do Seed-san, animação procedural do esqueleto e peças de equipamento presas aos ossos.
-
-O crédito do Seed-san aparece no rodapé da tela de título, na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt` de cada pacote.
+O crédito aparece também no rodapé do título, na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt` de cada pacote.
 
 ## Modelos do cenário (Kenney, CC0)
 
@@ -22,10 +24,6 @@ As peças prontas do cenário (D200) vêm de quatro kits de **Kenney (kenney.nl)
 ## Modelos dos monstros (Quaternius, CC0)
 
 Os monstros (D205) usam modelos 3D animados de **Quaternius (quaternius.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia), baixados do OpenGameArt.org: **Animated Monster Pack** (https://opengameart.org/content/lowpoly-animated-monsters: Bat, Dragon, Skeleton, Slime) e **Cute Animated Monsters** (https://opengameart.org/content/textured-cute-monster-pack: Alien, Alien_Tall, Bat, Bee, Crab, Cthulhu, Cyclops, Deer, Demon, Ghost, Panda, Skull, YellowDragon, Yeti). Ficam em `client/assets/monsters/` (só os `.fbx` usados — os do primeiro pacote com o prefixo `Lp_` —, a textura de 512 px de cada modelo do segundo pacote e o `License_AnimatedMonsterPack.txt`). O jogo recolore cada modelo por monstro, ajusta a altura pelo nível e posto (elite, chefe) e toca as animações dos próprios arquivos (parado, andar/voar, mordida/ataque, dano, morte). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
-## NPCs (Quaternius, CC0)
-
-Os NPCs dos mapas (D206) usam pessoas animadas do **Ultimate Animated Character Pack** de **Quaternius (quaternius.com)**, baixado do OpenGameArt (https://opengameart.org/content/animated-characters-pack), licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia). Ficam em `client/assets/npcs/`, só os 21 `.fbx` usados (sem `.blend`, `.obj` nem texturas: as cores vêm dos materiais do próprio arquivo). O jogo escolhe o modelo pelo NPC (ferreiro, armeiro, boticária, barqueira, mestres pela classe...), põe a arma do kit na mão dos mestres, troca o tom de pele e toca as animações do pacote (parado, andando, acenando, apanhando, caindo). O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
-
 ## Texturas do terreno (ambientCG, CC0)
 
 As texturas do chão (D202) vêm de **ambientCG (https://ambientcg.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Grass004** (grama), **Ground037** (grama rala com terra), **Ground048** (terra e folhiço), **Ground054** (trilha de terra batida), **Rock030** (rocha) e **PavingStones070** (calçamento das cidades). Ficam em `client/assets/textures/terrain/`, só a cor e, para trilha, rocha e calçamento, o mapa de normais (NormalGL), reduzidas de 1K para 512 px. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.

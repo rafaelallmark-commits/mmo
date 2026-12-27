@@ -86,23 +86,13 @@ func _ready() -> void:
 	ui = CanvasLayer.new()
 	ui.layer = 10
 	add_child(ui)
-	if args.has("faceprobe"):
-		var fp = preload("res://scripts/face_probe.gd").new()
-		add_child(fp)
-		fp.start(args["faceprobe"])
-		return
 	if args.has("lightprobe"):
 		var lp = preload("res://scripts/light_probe.gd").new()
 		add_child(lp)
 		lp.start()
 		return
-	if args.has("vrmprobe"):
-		var vp = preload("res://scripts/vrm_probe.gd").new()
-		add_child(vp)
-		vp.start(args["vrmprobe"])
-		return
 	if args.has("npcsheet"):
-		# vitrine dos NPCs dos mapas (D206); com --npc-antigo, os corpos VRM de antes
+		# vitrine dos NPCs dos mapas (npc_sheet.gd)
 		var ns = preload("res://scripts/npc_sheet.gd").new()
 		add_child(ns)
 		ns.start(args["npcsheet"])
@@ -428,7 +418,7 @@ func show_title() -> void:
 	ver.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
 	foot.add_child(ver)
 	var cred := Label.new()
-	cred.text = "Personagens: Seed-san © VirtualCast, Inc. · amostra VRM © 2022 pixiv Inc. (VRM Public License 1.0)"
+	cred.text = "Personagens e animações: Quaternius e Kay Lousberg (CC0)"
 	cred.add_theme_font_size_override("font_size", 12)
 	cred.add_theme_color_override("font_color", Color(1, 1, 1, 0.65))
 	foot.add_child(cred)
