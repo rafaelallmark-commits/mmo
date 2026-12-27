@@ -71,6 +71,17 @@ void fragment() {
 	float t2 = traco(tex_relva, q * 0.12, med_relva);
 	float tr = mix(t1 * 0.9, t2 * 1.1, mk) * detalhe;
 	vec3 c = cor_grama(p, clamp(tr * 1.3, -1.0, 1.0) - 0.05);
+	// campo aberto: baixadas de relva funda, sol de pincel e clareiras de terra batida com a margem roída
+	if (caverna + calcamento + piso + areia < 0.5) {
+		float baixa = smoothstep(0.52, 0.72, ruido(q * 0.115 + 27.0) + (n3 - 0.5) * 0.22);
+		c = mix(c, mix(grama_sombra, grama_meio, 0.35) * vec3(0.94, 1.0, 1.06) * (1.0 + tr * 0.6), baixa * 0.50);
+		float sol = smoothstep(0.56, 0.74, ruido(p * 0.17 + 63.0) + (n3 - 0.5) * 0.25);
+		c = mix(c, grama_luz * vec3(1.05, 1.02, 0.92) * (1.0 + tr * 0.5), sol * 0.38);
+		float cl = ruido(q * 0.135 + 141.0) + (n3 - 0.5) * 0.20 + tr * 0.10;
+		vec3 chao = mix(terra, trilha, 0.42) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.8);
+		c *= 1.0 - 0.14 * smoothstep(0.70, 0.76, cl) * (1.0 - smoothstep(0.76, 0.83, cl));
+		c = mix(c, chao, smoothstep(0.75, 0.86, cl) * 0.60);
+	}
 	// chão de caverna: lajes de pedra pintadas com musgo da paleta nas manchas
 	if (caverna > 0.5) {
 		vec3 dl = max(desenho(tex_caverna, q * 0.10, med_caverna), vec3(0.52, 0.48, 0.60));

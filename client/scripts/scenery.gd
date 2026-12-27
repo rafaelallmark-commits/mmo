@@ -46,11 +46,11 @@ const TINTAS := {
 		"pinho": [Color("#184f56"), Color("#2f7a68"), Color("#74b088")], "arbusto": [Color("#1f6a60"), Color("#4fa070"), Color("#a8d680")],
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
-		"grama": [Color("#56683c"), Color("#8a8c48"), Color("#c8b45c"), Color("#f0c878")], "caverna": 1.0,
-		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#927460"), "rocha": Color("#a8a4a4"),
+		"grama": [Color("#2c5c5a"), Color("#4c8c7c"), Color("#98bc84"), Color("#f0c878")], "caverna": 1.0,
+		"trilha": Color("#ecc698"), "trilha_borda": Color("#7c5c58"), "terra": Color("#80747e"), "rocha": Color("#a2a6b8"),
 		"copas": [[Color("#3c6a5c"), Color("#7ca070"), Color("#d0cc80")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#4c6440"), Color("#8c9850"), Color("#d8c470")],
-		"cristais": [Color("#ffb45c"), Color("#5ce0d4"), Color("#ffb45c")], "pedra": Color(1.08, 0.94, 0.80), "casca": Color(1.1, 0.95, 0.85), "musgo_f": 0.25,
+		"cristais": [Color("#ffb45c"), Color("#5ce0d4"), Color("#ffb45c")], "pedra": Color(1.0, 0.95, 0.95), "casca": Color(1.1, 0.95, 0.85), "musgo_f": 0.3,
 		"agua": [Color("#1c5c5c"), Color("#6cc0a0")], "planta": Color(1.0, 0.92, 0.6)},
 	"pedrambar": {
 		"grama": [Color("#4a8f50"), Color("#82b054"), Color("#bed06c"), Color("#f0d868")], "calcada": Color("#f2dcb6"),
@@ -101,7 +101,7 @@ const TINTA_PADRAO := {"trilha": Color("#ecca92"), "trilha_borda": Color("#a88c5
 	"cristais": [Color("#7ad8ff"), Color("#c79aff")], "poca": [Color("#1c50b0"), Color("#64ecf4")], "planta": Color(1.0, 1.0, 0.8)}
 ## Segundo campo do mapa: [cor, força]. Capim dourado, urze, musgo claro... quebra o verde de uma ponta à outra.
 const CAMPO := {"estrada_velha": [Color("#d8c464"), 0.75], "brejo_bombas": [Color("#8c84b4"), 0.62], "canais_eclusa": [Color("#d0c070"), 0.7],
-	"pedrambar": [Color("#d4c860"), 0.4], "vau_de_nacar": [Color("#a0d8b4"), 0.5], "oficina_soterrada": [Color("#c89850"), 0.6],
+	"pedrambar": [Color("#d4c860"), 0.4], "vau_de_nacar": [Color("#a0d8b4"), 0.5], "oficina_soterrada": [Color("#7c9c78"), 0.5],
 	"galerias_eco": [Color("#8c78cc"), 0.7], "cava_primeira": [Color("#a86438"), 0.6]}
 
 static func tintas(map_id: String) -> Dictionary:
@@ -127,8 +127,10 @@ func build(p_map: Dictionary) -> void:
 	_build_water(pal)
 	comp.liquidos()
 	comp.beira()
+	comp.pontas()
 	if not map.get("id", "") in ["arena_prova", "ultima_eclusa"]:
 		comp.campos()
+		comp.vazios()
 	SceneryKit.estruturas(self, map, pal)
 	if map.get("id", "") == "ultima_eclusa":
 		_eclusa_chamber()
@@ -183,7 +185,7 @@ func put(id: String, xf: Transform3D, op := {}, sombra := true, alcance := 0.0) 
 	if not _lote.has(k):
 		_lote[k] = {"id": id, "op": op, "sombra": sombra, "alcance": alcance, "cel": {}}
 	# cidade cabe num quadro só: uma célula para o mapa inteiro sai mais barata que várias
-	var lado := 140.0 if map.get("city", false) else (28.0 if alcance > 0.0 else 48.0)
+	var lado := 140.0 if map.get("city", false) else (38.0 if alcance > 0.0 else 56.0)
 	var meio := 40.0 if map.get("city", false) else 0.0
 	var c := Vector2i(int(floor((xf.origin.x + meio) / lado)), int(floor((xf.origin.z + meio) / lado)))
 	if not _lote[k]["cel"].has(c):
@@ -539,7 +541,7 @@ func _process(delta: float) -> void:
 const SKIES := {
 	"estrada_velha": {"sun": Color("#ffe9bc"), "ambient": Color("#8f97cf"), "top": Color("#4a9ad8"), "meio": Color("#8fcbe6"), "horizon": Color("#fdeccb"), "ground": Color("#a9c9a4"), "fog": Color("#bfe0dc"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#b4b8e4"), "cover": 0.5},
 	"brejo_bombas": {"sun": Color("#fff0b8"), "ambient": Color("#7c8ccc"), "top": Color("#6a94bc"), "meio": Color("#a4c8c8"), "horizon": Color("#e6e8c4"), "ground": Color("#7ca698"), "fog": Color("#a8d0bc"), "cloud_lit": Color("#f4f4e0"), "cloud_shade": Color("#9aa4cc"), "cover": 0.62},
-	"oficina_soterrada": {"sun": Color("#ffc888"), "ambient": Color("#7484bc"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#4c4058"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
+	"oficina_soterrada": {"sun": Color("#ffdcb8"), "ambient": Color("#7c88cc"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#40406c"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#ffe4b0"), "ambient": Color("#9698cc"), "top": Color("#4e9cd8"), "meio": Color("#98cee4"), "horizon": Color("#ffecc4"), "ground": Color("#b4cc9c"), "fog": Color("#cfe2d8"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#bcbce4"), "cover": 0.45},
 	"vau_de_nacar": {"sun": Color("#fff0d4"), "ambient": Color("#98a2dc"), "top": Color("#5aa6e0"), "meio": Color("#a4d4ee"), "horizon": Color("#ffe8e0"), "ground": Color("#b0d0cc"), "fog": Color("#cfe4ec"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#bcc4f0"), "cover": 0.45},
 	"galerias_eco": {"sun": Color("#ccd8ff"), "ambient": Color("#7078c4"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#26346c"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
@@ -555,7 +557,7 @@ const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog
 	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022, "sol": Vector2(-50, -40), "gente": 0.30}
 const LOOK := {
 	"brejo_bombas": {"fog_end": 105.0, "fog_max": 0.86, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.90, "amb_energy": 0.60, "contrast": 1.05, "saturation": 1.08, "volume": 0.006, "sol": Vector2(-36, -72)},
-	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.90, "amb_energy": 0.50, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
+	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.50, "amb_energy": 0.60, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
 	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95, "sol": Vector2(-46, -62)},
 	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92, "sol": Vector2(-52, -18)},
 	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-62, -30), "gente": 0.34},

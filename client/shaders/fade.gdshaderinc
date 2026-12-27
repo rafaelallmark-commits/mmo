@@ -25,14 +25,16 @@ bool occluder_cut(vec3 wp, vec3 cam, vec4 fragcoord) {
 		return false;
 	}
 	float dist = length((wp - cam) - dirv * proj);
-	float r = mix(3.2, 2.3, proj / len);
+	// telhado, torre e copa (acima da cabeça) abrem mais que a parede: o beiral some antes de cobrir quem joga
+	float cima = smoothstep(2.0, 4.0, wp.y - focus_pos.y);
+	float r = mix(mix(3.2, 2.3, proj / len), mix(6.2, 4.4, proj / len), cima);
 	float fade = 0.0;
 	if (dist < r) {
 		fade = (1.0 - smoothstep(r * 0.55, r, dist)) * smoothstep(len - 0.9, len - 2.5, proj);
 	}
 	// colado na câmera: some por inteiro
 	fade = max(fade, 1.0 - smoothstep(3.0, 6.0, proj));
-	return fade * 0.86 > bayer8(fragcoord.xy) + 0.5 / 64.0;
+	return fade * mix(0.86, 0.94, cima) > bayer8(fragcoord.xy) + 0.5 / 64.0;
 }
 
 // Copa inteira entre a câmera e o personagem: 0..1 pela distância do centro dela até a linha do olhar.
