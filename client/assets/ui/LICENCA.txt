@@ -1,0 +1,110 @@
+Imagens e fontes da interface
+=============================
+
+Peças pintadas por autores diversos, recortadas, redimensionadas, recoloridas e montadas por
+tools/interface/montar_icones.py (a tabela de lá diz de qual pacote sai cada ícone) e montar_paineis.py.
+
+- Painterly Spell Icons, partes 1 a 4
+  autor: J. W. Bjerk (eleazzaar)
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/painterly-spell-icons-part-1
+  uso: os 48 ícones de habilidade
+
+- Fantasy Icon Pack e Golden Items (Rip/Upgrade)
+  autor: Ravenmore (dycha.net, ravenmore.itch.io)
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/fantasy-icon-pack-by-ravenmore-0
+  uso: itens e selos
+
+- Some modified assets from Fantasy Icon Pack
+  autor: mold, sobre os de Ravenmore
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/some-modified-assets-from-fantasy-icon-pack-by-ravenmore
+  uso: itens
+
+- Handpainted RPG Icons
+  autor: LudicArts
+  licença: CC BY 4.0
+  origem: https://opengameart.org/content/handpainted-rpg-icons
+  uso: itens
+
+- Weapon Icons 32x32px Painterly
+  autor: Scrittl
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/weapon-icons-32x32px-painterly
+  uso: armas
+
+- Drawn RPG Inventory Icons (Ardentryst)
+  autor: Elle Trudgett (c) 2008, github.com/elle-trudgett
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/drawn-rpg-inventory-icons-ardentryst
+  uso: itens
+
+- Basic RPG Item Icons (remix)
+  autor: AntumDeluge, sobre os de yinakoSGA
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/basic-rpg-item-icons-remix
+  uso: itens
+
+- Random RPG Icons, parte 1
+  autor: HorrorPen
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/random-rpg-icons-part-1
+  uso: itens
+
+- Game Icons Knight Armor; Fantasy Mage Outfit; Fantasy Things; Staves 2D Weapon
+  autor: CraftPix.net 2D Game Assets
+  licença: OGA-BY 3.0
+  origem: https://opengameart.org/content/game-icons-knight-armor
+  uso: armaduras, vestes e cajados
+
+- Armor Icons by Equipment Slot
+  autor: Clint Bellanger, Blarumyrran, crowline, Justin Nichol
+  licença: CC0
+  origem: https://opengameart.org/content/armor-icons-by-equipment-slot-with-transparency
+  uso: armaduras e silhuetas dos encaixes
+
+- CC0 Headgear Icons
+  autor: AntumDeluge
+  licença: CC0
+  origem: https://opengameart.org/content/cc0-headgear-icons
+  uso: capuzes e elmos
+
+- Fantasy Parchment Set; Fantasy GUI
+  autor: MELLE
+  licença: CC0
+  origem: https://opengameart.org/content/fantasy-gui-0
+  uso: pergaminho dos painéis
+
+- Fantasy UI Box
+  autor: StumpyStrust
+  licença: CC0
+  origem: https://opengameart.org/content/fantasy-ui-box
+  uso: painéis
+
+- Health Orb
+  autor: itsmars
+  licença: CC0
+  origem: https://opengameart.org/content/health-orb-11
+  uso: esferas de vida e mana
+
+- Free Fantasy Game UI, versão 2
+  autor: SunGraphica
+  licença: CC BY 4.0
+  origem: https://sungraphica.itch.io/
+  uso: molduras, aro dourado e enfeites
+
+- Lora
+  autor: The Lora Project Authors
+  licença: SIL OFL 1.1
+  origem: https://github.com/cyrealtype/Lora-Cyrillic
+  uso: texto (fontes/Lora-OFL.txt)
+
+- Almendra
+  autor: Ana Sanfelippo
+  licença: SIL OFL 1.1
+  origem: https://fonts.google.com/specimen/Almendra
+  uso: títulos (fontes/Almendra-OFL.txt)
+
+Licenças: CC0 https://creativecommons.org/publicdomain/zero/1.0/ | CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ |
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | OGA-BY 3.0 https://static.opengameart.org/OGA-BY-3.0.txt | SIL OFL 1.1 https://openfontlicense.org

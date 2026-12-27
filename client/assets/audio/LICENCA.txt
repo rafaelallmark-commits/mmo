@@ -1,0 +1,110 @@
+Música, ambiente e efeitos
+==========================
+
+Gravações e músicas de autor, cortadas, misturadas, igualadas em volume e convertidas para ogg por
+tools/audio/montar_sons.py (a tabela de lá diz de qual pacote sai cada tomada).
+
+- Fantasy Orchestral Theme
+  autor: Joth
+  licença: CC0
+  origem: https://opengameart.org/content/fantasy-orchestral-theme
+  uso: musica/titulo
+
+- Town Theme RPG; Battle Theme A; Crystal Cave (song18)
+  autor: cynicmusic (The Cynic Project, pixelsphere.org)
+  licença: CC0
+  origem: https://opengameart.org/content/town-theme-rpg
+  uso: musica/cidade_ambar, combate, caverna
+
+- Medieval: Market Day, The Old Tower Inn, Exploration, The Bard's Tale, Battle
+  autor: RandomMind
+  licença: CC0
+  origem: https://opengameart.org/content/medieval-market-day
+  uso: musica/cidade_feira, cidade_nacar, estrada, alaude, combate_2
+
+- Dungeon Ambience
+  autor: yd
+  licença: CC0
+  origem: https://opengameart.org/content/dungeon-ambience
+  uso: musica/calabouco
+
+- Epic Boss Battle
+  autor: Juhani Junkala (SubspaceAudio)
+  licença: CC0
+  origem: https://opengameart.org/content/boss-battle-music
+  uso: musica/chefe
+
+- Forest Ambience
+  autor: TinyWorlds
+  licença: CC0
+  origem: https://opengameart.org/content/forest-ambience
+  uso: ambiente/campo
+
+- Swamp Environment Audio
+  autor: LokiF
+  licença: CC0
+  origem: https://opengameart.org/content/swamp-environment-audio
+  uso: ambiente/brejo
+
+- Wind
+  autor: IgnasD
+  licença: CC0
+  origem: https://opengameart.org/content/wind
+  uso: ambiente/vento; magias de vento e portal
+
+- 30 CC0 SFX Loops; 80 CC0 RPG SFX
+  autor: rubberduck
+  licença: CC0
+  origem: https://opengameart.org/content/80-cc0-rpg-sfx
+  uso: oficina, canal, vapor; lâminas, pedras, fogo, bichos
+
+- RPG Audio; Impact Sounds
+  autor: Kenney (kenney.nl)
+  licença: CC0
+  origem: https://kenney.nl/assets/impact-sounds
+  uso: impactos, sinos, passos em pedra, papel, moedas
+
+- RPG Sound Pack; Swishes Sound Pack
+  autor: artisticdude
+  licença: CC0
+  origem: https://opengameart.org/content/rpg-sound-pack
+  uso: golpes no ar, vozes de monstro, magia, tônico
+
+- Monster Sound Pack, volume 2; Battle Sound Effects
+  autor: Ogrebane
+  licença: CC0
+  origem: https://opengameart.org/content/monster-sound-pack
+  uso: vozes de monstro, arco e golpes no ar
+
+- Magic Spell SFX
+  autor: JaggedStone
+  licença: CC0
+  origem: https://opengameart.org/content/magic-spell-sfx
+  uso: magia sagrada, reforços, portal
+
+- Level up, power up, coin
+  autor: wobbleboxx
+  licença: CC0
+  origem: https://opengameart.org/content/level-up-power-up-coin-get-13-sounds
+  uso: efeito negativo
+
+- Fantasy Sound Effects Library
+  autor: Little Robot Sound Factory (littlerobotsoundfactory.com)
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/fantasy-sound-effects-library
+  uso: passos em terra e lama, fanfarras, clique, gruta, rugido, estrondos
+
+- Footsteps on different surfaces
+  autor: congusbongus, a partir de gravações de swuing (grama) e Eelke (metal), freesound.org
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/footsteps-on-different-surfaces
+  uso: passos em grama e metal
+
+- Magic SFX Sample
+  autor: ViRiX Dreamcore (soundcloud.com/virix)
+  licença: CC BY 3.0
+  origem: https://opengameart.org/content/magic-sfx-sample
+  uso: estouro de fogo, cura, vento
+
+Licenças: CC0 https://creativecommons.org/publicdomain/zero/1.0/ | CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ |
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | OGA-BY 3.0 https://static.opengameart.org/OGA-BY-3.0.txt | SIL OFL 1.1 https://openfontlicense.org

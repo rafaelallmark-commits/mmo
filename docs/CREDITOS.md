@@ -58,11 +58,55 @@ Os pacotes trazem também o guia (`GUIA.txt`), os termos (`TERMOS.txt`) e a pol�
 
 A imagem Docker do servidor leva o Node.js (licença MIT, com as licenças dos componentes dele) e os pacotes npm `ws` e `pg` com as suas dependências (MIT e ISC); o texto da licença de cada pacote vai junto, em `node_modules/<pacote>/LICENSE` dentro da imagem.
 
+## Interface
+
+Painéis, molduras, esferas e ícones são **peças pintadas por autores diversos**, recortadas, redimensionadas, recoloridas e montadas por `tools/interface/montar_icones.py` e `montar_paineis.py` em `client/assets/ui/` (`LICENCA.txt` na pasta). Continuam desenhados por código: o mapa e os marcadores dele, as barras finas (XP, grupo, volume), o fundo dos quadrados de item e o setor da recarga.
+
+| Pacote | Autor | Licença | Uso |
+|---|---|---|---|
+| [Painterly Spell Icons, partes 1 a 4](https://opengameart.org/content/painterly-spell-icons-part-1) | J. W. Bjerk (eleazzaar) | CC BY 3.0 | os 48 ícones de habilidade |
+| [Fantasy Icon Pack e Golden Items (Rip/Upgrade)](https://opengameart.org/content/fantasy-icon-pack-by-ravenmore-0) | Ravenmore (dycha.net, ravenmore.itch.io) | CC BY 3.0 | itens e selos |
+| [Some modified assets from Fantasy Icon Pack](https://opengameart.org/content/some-modified-assets-from-fantasy-icon-pack-by-ravenmore) | mold, sobre os de Ravenmore | CC BY 3.0 | itens |
+| [Handpainted RPG Icons](https://opengameart.org/content/handpainted-rpg-icons) | LudicArts | CC BY 4.0 | itens |
+| [Weapon Icons 32x32px Painterly](https://opengameart.org/content/weapon-icons-32x32px-painterly) | Scrittl | CC BY 3.0 | armas |
+| [Drawn RPG Inventory Icons (Ardentryst)](https://opengameart.org/content/drawn-rpg-inventory-icons-ardentryst) | Elle Trudgett (c) 2008, github.com/elle-trudgett | CC BY 3.0 | itens |
+| [Basic RPG Item Icons (remix)](https://opengameart.org/content/basic-rpg-item-icons-remix) | AntumDeluge, sobre os de yinakoSGA | CC BY 3.0 | itens |
+| [Random RPG Icons, parte 1](https://opengameart.org/content/random-rpg-icons-part-1) | HorrorPen | CC BY 3.0 | itens |
+| [Game Icons Knight Armor; Fantasy Mage Outfit; Fantasy Things; Staves 2D Weapon](https://opengameart.org/content/game-icons-knight-armor) | CraftPix.net 2D Game Assets | OGA-BY 3.0 | armaduras, vestes e cajados |
+| [Armor Icons by Equipment Slot](https://opengameart.org/content/armor-icons-by-equipment-slot-with-transparency) | Clint Bellanger, Blarumyrran, crowline, Justin Nichol | CC0 | armaduras e silhuetas dos encaixes |
+| [CC0 Headgear Icons](https://opengameart.org/content/cc0-headgear-icons) | AntumDeluge | CC0 | capuzes e elmos |
+| [Fantasy Parchment Set; Fantasy GUI](https://opengameart.org/content/fantasy-gui-0) | MELLE | CC0 | pergaminho dos painéis |
+| [Fantasy UI Box](https://opengameart.org/content/fantasy-ui-box) | StumpyStrust | CC0 | painéis |
+| [Health Orb](https://opengameart.org/content/health-orb-11) | itsmars | CC0 | esferas de vida e mana |
+| [Free Fantasy Game UI, versão 2](https://sungraphica.itch.io/) | SunGraphica | CC BY 4.0 | molduras, aro dourado e enfeites |
+| [Lora](https://github.com/cyrealtype/Lora-Cyrillic) | The Lora Project Authors | SIL OFL 1.1 | texto (fontes/Lora-OFL.txt) |
+| [Almendra](https://fonts.google.com/specimen/Almendra) | Ana Sanfelippo | SIL OFL 1.1 | títulos (fontes/Almendra-OFL.txt) |
+
 ## Som e música
 
-Todos os efeitos sonoros e toda a música do jogo são **originais**: nada foi gravado, baixado ou tirado de bancos de sons. Cada arquivo de `client/audio/` — efeitos em `sfx/`; notas de sino e de flauta, bordões e percussão do sequenciador em `music/` — é sintetizado do zero por `tools/audio/gerar_sons.py` (Python 3 + numpy, semente fixa por som: duas execuções geram arquivos idênticos byte a byte). As técnicas são todas de síntese: parciais inarmônicas com decaimento exponencial para sinos e metais, ruído filtrado para passos e golpes no ar, corda de Karplus-Strong para o arco, pulso glotal com formantes para grunhidos e uma reverberação curta por convolução com resposta sintética. A música é montada durante o jogo por `client/scripts/audio.gd`, que só sequencia essas notas pré-gravadas.
+Músicas, ambientes e efeitos são **gravações e composições de autor**, cortadas, misturadas, igualadas em volume e convertidas para ogg por `tools/audio/montar_sons.py` em `client/assets/audio/` (`LICENCA.txt` na pasta). Nada é sintetizado pelo jogo; os sons gerados por código do D80 saíram.
 
-Para regerar os sons: `python3 tools/audio/gerar_sons.py` (depois abra o projeto no Godot ou rode `godot --headless --path client --import`).
+| Pacote | Autor | Licença | Uso |
+|---|---|---|---|
+| [Fantasy Orchestral Theme](https://opengameart.org/content/fantasy-orchestral-theme) | Joth | CC0 | musica/titulo |
+| [Town Theme RPG; Battle Theme A; Crystal Cave (song18)](https://opengameart.org/content/town-theme-rpg) | cynicmusic (The Cynic Project, pixelsphere.org) | CC0 | musica/cidade_ambar, combate, caverna |
+| [Medieval: Market Day, The Old Tower Inn, Exploration, The Bard's Tale, Battle](https://opengameart.org/content/medieval-market-day) | RandomMind | CC0 | musica/cidade_feira, cidade_nacar, estrada, alaude, combate_2 |
+| [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | yd | CC0 | musica/calabouco |
+| [Epic Boss Battle](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | CC0 | musica/chefe |
+| [Forest Ambience](https://opengameart.org/content/forest-ambience) | TinyWorlds | CC0 | ambiente/campo |
+| [Swamp Environment Audio](https://opengameart.org/content/swamp-environment-audio) | LokiF | CC0 | ambiente/brejo |
+| [Wind](https://opengameart.org/content/wind) | IgnasD | CC0 | ambiente/vento; magias de vento e portal |
+| [30 CC0 SFX Loops; 80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | rubberduck | CC0 | oficina, canal, vapor; lâminas, pedras, fogo, bichos |
+| [RPG Audio; Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 | impactos, sinos, passos em pedra, papel, moedas |
+| [RPG Sound Pack; Swishes Sound Pack](https://opengameart.org/content/rpg-sound-pack) | artisticdude | CC0 | golpes no ar, vozes de monstro, magia, tônico |
+| [Monster Sound Pack, volume 2; Battle Sound Effects](https://opengameart.org/content/monster-sound-pack) | Ogrebane | CC0 | vozes de monstro, arco e golpes no ar |
+| [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | JaggedStone | CC0 | magia sagrada, reforços, portal |
+| [Level up, power up, coin](https://opengameart.org/content/level-up-power-up-coin-get-13-sounds) | wobbleboxx | CC0 | efeito negativo |
+| [Fantasy Sound Effects Library](https://opengameart.org/content/fantasy-sound-effects-library) | Little Robot Sound Factory (littlerobotsoundfactory.com) | CC BY 3.0 | passos em terra e lama, fanfarras, clique, gruta, rugido, estrondos |
+| [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) | congusbongus, a partir de gravações de swuing (grama) e Eelke (metal), freesound.org | CC BY 3.0 | passos em grama e metal |
+| [Magic SFX Sample](https://opengameart.org/content/magic-sfx-sample) | ViRiX Dreamcore (soundcloud.com/virix) | CC BY 3.0 | estouro de fogo, cura, vento |
+
+Para remontar: `python3 -I tools/audio/montar_sons.py PASTA_DAS_FONTES client/assets/audio` (precisa do ffmpeg e dos pacotes baixados). Para conferir: `godot --headless --path client -s ../tools/audio/conferir_sons.gd`.
 
 ## Ferramentas
 
