@@ -98,7 +98,7 @@ pasta antiga; as opções, o último servidor usado e o registro do jogo ficam g
 1. Abra o jogo. O campo **Servidor** já vem com o endereço do teste (e, depois, com o último servidor que você
    usou para entrar). Se o endereço do teste tiver porta (como `wss://jogo.exemplo.com.br:8443`), digite-o
    inteiro: criar conta e entrar usam a mesma porta.
-2. **Criar conta**: escolha um nome de conta, seu e-mail e uma senha (8 caracteres ou mais), marque a caixa de
+2. **Criar conta**, no jogo ou na página do teste (botão *Criar conta*): escolha um nome de conta, seu e-mail e uma senha (8 caracteres ou mais), marque a caixa de
    idade (13 anos ou mais) e de aceite dos termos e toque em *Criar e receber o código*.
 3. Digite o **código de 6 dígitos** que chega por e-mail (vale 30 minutos).
 4. Entre com conta e senha. Esqueceu a senha? *Esqueci a senha* manda um código para o e-mail.

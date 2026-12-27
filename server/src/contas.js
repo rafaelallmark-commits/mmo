@@ -52,9 +52,17 @@ function waitText(ms) {
   return `cerca de ${Math.ceil(ms / 3_600_000)} h`;
 }
 
+// Página de cadastro (https://DOMÍNIO/contas/cadastro): arquivos fixos de server/web, só recursos deste site.
+const WEB = {
+  '/cadastro': ['cadastro.html', 'text/html; charset=utf-8'],
+  '/cadastro.css': ['cadastro.css', 'text/css; charset=utf-8'],
+  '/cadastro.js': ['cadastro.js', 'text/javascript; charset=utf-8'],
+};
+const WEB_CSP = "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
 export class AccountsService {
   constructor(opts = {}) {
-    this.opts = { port: 7780, host: '127.0.0.1', dbPath: 'cinzas.db', tokenSecret: null, tokenTtlS: 300, minPassword: 8, perIpPerMin: 20, trustProxy: false, log: true,
+    this.opts = { port: 7780, host: '127.0.0.1', dbPath: 'cinzas.db', tokenSecret: null, tokenTtlS: 300, minPassword: 8, perIpPerMin: 20, semConfirmacao: false, trustProxy: false, log: true,
       termsVersion: TERMS_VERSION, docsDir: join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs'), ...opts };
     if (!this.opts.tokenSecret) throw new Error('serviço de contas precisa de --token-secret (ou CINZAS_TOKEN_SECRET)');
     this.store = opts.store ?? createStore(this.opts.dbPath); // arquivo SQLite ou postgres://...
@@ -160,6 +168,11 @@ export class AccountsService {
         return res.end(text);
       } catch { return send(404, { ok: false, erro: 'Documento indisponível.' }); }
     }
+    if (req.method === 'GET' && Object.hasOwn(WEB, url)) {
+      const [file, type] = WEB[url];
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': WEB_CSP });
+      return res.end(readFileSync(new URL(`../web/${file}`, import.meta.url)));
+    }
     if (req.method !== 'POST') return send(404, { ok: false, erro: 'Rota inexistente.' });
     const ip = this.ipOf(req);
     if (this.limited(ip)) return send(429, { ok: false, erro: 'Muitas tentativas. Espere um minuto.' });
@@ -198,8 +211,15 @@ export class AccountsService {
         if (blocked) return { ok: false, status: 429, codigo: 'limite', erro: blocked };
         // o aceite fica na conta (versão e data) e na auditoria antes do e-mail: se o envio falhar, o registro existe
         const termsVersion = this.opts.termsVersion;
-        const id = st.createAccount(conta, senha, { email, verified: false, termsVersion, termsAt: Date.now() });
+        // servidor sem e-mail configurado (CINZAS_AUTH=password): ninguém receberia o código, então a conta já nasce
+        // liberada, como a criada dentro do jogo; o endereço fica guardado sem prova de que é da pessoa (D225)
+        const semConfirmacao = this.opts.semConfirmacao;
+        const id = st.createAccount(conta, senha, { email, verified: semConfirmacao, termsVersion, termsAt: Date.now() });
         st.audit('account_created', { accountId: id, ip, terms: termsVersion });
+        if (semConfirmacao) {
+          this.log(`conta criada: ${conta} (sem confirmação por e-mail)`);
+          return { ok: true, status: 201, confirmada: true, mensagem: 'Conta criada. Já dá para entrar no jogo.' };
+        }
         const sent = await this.sendCode({ id, email }, 'verify', 'Confirme sua conta — Cinzas do Meridiano',
           (code) => `Olá, ${conta}!\n\nSeu código de confirmação é ${code}. Ele vale por 30 minutos.\n\nSe não foi você quem criou esta conta, ignore esta mensagem: sem confirmação, ela é apagada em 7 dias.`);
         this.log(`conta criada: ${conta}${sent ? '' : ' (o e-mail do código não saiu)'}`);

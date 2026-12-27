@@ -40,6 +40,8 @@ const svc = await openWhenDbReady(() => new AccountsService({
   tokenSecret,
   trustProxy: !!arg('trust-proxy', ['1', 'true', 'sim'].includes(String(process.env.CINZAS_TRUST_PROXY ?? '').toLowerCase())),
   mail,
+  // o mesmo CINZAS_AUTH da zona: com "password" (sem e-mail configurado) a conta nasce liberada, sem código
+  semConfirmacao: process.env.CINZAS_AUTH === 'password',
   ...(arg('docs-dir', process.env.CINZAS_DOCS_DIR ?? null) ? { docsDir: arg('docs-dir', process.env.CINZAS_DOCS_DIR) } : {}),
   metricsPort,
   metricsHost,

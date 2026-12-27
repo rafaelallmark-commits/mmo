@@ -551,3 +551,32 @@ test('última mensagem antes de fechar: "kicked" da outra conexão e a resposta 
     assert.equal(zone.sessions.size, 0);
   } finally { await zone.stop(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('página de cadastro: servida com política própria; sem e-mail configurado a conta nasce liberada e entra no jogo', async () => {
+  const dir = tmp('cinzas-web-');
+  const db = join(dir, 'w.db');
+  const zone = new GameServer({ port: 0, host: '127.0.0.1', dbPath: db, seed: 7, log: false, auth: 'password' });
+  const zport = await zone.start();
+  const { svc, port, mails } = await startAccounts(db, { semConfirmacao: true });
+  try {
+    for (const [path, type] of [['/cadastro', 'text/html'], ['/cadastro.js', 'text/javascript'], ['/cadastro.css', 'text/css']]) {
+      const r = await fetch(`http://127.0.0.1:${port}${path}`);
+      assert.equal(r.status, 200, path);
+      assert.ok(r.headers.get('content-type').startsWith(type), path);
+      assert.match(r.headers.get('content-security-policy'), /default-src 'none'.*script-src 'self'.*frame-ancestors 'none'/);
+      const text = await r.text();
+      if (path === '/cadastro') for (const id of ['email', 'usuario', 'senha', 'aceite']) assert.ok(text.includes(`id="${id}"`), id);
+    }
+    assert.equal((await fetch(`http://127.0.0.1:${port}/constructor`)).status, 404);
+    assert.equal((await post(port, '/contas', { conta: 'visita', email: 'visita@exemplo.com', senha: SENHA })).ok, false, 'sem aceite não cria');
+    const r = await post(port, '/contas', { conta: 'visita', email: 'visita@exemplo.com', senha: SENHA, aceite: true });
+    assert.equal(r.status, 201, r.erro);
+    assert.equal(r.confirmada, true);
+    assert.equal(mails.length, 0, 'nenhum e-mail');
+    assert.equal((await post(port, '/contas', { conta: 'visita2', email: 'visita@exemplo.com', senha: SENHA, aceite: true })).status, 409);
+    const c = new SimClient('visita');
+    await c.connect(`ws://127.0.0.1:${zport}`);
+    assert.equal((await c.request('login', { account: 'visita', password: SENHA })).ok, true, 'entra no jogo');
+    await c.close();
+  } finally { await svc.stop(); await zone.stop(); rmSync(dir, { recursive: true, force: true }); }
+});

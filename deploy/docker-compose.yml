@@ -157,6 +157,8 @@ services:
     secrets: [senha_banco, ca_smtp]
     environment:
       CINZAS_DB: ${CINZAS_DB:-/data/cinzas.db}      # o mesmo banco da zona
+      # igual ao da zona: "password" (sem e-mail configurado) = cadastro liberado na hora, sem código
+      CINZAS_AUTH: ${CINZAS_AUTH:-token}
       CINZAS_DB_PASSWORD_FILE: /run/secrets/senha_banco
       CINZAS_TOKEN_SECRET: ${CINZAS_TOKEN_SECRET:?defina CINZAS_TOKEN_SECRET em deploy/.env}
       CINZAS_TRUST_PROXY: "1"

@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cinzas do Meridiano — teste público</title>
 <meta name="description" content="Cinzas do Meridiano, MMORPG 3D de ação para PC em teste público: onde baixar, como instalar, guia, termos, privacidade e avisos da equipe.">
+<meta property="og:title" content="Cinzas do Meridiano — teste público">
+<meta property="og:description" content="MMORPG 3D de ação para PC, em fase de teste. Crie sua conta e baixe o jogo.">
 <link rel="icon" type="image/png" href="/icone.png">
 <!--
   Página do jogo (https://DOMÍNIO/), servida pelo Caddy a partir de deploy/site (docs/08-operacao.md §8.8).
-  Estática de propósito: sem scripts, cookies, fontes ou qualquer recurso de outro site (o Caddyfile manda uma
+  O cadastro (/contas/cadastro) é do serviço de contas (server/web). Estática de propósito: sem scripts, cookies, fontes ou qualquer recurso de outro site (o Caddyfile manda uma
   política de segurança que nem deixaria carregar). Quem não é WebSocket cai aqui; o jogo continua em wss://.
 -->
 <style>
@@ -44,6 +46,8 @@
   code { background: #0e0c0a; border: 1px solid var(--borda); border-radius: 4px; padding: 0 5px; }
   ol, ul { padding-left: 1.3em; margin: 0; }
   li { margin-bottom: 4px; }
+  .teste { background: #3a2415; border: 1px solid var(--ambar); border-radius: 6px; padding: 14px 18px; margin: 18px 0 0; }
+  .teste strong { color: #ffd9a0; }
   footer { color: var(--apagado); font-size: 0.9rem; padding-bottom: 40px; text-align: center; }
 </style>
 </head>
@@ -56,6 +60,15 @@
 </header>
 
 <main>
+  <p class="teste"><strong>Jogo em fase de teste.</strong> Podem acontecer erros, travamentos e quedas do servidor, e o
+    progresso dos personagens pode ser apagado. Sua opinião ajuda: conte o que achou e relate os problemas.</p>
+
+  <section id="conta" aria-labelledby="titulo-conta">
+    <h2 id="titulo-conta">1. Crie sua conta</h2>
+    <p>É grátis. Você usa o mesmo usuário e a mesma senha para entrar no jogo.</p>
+    <a class="baixar" href="/contas/cadastro">Criar conta</a>
+  </section>
+
   <!--
     AVISOS DA EQUIPE. Reinícios e manutenções programados, mudanças nos Termos de Uso ou na Política de
     Privacidade (que prometem avisar "no jogo e no site") e o fim do teste são publicados aqui.
@@ -71,7 +84,7 @@
   </section>
 
   <section id="baixar" aria-labelledby="titulo-baixar">
-    <h2 id="titulo-baixar">Baixar e jogar</h2>
+    <h2 id="titulo-baixar">2. Baixe e jogue</h2>
     <a class="baixar" href="https://github.com/rafaelallmark-commits/mmo/releases/latest/download/CinzasDoMeridiano-windows.zip">Baixar para Windows</a>
     <a class="baixar" href="https://github.com/rafaelallmark-commits/mmo/releases/latest/download/CinzasDoMeridiano-macos.zip">Baixar para macOS</a>
     <p>Os arquivos ficam nas <a href="https://github.com/rafaelallmark-commits/mmo/releases">versões do jogo no GitHub</a> (todas as versões, com notas e o
@@ -83,8 +96,8 @@
       <li>macOS (Intel e Apple Silicon): abra o <code>.zip</code>, arraste o app para Aplicativos e, na primeira vez,
         clique com o botão direito no app, <strong>Abrir</strong> e <strong>Abrir</strong> de novo (o
         <a href="/guia">guia</a> mostra o caminho se o macOS bloquear).</li>
-      <li>Na tela de entrada, o campo <strong>Servidor</strong> já vem preenchido: clique em
-        <strong>Criar conta</strong>, escolha nome e senha e entre.</li>
+      <li>Na tela de entrada, o campo <strong>Servidor</strong> já vem preenchido: digite o usuário
+        (campo <strong>Conta</strong>) e a senha que você criou e clique em <strong>Entrar</strong>.</li>
     </ol>
     <p>Requisitos: computador de 64 bits com Windows 10 ou 11, macOS 11 ou mais novo (13 no Apple Silicon), ou Linux; placa
       de vídeo com Vulkan, Direct3D 12 ou Metal (com só OpenGL 3.3 roda com visual mais simples); conexão com a internet.</p>
@@ -111,8 +124,7 @@
 </main>
 
 <footer>
-  <p>Esta página não usa cookies, rastreadores nem recursos de outros sites.<br>
-    Contato da equipe: [e-mail da equipe].</p>
+  <p>Esta página não usa cookies, rastreadores nem recursos de outros sites.</p>
 </footer>
 </body>
 </html>
