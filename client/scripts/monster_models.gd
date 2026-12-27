@@ -1,108 +1,118 @@
 extends "res://scripts/rig.gd"
-## Monstros com modelos 3D animados CC0 da Quaternius (D205): "Animated Monster Pack" e "Cute Animated
-## Monsters" (OpenGameArt), em client/assets/monsters/. Cada monstro de data/monsters.json aponta para um
-## modelo, uma cor (multiplica a textura/cor do modelo) e uma altura; a altura cresce com o nível e é maior em
-## elite e chefe. Os estados que o cliente já usa (parado, andando, golpe, preparo, susto, queda) seguem a mesma
-## interface de rig.gd e tocam as animações do modelo pelo AnimationPlayer. Sem modelo (ou arquivo faltando),
-## art.gd monta o visual antigo por primitivas.
+## Monstros com modelos animados de autores livres (D214), em client/assets/monsters/ (LICENCA.txt e
+## docs/CREDITOS.md dizem de quem é cada um): bichos da Quaternius e do OpenGameArt, autômatos, cavaleiros e
+## espectros da KayKit. Cada monstro de data/monsters.json aponta para um modelo, um tamanho, uma cor e, se for o
+## caso, uma arma na mão. O material é pintado (shaders/monster_paint, monster_spirit) com contorno fino. Os
+## estados que o cliente já usa (parado, andando, golpe, preparo, susto, queda) seguem a interface de rig.gd e
+## tocam as animações do modelo; os bonecos da KayKit dividem as animações de dois arquivos (Rig_Large e
+## Rig_Medium), carregadas uma vez. As peças paradas da prova e a Trava da Comporta também saem daqui (piece()).
 
 const DIR := "res://assets/monsters/"
+const PAINT := preload("res://shaders/monster_paint.gdshader")
+const SPIRIT := preload("res://shaders/monster_spirit.gdshader")
+const OUTLINE := preload("res://shaders/monster_outline.gdshader")
 
-## modelo → [arquivo, textura ("" = cores do próprio modelo), altura base (m), voa]
+## modelo → [arquivo, base e altura (na unidade do arquivo, parado), esqueleto KayKit ("", "large", "medium"), giro].
 const MODELS := {
-	"panda": ["Panda.fbx", "Panda_Texture.png", 0.75, false],
-	"bee": ["Bee.fbx", "Bee_Texture.png", 0.7, true],
-	"deer": ["Deer.fbx", "Deer_Texture.png", 0.95, false],
-	"ydragon": ["YellowDragon.fbx", "YellowDragon_Texture.png", 0.85, true],
-	"cthulhu": ["Cthulhu.fbx", "Cthulhu_Texture.png", 0.95, true],
-	"crab": ["Crab.fbx", "Crab_Texture.png", 0.7, false],
-	"yeti": ["Yeti.fbx", "Yeti_Texture.png", 1.25, false],
-	"ghost": ["Ghost.fbx", "Ghost_Texture.png", 1.1, false],
-	"demon": ["Demon.fbx", "Demon_Texture.png", 1.0, false],
-	"skull": ["Skull.fbx", "Skull_Texture.png", 0.9, false],
-	"cyclops": ["Cyclops.fbx", "Cyclops_Texture.png", 1.2, false],
-	"alien": ["Alien.fbx", "Alien_Texture.png", 1.0, false],
-	"alien_tall": ["Alien_Tall.fbx", "Alien_Tall_Texture.png", 1.3, false],
-	"cbat": ["Bat.fbx", "Bat_Texture.png", 0.8, true],
-	"bat": ["Lp_Bat.fbx", "", 0.9, true],
-	"dragon": ["Lp_Dragon.fbx", "", 1.6, true],
-	"skeleton": ["Lp_Skeleton.fbx", "", 1.55, false],
-	"slime": ["Lp_Slime.fbx", "", 0.55, false],
+	"rat": ["rat", 0.0, 2.29, "", 0.0], "wolf": ["wolf", 0.0, 2.68, "", 0.0], "fox": ["fox", 0.0, 2.67, "", 0.0],
+	"frog": ["frog", -0.02, 1.47, "", 0.0], "snake": ["snake", 0.0, 3.11, "", 0.0], "spider": ["spider", 0.0, 1.93, "", 0.0],
+	"stego": ["stego", -0.11, 10.5, "", 0.0], "croc": ["croc", -0.066, 1.284, "", 0.0], "boar": ["boar", -1.035, 2.122, "", 0.0],
+	"mole": ["mole", -0.019, 1.41, "", 0.0], "roach": ["roach", 0.0, 0.427, "", 0.0], "larva": ["larva", 0.0, 0.57, "", 0.0],
+	"leech": ["leech", 0.0, 1.402, "", 0.0], "bat": ["bat", -0.2, 2.2, "", 0.0], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
+	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0], "trilobite": ["trilobite", 0.0, 2.389, "", 0.0],
+	"george": ["mech_george", 0.0, 6.455, "", 0.0], "leela": ["mech_leela", 0.0, 5.213, "", 0.0], "mike": ["mech_mike", 0.0, 5.287, "", 0.0], "stan": ["mech_stan", 0.0, 6.412, "", 0.0],
+	"clanker": ["kk_clanker", 0.0, 3.79, "large", 0.0], "4gtn": ["kk_4gtn", 0.0, 4.156, "large", 0.0], "forgotten": ["kk_4gtn_forgotten", 0.0, 4.156, "large", 0.0],
+	"golem": ["kk_frostgolem", 0.0, 4.16, "large", 0.0], "knight": ["kk_blackknight", 0.0, 4.691, "large", 0.0],
+	"robot_one": ["kk_robot_one", 0.0, 2.175, "medium", 0.0], "robot_two": ["kk_robot_two", 0.0, 2.405, "medium", 0.0],
+	"necromancer": ["kk_necromancer", 0.0, 2.437, "medium", 0.0], "sk_rogue": ["kk_skeleton_rogue", 0.0, 2.308, "medium", 0.0], "sk_mage": ["kk_skeleton_mage", 0.0, 2.63, "medium", 0.0],
 }
 
-## monstro → [modelo, cor]. Fora daqui (peças da prova, a Trava da Comporta): visual antigo.
+## monstro → modelo (m), altura base em metros (h), cor (t) e quanto dela entra (a). Opcionais: r/l = peça na mão
+## direita/esquerda [arquivo, escala], atk = golpe, fly = altura do voo (m), gain = clareia a textura, glow = cor
+## acesa, ember = brasa nas partes escuras, met = metal, ghost = espectro, parts = cor de cada material do modelo.
 const MONSTERS := {
-	"furrow_rat": ["panda", Color("#9a7458")],
-	"ember_beetle": ["bee", Color("#ff8a4a")],
-	"rust_hound": ["deer", Color("#d07a4a")],
-	"ballast_lizard": ["ydragon", Color("#9ab08a")],
-	"ash_boar": ["panda", Color("#7a6e66")],
-	"cracked_foreman": ["cyclops", Color("#a09890")],
-	"pump_toad": ["slime", Color("#ffffff")],
-	"silt_eel": ["cthulhu", Color("#c8c090")],
-	"errant_valve": ["alien", Color("#e0c080")],
-	"rust_heron": ["cbat", Color("#d0a080")],
-	"boiling_leech": ["slime", Color("#ff5038")],
-	"master_pump": ["alien_tall", Color("#e8b890")],
-	"digger_automaton": ["cyclops", Color("#d8a850")],
-	"gear_rat": ["panda", Color("#8a98a8")],
-	"blind_welder": ["skeleton", Color("#a0a0a8")],
-	"belt_blade": ["crab", Color("#b0bcc8")],
-	"shift_supervisor": ["alien_tall", Color("#a0b0c8")],
-	"echo_bat": ["bat", Color("#ffffff")],
-	"thermal_larva": ["slime", Color("#ffb050")],
-	"echoer": ["ghost", Color("#c8e4ff")],
-	"gallery_guardian": ["yeti", Color("#b8b0a0")],
-	"conduit_spider": ["crab", Color("#7a7a90")],
-	"echo_mother": ["ghost", Color("#a888ff")],
-	"gate_watcher": ["cyclops", Color("#c08848")],
-	"living_dredge": ["cthulhu", Color("#e0b088")],
-	"pressure_slag": ["demon", Color("#ffb080")],
-	"custodian_shard": ["dragon", Color("#9a8060")],
-	"lock_custodian": ["dragon", Color("#b07a40")],
-	"cistern_salamander": ["ydragon", Color("#ff9a60")],
-	"bronze_bellringer": ["alien_tall", Color("#f0d8a8")],
-	"buried_voice": ["skull", Color("#d8d0c0")],
-	"basalt_mole": ["yeti", Color("#8a8090")],
-	"deep_sealer": ["yeti", Color("#6a8098")],
-	"trial_construct": ["cyclops", Color("#a8a8b8")],
-	"trial_sentinel": ["alien_tall", Color("#b8c0c8")],
-	"trial_archer": ["skeleton", Color("#d8c8a8")],
-	"trial_spark": ["ghost", Color("#ffe890")],
-	"trial_runner": ["skeleton", Color("#a8b8c8")],
+	# Estrada Velha
+	"furrow_rat": {"m": "rat", "h": 0.62, "t": Color("#b07a4c"), "a": 0.85, "gain": 2.6, "parts": {"Pink": Color("#eeb09a")}},
+	"ember_beetle": {"m": "roach", "h": 0.72, "t": Color("#d8552c"), "a": 0.75, "gain": 1.7, "glow": Color("#ff8a2a"), "ember": 0.35},
+	"rust_hound": {"m": "wolf", "h": 1.08, "t": Color("#c4683a"), "a": 0.9, "gain": 2.0, "parts": {"Main_Light": Color("#f2cf9a"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#4a2f33")}},
+	"ballast_lizard": {"m": "stego", "h": 1.05, "t": Color("#7fa05a"), "a": 0.85, "gain": 2.6, "parts": {"DarkBrown": Color("#4f8a86"), "LightBrown": Color("#e6d9a0")}},
+	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#8d7f8e"), "a": 0.55, "gain": 1.5},
+	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#b9896a"), "a": 0.45, "gain": 1.15, "met": 0.6, "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ff9a3a")},
+	# Várzea
+	"pump_toad": {"m": "frog", "h": 0.78, "t": Color("#6fb36a"), "a": 0.35, "gain": 1.35, "parts": {"Yellow": Color("#f0dc8a")}},
+	"silt_eel": {"m": "snake", "h": 0.98, "t": Color("#5f9c94"), "a": 0.4, "gain": 1.1},
+	"errant_valve": {"m": "eyedrone", "h": 0.85, "t": Color("#d8a24a"), "a": 0.8, "gain": 1.6, "met": 1.0, "fly": 0.8, "glow": Color("#7fe0ff")},
+	"rust_heron": {"m": "eagle", "h": 0.95, "t": Color("#c9764a"), "a": 0.0, "fly": 1.0, "parts": {"Wings": Color("#c06a44"), "Head": Color("#f0e2c4"), "Beak": Color("#e8a83a"), "Claws": Color("#d8963a")}},
+	"boiling_leech": {"m": "leech", "h": 1.05, "t": Color("#d0454a"), "a": 0.8, "gain": 1.9, "glow": Color("#ff6a3a")},
+	"master_pump": {"m": "mike", "h": 1.45, "t": Color("#d0793a"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#ffb14a")},
+	# Fábrica
+	"digger_automaton": {"m": "stan", "h": 1.5, "t": Color("#dca63e"), "a": 0.65, "gain": 1.3, "met": 0.6, "glow": Color("#ffd87a")},
+	"gear_rat": {"m": "rat", "h": 0.7, "t": Color("#8fa6b4"), "a": 0.9, "gain": 2.8, "met": 1.0, "parts": {"Pink": Color("#e0a648")}},
+	"blind_welder": {"m": "robot_two", "h": 1.45, "t": Color("#8f8fa8"), "a": 0.5, "gain": 1.25, "met": 0.6, "atk": "cast", "glow": Color("#7ad8ff")},
+	"belt_blade": {"m": "quadshell", "h": 0.85, "t": Color("#8fb0b8"), "a": 0.65, "gain": 1.5, "met": 1.0, "glow": Color("#ff7a4a")},
+	"shift_supervisor": {"m": "george", "h": 1.6, "t": Color("#4f86a8"), "a": 0.55, "gain": 1.3, "met": 0.8, "glow": Color("#ffd35a")},
+	# Galerias do Eco
+	"echo_bat": {"m": "bat", "h": 0.42, "t": Color("#8a6cb8"), "a": 0.85, "gain": 3.6, "fly": 1.25},
+	"thermal_larva": {"m": "larva", "h": 0.72, "t": Color("#f0a040"), "a": 0.75, "gain": 1.6, "glow": Color("#ff8a2a"), "ember": 0.6},
+	"echoer": {"m": "sk_rogue", "h": 1.5, "t": Color("#8fd0f0"), "ghost": true, "glow": Color("#dff6ff"), "gain": 1.6, "atk": "slash"},
+	"gallery_guardian": {"m": "knight", "h": 1.6, "t": Color("#b8894a"), "a": 0.75, "gain": 2.4, "met": 1.0, "r": ["w_sword", 1.0], "l": ["w_shield", 1.0], "atk": "slash"},
+	"conduit_spider": {"m": "spider", "h": 0.72, "t": Color("#6a62a0"), "a": 0.9, "gain": 3.0, "parts": {"Material.001": Color("#f0a83a")}},
+	"echo_mother": {"m": "necromancer", "h": 1.6, "t": Color("#b79cf0"), "ghost": true, "glow": Color("#f4e2ff"), "gain": 1.8, "atk": "cast"},
+	# Comporta / Última Eclusa
+	"gate_watcher": {"m": "leela", "h": 1.45, "t": Color("#5f9a8a"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#ffe07a")},
+	"living_dredge": {"m": "trilobite", "h": 1.2, "t": Color("#4f9a94"), "a": 0.65, "gain": 1.5, "met": 0.6, "glow": Color("#ffb04a")},
+	"pressure_slag": {"m": "golem", "h": 1.5, "t": Color("#8a5a60"), "a": 0.9, "gain": 1.0, "glow": Color("#ff6a24"), "ember": 1.0, "atk": "smash"},
+	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#7fa890"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#8ff0d0"), "atk": "smash"},
+	"lock_custodian": {"m": "4gtn", "h": 4.6, "t": Color("#e0a648"), "a": 0.55, "gain": 1.35, "met": 1.0, "glow": Color("#ffcf5a"), "atk": "slam"},
+	# A Cava Primeira
+	"cistern_salamander": {"m": "croc", "h": 0.5, "t": Color("#e8743a"), "a": 0.8, "gain": 1.8, "glow": Color("#ff9a3a")},
+	"bronze_bellringer": {"m": "clanker", "h": 1.6, "t": Color("#d8953a"), "a": 0.85, "gain": 1.25, "met": 1.0, "r": ["w_mace", 1.0], "l": ["bell", 0.16], "atk": "slash", "glow": Color("#ffe08a")},
+	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#86d8b0"), "ghost": true, "glow": Color("#e4ffe8"), "gain": 1.6, "atk": "cast"},
+	"basalt_mole": {"m": "mole", "h": 0.95, "t": Color("#6f6a8c"), "a": 0.8, "gain": 1.8, "glow": Color("#ff9a5a")},
+	"deep_sealer": {"m": "forgotten", "h": 1.65, "t": Color("#5aa0a0"), "a": 0.35, "gain": 1.25, "met": 0.5, "glow": Color("#7ff0ff"), "atk": "slam"},
+	# prova de classe
+	"trial_construct": {"m": "robot_one", "h": 1.5, "t": Color("#b8b0c8"), "a": 0.4, "gain": 1.2, "met": 0.6, "atk": "punch"},
+	"trial_sentinel": {"m": "knight", "h": 1.6, "t": Color("#6f8fc0"), "a": 0.75, "gain": 2.4, "met": 1.0, "l": ["w_shield", 1.0], "atk": "punch"},
+	"trial_archer": {"m": "robot_two", "h": 1.5, "t": Color("#b89a5a"), "a": 0.6, "gain": 1.25, "met": 0.5, "r": ["w_crossbow", 1.0], "atk": "shoot"},
+	"trial_spark": {"m": "fox", "h": 0.95, "t": Color("#ffa040"), "ghost": true, "glow": Color("#fff0b0"), "gain": 2.6},
+	"trial_runner": {"m": "leela", "h": 1.35, "t": Color("#4fb0b0"), "a": 0.65, "gain": 1.35, "met": 0.6},
 }
 
 const ATTACK_LEN := 0.55   # golpe (s): a mordida/patada de cada modelo é tocada neste tempo
 static var _mats := {}
+static var _libs := {}     # "large"/"medium" → AnimationLibrary dividida
 
 var ap: AnimationPlayer = null
 var anim := {}             # estado → nome da animação
 var _cur := ""
 var _base_y := 0.0
 var _death_len := 0.7
+var _fly := 0.0
 
-## Monta o monstro com modelo CC0, ou null (sem mapeamento ou arquivo faltando: art.gd usa o visual antigo).
+static func _inst(file: String) -> Node3D:
+	var path := DIR + file + ".glb"
+	if not ResourceLoader.exists(path):
+		return null
+	var ps = load(path)
+	return (ps as PackedScene).instantiate() if ps is PackedScene else null
+
+## Monta o monstro com o modelo dele, ou null (sem mapeamento ou arquivo faltando: art.gd usa o visual antigo).
 static func build(def: Dictionary) -> Node3D:
 	var id: String = def.get("id", "")
 	if not MONSTERS.has(id):
 		return null
-	var key: String = MONSTERS[id][0]
-	var m: Array = MODELS[key]
-	var path: String = DIR + m[0]
-	if not ResourceLoader.exists(path):
+	var c: Dictionary = MONSTERS[id]
+	var m: Array = MODELS[c["m"]]
+	var model := _inst(m[0])
+	if model == null:
 		return null
-	var ps = load(path)
-	if not (ps is PackedScene):
-		return null
-	var model: Node3D = (ps as PackedScene).instantiate()
 	var rank: String = def.get("rank", "normal")
 	var fam: String = def.get("family", "beast")
-	var lvl := float(def.get("level", 1))
-	var h: float = float(m[2]) * (1.0 + lvl * 0.02)
+	var h: float = float(c["h"]) * (1.0 + float(def.get("level", 1)) * 0.012)
 	if rank == "elite":
-		h *= 1.45
+		h *= 1.42
 	elif rank == "boss":
-		h = 4.6
+		h = float(c["h"])
 	var root = load("res://scripts/monster_models.gd").new()
 	root.name = "Monster"
 	var body := Node3D.new()
@@ -112,103 +122,209 @@ static func build(def: Dictionary) -> Node3D:
 	root.family = "beetle" if id == "ember_beetle" else fam
 	root.size = h
 	body.add_child(model)
-	_retint(model, key, MONSTERS[id][1], m[1], fam == "machine")
-	# altura e chão: caixa do modelo na pose de repouso, medida a partir do nó raiz do modelo
-	var bb := _bounds(model)
-	var k := h / maxf(bb.size.y, 1e-4)
+	var k := h / float(m[2])
 	model.scale = Vector3.ONE * k
-	model.position.y = -bb.position.y * k + (0.25 * h if m[3] else 0.0)
-	root.set_meta("top", h * 0.92 + (0.25 * h if m[3] else 0.0))
-	root.set_meta("label_y", maxf(1.8, h * 1.15 + 0.5))
-	root.ap = model.find_children("*", "AnimationPlayer", true, false)[0] if not model.find_children("*", "AnimationPlayer", true, false).is_empty() else null
-	root._map_anims()
+	model.rotation.y = float(m[4])
+	root._fly = float(c.get("fly", 0.0))
+	model.position.y = -float(m[1]) * k + root._fly
+	_paint(model, id, c, rank, h)
+	for side in ["r", "l"]:
+		if c.has(side):
+			_hold(model, side, c, id, rank, h)
+	var top: float = h + root._fly
+	root.set_meta("top", top * 0.92)
+	root.set_meta("label_y", maxf(1.5, top * 1.08 + 0.4))
+	var aps := model.find_children("*", "AnimationPlayer", true, false)
+	if m[3] != "":
+		root.ap = AnimationPlayer.new()
+		model.add_child(root.ap)
+		root.ap.add_animation_library("", _shared(m[3]))
+	elif not aps.is_empty():
+		root.ap = aps[0]
+	root._map_anims(str(c.get("atk", "attack")))
 	return root
 
-## Caixa (no espaço do nó raiz do modelo) das malhas na pose de repouso.
-static func _bounds(model: Node3D) -> AABB:
-	var out := AABB()
-	var first := true
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		var t := _chain(m, model)
-		# malha com esqueleto: o vértice vai pelo osso (pose de repouso × bind), não pelo nó da malha
-		var sk := m.get_node_or_null(m.skeleton) as Skeleton3D
-		if m.skin != null and sk != null and m.skin.get_bind_count() > 0:
-			var bone := m.skin.get_bind_bone(0)
-			if bone < 0:
-				bone = sk.find_bone(m.skin.get_bind_name(0))
-			if bone >= 0:
-				t = _chain(sk, model) * sk.get_bone_global_rest(bone) * m.skin.get_bind_pose(0)
-		var b: AABB = t * m.get_aabb()
-		out = b if first else out.merge(b)
-		first = false
-	return out
-
-static func _chain(n: Node, top: Node) -> Transform3D:
-	var t := Transform3D.IDENTITY
-	while n != null and n != top:
-		if n is Node3D:
-			t = (n as Node3D).transform * t
-		n = n.get_parent()
-	return t
-
-## Cor do monstro: copia o material do modelo (uma vez por modelo+cor), põe a textura do pacote (o FBX
-## não a traz junto) e multiplica pela cor; máquinas ficam um pouco metálicas.
-static func _retint(model: Node3D, key: String, tint: Color, tex: String, metal: bool) -> void:
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		var mesh: Mesh = (mi as MeshInstance3D).mesh
-		if mesh == null:
+## Animações dos bonecos da KayKit: juntas numa biblioteca só por esqueleto, carregada uma vez.
+static func _shared(rig: String) -> AnimationLibrary:
+	if _libs.has(rig):
+		return _libs[rig]
+	var lib := AnimationLibrary.new()
+	for part in ["general", "movementbasic", "combatmelee"] + (["combatranged"] if rig == "medium" else []):
+		var n := _inst("kk_anim_%s_%s" % [rig, part])
+		if n == null:
 			continue
-		for i in mesh.get_surface_count():
-			var src = mesh.surface_get_material(i)
-			var ck := "%s|%d|%s|%d" % [key, i, tint.to_html(), int(metal)]
-			if not _mats.has(ck):
-				var mat: StandardMaterial3D = (src as StandardMaterial3D).duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()
-				if tex != "" and ResourceLoader.exists(DIR + tex):
-					mat.albedo_texture = load(DIR + tex)
-				# com textura, a cor do pacote vem dela (a cor do material é só um cinza): a cor do monstro a
-				# multiplica; sem textura (cores lisas), puxa a cor do modelo para a do monstro
-				if mat.albedo_texture != null:
-					mat.albedo_color = Color.WHITE.lerp(tint, 0.7)
-				elif tint != Color.WHITE:
-					var c0 := mat.albedo_color
-					mat.albedo_color = c0 * tint * 1.2 if c0.get_luminance() > 0.35 else c0.lerp(tint, 0.35)
-				# um pouco de luz própria (a textura/cor a 12 %): o lado na sombra não vira uma mancha escura
-				mat.emission_enabled = true
-				mat.emission = mat.albedo_color * 0.12
-				if mat.albedo_texture != null:
-					mat.emission_texture = mat.albedo_texture
-					mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-					mat.emission = mat.albedo_color * 0.12
-				mat.roughness = 0.55 if metal else 0.85
-				mat.metallic = 0.35 if metal else 0.0
-				mat.metallic_specular = 0.5
-				_mats[ck] = mat
-			(mi as MeshInstance3D).set_surface_override_material(i, _mats[ck])
+		for p in n.find_children("*", "AnimationPlayer", true, false):
+			for a in (p as AnimationPlayer).get_animation_list():
+				if not lib.has_animation(a):
+					lib.add_animation(a, (p as AnimationPlayer).get_animation(a))
+		n.free()
+	_libs[rig] = lib
+	return lib
 
-func _map_anims() -> void:
+## Peça na mão: presa ao osso handslot.r / handslot.l do boneco.
+static func _hold(model: Node3D, side: String, c: Dictionary, id: String, rank: String, h: float) -> void:
+	var w := _inst(c[side][0])
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	if w == null or sks.is_empty():
+		return
+	var sk: Skeleton3D = sks[0]
+	var bi := sk.find_bone("handslot." + side)
+	if bi < 0:
+		bi = sk.find_bone("handslot_" + side)
+	if bi < 0:
+		w.free()
+		return
+	var at := BoneAttachment3D.new()
+	sk.add_child(at)
+	at.bone_name = sk.get_bone_name(bi)
+	at.add_child(w)
+	w.scale = Vector3.ONE * float(c[side][1])
+	if c[side][0] == "bell":
+		w.position.y = -0.35
+	_paint(w, id + "|" + str(c[side][0]), c, rank, h)
+
+## Material pintado de cada superfície (um por monstro e material, dividido entre as cópias), com o contorno.
+static func _paint(model: Node3D, id: String, c: Dictionary, rank: String, h: float) -> void:
+	var ghost: bool = c.get("ghost", false)
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		if ghost:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in mi.mesh.get_surface_count():
+			var src = mi.mesh.surface_get_material(i)
+			var nm: String = src.resource_name if src != null else ""
+			var ck := "%s|%s|%s" % [id, nm, rank]
+			if not _mats.has(ck):
+				_mats[ck] = _material(src as BaseMaterial3D, nm, c, rank, ghost, h)
+			mi.set_surface_override_material(i, _mats[ck])
+
+static func _material(src: BaseMaterial3D, nm: String, c: Dictionary, rank: String, ghost: bool, h: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SPIRIT if ghost else PAINT
+	var tex: Texture2D = src.albedo_texture if src != null else null
+	var col: Color = src.albedo_color if src != null else Color.WHITE
+	var parts: Dictionary = c.get("parts", {})
+	var own := parts.has(nm)
+	mat.set_shader_parameter("albedo_tex", tex)
+	mat.set_shader_parameter("base", parts[nm] if own else col)
+	mat.set_shader_parameter("tint", c["t"])
+	mat.set_shader_parameter("gain", 1.0 if own else float(c.get("gain", 1.0)))
+	if c.has("glow"):
+		mat.set_shader_parameter("glow", c["glow"])
+	if ghost:
+		mat.set_shader_parameter("fade_h", h * 0.45)
+		mat.set_shader_parameter("smoke_tex", load("res://assets/fx/smoke_07.png"))
+		return mat
+	mat.set_shader_parameter("recolor", 0.0 if own else float(c.get("a", 0.5)))
+	mat.set_shader_parameter("metal", float(c.get("met", 0.0)))
+	mat.set_shader_parameter("ember", 0.0 if own else float(c.get("ember", 0.0)))
+	if src != null and src.emission_enabled:
+		mat.set_shader_parameter("glow_tex", src.emission_texture if src.emission_texture != null else _white())
+		mat.set_shader_parameter("glow_level", 1.6)
+	if rank != "normal":
+		# elite e chefe: borda dourada mais forte
+		mat.set_shader_parameter("rim", Color("#ffd27a"))
+		mat.set_shader_parameter("rim_level", 0.85)
+	var o := ShaderMaterial.new()
+	o.shader = OUTLINE
+	if rank != "normal":
+		o.set_shader_parameter("line", Color("#5a3510"))
+		o.set_shader_parameter("width", 2.1)
+	mat.next_pass = o
+	return mat
+
+static var _white_tex: Texture2D = null
+static func _white() -> Texture2D:
+	if _white_tex == null:
+		var im := Image.create(2, 2, false, Image.FORMAT_RGB8)
+		im.fill(Color.WHITE)
+		_white_tex = ImageTexture.create_from_image(im)
+	return _white_tex
+
+## Peças paradas (prova de classe e a Trava da Comporta), com modelos prontos. Metadados: "armor"/"cracks" no
+## pilar (com e sem blindagem) e "glow" no sino aceso, como world.gd espera. null = sem modelo.
+static func piece(kind: String) -> Node3D:
+	var root := Node3D.new()
+	var ok := false
+	match kind:
+		"pillar":
+			var armor := _part(root, "p_pillar_decorated", "armor", Color("#d0a050"), 1.0, {"met": 1.0, "a": 0.5, "gain": 1.3})
+			var bare := _part(root, "p_pillar", "bare", Color("#c86a4a"), 1.0, {"a": 0.6, "gain": 1.3, "ember": 0.7, "glow": Color("#ff7a2a")})
+			ok = armor != null and bare != null
+			if ok:
+				bare.visible = false
+				root.set_meta("armor", armor)
+				root.set_meta("cracks", bare)
+		"dummy":
+			ok = _part(root, "p_dummy_base", "dummy", Color("#e0b060"), 0.95, {"a": 0.45, "gain": 1.1}) != null
+		"target":
+			ok = _part(root, "p_target_stand_b", "target", Color("#e0b060"), 1.0, {"a": 0.25, "gain": 1.1}) != null
+		"bell":
+			var base := _part(root, "p_pillar", "bell_base", Color("#b8a890"), 0.3, {"a": 0.5, "gain": 1.2})
+			var bell := _part(root, "bell", "bell", Color("#dc9c3e"), 0.24, {"a": 1.0, "met": 1.0, "gain": 0.55})
+			ok = base != null and bell != null
+			if ok:
+				bell.position.y = 1.2 + 2.342 * 0.24
+				var glow := Node3D.new()
+				glow.name = "Glow"
+				root.add_child(glow)
+				var halo := Sprite3D.new()
+				halo.texture = load("res://assets/fx/light_02.png")
+				halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				halo.pixel_size = 3.4 / float(halo.texture.get_width())
+				halo.modulate = Color(1.0, 0.78, 0.36, 0.8)
+				halo.position.y = 1.8
+				halo.render_priority = -1
+				glow.add_child(halo)
+				var li := OmniLight3D.new()
+				li.light_color = Color("#ffc860")
+				li.omni_range = 4.0
+				li.position = Vector3(0, 2.0, 0.9)
+				glow.add_child(li)
+				root.set_meta("glow", glow)
+		"gate_lock":
+			ok = _part(root, "p_wall_gated", "gate_lock", Color("#d8a04a"), 0.6, {"a": 0.55, "met": 0.8, "gain": 1.3}, "elite") != null
+			root.set_meta("top", 2.3)
+			root.set_meta("label_y", 2.9)
+	if not ok:
+		root.free()
+		return null
+	return root
+
+static func _part(root: Node3D, file: String, id: String, tint: Color, k: float, c: Dictionary, rank := "normal") -> Node3D:
+	var n := _inst(file)
+	if n == null:
+		return null
+	c["t"] = tint
+	n.scale = Vector3.ONE * k
+	_paint(n, "piece_" + id, c, rank, 1.0)
+	root.add_child(n)
+	return n
+
+func _map_anims(atk: String) -> void:
 	if ap == null:
 		return
-	var names := ap.get_animation_list()
-	var pick := func(keys: Array) -> String:
+	var has := func(keys: Array) -> String:
 		for kk in keys:
-			for n in names:
-				if String(n).get_slice("|", 1).to_lower() == String(kk).to_lower() or String(n).to_lower().ends_with("_" + String(kk).to_lower()):
-					return n
+			if ap.has_animation(kk):
+				return kk
 		return ""
-	anim["idle"] = pick.call(["Idle", "Flying"])
-	anim["walk"] = pick.call(["Walk", "Running", "Flying"])
-	anim["attack"] = pick.call(["Bite_Front", "Attack", "Bite_InPlace"])
-	anim["hurt"] = pick.call(["HitRecieve", "Hit"])
-	anim["death"] = pick.call(["Death"])
-	for st in ["idle", "walk"]:
+	anim["idle"] = has.call(["idle", "walk"])
+	anim["walk"] = has.call(["walk", "idle"])
+	anim["run"] = has.call(["run"])
+	anim["attack"] = has.call([atk, "attack"])
+	anim["hurt"] = has.call(["hit"])
+	anim["death"] = has.call(["death"])
+	for st in ["idle", "walk", "run"]:
 		if anim[st] != "":
 			ap.get_animation(anim[st]).loop_mode = Animation.LOOP_LINEAR
 	for st in ["attack", "hurt", "death"]:
-		if anim[st] != "":
+		if anim[st] != "" and anim[st] != anim["idle"]:
 			ap.get_animation(anim[st]).loop_mode = Animation.LOOP_NONE
 	if anim["death"] != "":
-		_death_len = minf(1.0, ap.get_animation(anim["death"]).length)
+		_death_len = clampf(ap.get_animation(anim["death"]).length, 0.6, 1.1)
 	_play("idle")
 
 func _play(st: String, blend := 0.15, spd := 1.0) -> void:
@@ -280,8 +396,11 @@ func _process(delta: float) -> void:
 			if _hurt > 0.35:
 				_hurt = -1.0
 		if v > 0.15 and anim.get("walk", "") != anim.get("idle", ""):
-			# passo acompanha a velocidade real (no tamanho do modelo), sem patinar demais
-			_play("walk", 0.2, clampf(speed / (1.1 * sc), 0.6, 2.2))
+			# passo acompanha a velocidade real (no tamanho do modelo), sem patinar demais; rápido, corre
+			if anim.get("run", "") != "" and v > 2.6 * maxf(0.6, size):
+				_play("run", 0.2, clampf(speed / (3.2 * sc), 0.7, 1.8))
+			else:
+				_play("walk", 0.2, clampf(speed / (1.1 * sc), 0.6, 2.2))
 		elif v > 0.15:
 			_play("walk", 0.2, 1.5)
 		else:
@@ -293,6 +412,8 @@ func _process(delta: float) -> void:
 	if body:
 		body.rotation.x = -0.25 * hurt
 		body.rotation.z = 0.0
+		if _fly > 0.0:
+			body.position.y = _base_y + sin(_t * 1.7) * 0.07
 		body.scale = Vector3(1.0 + 0.08 * hurt, 1.0 - 0.1 * hurt, 1.0 + 0.08 * hurt)
 	if _windup >= 0.0:
 		_windup += delta
@@ -304,6 +425,7 @@ func _process(delta: float) -> void:
 			_windup = -1.0
 			play_attack()
 
+## Quem voa cai no chão enquanto morre.
 ## Queda: a animação de morte do modelo no tempo da queda (death_seconds); sem ela, tomba de lado.
 ## Espírito encolhe girando e some subindo, como antes.
 func _pose_death() -> void:
@@ -318,6 +440,9 @@ func _pose_death() -> void:
 	elif body:
 		var u := clampf(t / 0.42, 0.0, 1.0)
 		body.rotation = Vector3(0.0, 0.0, _death_side * 1.45 * u * u)
+	if _fly > 0.0 and body:
+		var f := clampf(t / 0.5, 0.0, 1.0)
+		body.position.y = _base_y - (_fly - 0.25 * size) * f * f
 	if family == "spirit" and body:
 		var k := smoothstep(0.0, 0.7, t)
 		body.scale = Vector3.ONE * maxf(0.02, 1.0 - k * k)

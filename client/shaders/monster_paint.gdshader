@@ -1,0 +1,66 @@
+shader_type spatial;
+// Monstros pintados (D214): a cor do modelo, puxada para a cor da espécie, com duas faixas de luz suaves, sombra
+// azul-violeta (nunca preta) e uma borda clara. A luz é a do jogo (sol, tochas, sombras projetadas).
+render_mode diffuse_lambert, specular_disabled, cull_back;
+
+uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D glow_tex : source_color, hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform vec4 base : source_color = vec4(1.0);
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float recolor : hint_range(0.0, 1.0) = 0.0;   // 0 = cor do modelo; 1 = só o claro-escuro dele na cor da espécie
+uniform float gain = 1.0;                             // clareia texturas escuras antes de recolorir
+uniform vec4 glow : source_color = vec4(0.0);
+uniform float glow_level = 0.0;                       // luz própria nas partes acesas do modelo
+uniform float ember = 0.0;                            // brasa nas partes escuras (escória, larva)
+uniform float metal = 0.0;
+uniform vec4 rim : source_color = vec4(1.0, 0.95, 0.82, 1.0);
+uniform float rim_level = 0.35;
+uniform float dissolve = 0.0;
+
+varying vec3 wn;
+
+void vertex() {
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec3 t = texture(albedo_tex, UV).rgb * base.rgb * gain;
+	float l = clamp(dot(t, vec3(0.3, 0.59, 0.11)), 0.0, 1.0);
+	// escala de cor da espécie: escuro puxado para o violeta, claro puxado para o creme
+	vec3 dark = tint.rgb * mix(vec3(0.42, 0.36, 0.55), vec3(0.6), metal * 0.5);
+	vec3 light = mix(tint.rgb, vec3(1.0, 0.94, 0.8), 0.38 + 0.12 * metal);
+	float s = sqrt(l);
+	vec3 r = mix(dark, tint.rgb, smoothstep(0.08, 0.55, s));
+	r = mix(r, light, smoothstep(0.6, 1.0, s));
+	vec3 c = mix(t, r, recolor);
+	// pincelada larga: em cima um pouco mais quente e claro, embaixo mais frio
+	float up = wn.y * 0.5 + 0.5;
+	c *= mix(vec3(0.80, 0.80, 0.95), vec3(1.07, 1.04, 0.97), smoothstep(0.1, 0.9, up));
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	float fr = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+	float g = max(texture(glow_tex, UV).r, max(texture(glow_tex, UV).g, texture(glow_tex, UV).b));
+	vec3 em = glow.rgb * (g * glow_level + ember * (1.0 - smoothstep(0.12, 0.5, s)) * 1.4);
+	em += rim.rgb * smoothstep(0.35, 0.75, fr) * rim_level * (0.35 + 0.65 * up) * mix(c, vec3(1.0), 0.35);
+	// piso de cor: a sombra nunca vira preto
+	em += c * vec3(0.10, 0.10, 0.17);
+	EMISSION = em;
+	RIM = 0.0;
+}
+
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	float a = ATTENUATION;
+	// luz principal: três valores com passagem macia; a sombra projetada segue a mesma escada
+	float k = LIGHT_IS_DIRECTIONAL ? nl * mix(0.35, 1.0, a) - (1.0 - a) * 0.25 : nl;
+	float band = 0.55 * smoothstep(-0.12, 0.12, k) + 0.45 * smoothstep(0.42, 0.66, k);
+	vec3 lc = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		vec3 shade = vec3(0.30, 0.29, 0.46) * length(LIGHT_COLOR) / 1.73 / PI;
+		DIFFUSE_LIGHT += mix(shade, lc, band);
+		vec3 h = normalize(LIGHT + VIEW);
+		SPECULAR_LIGHT += lc * metal * 0.5 * smoothstep(0.86, 0.93, dot(NORMAL, h)) * a * ALBEDO;
+	} else {
+		DIFFUSE_LIGHT += lc * band * a;
+	}
+}

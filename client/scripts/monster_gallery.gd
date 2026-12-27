@@ -4,6 +4,7 @@ extends Node3D
 ## (parado, andando, golpe, dano, queda). Serve para conferir os modelos CC0 e o visual antigo (fallback).
 
 const Art = preload("res://scripts/art.gd")
+const Scenery = preload("res://scripts/scenery.gd")
 var out_dir := ""
 var cam: Camera3D
 var _shots := []   # [nome, posição da câmera, alvo]
@@ -15,7 +16,7 @@ func _tag(text: String, pos: Vector3) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
-	l.pixel_size = 0.006
+	l.pixel_size = 0.0042
 	l.outline_size = 8
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = pos
@@ -37,17 +38,23 @@ func start(dir: String) -> void:
 	out_dir = dir
 	DirAccess.make_dir_recursive_absolute(dir)
 	var env := WorldEnvironment.new()
-	env.environment = Art.environment("estrada_velha")
+	env.environment = Scenery.environment("estrada_velha")
+	env.environment.fog_enabled = false
 	add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40, -30, 0)
-	sun.light_energy = 1.05
+	sun.rotation_degrees = Vector3(-46, -38, 0)
+	sun.light_color = Color("#fff1d8")
 	sun.shadow_enabled = true
 	add_child(sun)
 	Art.publish_sun(sun)
 	var g := PlaneMesh.new()
 	g.size = Vector2(1000, 1000)
-	Art.part(self, g, Art.ground(Color("#857549"), Color("#677a44")), Vector3.ZERO)
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color("#86a35c")
+	var gi := MeshInstance3D.new()
+	gi.mesh = g
+	gi.material_override = gm
+	add_child(gi)
 	var defs := _defs()
 	var per := 12
 	for p in ceili(defs.size() / float(per)):
@@ -57,12 +64,13 @@ func start(dir: String) -> void:
 			if i >= defs.size():
 				break
 			var m: Node3D = Art.monster(defs[i])
-			var x := -8.0 + (k % 6) * 3.2
-			var z := z0 - (k / 6) * 5.0
+			var x := -7.0 + (k % 6) * 2.8
+			var z := z0 - (k / 6) * 4.2
 			m.position = Vector3(x, 0, z)
+			m.rotation.y = 0.5
 			add_child(m)
-			_tag("%s (%d%s)" % [defs[i]["name"], int(defs[i]["level"]), "" if defs[i]["rank"] == "normal" else " " + str(defs[i]["rank"])], Vector3(x, 0.15, z + 1.3))
-		_shots.append(["monstros_%d" % (p + 1), Vector3(0, 7.0, z0 + 13.0), Vector3(0, 0.3, z0 - 3.0)])
+			_tag("%s (%d%s)" % [defs[i]["name"], int(defs[i]["level"]), "" if defs[i]["rank"] == "normal" else " " + str(defs[i]["rank"])], Vector3(x, 0.05, z + 1.5))
+		_shots.append(["monstros_%d" % (p + 1), Vector3(0, 5.2, z0 + 11.6), Vector3(0, 0.75, z0 - 1.6)])
 	# chefe e elites ao lado de um personagem (~1,7 m)
 	var boss_row := ["lock_custodian", "custodian_shard", "deep_sealer", "echo_mother", "furrow_rat"]
 	var bx := 200.0
@@ -100,7 +108,7 @@ func start(dir: String) -> void:
 		_states.append(row)
 	_shots.append(["estados", Vector3(sx, 6.0, 8.0), Vector3(sx, 0.8, -5.0)])
 	cam = Camera3D.new()
-	cam.fov = 50.0
+	cam.fov = 43.0
 	add_child(cam)
 	cam.make_current()
 	_until = Time.get_ticks_msec() + 1500
