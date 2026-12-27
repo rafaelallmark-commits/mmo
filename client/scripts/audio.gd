@@ -108,7 +108,8 @@ const DEFAULT_SOUND := [-6.0, 0.05, 0.03, 1, 3]
 const VOICES := {
 	"furrow_rat": "rodent", "echo_bat": "rodent", "basalt_mole": "rodent", "gear_rat": "rodent",
 	"ember_beetle": "insect", "conduit_spider": "insect", "thermal_larva": "insect",
-	"ballast_lizard": "reptile", "cistern_salamander": "reptile", "silt_eel": "reptile", "rust_heron": "reptile",
+	"ballast_lizard": "reptile", "cistern_salamander": "reptile", "silt_eel": "reptile", "rust_heron": "rodent",
+	"trial_dummy": "none", "trial_target": "none",   # boneco e alvo de palha: só o som do golpe
 	"pump_toad": "slime", "boiling_leech": "slime", "pressure_slag": "slime",
 }
 ## Elemento das magias de cada classe (a Faísca de Vidro estala como vidro).
@@ -122,21 +123,21 @@ const MOODS := {
 	"town": {"tracks": ["cidade_ambar", "cidade_feira"], "db": -3.0},
 	"explore": {"tracks": ["estrada", "alaude"], "db": -3.0},
 	"combat": {"tracks": ["combate", "combate_2"], "db": -3.0},
-	"dungeon": {"tracks": ["calabouco", "caverna"], "db": -2.0},
+	"dungeon": {"tracks": ["calabouco", "caverna"], "db": -3.0},
 	"boss": {"tracks": ["chefe"], "db": -1.5},
 }
 ## Sabor de cada mapa: clima base, faixas próprias enquanto o clima tocando é o base, som ambiente [arquivo, dB]
 ## e verb: quanto de reverberação o barramento SFX ganha (túneis e câmaras ecoam mais).
 const ZONES := {
-	"pedrambar": {"base": "town", "amb": ["campo", -11.0], "verb": 0.04},
-	"vau_de_nacar": {"base": "town", "tracks": ["cidade_nacar", "alaude"], "amb": ["canal", -10.0], "verb": 0.04},
-	"estrada_velha": {"base": "explore", "amb": ["campo", -4.0], "verb": 0.03},
-	"brejo_bombas": {"base": "explore", "tracks": ["alaude", "caverna"], "db": -5.0, "amb": ["brejo", -2.0], "verb": 0.05},
-	"oficina_soterrada": {"base": "explore", "tracks": ["caverna", "calabouco"], "amb": ["oficina", -4.0], "verb": 0.12},
-	"galerias_eco": {"base": "explore", "tracks": ["calabouco", "caverna"], "amb": ["gruta", -2.0], "verb": 0.2},
+	"pedrambar": {"base": "town", "amb": ["campo", -9.0], "verb": 0.04},
+	"vau_de_nacar": {"base": "town", "tracks": ["cidade_nacar", "alaude"], "amb": ["canal", -8.5], "verb": 0.04},
+	"estrada_velha": {"base": "explore", "amb": ["campo", -3.0], "verb": 0.03},
+	"brejo_bombas": {"base": "explore", "tracks": ["alaude", "caverna"], "db": -5.0, "amb": ["brejo", -4.0], "verb": 0.05},
+	"oficina_soterrada": {"base": "explore", "tracks": ["caverna", "calabouco"], "amb": ["oficina", -4.5], "verb": 0.12},
+	"galerias_eco": {"base": "explore", "tracks": ["calabouco", "caverna"], "amb": ["gruta", -4.0], "verb": 0.2},
 	"canais_eclusa": {"base": "explore", "tracks": ["caverna", "estrada"], "amb": ["canal", -3.0], "verb": 0.12},
 	"cava_primeira": {"base": "explore", "tracks": ["calabouco", "caverna"], "amb": ["vento", -4.0], "verb": 0.18},
-	"ultima_eclusa": {"base": "dungeon", "amb": ["oficina", -3.0], "verb": 0.22},
+	"ultima_eclusa": {"base": "dungeon", "amb": ["oficina", -4.0], "verb": 0.22},
 	"arena_prova": {"base": "dungeon", "tracks": ["combate_2"], "db": -6.0, "amb": ["vento", -8.0], "verb": 0.1},
 }
 
@@ -287,7 +288,7 @@ func burst(element: String, at = null, volume_db := 0.0, pitch := 1.0) -> void:
 ## Voz de um monstro ao apanhar ("hurt") ou cair ("die"). Máquinas não gritam: soam metal.
 func voice(def_id: String, fam: String, what: String, at = null, volume_db := 0.0, pitch := 1.0) -> void:
 	var v := str(VOICES.get(def_id, "" if fam == "machine" else ("spirit" if fam == "spirit" else "beast")))
-	if v != "":
+	if v != "" and v != "none":
 		play("voice_%s_%s" % [v, what], at, volume_db, pitch)
 	if fam == "machine":
 		play("machine_die" if what == "die" else "hit_metal", at, volume_db, pitch)

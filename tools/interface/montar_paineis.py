@@ -178,3 +178,23 @@ a = arr(enf.crop((int(w * 0.1), 0, int(w * 0.9), h)))
 x = np.linspace(-1, 1, a.shape[1])[None, :]
 a[..., 3] *= np.clip((1 - np.abs(x)) / 0.35, 0, 1)
 salvar(img(a), "enfeite_linha")
+
+# berço dos orbes: o trançado de pedra da mesma esfera (itsmars, CC0) em ouro, com contorno marrom e sombra violeta
+b = Image.open(os.path.join(SRC, "health-orb-11/x/itsmars_orb_back1.png")).convert("RGBA")
+a = arr(b)
+l = (a[..., :3] * [0.3, 0.59, 0.11]).sum(axis=2)
+lo, hi = np.percentile(l[a[..., 3] > 0.5], [3, 97])
+a[..., :3] = np.clip((l - lo) / (hi - lo), 0, 1)[..., None] ** 0.8
+b = ouro(img(a), claro="#fff3c4", meio="#d9a548", escuro="#6b3f22")
+tela = Image.new("RGBA", (b.width + 16, b.height + 16), (0, 0, 0, 0))
+m = Image.new("L", tela.size)
+m.paste(b.getchannel("A"), (8, 8))
+for cor, raio, forca in (((58, 38, 84), 9, 0.55), ((70, 42, 26), 5, 1.0)):
+    borda = m.filter(ImageFilter.MaxFilter(raio))
+    if raio == 9:
+        borda = borda.filter(ImageFilter.GaussianBlur(3))
+    f = Image.new("RGBA", tela.size, cor + (0,))
+    f.putalpha(borda.point(lambda v: int(v * forca)))
+    tela = Image.alpha_composite(tela, f)
+tela.alpha_composite(b, (8, 8))
+tela.save(os.path.join(OUT, "berco.webp"), quality=92)

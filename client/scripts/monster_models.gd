@@ -36,7 +36,7 @@ const MODELS := {
 ## acesa, ember = brasa nas partes escuras, met = metal, ghost = espectro, parts = cor de cada material do modelo.
 const MONSTERS := {
 	# Estrada Velha
-	"furrow_rat": {"m": "rat_patch", "h": 0.8, "t": Color("#b98a5a"), "a": 0.45, "gain": 2.3, "under": Color("#f0d9ae"), "accent": Color("#e2786a"), "brush": 0.35, "parts": {"oeil": Color("#ffcf4a")}},
+	"furrow_rat": {"m": "rat_patch", "h": 0.95, "t": Color("#d99a5c"), "a": 0.6, "gain": 2.9, "under": Color("#f0d9ae"), "accent": Color("#e2786a"), "brush": 0.35, "parts": {"oeil": Color("#ffcf4a")}},
 	"ember_beetle": {"m": "beetle_bot", "h": 0.62, "t": Color("#e0562c"), "a": 0.12, "gain": 1.05, "glow": Color("#ffb347"), "lit": ["Led"], "face": ["FaceMat"], "under": Color("#6a4a7a", 0.5), "back": Color("#ff8a3c", 0.45)},
 	"rust_hound": {"m": "wolf", "h": 1.12, "t": Color("#a85a38"), "a": 0.95, "gain": 1.8, "back": Color("#5f3f4e", 0.8), "under": Color("#efc28a", 0.7), "parts": {"Main_Light": Color("#efcf9c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
 	"ballast_lizard": {"m": "stego", "h": 1.12, "t": Color("#7fa85a"), "a": 0.85, "gain": 2.6, "under": Color("#f2e2ae", 0.9), "thin": ["Brown"], "parts": {"DarkBrown": Color("#3f8f86"), "LightBrown": Color("#f0dfa0"), "Brown": Color("#f0934a")}},

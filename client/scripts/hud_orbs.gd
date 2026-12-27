@@ -14,7 +14,7 @@ const FW := ORB + PAD_X * 2.0          # largura total do orbe com a moldura
 const FH := ORB + PAD_TOP + PAD_BOT    # altura total
 
 ## Líquido: a esfera pintada tingida, cortada no nível (com onda e menisco); fumaça pintada rolando devagar por dentro; por cima,
-## a sombra e os reflexos do vidro pintados. `low` pulsa vermelho (vida abaixo de 25 %).
+## a sombra e os reflexos do vidro pintados. A beirada escurece e o fundo acende, para a esfera ter volume (D219). `low` pulsa vermelho (vida abaixo de 25 %).
 const SHADER := """
 shader_type canvas_item;
 uniform sampler2D orb : source_color;
@@ -34,24 +34,41 @@ void fragment() {
 	float wall = sqrt(max(0.0, 1.0 - lvl * lvl));
 	lvl -= 0.06 * pow(clamp(abs(p.x) / max(wall, 0.05), 0.0, 1.0), 6.0) * live;
 	float lum = texture(orb, UV).r;
-	float s = texture(smoke, UV * vec2(0.55, 0.5) + vec2(0.22, t * 0.02)).r;
-	vec3 deep = liquid.rgb * vec3(0.50, 0.42, 0.58);
-	vec3 pale = mix(liquid.rgb, vec3(1.0, 0.96, 0.86), 0.55);
-	vec3 lq = mix(deep, liquid.rgb, smoothstep(0.05, 0.42, lum));
-	lq = mix(lq, pale, smoothstep(0.45, 0.95, lum));
-	lq += liquid.rgb * s * 0.22;
+	float bulge = sqrt(max(0.0, 1.0 - r * r));   // 1 no meio, 0 na beirada: a esfera tem fundo
+	// duas camadas de fumaça pintada rolando em sentidos opostos, curvadas pela esfera
+	vec2 sp = p / (1.35 + 0.65 * bulge);
+	float s1 = texture(smoke, sp * 0.42 + vec2(0.5 + t * 0.012, 0.3 + t * 0.024)).r;
+	float s2 = texture(smoke, sp * 0.30 + vec2(0.1 - t * 0.017, 0.7 + t * 0.011)).r;
+	float swirl = smoothstep(0.35, 1.05, s1 + s2 * 0.6);
+	vec3 deep = liquid.rgb * vec3(0.30, 0.22, 0.42) + vec3(0.03, 0.0, 0.06);
+	vec3 pale = mix(liquid.rgb, vec3(1.0, 0.95, 0.80), 0.6);
+	vec3 lq = mix(deep, liquid.rgb, smoothstep(0.0, 0.85, bulge * 0.75 + lum * 0.35) * 0.8);
+	lq = mix(lq, liquid.rgb * 1.12, swirl * 0.8 * bulge);
+	lq = mix(lq, pale, smoothstep(0.55, 1.15, s1 + s2 * 0.55) * 0.5 * bulge);
+	// luz que atravessa o vidro e acende o fundo, do lado oposto ao reflexo
+	float glowb = smoothstep(0.75, 0.0, length(p - vec2(-0.30, 0.52)));
+	lq += liquid.rgb * vec3(1.0, 0.85, 0.75) * glowb * 0.35;
+	// bolhinhas do desenho original
+	lq += vec3(1.0, 0.95, 0.9) * smoothstep(0.03, 0.12, lum - textureLod(orb, UV + vec2(0.012, 0.014), 0.0).r) * 0.35 * bulge;
 	float d0 = p.y - lvl;
-	lq = mix(lq, pale, smoothstep(0.05, 0.0, abs(d0 - 0.03)) * 0.75 * live);
-	// parte vazia: vidro leitoso com sombra violeta
-	vec3 bg = mix(vec3(0.44, 0.37, 0.50), vec3(0.80, 0.74, 0.76), smoothstep(0.1, 0.75, lum));
+	lq = mix(lq, pale, smoothstep(0.06, 0.0, abs(d0 - 0.03)) * 0.85 * live);
+	// parte vazia: vidro escuro violeta com um resto de brilho
+	vec3 bg = mix(vec3(0.17, 0.12, 0.25), vec3(0.50, 0.43, 0.58), smoothstep(0.1, 0.95, lum * bulge));
 	float inl = smoothstep(-0.012, 0.012, d0);
 	vec3 col = mix(bg, lq, inl);
 	vec4 sh = texture(shade, UV);
-	col = mix(col, col * vec3(0.62, 0.52, 0.70), sh.a * 0.7);
+	col = mix(col, col * vec3(0.55, 0.42, 0.66), sh.a * 0.6);
+	col *= mix(vec3(0.42, 0.32, 0.55), vec3(1.0), smoothstep(0.0, 0.42, bulge));
+	// vidro: fio de luz na beirada de cima, janela pintada e os reflexos da pintura original
+	float rim = smoothstep(0.80, 0.93, r) * smoothstep(1.0, 0.94, r);
+	col += vec3(1.0, 0.92, 0.78) * rim * smoothstep(0.1, -0.9, p.y - p.x * 0.35) * 0.55;
+	vec2 w = vec2(p.x * 0.80 + p.y * 0.60, -p.x * 0.60 + p.y * 0.80) - vec2(-0.72, 0.02);
+	float win = smoothstep(1.0, 0.55, length(w / vec2(0.17, 0.42)));
+	col = mix(col, vec3(1.0, 0.97, 0.90), win * 0.34);
 	vec4 g = texture(gloss, UV);
-	col = mix(col, vec3(1.0, 0.98, 0.93), g.a * g.r * 0.9);
+	col = mix(col, vec3(1.0, 0.98, 0.93), clamp(g.a * g.r * 1.25, 0.0, 1.0));
 	col = mix(col, vec3(0.93, 0.25, 0.18), low * 0.45);
-	COLOR = vec4(col, smoothstep(1.0, 0.97, r) * mix(0.86, 1.0, inl));
+	COLOR = vec4(col, smoothstep(1.0, 0.97, r) * mix(0.93, 1.0, inl));
 }
 """
 
@@ -71,6 +88,9 @@ class Orb extends Control:
 		custom_minimum_size = Vector2(FW, FH)
 		size = custom_minimum_size
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		# berço trançado de ouro atrás da esfera (a mesma arte da esfera, itsmars)
+		var cradle := _piece("berco", Vector2(PAD_X - 4.5, PAD_TOP + ORB - 60.5), Vector2(ORB + 9.0, 67.0))
+		add_child(cradle)
 		var glass := ColorRect.new()
 		glass.position = Vector2(PAD_X + 6.0, PAD_TOP + 6.0)
 		glass.size = Vector2(ORB - 12.0, ORB - 12.0)
@@ -104,6 +124,15 @@ class Orb extends Control:
 		label.add_theme_color_override("font_color", Theme_.TEXT)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tag.add_child(label)
+
+	func _piece(img: String, pos: Vector2, dim: Vector2) -> TextureRect:
+		var p := TextureRect.new()
+		p.texture = Theme_.image(img)
+		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		p.position = pos
+		p.size = dim
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return p
 
 	func _process(delta: float) -> void:
 		_t += delta

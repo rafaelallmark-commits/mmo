@@ -231,6 +231,13 @@ func _declutter_labels() -> void:
 		if not is_equal_approx(l.offset.y, g[2]):
 			l.offset.y = lerpf(l.offset.y, g[2], k) if absf(l.offset.y - float(g[2])) > 0.5 else float(g[2])
 
+func _label_size(l: Label3D) -> Vector2:
+	if str(l.get_meta("medido", "")) != l.text:
+		var f: Font = l.font if l.font != null else ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null and ThemeDB.get_project_theme().default_font != null else ThemeDB.fallback_font
+		l.set_meta("medido", l.text)
+		l.set_meta("medida", f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size))
+	return l.get_meta("medida")
+
 func _plan_labels() -> void:
 	_label_goal.clear()
 	var view := get_viewport().get_visible_rect()
@@ -262,9 +269,8 @@ func _plan_labels() -> void:
 			clear = 0.0
 		var depth := maxf(1.0, -(camera.global_transform.affine_inverse() * at).z)
 		var unit := px * l.pixel_size * l.global_transform.basis.get_scale().x / depth   # um px do texto na tela
-		var box := l.get_aabb()   # em metros, com o deslocamento atual
-		var rows := box.size / l.pixel_size
-		var low := (box.position.y / l.pixel_size) - l.offset.y
+		var rows := _label_size(l)   # px do texto (a caixa do nó não serve: com billboard ela vira um cubo)
+		var low := 0.0 if l.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM else -rows.y * 0.5
 		list.append([w - d * 0.002, l, clear, c, unit, rows, low])
 	list.sort_custom(func(a, b): return a[0] > b[0])
 	var taken: Array[Rect2] = []
