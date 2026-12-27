@@ -4,9 +4,9 @@ CC0 1.0 (domínio público — https://creativecommons.org/publicdomain/zero/1.0
 
 Quaternius (https://quaternius.com)
   wolf, fox                          Ultimate Animated Animals
-  rat, frog, snake, spider           Easy Enemies
+  rat, frog, spider                  Easy Enemies
   stego                              Animated Dinosaurs
-  eagle                              Animal Pack Vol. 2
+  heron                              Animal Pack Vol. 2 (Eagle; alterada: pescoço, bico e pernas alongados)
   mech_george, mech_leela, mech_mike, mech_stan    Animated Mechs
   eyedrone, quadshell                Sci-Fi Essentials Kit
 
@@ -15,29 +15,35 @@ Kay Lousberg — KayKit (https://kaylousberg.com)
   kk_robot_one, kk_robot_two, w_sword, w_shield          Mystery Monthly Series
   kk_skeleton_rogue, kk_skeleton_mage, w_axe, w_mace, w_crossbow    Character Pack: Skeletons
   kk_anim_*                          Character Animations 1.1
+  kk_paladin_with_helmet, kk_skeleton_golem      Mystery Monthly Series, Character Pack: Skeletons
   p_pillar, p_pillar_decorated, p_wall_gated    Dungeon Remastered
   p_dummy_base, p_target_stand_b     Prototype Bits
 
 OpenGameArt.org
   boar      Boar, tehbucket                     https://opengameart.org/content/boar
-  dredge    Robot Enemy Pack (lobber), tehbucket    https://opengameart.org/content/robot-enemy-pack
   croc      Crocodile, br-n518                  https://opengameart.org/content/crocodile-0
   mole      Evil Giant Rat, cdmir               https://opengameart.org/content/evil-giant-rat
-  larva     Alien Bug Animated, cdmir           https://opengameart.org/content/alien-bug-animated
-  bat       Vampire Bat (Animated), Danimal     https://opengameart.org/content/vampire-bat-animated
+  dragon    Cethiel's Dragon 3D, Cethiel e Drummyfish   https://opengameart.org/content/cethiels-dragon-3d
+  shellbug  Shell Bug, br-n518                  https://opengameart.org/content/shell-bug
+  esox      Esox animated fish, CDmir           https://opengameart.org/content/esox-animated-fish
   bell      High-poly church bell, Lamoot       https://opengameart.org/content/high-poly-church-bell
-  limule    Swamp Limule, Snabisch             (cópia CC0 publicada no conjunto cc0-monsters)
 
-CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — crédito obrigatório
 
-  roach     Roach, game-ready and animated, Danimal
-            https://opengameart.org/content/roach-game-ready-and-animated
-            Alterado: textura reduzida, clipes renomeados e cortados, normais refeitas. O arquivo roach.glb
-            continua sob a CC-BY-SA 3.0.
+  beetle_bot, bee_bot, bat_gd   GDQuest 3D Characters Repository, GDQuest
+            https://github.com/gdquest-demos/godot-4-3D-Characters
+            https://opengameart.org/content/gdquest-3d-characters-repository
+  rat_patch   Animated Rat, CoinCoin            https://opengameart.org/content/animated-rat-0
+  minecrab    Animated Crab, CoinCoin           https://opengameart.org/content/animated-crab
 
-Alterações nos demais: convertidos para .glb, só os clipes usados, texturas de até 1024 px, sem mapas de normal,
-normais suavizadas, o morcego com menos polígonos e a toupeira (rato) sem o rabo. O javali e a
-salamandra vinham com meia malha (espelho do Blender); a outra metade foi refeita por espelhamento.
+CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — crédito obrigatório
+
+  robo_welder Robo Welder, Bartheinz            https://opengameart.org/content/robo-welder
+  worm        Space Worm, Benji Smith           https://opengameart.org/content/space-worm
+
+Alterações em todos: convertidos para .glb, só os clipes usados, texturas de até 1024 px, sem mapas de normal,
+normais suavizadas, a toupeira (rato) sem o rabo, clipes cortados e renomeados. O javali vinha com meia malha
+(espelho do Blender); a outra metade foi refeita por espelhamento. As cores mudam no jogo.
 
 Os arquivos da KayKit vêm da The Complete KayKit Collection v6 (texto do autor: "License: (Creative Commons Zero,
 CC0)"), obtida de uma cópia pública no GitHub (GeorgeQLe/assets-kaykit-3d-characters) e dos repositórios do autor.

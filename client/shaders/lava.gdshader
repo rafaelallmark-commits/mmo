@@ -1,4 +1,4 @@
-// Brasa viva (D219): textura pintada à mão (Lava, de Chloe Wolfe, CC-BY 3.0) que escorre devagar em duas camadas. O
+// Brasa viva (D220): textura pintada à mão (Lava, de Chloe Wolfe, CC-BY 3.0) que escorre devagar em duas camadas. O
 // que é laranja na pintura vira luz; a crosta fica escura e quente. Clareia perto da margem, onde encosta na pedra.
 shader_type spatial;
 render_mode unshaded, depth_draw_always;

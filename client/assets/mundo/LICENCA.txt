@@ -23,7 +23,7 @@ texturas/chao_rocha.jpg:   "Brushed rocks" (off-grey), de Starry Skydancer - htt
 texturas/chao_caverna.jpg: "Handpainted stone texture" (stone_6), de MELLE - https://opengameart.org/content/handpainted-stone-texture - CC0 1.0
 texturas/agua.jpg:         "Hand painted water texture 2k" (water_21), de PamNawi - https://opengameart.org/content/hand-painted-water-texture-2k - CC0 1.0
 
-Marcos, rochas, minas, água e cidade (D219), CC0 1.0 (domínio público). Mudanças em todas: só os modelos usados, convertidos
+Marcos, rochas, minas, água e cidade (D220), CC0 1.0 (domínio público). Mudanças em todas: só os modelos usados, convertidos
 para .glb em metros, malhas reduzidas, sombreado de contato na cor do vértice, recoloridas pelo jogo:
 
 ruinas/ (exceto estatua e farol):

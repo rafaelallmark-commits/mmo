@@ -22,18 +22,18 @@ var vfx  # vfx.gd (dono deste nó)
 var world  # world.gd
 
 ## Identidade por classe: c = cor principal, c2 = núcleo claro, shape = forma das partículas, circle = desenho do círculo
-## de conjuração (textura de assets/fx/).
+## de conjuração e das áreas (textura de assets/fx/), body = massa pintada das áreas, tongue = o que brota em pé na borda.
 const CLASS_FX := {
-	"breaker": {"c": Color(1.0, 0.45, 0.12), "c2": Color(1.0, 0.85, 0.55), "shape": "rock", "circle": "magic_01"},
-	"bastion": {"c": Color(0.9, 0.58, 0.22), "c2": Color(1.0, 0.88, 0.6), "shape": "plate", "circle": "magic_02"},
-	"pikeman": {"c": Color(0.38, 0.6, 1.0), "c2": Color(0.88, 0.94, 1.0), "shape": "shard", "circle": "magic_03"},
-	"warden": {"c": Color(0.3, 0.9, 0.18), "c2": Color(0.8, 1.0, 0.45), "shape": "thorn", "circle": "magic_01"},
-	"dawnshield": {"c": Color(1.0, 0.78, 0.25), "c2": Color(1.0, 0.98, 0.82), "shape": "ray", "circle": "magic_03"},
-	"windwalker": {"c": Color(0.1, 0.82, 1.0), "c2": Color(0.62, 0.98, 1.0), "shape": "streak", "circle": "twirl_02"},
-	"veilsinger": {"c": Color(0.66, 0.4, 1.0), "c2": Color(1.0, 0.86, 0.55), "shape": "note", "circle": "magic_02"},
-	"emberweaver": {"c": Color(1.0, 0.34, 0.08), "c2": Color(1.0, 0.82, 0.35), "shape": "ember", "circle": "magic_02"},
+	"breaker": {"c": Color(1.0, 0.45, 0.12), "c2": Color(1.0, 0.85, 0.55), "shape": "rock", "circle": "runa_2", "body": "spark_02", "tongue": "dirt_02"},
+	"bastion": {"c": Color(0.9, 0.58, 0.22), "c2": Color(1.0, 0.88, 0.6), "shape": "plate", "circle": "runa_2", "body": "light_01", "tongue": "window_04"},
+	"pikeman": {"c": Color(0.38, 0.6, 1.0), "c2": Color(0.88, 0.94, 1.0), "shape": "shard", "circle": "runa_4", "body": "scratch_01", "tongue": "trace_06"},
+	"warden": {"c": Color(0.3, 0.9, 0.18), "c2": Color(0.8, 1.0, 0.45), "shape": "thorn", "circle": "runa_3", "body": "smoke_10", "tongue": "flame_05"},
+	"dawnshield": {"c": Color(1.0, 0.78, 0.25), "c2": Color(1.0, 0.98, 0.82), "shape": "ray", "circle": "runa_4", "body": "magic_04", "tongue": "muzzle_01"},
+	"windwalker": {"c": Color(0.1, 0.82, 1.0), "c2": Color(0.62, 0.98, 1.0), "shape": "streak", "circle": "runa_1", "body": "twirl_03", "tongue": "trace_05"},
+	"veilsinger": {"c": Color(0.66, 0.4, 1.0), "c2": Color(1.0, 0.86, 0.55), "shape": "note", "circle": "runa_3", "body": "light_01", "tongue": "star_08"},
+	"emberweaver": {"c": Color(1.0, 0.34, 0.08), "c2": Color(1.0, 0.82, 0.35), "shape": "ember", "circle": "runa_1", "body": "flame_04", "tongue": "flame_06"},
 }
-const DEFAULT_FX := {"c": Color(1.0, 0.9, 0.75), "c2": Color(1, 1, 1), "shape": "ember", "circle": "magic_02"}
+const DEFAULT_FX := {"c": Color(1.0, 0.9, 0.75), "c2": Color(1, 1, 1), "shape": "ember", "circle": "runa_3", "body": "light_01", "tongue": "star_06"}
 
 ## Habilidade -> tipo de efeito (docs/07, "Efeitos das habilidades"). Habilidade fora da tabela cai no efeito antigo.
 const SKILL_FX := {
@@ -218,16 +218,18 @@ func _cached(key: String, make: Callable) -> Mesh:
 		_mesh_cache[key] = make.call()
 	return _mesh_cache[key]
 
-## Pedra de verdade (Kenney Nature Kit, CC0, já usada no cenário) para os estilhaços das classes de pedra.
+## Pedra de verdade (Stylized Nature MegaKit, CC0, a mesma do cenário) para os estilhaços das classes de pedra.
+static var _rock_k := 1.0   # leva o maior lado da pedra a 1 m
 func _rock_mesh() -> Mesh:
 	return _cached("rock", func():
-		var path := "res://assets/kenney/nature/rock_smallA.glb"
+		var path := "res://assets/mundo/natureza/Rock_Medium_2.gltf"
 		if ResourceLoader.exists(path):
 			var n: Node = (load(path) as PackedScene).instantiate()
 			var found := n.find_children("*", "MeshInstance3D", true, false)
 			var m: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
 			n.free()
 			if m != null:
+				_rock_k = 1.0 / maxf(m.get_aabb().get_longest_axis_size(), 0.01)
 				return m
 		return Gear.box(Vector3(1, 0.8, 0.9)))
 
@@ -303,7 +305,7 @@ func _trail_mat(st: Dictionary, bow := 0.0) -> ShaderMaterial:
 func _ground_mat(st: Dictionary, mode: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
-	m.set_shader_parameter("tex", tex([str(st.get("circle", "magic_02")), "scorch_03", "circle_03", "trace_04"][mode]))
+	m.set_shader_parameter("tex", tex([str(st.get("circle", "magic_02")), "scorch_03", "circle_03", "trace_04", str(st.get("circle", "runa_3"))][mode]))
 	if mode == 0:
 		m.set_shader_parameter("tex2", tex("light_03"))
 	m.set_shader_parameter("tint", st["c"])
@@ -499,6 +501,63 @@ func decal(at: Vector3, radius: float, st: Dictionary, life := 1.6, yaw := 0.0, 
 	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.6 * k)
 	tw.tween_callback(mi.queue_free)
 
+var _others := false   # a habilidade que está sendo desenhada é de outra pessoa
+
+## Área grande pintada (D221): corpo ralo, borda de pincelada e o círculo de runas da classe num só plano; na borda brotam
+## as línguas da classe (chama, espinho, raio de luz, placa...). Abre depressa, segura `life` e se desfaz em 0,35 s.
+func area(at: Vector3, radius: float, st: Dictionary, life := 0.7, yaw := 0.0, half_angle := 3.2, tongues := true) -> void:
+	var m := _ground_mat(st, 4)
+	m.set_shader_parameter("tex2", tex(str(st.get("body", "light_01"))))
+	m.set_shader_parameter("half_angle", half_angle)
+	m.set_shader_parameter("spin", 1.2)
+	# área usada por outra pessoa: runas mais fracas e miolo mais limpo (muita gente junta não vira um tapete)
+	m.set_shader_parameter("rune", (0.85 if half_angle > 3.0 else 0.45) * (0.5 if _others else 1.0))
+	m.set_shader_parameter("hollow", 0.85 if _others else 0.55)
+	var mi := _mi(_plane(), m, at + Vector3(0, 0.1, 0))
+	mi.scale = Vector3.ONE * radius / 0.93
+	mi.rotation.y = yaw
+	var tw := create_tween()
+	_tw_param(tw, m, "progress", 0.25, 1.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_interval(life)
+	_tw_param(tw, m, "fade", 1.0, 0.0, 0.35)
+	tw.tween_callback(mi.queue_free)
+	if tongues:
+		_tongues(at, radius, st, yaw, half_angle, minf(life + 0.2, 0.9))
+
+## Tamanho (largura, altura) do que brota em pé na borda da área, por textura.
+const TONGUES := {"dirt_02": [1.6, 1.4], "window_04": [0.9, 0.9], "trace_06": [0.7, 2.2], "flame_05": [2.4, 2.4],
+	"muzzle_01": [1.5, 2.4], "trace_05": [1.2, 2.2], "star_08": [1.4, 1.4], "flame_06": [3.0, 3.2], "star_06": [1.0, 1.0]}
+
+func _tongues(at: Vector3, radius: float, st: Dictionary, yaw: float, half_angle: float, life: float) -> void:
+	var t := str(st.get("tongue", "star_06"))
+	var dim: Array = TONGUES.get(t, [0.9, 1.2])
+	var fan := half_angle < 3.0
+	var n := int(clampf(radius * (1.8 if fan else 3.4), 6.0, 26.0))
+	n = _n(n)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _quad_up()
+	mm.instance_count = n
+	for i in n:
+		var a := yaw + (lerpf(-half_angle, half_angle, (i + 0.5) / n) if fan else TAU * (i + randf_range(-0.3, 0.3)) / n)
+		var d := radius * randf_range(0.86, 0.97)
+		var k := randf_range(0.65, 1.2)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(dim[0] * k * (1.0 if i % 2 == 0 else -1.0), dim[1] * k, 1)), Vector3(sin(a) * d, (-0.28 if t.begins_with("flame") else -0.06) * float(dim[1]) * k, cos(a) * d)))
+	var m := _spr_mat(t, st, 0.92, 1, 0.7, 0.5)
+	m.set_shader_parameter("flip_v", t.begins_with("trace"))
+	m.set_shader_parameter("rise", 1.0)
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.position = at
+	mi.scale = Vector3(1, 0.1, 1)
+	var tw := create_tween()
+	tw.tween_property(mi, "scale:y", 1.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	_tw_param(tw, m, "dissolve", 0.0, 1.0, life)
+	tw.tween_callback(mi.queue_free)
+
 ## Faixa no chão que corre de a até o comprimento (golpes em linha).
 func ground_line(at: Vector3, yaw: float, length: float, width: float, st: Dictionary, t := 0.18, life := 1.2) -> void:
 	var m := _ground_mat(st, 3)
@@ -566,10 +625,10 @@ func _rocks(at: Vector3, amount: int, speed: float, life: float) -> void:
 	p.gravity = Vector3(0, -10, 0)
 	p.particle_flag_rotate_y = true
 	p.angle_max = 360.0
-	p.scale_amount_min = 0.25
-	p.scale_amount_max = 0.6
-	p.scale_amount_curve = Gear.shrink_curve()
 	p.mesh = _rock_mesh()
+	p.scale_amount_min = 0.14 * _rock_k
+	p.scale_amount_max = 0.42 * _rock_k
+	p.scale_amount_curve = Gear.shrink_curve()
 	p.material_override = _solid_mat(Color(0.62, 0.47, 0.38))
 	add_child(p)
 	p.position = at
@@ -691,7 +750,7 @@ func orbit(eid, st: Dictionary, count := 5, t := 1.0, r := 0.9) -> void:
 		var pos := Vector3(sin(a), randf_range(-0.4, 0.5), cos(a)) * r
 		if shape == "rock":
 			var piece := _mi(_rock_mesh(), _solid_mat(Color(0.62, 0.47, 0.38)), pos, root)
-			piece.scale = Vector3.ONE * 0.9
+			piece.scale = Vector3.ONE * 0.38 * _rock_k
 			piece.rotation = Vector3(randf() * TAU, a, randf() * TAU)
 		else:
 			var spec: Array = BITS.get(shape, BITS["ember"])
@@ -906,6 +965,8 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 	var cur = _pos(eid)
 	if cur != null:
 		src = cur
+	var me = _me_eid()
+	_others = me != null and me != eid
 	var t2 = _pos(m.get("target"))
 	if t2 != null:
 		tgt = t2
@@ -941,12 +1002,12 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				var a := yaw - half * 0.7 + half * 0.7 * i
 				var dir := Vector3(sin(a), 0, cos(a))
 				straight_trail(src + dir * 0.3, src + dir * reach, st, 0.4, 0.1 + 0.04 * i, 1.0 + 0.1 * i)
-			decal(src, reach, st, 1.0, yaw, half)
+			area(src, reach, st, 0.45, yaw, half)
 			shock(src, reach, st, 0.25)
 		"cone_quake", "cone_wave":
 			var half := deg_to_rad(float(eff.get("angleDeg", 90))) / 2.0
 			arc_trail(src, yaw, reach * 0.6, half * 2.0, 0.0, st, 0.14, 0.35, 0.8)
-			decal(src, reach, st, 1.5 if kind == "cone_quake" else 0.9, yaw, half)
+			area(src, reach, st, 0.7 if kind == "cone_quake" else 0.35, yaw, half)
 			for i in 4:
 				var a := yaw + randf_range(-half, half)
 				var p := src + Vector3(sin(a), 0, cos(a)) * reach * randf_range(0.4, 0.95)
@@ -963,11 +1024,12 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				tw.tween_interval(0.05 * i)
 				tw.tween_callback(func(): _bits(p + Vector3(0, 0.1, 0), st, 7, 4.5, 1.0, 0.7, 25.0))
 			residue(src + fwd * reach * 0.5, reach * 0.3, st, true)
+			_cracks(src, fwd, reach, st)
 		"spin":
 			var sr := minf(reach, float(s_range(m, reach)))
 			arc_trail(src, yaw, sr * 0.85, TAU * 0.95, 0.0, st, 0.24, 0.22, 0.9)
 			shock(src, sr, st, 0.3)
-			decal(src, sr, st, 0.8)
+			area(src, sr, st, 0.3)
 			_bits(src + Vector3(0, 0.6, 0), st, 14, 4.0, 0.2, 0.4, 90.0, 1.0)
 		"charge", "dash":
 			var to: Vector3 = tgt if (kind == "charge" and tgt != null) else src
@@ -998,13 +1060,14 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				residue(tgt, 0.6, st, true)
 		"rain", "burst_area":
 			var at: Vector3 = point if point != null else (tgt if tgt != null else src)
-			circle_at(at, radius, st, travel + 0.5)
+			if kind == "burst_area":
+				area(at, radius, st, travel, 0.0, 3.2, false)
 			if kind == "rain":
 				_rain(at, radius, st, int(eff.get("pulses", 3)), float(eff.get("intervalMs", 500)) / 1000.0)
 			else:
 				missile(src, at, st, false, travel, func():
 					burst(at, st, true, radius)
-					decal(at, radius, st, 2.2)
+					area(at, radius, st, 0.9)
 					residue(at, radius, st, true))
 		"vortex":
 			var at: Vector3 = point if point != null else src
@@ -1021,7 +1084,7 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				tw.tween_interval(0.08)
 				tw.tween_callback(func(): shock(src, r * 0.75, st, 0.3))
 				_bits(src + Vector3(0, 0.3, 0), st, 18, 4.5, 0.9, 0.7, 50.0, r * 0.5)
-			decal(src, r, st, 1.6)
+			area(src, r, st, 0.8)
 			if kind == "taunt_burst":
 				orbit(eid, st, 6, 0.9, 1.2)
 			if kind in ["slam", "nova"]:
@@ -1029,13 +1092,13 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				residue(src, r * 0.7, st, kind == "nova")
 		"aura_up", "aura_shell", "party_aura":
 			var r := 1.4 if kind != "party_aura" else float(s_range(m, reach))
-			circle_at(src, r, st, 0.9)
+			circle_at(src, minf(r, 2.0), st, 0.9)
 			pillar(src, st, 2.6, 0.7, 0.6)
 			_bits(src + Vector3(0, 0.2, 0), st, 14, 1.4, 1.0, 0.9, 20.0, 0.7)
 			if kind == "aura_shell":
 				orbit(eid, st, 6, 1.0)
 			if kind == "party_aura":
-				shock(src, r, st, 0.5)
+				area(src, r, st, 0.5)
 		"heal", "heal_burst", "revive":
 			var who = m.get("target") if m.get("target") != null else eid
 			var wp = _pos(who)
@@ -1043,7 +1106,7 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 				wp = src
 			if kind == "heal_burst":
 				shock(src, float(s_range(m, reach)), st, 0.55)
-				circle_at(src, float(s_range(m, reach)) * 0.5, st, 0.9)
+				area(src, float(s_range(m, reach)), st, 0.6)
 			if who != eid and kind != "heal_burst":
 				missile(src, wp, st, false, 0.2)
 			pillar(wp, st, 3.5 if kind == "revive" else 2.6, 0.9 if kind == "revive" else 0.6, 0.9 if kind == "revive" else 0.6)
@@ -1057,13 +1120,26 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 		"delayed":
 			var at: Vector3 = point if point != null else src
 			var ms := float(eff.get("delayMs", 2000)) / 1000.0
-			decal(at, radius, st, ms + 1.5)
+			area(at, radius, st, ms, 0.0, 3.2, false)
 			var tw := create_tween()
 			tw.tween_interval(ms)
 			tw.tween_callback(func():
 				burst(at, st, true, radius)
+				area(at, radius, st, 0.5)
 				_bits(at + Vector3(0, 0.3, 0), st, 24, 6.0, 1.0, 0.9, 40.0, radius * 0.5)
 				residue(at, radius, st, true))
+
+## Fenda da pancada em linha: um raio de brasa pintado, deitado sobre a faixa.
+func _cracks(src: Vector3, fwd: Vector3, reach: float, st: Dictionary) -> void:
+	for i in 3:
+		var m := _spr_mat("spark_06", {"c": st["c2"], "c2": Color(1.0, 0.97, 0.85), "edge": st["c"]}, 1.0, 2, 1.0, 0.02)
+		var mi := _mi(_plane(), m, src + fwd * reach * (0.18 + 0.32 * i) + Vector3(0, 0.13, 0))
+		mi.rotation.y = atan2(fwd.x, fwd.z) + randf_range(-0.12, 0.12) + (PI if i == 1 else 0.0)
+		mi.scale = Vector3(1.1, 1, reach * 0.19)
+		var tw := create_tween()
+		tw.tween_interval(0.35 + 0.08 * i)
+		_tw_param(tw, m, "dissolve", 0.0, 1.0, 0.7)
+		tw.tween_callback(mi.queue_free)
 
 func s_range(m: Dictionary, fallback: float) -> float:
 	var s: Dictionary = world.main.defs.get("skills", {}).get(str(m.get("skill", "")), {})
@@ -1090,15 +1166,18 @@ func _rain(at: Vector3, radius: float, st: Dictionary, pulses: int, every: float
 			p.particle_flag_align_y = true
 			p.scale_amount_min = 1.0
 			p.scale_amount_max = 1.7
-			p.mesh = _quad()
-			p.material_override = _spr_mat("trace_06", st, 1.0, 1, 1.0, 0.1)
+			p.mesh = _cached("shaft", func():
+				var q := QuadMesh.new()
+				q.size = Vector2(0.42, 1.9)
+				return q)
+			p.material_override = _spr_mat("trace_06", st, 1.0, 1, 0.8, 0.1)
 			add_child(p)
 			p.position = at + Vector3(0, 5.5, 0)
 			p.emitting = true
 			get_tree().create_timer(0.9).timeout.connect(p.queue_free)
 			shock(at, radius, st, 0.3))
 		tw.tween_interval(every)
-	decal(at, radius, st, pulses * every + 1.0)
+	area(at, radius, st, pulses * every + 0.3)
 
 ## Redemoinho: fitas em arco girando subindo em espiral, poeira e anel.
 func _vortex(at: Vector3, radius: float, st: Dictionary, t: float) -> void:
@@ -1117,7 +1196,7 @@ func _vortex(at: Vector3, radius: float, st: Dictionary, t: float) -> void:
 		_tw_param(tw, m, "dissolve", 0.0, 1.0, t).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(root.queue_free)
 	shock(at, radius, st, 0.5)
-	decal(at, radius, st, t + 0.6)
+	area(at, radius, st, t)
 	_bits(at + Vector3(0, 0.3, 0), st, 16, 2.0, 1.0, t, 40.0, radius * 0.7)
 
 ## Golpe de habilidade acertou (hit com skill): faísca e anel da classe no alvo, quando o efeito chega lá.

@@ -28,7 +28,7 @@ const SHOTS := [
 	["dawnshield", "sword_1h", "shield", ["solar_cut", "noon_blade", "daybreak"]],
 	["windwalker", "javelin", "light_shield", ["return_throw", "cutting_gust", "eye_of_storm"]],
 	["veilsinger", "scepter", "?", ["clear_note", "shared_light", "sustain_chant"]],
-	["emberweaver", "staff_2h", "?", ["glass_spark", "soot_circle", "incandescent_thread"]],
+	["emberweaver", "staff_2h", "?", ["glass_spark", "soot_circle", "incandescent_thread", "furnace_heart"]],
 ]
 
 var out_dir := ""
@@ -40,6 +40,7 @@ var skills := {}
 
 func start(dir: String) -> void:
 	out_dir = dir
+	Engine.time_scale = 0.12   # sem placa são poucos quadros por segundo: devagar, a foto pega o instante certo
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	seed(403)
 	var f := FileAccess.open(ProjectSettings.globalize_path("res://").path_join("../data/skills.json"), FileAccess.READ)
@@ -163,7 +164,7 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	if aim != null and str(eff.get("kind", "")) in ["spell", "ground_aoe", "debuff"]:
 		travel = clampf(Vector3.ZERO.distance_to(aim) / 32.0, 0.12, 0.45) * 0.6
 	# câmera de perto, 3/4 pela frente e pelo lado da arma
-	cam.look_at_from_position(Vector3(-5.0, 3.6, 7.0), Vector3(0, 0.9, 1.7), Vector3.UP)
+	cam.look_at_from_position(Vector3(-6.0, 7.2, 11.0), Vector3(0, 0.6, 1.6), Vector3.UP)
 	await _wait(hit_in + travel + 0.06)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
@@ -171,8 +172,10 @@ func _shot(cls: String, sid: String, ch: Node3D) -> void:
 	img.save_png(path)
 	print("[skillshots] ", path)
 	# segundo quadro logo depois do golpe: o rastro do gume e a poeira já correram
-	await _wait(0.07)
+	await _wait(0.16)
 	await RenderingServer.frame_post_draw
 	var img2 := get_viewport().get_texture().get_image()
 	img2.save_png(out_dir.path_join("%s_%s_b.png" % [cls, sid]))
-	await _wait(1.7)
+	Engine.time_scale = 1.0
+	await _wait(1.8)
+	Engine.time_scale = 0.12

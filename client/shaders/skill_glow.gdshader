@@ -19,6 +19,7 @@ uniform float soft_depth = 0.35; // some ao encostar no chão ou num corpo (m)
 uniform int facing = 0;
 uniform float roll = 0.0;
 uniform bool flip_v = false;
+uniform float rise = 0.0;       // o que brota do chão: claro no pé, a cor da classe no meio e a borda funda na ponta
 
 varying float v_alpha;
 
@@ -35,9 +36,10 @@ void vertex() {
 		vec3 ax = MODEL_MATRIX[1].xyz / max(sc.y, 1e-5);
 		vec3 c = MODEL_MATRIX[3].xyz;
 		vec3 side = cross(ax, INV_VIEW_MATRIX[3].xyz - c);
+		// escala negativa em X espelha o desenho (length perde o sinal; determinante guarda)
 		side = length(side) > 1e-4 ? normalize(side) : normalize(INV_VIEW_MATRIX[0].xyz);
 		MODELVIEW_MATRIX = VIEW_MATRIX;
-		VERTEX = c + side * VERTEX.x * sc.x + ax * VERTEX.y * sc.y;
+		VERTEX = c + side * VERTEX.x * sc.x * (determinant(mat3(MODEL_MATRIX)) < 0.0 ? -1.0 : 1.0) + ax * VERTEX.y * sc.y;
 	}
 	v_alpha = COLOR.a;
 }
@@ -49,6 +51,13 @@ void fragment() {
 	float hot = smoothstep(0.52, 0.86, v) * body;
 	col = mix(col, core.rgb, hot);
 	float a = v * 1.35;
+	if (rise > 0.0) {
+		float up = smoothstep(0.72, 0.18, UV.y);
+		vec3 grow = mix(core.rgb, tint.rgb, smoothstep(0.1, 0.55, up));
+		grow = mix(grow, mix(tint.rgb, edge.rgb, 0.6), smoothstep(0.6, 1.0, up));
+		col = mix(col, grow, 0.85 * rise);
+		a *= mix(1.0, 0.45, up);
+	}
 	if (dissolve > 0.0) {
 		a *= smoothstep(dissolve, dissolve + 0.22, v + 0.02);
 	}

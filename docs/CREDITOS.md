@@ -77,18 +77,23 @@ O que não tem par nesses kits (fogueira, cesto de fogo, obelisco, roda e uma pe
 
 Os monstros (D218) usam modelos animados de vários autores, em `client/assets/monsters/`; o `LICENCA.txt` da pasta diz a origem de cada arquivo.
 
-- **Quaternius (quaternius.com)**, CC0 1.0: Ultimate Animated Animals (lobo, raposa), Easy Enemies (rato, sapo, serpente, aranha), Animated Dinosaurs (estegossauro), Animal Pack Vol. 2 (águia), Animated Mechs (George, Leela, Mike, Stan) e Sci-Fi Essentials Kit (EyeDrone, QuadShell).
-- **Kay Lousberg, KayKit (kaylousberg.com)**, CC0 1.0: Mystery Monthly Series (Clanker, 4GTN, Frost Golem, Black Knight, Necromancer, Robot), Character Pack: Skeletons (Rogue, Mage, machado, maça, besta), Character Animations, Dungeon Remastered (pilar, grade) e Prototype Bits (boneco, alvo).
-- **OpenGameArt.org**, CC0 1.0: Boar e Robot Enemy Pack (tehbucket), Crocodile (br-n518), Evil Giant Rat e Alien Bug Animated (cdmir), Vampire Bat Animated (Danimal), Limule (Snabisch), High-poly church bell (Lamoot).
-- **Roach, game-ready and animated**, de **Danimal** (https://opengameart.org/content/roach-game-ready-and-animated), licença **CC-BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0/): crédito obrigatório; alterado (textura reduzida, clipes cortados e renomeados, normais refeitas). O `roach.glb` continua sob a mesma licença.
+- **Quaternius (quaternius.com)**, CC0 1.0: Ultimate Animated Animals (lobo, raposa), Easy Enemies (rato, sapo, aranha), Animated Dinosaurs (estegossauro), Animal Pack Vol. 2 (águia, alterada para virar garça), Animated Mechs (George, Leela, Mike, Stan) e Sci-Fi Essentials Kit (EyeDrone, QuadShell).
+- **Kay Lousberg, KayKit (kaylousberg.com)**, CC0 1.0: Mystery Monthly Series (Clanker, 4GTN, Frost Golem, Black Knight, Necromancer, Robot), Paladin, Character Pack: Skeletons (Rogue, Mage, Golem, machado, maça, besta), Character Animations, Dungeon Remastered (pilar, grade) e Prototype Bits (boneco, alvo).
+- **OpenGameArt.org**, CC0 1.0: Boar (tehbucket), Crocodile e Shell Bug (br-n518), Evil Giant Rat e Esox animated fish (CDmir), Cethiel's Dragon 3D (Cethiel e Drummyfish), High-poly church bell (Lamoot).
+- **GDQuest 3D Characters Repository** (Beetle Bot, Bee Bot, Bat), de **GDQuest** (https://github.com/gdquest-demos/godot-4-3D-Characters), licença **CC-BY 4.0** (https://creativecommons.org/licenses/by/4.0/), crédito obrigatório: Besouro-Brasa, Perseguidor de Prova e Morcego de Eco.
+- **Animated Rat** (https://opengameart.org/content/animated-rat-0) e **Animated Crab** (https://opengameart.org/content/animated-crab), de **CoinCoin**, licença **CC-BY 4.0**, crédito obrigatório: Rato de Sulco e Draga Viva.
+- **Robo Welder**, de **Bartheinz** (https://opengameart.org/content/robo-welder), licença **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/), crédito obrigatório: Soldador Cego.
+- **Space Worm**, de **Benji Smith** (https://opengameart.org/content/space-worm), licença **CC-BY 3.0**, crédito obrigatório: Sanguessuga Fervente.
+
+Todos convertidos para `.glb`, com os clipes cortados e renomeados, texturas reduzidas e cores mudadas pelo jogo. Nenhum monstro usa mais arquivo CC-BY-SA.
 
 O jogo recolore cada modelo por monstro com um material pintado próprio, ajusta o tamanho pelo nível e posto (elite, chefe) e toca as animações dos arquivos. O crédito aparece também na tela **Créditos e licenças** e no `LICENCAS-TERCEIROS.txt`.
 
-## Texturas dos efeitos de habilidade (Kenney, CC0)
+## Texturas dos efeitos de habilidade (Kenney e Luke.RUSTLTD, CC0)
 
-As 25 texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. O jogo as tinge com a cor de cada classe.
+As texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. Os quatro círculos de runas (`runa_1` a `runa_4`) são do **4 summoning circles** de **Luke.RUSTLTD** (https://opengameart.org/content/4-summoning-circles), **CC0 1.0**, invertidos e reduzidos para 512 px. O jogo as tinge com a cor de cada classe.
 
-### Marcos, rochas, minas, água e cidades (D219)
+### Marcos, rochas, minas, água e cidades (D220)
 
 Peças prontas de outros autores, em `client/assets/mundo/`, convertidas para `.glb` em metros, com malha reduzida e recoloridas pelo jogo. Todas **CC0 1.0**:
 

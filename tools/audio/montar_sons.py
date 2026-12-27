@@ -205,8 +205,62 @@ def lufs(path):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
 
 
+def kweight(x):
+    """Peso K (ITU-R BS.1770) no espectro: grave conta menos, brilho conta um pouco mais."""
+    n = len(x)
+    z = np.exp(-2j * np.pi * np.fft.rfftfreq(n, 1 / SR) / SR)
+    def bq(b, a):
+        return (b[0] + b[1] * z + b[2] * z * z) / (1 + a[0] * z + a[1] * z * z)
+    h = bq((1.5308412300503478, -2.6509799951547297, 1.1690790799215869), (-1.6636551132560204, 0.7125954280732254)) \
+        * bq((1.0, -2.0, 1.0), (-1.9891696736297957, 0.9891990357870394))
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * h[:, None], n, axis=0)
+
+
+def loud(x, secs=0.2):
+    """Volume percebido de um efeito curto, em LUFS: a janela de 200 ms mais forte, com peso K."""
+    w = int(SR * secs)
+    y = np.pad(x, ((w, w), (0, 0)))
+    e = np.concatenate([[0], np.cumsum((kweight(y) ** 2).sum(axis=1))])
+    return -0.691 + 10 * np.log10((e[w:] - e[:-w]).max() / w + 1e-12)
+
+
+def true_peak(x):
+    n = len(x)
+    f = np.fft.rfft(x, axis=0)
+    return np.abs(np.fft.irfft(np.concatenate([f, np.zeros((n * 2 + 1 - len(f), x.shape[1]))]), n * 4, axis=0) * 4).max()
+
+
+ALVO, TETO = -15.0, 10 ** (-1.5 / 20)   # LUFS da janela de 200 ms; teto do pico verdadeiro (dBTP)
+
+
+def finish(path, x, q):
+    """Todas as tomadas no mesmo volume percebido e sem estourar: limitador macio, pico verdadeiro conferido no ogg pronto."""
+    for _ in range(3):
+        x = x * 10 ** ((ALVO - loud(x)) / 20)
+        if true_peak(x) > TETO:
+            k = TETO * 0.62
+            x = np.where(np.abs(x) > k, np.sign(x) * (k + (TETO - k) * np.tanh((np.abs(x) - k) / (TETO - k))), x)
+    for _ in range(4):
+        write(path, x, q)
+        pk = true_peak(read(path, x.shape[1]))
+        if pk <= 10 ** (-1.0 / 20):
+            break
+        x = x * 10 ** (-1.2 / 20) / pk
+
+
 def rms(x):
     return np.sqrt((x ** 2).mean() + 1e-12)
+
+
+def master(path, x, alvo, q):
+    """Música e ambiente: LUFS integrado do trecho pronto (não da fonte) no alvo, pico até -1 dBTP."""
+    x = x * 0.5 / max(np.abs(x).max(), 1e-9)
+    write(path, x, q)
+    x = x * 10 ** ((alvo - lufs(path)) / 20)
+    k = TETO * 0.7
+    if np.abs(x).max() > TETO:
+        x = np.where(np.abs(x) > k, np.sign(x) * (k + (TETO - k) * np.tanh((np.abs(x) - k) / (TETO - k))), x)
+    write(path, x, q)
 
 
 def tile(x, n, xf=0.35):
@@ -222,7 +276,7 @@ def tile(x, n, xf=0.35):
 if ONLY in ("", "sfx"):
     for name, (takes, cap) in SFX.items():
         for i, t in enumerate(takes):
-            write(os.path.join(OUT, "sfx", "%s_%d.ogg" % (name, i + 1)), take(t, cap), 4)
+            finish(os.path.join(OUT, "sfx", "%s_%d.ogg" % (name, i + 1)), take(t, cap), 4)
 if ONLY in ("", "musica"):
     for name, (key, cap) in MUSIC.items():
         folder, fn = key.split("|")
@@ -230,13 +284,11 @@ if ONLY in ("", "musica"):
         x = trim(read(path, 2), -50)
         if cap and len(x) > cap * SR:
             x = fade(x[:int(cap * SR)], 0, 6)
-        g = 10 ** ((-18.0 - lufs(path)) / 20)
-        x = x * min(g, 0.89 / np.abs(x).max())
-        write(os.path.join(OUT, "musica", name + ".ogg"), x, 1.5)
+        master(os.path.join(OUT, "musica", name + ".ogg"), x, -18.0, 1.5)
 if ONLY in ("", "ambiente"):
     for name, (layers, secs) in AMBIENT.items():
         y = 0
         for key, db in layers:
             x = trim(read(find(key), 2))
             y = y + tile(x / rms(x), secs * SR) * 10 ** (db / 20)
-        write(os.path.join(OUT, "ambiente", name + ".ogg"), y / rms(y) * min(10 ** (-26 / 20), 0.89 * rms(y) / np.abs(y).max()), 1)
+        master(os.path.join(OUT, "ambiente", name + ".ogg"), y / rms(y) * 0.05, -24.0, 1)

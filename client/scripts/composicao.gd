@@ -1,5 +1,5 @@
 extends RefCounted
-## Composição dos mapas (D219): marcos, grupos densos e clareiras montados com as peças prontas de mundo_models.gd.
+## Composição dos mapas (D220): marcos, grupos densos e clareiras montados com as peças prontas de mundo_models.gd.
 ## Regra de colisão: o servidor não conhece estes enfeites. Por isso peça alta e larga só entra (1) dentro do raio de
 ## uma peça que já tem colisão, (2) em área bloqueada, (3) fora do mapa, ou (4) longe das linhas por onde se anda:
 ## estradas, caminhos até bandos, chefes, objetos, NPCs, portais e postos (classe Rotas). O resto é rente ao chão.

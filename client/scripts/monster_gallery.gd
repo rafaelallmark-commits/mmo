@@ -48,7 +48,7 @@ func start(dir: String) -> void:
 	add_child(sun)
 	Art.publish_sun(sun)
 	var g := PlaneMesh.new()
-	g.size = Vector2(1000, 1000)
+	g.size = Vector2(4000, 4000)
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color("#86a35c")
 	var gi := MeshInstance3D.new()
@@ -92,6 +92,24 @@ func start(dir: String) -> void:
 				add_child(m)
 				_tag(str(d["name"]), Vector3(bx + xo - w * 0.5, 0.15, 1.6))
 	_shots.append(["chefe_escala", Vector3(bx + 5.0, 3.2, 17.5), Vector3(bx + 5.0, 2.0, 0)])
+	# de perto, na altura da câmera do jogo: elites, chefe e os bichos mais pedidos, três por foto
+	var trios := [["cracked_foreman", "master_pump", "shift_supervisor"], ["echo_mother", "custodian_shard", "deep_sealer"], ["lock_custodian"],
+		["furrow_rat", "ember_beetle", "silt_eel"], ["rust_heron", "boiling_leech", "pump_toad"], ["thermal_larva", "echo_bat", "conduit_spider"],
+		["cistern_salamander", "basalt_mole", "living_dredge"], ["blind_welder", "bronze_bellringer", "gallery_guardian"], ["trial_runner", "gear_rat", "ash_boar"]]
+	for t in trios.size():
+		var ox := 700.0 + t * 60.0
+		var big: bool = trios[t].size() == 1
+		var elite: bool = t < 2
+		for j in trios[t].size():
+			for d in defs:
+				if d["id"] == trios[t][j]:
+					var m: Node3D = Art.monster(d)
+					m.position = Vector3(ox + (0.0 if big else (j - 1) * (3.4 if elite else 2.3)), 0, 0)
+					m.rotation.y = 0.35
+					add_child(m)
+					_tag(str(d["name"]), m.position + Vector3(0, 0.05, 3.0 if big else 1.5))
+		var far := 2.0 if big else (1.35 if elite else 0.8)
+		_shots.append(["perto_%d" % (t + 1), Vector3(ox, 3.6 * far, 6.4 * far), Vector3(ox, 2.3 if big else (1.1 if elite else 0.55), 0)])
 	# estados de um mesmo monstro: parado, andando, golpe, dano, queda
 	var sx := 400.0
 	for id in ["rust_hound", "cracked_foreman", "echo_bat", "pressure_slag"]:
