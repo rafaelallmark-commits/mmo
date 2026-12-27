@@ -270,7 +270,7 @@ func _draw_map() -> void:
 		var mk := Draw.P(_off, _s, marker.x, marker.y)
 		Draw.dashed(canvas, mec, mk, Color(Draw.C_MARK, 0.7), 2.0, 6.0)
 		Draw.flag(canvas, mk, 8.0)
-		labels.append([1, mk, "marca (%d m)" % int(Vector2(me3.x, me3.z).distance_to(marker)), Draw.C_MARK, 12])
+		labels.append([1, mk - Vector2(0, 12), "marca (%d m)" % int(Vector2(me3.x, me3.z).distance_to(marker)), Draw.C_MARK, 12])
 	var g := Draw.quest_goal(main)
 	if not g.is_empty():
 		var gc2 := Draw.P(_off, _s, g["pos"].x, g["pos"].y)
