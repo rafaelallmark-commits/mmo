@@ -248,3 +248,38 @@ def franja(prims, op):
         w = sm(ol[2] - .035 * u, ol[2] - .008 * u, v[:, 2]) * sm(L * 1.75, L * .8, np.abs(v[:, 0]))
         y = np.where(v[:, 1] < yt, yt - (yt - v[:, 1]) * k, v[:, 1])
         v[:, 1] = v[:, 1] * (1 - w) + y * w
+
+
+def ajuste(prims, op):
+    """proporções do rosto: olhos=(largura, altura) encolhe o olho inteiro, com pálpebra e cílios, sem mexer no nariz;
+    sob=(espessura, sobe) afina a sobrancelha em volta da própria linha"""
+    if not op:
+        return
+    m = marcos(prims)
+    u, (ex, ey, _) = m['u'], m['olho']
+    for p in m['ro']:
+        V, t = p['V'], TIPO(p['mat'])
+        if 'Brow' in p['mat']:
+            if 'sob' in op:
+                k, sobe = op['sob']
+                for s in (-1, 1):
+                    q = V[:, 0] * s > 0
+                    if q.sum() > 3:
+                        l = np.polyval(np.polyfit(V[q, 0], V[q, 1], 2), V[q, 0])
+                        V[q, 1] = l + (V[q, 1] - l) * k + sobe * u
+            continue
+        if t == 'pescoco':
+            continue
+        if 'longo' in op and t != 'traco':      # rosto adulto: um pouco mais comprido dos olhos ao queixo
+            b = V[:, 1] < ey - .012 * u
+            V[b, 1] = ey - .012 * u + (V[b, 1] - ey + .012 * u) * op['longo']
+        dx, dy = (np.abs(V[:, 0]) - ex) / u, (V[:, 1] - ey) / u
+        if 'olhos' not in op or t == 'boca':
+            continue
+        w = sm(-.036, -.026, dx) * sm(.066, .044, dx) * sm(.045, .018, np.abs(dy))
+        for i, (c, k) in enumerate(zip((dx, dy), op['olhos'])):
+            f = 1 - w * (1 - k)
+            novo = c * f
+            V[:, i] = (np.sign(V[:, 0]) * (ex + novo * u)) if i == 0 else ey + novo * u
+            for d in p['morphs'].values():
+                d[:, i] *= f

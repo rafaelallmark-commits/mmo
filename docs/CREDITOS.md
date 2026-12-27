@@ -19,6 +19,8 @@ Os visuais das oito classes, dos guardas e dos moradores foram montados pelo pro
 | EPIC character :) | usuário 44482679 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/680961632499857702/models/751463467591914232> |
 | Gsan_v01 | usuário 7959534 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3661842172994643421/models/1386219654436732991> |
 | Chunen_v03_Hige | usuário 7959534 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3624782400610779254/models/6955542992265575478> |
+| VRM 0.0 まさよし | usuário 30671163 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3389549834036532403/models/4797358521305111522> |
+| Avatar-3459305442118432561 | usuário 75358933 do VRoid Hub | VRoid Hub: uso comercial, modificação e redistribuição permitidos, crédito dispensado | <https://hub.vroid.com/characters/3054275219286813798/models/3459305442118432561> |
 | Capa do Black Knight (KayKit: Mystery Monthly Series): a capa que o equipamento acrescenta | Kay Lousberg | CC0 1.0 | <https://www.kaylousberg.com> |
 | Vivi, HairSample Female/Male, Sakurada Fumiriya | pixiv Inc. (exemplos do VRoid Studio) | CC0 1.0 | <https://vroid.com/studio> |
 | Paladin (armadura do Bastião de Bronze) | bumstrum | CC BY 4.0, alterado | <https://sketchfab.com/3d-models/4f1c320f2cec49dc9bf38c6aad2d8ea9> |

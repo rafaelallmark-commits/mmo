@@ -25,6 +25,10 @@ FONTES = {
     'vestido': dict(arq=A + '2454/2454.vrm', tipo='vrm'),
     'casaco': dict(arq=A + '2163/2163.vrm', tipo='vrm'),
     'gsan': dict(arq=A + '1365/1365.vrm', tipo='vrm'),
+    'trancas': dict(arq=A + '729/729.vrm', tipo='vrm'),
+    'vento': dict(arq=A + 'h216/h216.vrm', tipo='vrm'),
+    # crânio do gsan com o cabelo e a barba feitos por nós (mechas.py): castanho-escuro com fios grisalhos
+    'veterano': dict(arq=A + '1365/1365.vrm', tipo='vrm', mechas=('4a352b', '523c30', '5a4335', '42302a', '6f5f55', '7b6d64', '63503f', '887b71')),
     'chunen': dict(arq=A + '1097/1097.vrm', tipo='vrm'),
     'paladino': dict(arq=A + '4f1c32/4f1c32.glb', tipo='pal', altura=1.98, metal={'0': 1, '3': 4}),
     'diana': dict(arq=O + 'diana_cavaleira/diana_cavaleira.glb', tipo='bip', altura=1.68),
@@ -55,13 +59,13 @@ def PINTURA(sob, grossa=11):
             dict(re='Brow', tinta=SOBRANCELHA(*sob, grossa), nitidez=1.5), dict(re='Face|EYE|FACE', tinta=CILIOS, nitidez=1.7)]
 
 
-def rosto(de, escala, cabelo, olho, cara=None, pele=None, tris=.45, extra=(), corpo='Body_00_SKIN', corte_cabelo=(), gama=1.35, iris='EyeIris', sob=('2a1614', '4a2a22'), grossa=11, **k):
+def rosto(de, escala, cabelo, olho, cara=None, pele=None, tris=.45, extra=(), corpo='Body_00_SKIN', corte_cabelo=(), gama=1.35, iris='EyeIris', sob=('2a1614', '4a2a22'), grossa=11, sem_comp=('^$', []), **k):
     """camada da cabeça: pescoço, rosto, olhos e cabelo de um VRoid"""
     pt = pele or []
     c = CABELO(*cabelo, gama=gama) if cabelo else []
     return dict(de=de, escala=escala, cara=cara or {'Fcl_MTH_Fun': .4}, pecas=list(extra) + [
         dict(re=corpo, ossos_so='neck_01|Head', corte=[('ax', 0, .16)], grupo='rosto', tinta=pt, nitidez=.5),
-        dict(re='HairBack', tinta=c), dict(re='HAIR|Hair', tinta=c and [dict(op='amplia')] + c, nitidez=2.0, tris=tris, corte=list(corte_cabelo)),
+        dict(re='HairBack', tinta=c), dict(re='HAIR|Hair', tinta=c and [dict(op='amplia')] + c, nitidez=2.0, tris=tris, corte=list(corte_cabelo), sem_comp=sem_comp),
         dict(re=iris, tinta=OLHOS(*olho) if olho else [], nitidez=2.0), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(sob, grossa), **k)
 
 
@@ -97,8 +101,6 @@ def olna(nome, *ossos, **k):
 PELE_V = [dict(op='mul', cor='f6d8c0')]
 ACO = [dict(op='rampa', cores=('2f3038', '8b8f9c', 'eef0ee'), so=[150, 280, .02], faixa=(3, 99)), dict(op='mul', cor='ffffff')]
 LARANJA = [dict(op='rampa', cores=('5a1d10', 'b9481e', 'f2a24a'), so=[190, 250, .25], faixa=(2, 98), gama=1.1)]
-# cabelo penteado para trás, sem franja: o rosto do veterano fica à vista (grisalho nas pontas claras)
-CABELO_Q = dict(de='chunen', escala=1.13, molas='x', pecas=[dict(re='Hair|HAIR', tris=.5, franja=(1.70, .04), encurta=(1.60, .3, 9), tinta=CABELO('2c140e', '6e3a24', 'b98464', gama=1.5)), dict(re='.', tira=True)])
 HEROIS['breaker'] = dict(corpo='olna', medidas=dict(ombros=1.0), camadas=[
     dict(de='olna', molas='x', grosso={'spine_03': (1.02, 1, 1.0)}, pecas=[
         dict(re='M_Body|M_Hair|Crown|Material|Glove|Hand-buckle|^Eyes', tira=True)]
@@ -108,15 +110,16 @@ HEROIS['breaker'] = dict(corpo='olna', medidas=dict(ombros=1.0), camadas=[
         + [dict(re='^default', pesos=['pelvis', 'thigh_l'], dureza=6, regiao='b'),
            dict(re='^Bust|^Back|Chest-belt', pesos=['spine_03'], regiao='b'), dict(re='^Abdomen', pesos=['spine_01', 'spine_02', 'spine_03'], regiao='b'),
            dict(re='^Chainmail', pesos=['pelvis', 'spine_01', 'spine_02', 'spine_03'], dureza=30, regiao='b'),
-           dict(re='^Body', pesos=['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'thigh_l', 'thigh_r'], dureza=45, regiao='a', tinta=LARANJA),
+           dict(re='^Body', pesos=['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'thigh_l', 'thigh_r'], dureza=45, regiao='a', corte=[('y', -9, 1.40)], tinta=LARANJA),
            dict(re='^Dress', pesos=['pelvis'], regiao='a', tinta=LARANJA, cadeias=dict(colunas=8, juntas=3, segue=.3)),
            dict(re='^Crotch|^Butt|^Lumbar|Waist|Buckles', pesos=['pelvis'], regiao='b'), dict(re='.', pesos=['pelvis'])]),
+    # gola de couro por baixo da barba
+    dict(de='olna', molas='x', grosso={'spine_03': (1.02, 1, 1.0)}, pecas=[dict(re='^Body', corte=[('y', 1.40, 9)], pesos=['spine_03', 'neck_01', 'clavicle_l', 'upperarm_l', 'clavicle_r', 'upperarm_r'], dureza=45, tinta=[dict(op='rampa', cores=('1c1210', '4a3024', '86603f'), faixa=(2, 98))]), dict(re='.', tira=True)]),
     dict(de='combate', molas='x', pecas=[dict(re='Body_00_SKIN', ossos_so=MAOS, tinta=[dict(op='rampa', cores=COURO)])], grosso={'hand': 1.12, 'index': 1.1, 'middle': 1.1, 'ring': 1.1, 'pinky': 1.1, 'thumb': 1.1}),
-    dict(de='gsan', escala=1.13, molas='x', cara={'Fcl_EYE_Surprised': .35, 'Fcl_BRW_Fun': .5}, pecas=[
-        dict(re='Hair001', corte=[('y', 1.2, 3)], encurta=(1.52, .16, .085), degrade=[(1.72, '5a4a48'), (1.86, '908884')], grupo='cabelo', tinta=CABELO('32160e', '6a3620', 'b07850'), tris=.35),
+    dict(de='veterano', escala=1.19, molas='x', cara={'Fcl_EYE_Surprised': .45, 'Fcl_BRW_Angry': .5}, pecas=[
+        dict(re='Mecha_', grupo='cabelo', nitidez=1.6, tris=.6),
         dict(re='Body_00_SKIN', ossos_so='neck_01|Head', corte=[('ax', 0, .16), ('y', 1.42, 3)], grupo='rosto', tinta=PELE_V),
-dict(re='EyeIris', tinta=OLHOS('2a1408', '9a5f28', 'f0bc70'), nitidez=2), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(('2c1610', '5a3020'), 5) + [dict(re='.', tira=True)]),
-    CABELO_Q,
+dict(re='EyeIris', tinta=OLHOS('2a1408', '9a5f28', 'f0bc70'), nitidez=2), dict(re='EyeHighlight|EyeExtra', tira=True)] + PINTURA(('2a1e1c', '5a4840'), 3) + [dict(re='.', tira=True)]),
     tiara(1.0), capa(('4a2a18', '94552c', 'd8a060'), 1.16, .045)
 ])
 AZUL = ('14203f', '33589a', '86b0e6')
@@ -170,17 +173,18 @@ HEROIS['windwalker'] = dict(corpo='jade', medidas=dict(), camadas=[
         dict(re='007_01_Tops_01_CLOTH_01', regiao='a', tinta=tecido(*TEAL)), dict(re='002_03_Tops_01_CLOTH_0[34]', regiao='b', tinta=[dict(op='rampa', cores=('17323e', '2e6470', '7fb8b4'), poupa=[GALAO, [0, 360, 0, .8]])]), dict(re='.')]),
     dict(de='majo', escala=1.0, pecas=[dict(re='010_01_Onepiece', regiao='c', tinta=tecido('2e1c14', '80543a', 'd0a070')), dict(re='002_03_Tops_01_CLOTH_02', tinta=tecido(*TEAL)), dict(re='Shoes', tinta=tecido('2e1c14', '80543a', 'd0a070')), dict(re='.', tira=True)]),
     dict(de='nobre', escala=.92, grosso={'thigh': .92, 'pelvis': .9}, pecas=[dict(re='Bottoms', corte=[('y', .62, 9)], tinta=tecido('7a6a5a', 'd8cab0', 'fff6e4', poupa=[])), dict(re='.', tira=True)]),
-    rosto('jade', 1.0, ('7c8aa6', 'dfe4ee', 'ffffff'), ('0c4a50', '2fb0a4', 'b0fff0'), {'Fcl_MTH_Fun': .5}, sob=('6a7088', 'a0a8bc')),
+    rosto('vento', 1.05, ('5e6a86', 'c6cedc', 'ffffff'), ('0c4a50', '2a988c', 'a8f0e0'), {'Fcl_MTH_Fun': .8, 'Fcl_BRW_Angry': .45}, tris=.55, sob=('3e4358', '666e88'), grossa=1, sem_comp=('^Hair', [45])),
     tiara(.95), capa(('0f3a44', '257c80', '86d0c4'), .97)
 ])
 LILAS = ('43307a', '8c70c8', 'dccaf8')
 HEROIS['veilsinger'] = dict(corpo='azul', medidas=dict(), camadas=[
     dict(de='azul', escala=1.0, pecas=[
-        dict(re='HAIR|Hair|Face|EYE|FACE|Glasses', tira=True), dict(re='Body_00', coberto=True),
+        dict(re='HAIR|Hair|Face|EYE|FACE|Glasses', tira=True), dict(re='Body_00', coberto=True, ossos_nao='neck_01|Head', tinta=[dict(op='mul', cor='ffe4da', ganho=1.03)]),
         dict(re='007_03_Tops', regiao='b', tinta=tecido('b9a4d8', 'efe4fa', 'ffffff')), dict(re='002_03_Tops_01_CLOTH_02', regiao='a', tinta=tecido(*LILAS)), dict(re='007_01_Tops|002_03_Tops_01_CLOTH_03', tira=True),
-        dict(re='Onepiece_00_CLOTH_02', tinta=tecido('8a78b8', 'd8cbee', 'fbf6ff')), dict(re='Shoes', tinta=tecido(*LILAS)), dict(re='.')]),
+        dict(re='Onepiece_00_CLOTH_01', aberto=True), dict(re='Onepiece_00_CLOTH_02', tinta=tecido('8a78b8', 'd8cbee', 'fbf6ff')), dict(re='Shoes', tinta=tecido(*LILAS)), dict(re='.')]),
     dict(de='vestido', pecas=[dict(re='007_01_Tops', corte=[('y', 0, .93)], regiao='a', cadeias=dict(colunas=8, juntas=3, segue=.55), degrade=[(.1, '5c5878'), (.45, '7a7888'), (.9, '8c8890')], tinta=[dict(op='rampa', cores=('3a2a6a', '7a62b4', 'e2d0f8'), faixa=(5, 97), gama=1.0)]), dict(re='.', tira=True)]),
-    rosto('azul', 1.03, ('5a4a92', 'b3a0dc', 'f6eeff'), ('3a2070', '9a68d8', 'f0c8ff'), {'Fcl_MTH_Fun': .4}, sob=('4a3870', '7a68a8'), extra=[dict(re='HAIR_02|Glasses', tira=True)]),
+    rosto('azul', 1.03, None, ('3a2070', '8a5cc8', 'e8c0f8'), {'Fcl_MTH_Fun': .1, 'Fcl_BRW_Fun': .5}, sob=('54407c', '8472ac'), grossa=1, extra=[dict(re='HAIR|Hair|Glasses', tira=True)]),
+    dict(de='trancas', escala=1.03, desvio={'Head': (0, .010, 0)}, max_molas=14, pecas=[dict(re='Hair|HAIR', tris=.6, degrade=[(1.05, 'c0b8d0'), (1.20, '9c94b4'), (1.38, '84809a'), (1.52, '808080'), (1.60, '686090')], nitidez=2.0, tinta=[dict(op='amplia')] + CABELO('2e2468', '6c5cb8', 'a49ae8', .46, gama=1.6)), dict(re='.', tira=True)]),
     tiara(.95), capa(('34245e', '6a4fa6', 'b8a0e6'), .97, .025)
 ])
 BRASA = ('3a0f16', '8a2420', 'e0683a')
@@ -200,6 +204,11 @@ for n, d in dict(bastion=dict(tom='f8d0b0', fem=True, labio='c25a4c'), breaker=d
                  warden=dict(tom='f0c4a0', labio='b06a54'), dawnshield=dict(tom='cf9468', labio='9a5440'), windwalker=dict(tom='fadcc8', fem=True, labio='d06a6a'),
                  veilsinger=dict(tom='fbdccf', fem=True, labio='c8607a'), emberweaver=dict(tom='f8d2bc', fem=True, labio='b83a38')).items():
     HEROIS[n]['rosto'] = d
+
+# proporções do rosto e franja inteira (sem recolher) nas três cabeças refeitas
+HEROIS['veilsinger'].update(franja=False, ajuste=dict(olhos=(.88, .76), sob=(.5, .003), longo=1.03))
+HEROIS['windwalker'].update(franja=False, ajuste=dict(olhos=(.90, .78), longo=1.05))
+HEROIS['breaker'].update(franja=False, ajuste=dict(olhos=(1.06, 1.10)))
 
 # ---------------- moradores ----------------
 # corpos sem cabeça (a, b: panos; c: pele das mãos e braços) e cabeças à parte: o jogo junta um corpo, uma cabeça e as

@@ -22,6 +22,7 @@ from gltf_util import Gltf, Writer
 from herois_fontes import Source
 import herois_receitas as R
 import pintar_rosto as PR
+import mechas
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(AQUI, 'esqueleto.json')
@@ -352,6 +353,8 @@ def fonte(raiz, nome):
                     s.joints[k + 'l'], s.joints[k + 'r'] = np.array(v, 'f8'), np.array(v, 'f8') * [-1, 1, 1]
                 else:
                     s.joints[k] = np.array(v, 'f8')
+        if 'mechas' in f:
+            mechas.gera(s, f['mechas'])
         _fontes[nome] = s
     return _fontes[nome]
 
@@ -400,6 +403,8 @@ def montar(raiz, saida, nome):
                 m &= (c[:, 2] < regra['franja'][1]) | (c[:, 1] > regra['franja'][0])
             if 'comp' in regra:
                 m &= np.isin(componentes(p), regra['comp'])
+            if 'sem_comp' in regra and re.search(regra['sem_comp'][0], rot_):
+                m &= ~np.isin(componentes(p), regra['sem_comp'][1])
             if 'ossos_so' in regra or 'ossos_nao' in regra:
                 dom = p['J'][np.arange(len(p['V'])), p['W'].argmax(1)]
                 rx = re.compile(regra.get('ossos_so', regra.get('ossos_nao')))
@@ -523,7 +528,9 @@ def montar(raiz, saida, nome):
             reduzir(p, r if r > 1 else int(len(p['F']) * r))
     cab = any(p['grupo'] == 'rosto' for p in prims)
     if cab:
-        PR.franja(prims, rec.get('franja', {}))
+        if rec.get('franja') is not False:
+            PR.franja(prims, rec.get('franja', {}))
+        PR.ajuste(prims, rec.get('ajuste', {}))
         PR.normais(prims)
     tex = atlas(prims, rec, saida, nome, raiz)
     escrever(prims, P, extra, saida, nome)
