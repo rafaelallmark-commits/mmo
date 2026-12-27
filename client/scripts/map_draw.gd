@@ -3,27 +3,28 @@ extends RefCounted
 ## z = 0 no alto) convertidas por uma escala s (pixels por metro) e um deslocamento off: tela = off + (x, z) * s.
 ## As funções só desenham; quem chama decide o recorte, o zoom e a ordem.
 
-const C_BG := Color("#1a1612")
-const C_GROUND := Color("#56643c")
-const C_GROUND_CITY := Color("#6a6552")
-const C_EDGE := Color("#141110")
-const C_ROAD := Color("#d8bb7c")
-const C_ROAD_EDGE := Color("#6e5a36")
-const C_WATER := Color("#3f7aa0")
-const C_DRY := Color("#6b5240")
-const C_RUIN := Color("#5b544e")
-const C_HOUSE := Color("#b08a62")
-const C_POST := Color("#9fe3d8")
-const C_PORTAL := Color("#ffb347")
-const C_PARTY := Color("#5fb8ff")
-const C_PLAYER := Color("#e8e1d3")
-const C_ME := Color("#ffe04a")
-const C_MON := Color("#ff4a3d")
-const C_ELITE := Color("#ff8a2a")
-const C_BOSS := Color("#d65cff")
-const C_GOAL := Color("#ffd84a")
-const C_MARK := Color("#6fe06a")
-const C_TEXT := Color("#f2ead8")
+const Theme_ = preload("res://scripts/ui_theme.gd")
+const C_BG := Color("#efe0bf")
+const C_GROUND := Color("#c7d79a")
+const C_GROUND_CITY := Color("#ead9ae")
+const C_EDGE := Color("#6b4a2e")
+const C_ROAD := Color("#fbeec6")
+const C_ROAD_EDGE := Color("#b98f52")
+const C_WATER := Color("#86c5d6")
+const C_DRY := Color("#cfb48a")
+const C_RUIN := Color("#b8aaa8")
+const C_HOUSE := Color("#d59668")
+const C_POST := Color("#2f9c8e")
+const C_PORTAL := Color("#e08a2a")
+const C_PARTY := Color("#3f86d0")
+const C_PLAYER := Color("#fffaf0")
+const C_ME := Color("#ffcf3a")
+const C_MON := Color("#d8432f")
+const C_ELITE := Color("#e8782a")
+const C_BOSS := Color("#a24ad0")
+const C_GOAL := Color("#ffc72e")
+const C_MARK := Color("#5fae3a")
+const C_TEXT := Color("#46301f")
 
 ## Ícone de cada função de NPC: [letra, cor do disco, nome na legenda].
 const ROLE := {
@@ -51,7 +52,7 @@ static func terrain(ci: CanvasItem, m: Dictionary, off: Vector2, s: float) -> vo
 	ci.draw_rect(full, C_GROUND_CITY if m.get("city", false) else C_GROUND)
 	# leve textura: uma grade fraca a cada 20 m ajuda a medir distância
 	var step := 20.0
-	var gcol := Color(0, 0, 0, 0.08)
+	var gcol := Color(0.42, 0.30, 0.18, 0.09)
 	var gx := step
 	while gx < float(size[0]):
 		ci.draw_line(P(off, s, gx, 0), P(off, s, gx, size[1]), gcol, 1.0)
@@ -116,10 +117,12 @@ static func arrow(ci: CanvasItem, c: Vector2, yaw: float, r: float, col: Color) 
 	ci.draw_polyline(tri, C_EDGE, 1.5, true)
 
 static func flag(ci: CanvasItem, c: Vector2, r: float) -> void:
-	ci.draw_line(c, c + Vector2(0, -r * 1.8), C_EDGE, 2.5)
-	ci.draw_line(c, c + Vector2(0, -r * 1.8), Color.WHITE, 1.2)
-	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 1.8), c + Vector2(r * 1.2, -r * 1.4), c + Vector2(0, -r)]), C_MARK)
-	ci.draw_circle(c, 2.0, C_MARK)
+	var top := c + Vector2(0, -r * 2.2)
+	ci.draw_line(c, top, C_EDGE, maxf(1.5, r * 0.3), true)
+	var cloth := PackedVector2Array([top, top + Vector2(r * 1.7, r * 0.6), top + Vector2(0, r * 1.2)])
+	ci.draw_colored_polygon(cloth, C_MARK)
+	cloth.append(top)
+	ci.draw_polyline(cloth, C_EDGE, 1.2, true)
 
 ## Disco com uma letra (NPC por função, "?" de entrega).
 static func badge(ci: CanvasItem, c: Vector2, r: float, letter: String, col: Color) -> void:
@@ -134,8 +137,8 @@ static func text(ci: CanvasItem, at: Vector2, t: String, col: Color, fs := 12, c
 	var font := ThemeDB.fallback_font
 	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var pos := at - Vector2(w / 2.0 if center else 0.0, -fs * 0.35)
-	ci.draw_string_outline(font, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.05, 0.04, 0.03, 0.95))
-	ci.draw_string(font, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	ci.draw_string_outline(font, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color("#fff6e0", 0.95))
+	ci.draw_string(font, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Theme_.ink(col))
 
 static func dashed(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, w := 2.0, dash := 8.0) -> void:
 	var L := a.distance_to(b)

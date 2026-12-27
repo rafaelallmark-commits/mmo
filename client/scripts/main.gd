@@ -149,6 +149,10 @@ func _ready() -> void:
 		autotest = preload("res://scripts/autotest.gd").new()
 		add_child(autotest)
 		autotest.start_nav(self)
+	elif args.has("uishots"):
+		var us = preload("res://scripts/ui_shots.gd").new()  # vitrine da interface: uma captura por painel
+		add_child(us)
+		us.start(self)
 	elif args.has("contastest"):
 		autotest = preload("res://scripts/autotest.gd").new()
 		add_child(autotest)
@@ -191,6 +195,7 @@ const VrmChar := preload("res://scripts/vrm_character.gd")
 const Skins := preload("res://scripts/skins.gd")
 const Gear := preload("res://scripts/gear.gd")
 const Icons := preload("res://scripts/icons.gd")
+const Glyphs := preload("res://scripts/glyphs.gd")
 
 func _apply_graphics() -> void:
 	Engine.max_fps = int(gfx["fps_cap"])
@@ -209,7 +214,7 @@ func _apply_graphics() -> void:
 func _graphics_options(v: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Gráficos"
-	t.add_theme_color_override("font_color", Theme_.AMBER)
+	Theme_.as_title(t, 21)
 	v.add_child(t)
 	var light := CheckBox.new()
 	light.text = "Modo leve (computadores modestos: sem sombras, menos detalhes)"
@@ -261,7 +266,7 @@ func _menu_panel(subtitle: String, align := "center", width := 420.0) -> VBoxCon
 	ui.add_child(root)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.05, 0.03, 0.06, 0.25)
+	shade.color = Theme_.veil(0.12)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(shade)
 	var holder: Container
@@ -280,7 +285,7 @@ func _menu_panel(subtitle: String, align := "center", width := 420.0) -> VBoxCon
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(holder)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Theme_.panel_style(0.88))
+	panel.add_theme_stylebox_override("panel", Theme_.panel_style(0.96))
 	holder.add_child(panel)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(width, 0)
@@ -289,16 +294,15 @@ func _menu_panel(subtitle: String, align := "center", width := 420.0) -> VBoxCon
 	var t := Label.new()
 	t.text = "CINZAS DO MERIDIANO"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 26)
-	t.add_theme_color_override("font_color", Theme_.AMBER)
-	t.add_theme_color_override("font_outline_color", Color("#2a1810"))
-	t.add_theme_constant_override("outline_size", 6)
+	Theme_.as_title(t, 32)
 	box.add_child(t)
 	var sub := Label.new()
 	sub.text = subtitle
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", Theme_.MUTED)
+	sub.add_theme_font_size_override("font_size", 17)
 	box.add_child(sub)
+	box.add_child(_ornament(300.0))
 	return box
 
 func _button(box: Container, text: String, cb: Callable, primary := false) -> Button:
@@ -310,6 +314,9 @@ func _button(box: Container, text: String, cb: Callable, primary := false) -> Bu
 	b.add_theme_stylebox_override("pressed", Theme_.button_style(primary, true))
 	# foco do teclado com contorno âmbar próprio, diferente do realce do mouse (D190)
 	b.add_theme_stylebox_override("focus", Theme_.focus_style())
+	if primary:
+		b.add_theme_color_override("font_color", Color("#4a2a08"))
+		b.add_theme_font_size_override("font_size", 17)
 	b.pressed.connect(cb)
 	box.add_child(b)
 	return b
@@ -384,16 +391,17 @@ func show_title() -> void:
 	area.add_child(col)
 	var t := Label.new()
 	t.text = "CINZAS DO\nMERIDIANO"
-	t.add_theme_font_size_override("font_size", 42 if compact else 56)
-	t.add_theme_color_override("font_color", Color("#ffd9a0"))
-	t.add_theme_color_override("font_outline_color", Color("#3a1a10"))
-	t.add_theme_constant_override("outline_size", 14)
+	Theme_.as_title(t, 50 if compact else 72)
+	Theme_.on_world(t, Color("#fff1cf"), 16)
+	t.add_theme_constant_override("line_spacing", -14)
+	t.add_theme_color_override("font_shadow_color", Color("#3b2a52", 0.55))
+	t.add_theme_constant_override("shadow_offset_y", 5)
+	t.add_theme_constant_override("shadow_outline_size", 18)
 	col.add_child(t)
 	var sub := Label.new()
 	sub.text = "Os sinos voltaram a tocar debaixo da terra."
-	sub.add_theme_color_override("font_color", Color("#fff2dc"))
-	sub.add_theme_color_override("font_outline_color", Color("#3a1a10"))
-	sub.add_theme_constant_override("outline_size", 6)
+	Theme_.on_world(sub, Color("#fff2dc"), 7)
+	sub.add_theme_font_size_override("font_size", 19)
 	col.add_child(sub)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 4 if compact else 18)
@@ -415,12 +423,12 @@ func show_title() -> void:
 	ver.name = "VersionLabel"
 	ver.text = "Teste público · versão %s · protocolo %d" % [BuildInfo.version(), PROTOCOL]
 	ver.add_theme_font_size_override("font_size", 13)
-	ver.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
+	Theme_.on_world(ver, Theme_.LIGHT, 5)
 	foot.add_child(ver)
 	var cred := Label.new()
 	cred.text = "Personagens e animações: Quaternius e Kay Lousberg (CC0)"
 	cred.add_theme_font_size_override("font_size", 12)
-	cred.add_theme_color_override("font_color", Color(1, 1, 1, 0.65))
+	Theme_.on_world(cred, Theme_.LIGHT, 5)
 	foot.add_child(cred)
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 18)
 	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -687,7 +695,7 @@ func show_delete_account(via_accounts := false, back := Callable()) -> void:
 	var go_back: Callable = back if back.is_valid() else func(): show_chars()
 	var box := _menu_panel("Excluir conta")
 	var warn := _note(box, "Isto apaga a conta %s, os personagens, os itens e o e-mail. Não dá para desfazer." % account)
-	warn.add_theme_color_override("font_color", Color("#ff8a7a"))
+	warn.add_theme_color_override("font_color", Theme_.RED)
 	var e_pass := _field(box, "Senha", "", true)
 	var done := func():
 		account = ""; password = ""
@@ -810,7 +818,7 @@ func show_delete_char(cid: int) -> void:
 	var warn := Label.new()
 	warn.text = "Isto apaga %s: itens, ouro, missões e o lugar no clã (se for o líder, a liderança passa para quem tem o maior cargo). As peças guardadas no depósito da conta continuam lá. Não dá para desfazer." % char_name
 	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	warn.add_theme_color_override("font_color", Color("#ff8a7a"))
+	warn.add_theme_color_override("font_color", Theme_.RED)
 	box.add_child(warn)
 	var e_name := _field(box, "Digite o nome do personagem (%s)" % char_name, "")
 	var e_pass := _field(box, "Senha da conta", "", true)
@@ -972,8 +980,7 @@ func show_chars(select_id := -1) -> void:
 	for c in chars_cache:
 		var cid := int(c["id"])
 		var cls_name: String = defs.get("classes", {}).get(c["classId"], {}).get("name", c["classId"])
-		var map_name: String = defs.get("maps", {}).get(c.get("mapId", ""), {}).get("name", "")
-		var b := _card(left, "%s\n%s · nível %d · %s" % [c["name"], cls_name, int(c["level"]), map_name], _origin_color(c["classId"]), cid == select_id, func(): show_chars(cid))
+		var b := _card(left, "%s\n%s · nível %d" % [c["name"], cls_name, int(c["level"])], _origin_color(c["classId"]), cid == select_id, func(): show_chars(cid), Glyphs.class_texture(str(c["classId"])))
 		b.custom_minimum_size = Vector2(0, 58)
 		if cid == select_id:
 			sel = c
@@ -1033,8 +1040,8 @@ func _char_screen(subtitle: String) -> void:
 	ui.add_child(root)
 	for side in [0, 1, 2]:  # esquerda, direita, baixo
 		var g := Gradient.new()
-		g.set_color(0, Color(0.03, 0.02, 0.02, 0.85))
-		g.set_color(1, Color(0.03, 0.02, 0.02, 0.0))
+		g.set_color(0, Theme_.veil(0.42))
+		g.set_color(1, Theme_.veil(0.0))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.width = 64
@@ -1061,8 +1068,8 @@ func _char_screen(subtitle: String) -> void:
 			tr.offset_top = -200
 		root.add_child(tr)
 	var top := Gradient.new()
-	top.set_color(0, Color(0.03, 0.02, 0.02, 0.9))
-	top.set_color(1, Color(0.03, 0.02, 0.02, 0.0))
+	top.set_color(0, Theme_.veil(0.5))
+	top.set_color(1, Theme_.veil(0.0))
 	var tt := GradientTexture2D.new()
 	tt.gradient = top
 	tt.fill_to = Vector2(0, 1)
@@ -1085,51 +1092,25 @@ func _char_screen(subtitle: String) -> void:
 	var t := Label.new()
 	t.text = "CINZAS DO MERIDIANO"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 32)
-	t.add_theme_color_override("font_color", Theme_.GOLD)
-	t.add_theme_color_override("font_outline_color", Color("#1a0f08"))
-	t.add_theme_constant_override("outline_size", 8)
-	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	t.add_theme_constant_override("shadow_offset_y", 3)
+	Theme_.as_title(t, 42)
+	Theme_.on_world(t, Color("#fff1cf"), 12)
 	head.add_child(t)
 	var sub := Label.new()
 	sub.text = subtitle
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_color_override("font_color", Color("#c8b896"))
-	sub.add_theme_color_override("font_outline_color", Color("#1a0f08"))
-	sub.add_theme_constant_override("outline_size", 4)
+	Theme_.on_world(sub, Color("#ffeccb"), 6)
 	head.add_child(sub)
 	head.add_child(_ornament(260.0))
 
-## Linha dourada que some nas pontas, com um losango no meio (enfeite dos títulos).
+## Enfeite dos títulos: os losangos de ouro pintados.
 func _ornament(width: float) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(width, 12)
+	var c := TextureRect.new()
+	c.texture = Theme_.image("enfeite_linha")
+	c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	c.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	c.custom_minimum_size = Vector2(width, 26)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-	g.colors = PackedColorArray([Color(Theme_.GOLD, 0.0), Color(Theme_.GOLD, 0.9), Color(Theme_.GOLD, 0.0)])
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.width = 128
-	gt.height = 2
-	var line := TextureRect.new()
-	line.texture = gt
-	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	line.stretch_mode = TextureRect.STRETCH_SCALE
-	line.position = Vector2(0, 5)
-	line.size = Vector2(width, 2)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_child(line)
-	var d := ColorRect.new()
-	d.color = Theme_.GOLD
-	d.size = Vector2(7, 7)
-	d.pivot_offset = Vector2(3.5, 3.5)
-	d.position = Vector2(width / 2.0 - 3.5, 2.5)
-	d.rotation_degrees = 45
-	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_child(d)
 	return c
 
 ## Coluna com moldura dupla (bronze por fora, fio dourado por dentro), presa à esquerda ou à direita da tela.
@@ -1159,10 +1140,7 @@ func _frame_header(box: VBoxContainer, title: String, line := "") -> void:
 	var t := Label.new()
 	t.text = title
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 20)
-	t.add_theme_color_override("font_color", Theme_.GOLD)
-	t.add_theme_color_override("font_outline_color", Color("#1a0f08"))
-	t.add_theme_constant_override("outline_size", 4)
+	Theme_.as_title(t, 27)
 	box.add_child(t)
 	if line != "":
 		var l := Label.new()
@@ -1191,8 +1169,8 @@ func _bottom_bar(width: float) -> VBoxContainer:
 	inner.add_child(box)
 	return box
 
-## Cartão de escolha: um botão com uma faixa na cor da origem à esquerda.
-func _card(box: Container, text: String, accent: Color, selected: bool, cb: Callable) -> Button:
+## Cartão de escolha: um botão de papel (dourado no escolhido) com o emblema pintado da classe à esquerda.
+func _card(box: Container, text: String, accent: Color, selected: bool, cb: Callable, emblem: Texture2D = null) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1201,19 +1179,25 @@ func _card(box: Container, text: String, accent: Color, selected: bool, cb: Call
 	b.add_theme_stylebox_override("hover", Theme_.card_style(accent, selected, true))
 	b.add_theme_stylebox_override("pressed", Theme_.card_style(accent, true, true))
 	b.add_theme_stylebox_override("focus", Theme_.focus_style())
-	b.add_theme_color_override("font_color", Theme_.GOLD.lightened(0.3) if selected else Theme_.TEXT)
-	b.add_theme_color_override("font_hover_color", Color("#fff2d6"))
+	b.add_theme_color_override("font_color", Color("#4a2a08") if selected else Theme_.TEXT)
 	b.add_theme_font_size_override("font_size", 15)
 	b.pressed.connect(cb)
-	var stripe := ColorRect.new()
-	stripe.color = accent if selected else Color(accent, 0.55)
-	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stripe.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	stripe.offset_left = 1
-	stripe.offset_right = 6
-	stripe.offset_top = 1
-	stripe.offset_bottom = -1
-	b.add_child(stripe)
+	if emblem:
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var sb := b.get_theme_stylebox(st)
+			sb.content_margin_left = 54
+		var ic := TextureRect.new()
+		ic.texture = emblem
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		ic.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		ic.offset_left = 7
+		ic.offset_right = 45
+		ic.offset_top = 2
+		ic.offset_bottom = -4
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
 	box.add_child(b)
 	return b
 
@@ -1227,10 +1211,9 @@ func _big_button(box: Container, text: String, cb: Callable) -> Button:
 	b.add_theme_stylebox_override("hover", Theme_.big_button_style(true))
 	b.add_theme_stylebox_override("pressed", Theme_.big_button_style(true))
 	b.add_theme_stylebox_override("focus", Theme_.focus_style())
-	b.add_theme_font_size_override("font_size", 19)
-	b.add_theme_color_override("font_color", Color("#fff2d6"))
-	b.add_theme_color_override("font_outline_color", Color("#3a1606"))
-	b.add_theme_constant_override("outline_size", 4)
+	b.add_theme_font_override("font", Theme_.title_font())
+	b.add_theme_font_size_override("font_size", 25)
+	b.add_theme_color_override("font_color", Color("#4a2a08"))
 	b.pressed.connect(cb)
 	box.add_child(b)
 	return b
@@ -1279,7 +1262,7 @@ func _build_create(name_text := "") -> void:
 			var dif: String = str(defs.get("classes", {}).get(cid, {}).get("dificuldade", ""))
 			var b := _card(left, str(c["name"]), Theme_.AMBER if origin == "amber" else Theme_.NACRE, cid == _create_class, func():
 				_create_class = cid
-				_build_create(_name_edit_text()))
+				_build_create(_name_edit_text()), Glyphs.class_texture(cid))
 			b.custom_minimum_size = Vector2(0, 40)
 			if dif != "":
 				var tag := Label.new()
@@ -1330,8 +1313,7 @@ func _build_create(name_text := "") -> void:
 	# atributos iniciais em barras
 	var at := Label.new()
 	at.text = "Atributos iniciais"
-	at.add_theme_font_size_override("font_size", 13)
-	at.add_theme_color_override("font_color", Theme_.GOLD)
+	Theme_.as_title(at, 19)
 	right.add_child(at)
 	var attrs: Dictionary = defs.get("attributes", {})
 	var start: Dictionary = cls.get("start", {})
@@ -1354,7 +1336,7 @@ func _build_create(name_text := "") -> void:
 		pb.custom_minimum_size = Vector2(180, 10)
 		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pb.add_theme_stylebox_override("background", Theme_.bar_bg())
-		pb.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.GOLD.darkened(0.15)))
+		pb.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 		ag.add_child(pb)
 		var nv := Label.new()
 		nv.text = str(int(start.get(a, 0)))
@@ -1387,8 +1369,8 @@ func _build_create(name_text := "") -> void:
 func _dif_color(dif: String) -> Color:
 	match dif:
 		"Fácil": return Theme_.GREEN
-		"Média": return Color("#e8c25a")
-		"Difícil": return Color("#ff7a5a")
+		"Média": return Color("#8a5510")
+		"Difícil": return Theme_.RED
 	return Theme_.TEXT
 func _name_edit_text() -> String:
 	if screen == null:
@@ -1400,9 +1382,13 @@ func _name_edit_text() -> String:
 func show_loading(map_name: String) -> void:
 	hide_loading()
 	loading = ColorRect.new()
-	loading.color = Color("#17121a")
+	loading.color = Theme_.BG
 	loading.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(loading)
+	var page := Panel.new()
+	page.add_theme_stylebox_override("panel", Theme_.panel_style())
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 26)
+	loading.add_child(page)
 	var c := CenterContainer.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	loading.add_child(c)
@@ -1412,9 +1398,9 @@ func show_loading(map_name: String) -> void:
 	var t := Label.new()
 	t.text = map_name
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 40)
-	t.add_theme_color_override("font_color", Color("#ffd9a0"))
+	Theme_.as_title(t, 58)
 	v.add_child(t)
+	v.add_child(_ornament(420.0))
 	var tip := Label.new()
 	tip.text = TIPS[randi() % TIPS.size()]
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1423,7 +1409,7 @@ func show_loading(map_name: String) -> void:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(420, 8)
 	bar.show_percentage = false
-	bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.AMBER))
+	bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	bar.add_theme_stylebox_override("background", Theme_.bar_bg())
 	v.add_child(bar)
 	var tw := create_tween()
@@ -1519,7 +1505,7 @@ var intro: Node3D = null
 func _maybe_play_intro(c: Dictionary) -> void:
 	# --abertura=pasta: força a abertura (mesmo no autoteste) e grava capturas nela, para conferência
 	var forced := args.has("abertura")
-	if intro or args.has("sem-abertura") or (not forced and (args.has("autotest") or args.has("navshots") or args.has("sceneshots"))):
+	if intro or args.has("sem-abertura") or (not forced and (args.has("autotest") or args.has("navshots") or args.has("sceneshots") or args.has("uishots"))):
 		return
 	if int(c.get("level", 1)) != 1 or int(c.get("xp", 0)) != 0 or str(c.get("mapId", map_id)) != "estrada_velha":
 		return
@@ -1746,7 +1732,7 @@ func toggle_pause_menu() -> void:
 		return
 	Sfx.ui("ui_open")
 	pause_menu = ColorRect.new()
-	pause_menu.color = Color(0.04, 0.02, 0.05, 0.55)
+	pause_menu.color = Theme_.veil(0.5)
 	pause_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(pause_menu)
 	var c := CenterContainer.new()
@@ -1762,8 +1748,7 @@ func toggle_pause_menu() -> void:
 	var t := Label.new()
 	t.text = "Menu"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 22)
-	t.add_theme_color_override("font_color", Theme_.AMBER)
+	Theme_.as_title(t, 30)
 	v.add_child(t)
 	_button(v, "Continuar", close_pause_menu, true).grab_focus.call_deferred()  # foco inicial (D190)
 	_pause_options_button = _button(v, "Opções", show_options)
@@ -1796,7 +1781,7 @@ func show_options() -> void:
 	if options_panel:
 		return
 	options_panel = ColorRect.new()
-	options_panel.color = Color(0.04, 0.02, 0.05, 0.4)
+	options_panel.color = Theme_.veil(0.4)
 	options_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(options_panel)
 	var c := CenterContainer.new()
@@ -1812,8 +1797,7 @@ func show_options() -> void:
 	p.add_child(col)
 	var t := Label.new()
 	t.text = "Opções"
-	t.add_theme_font_size_override("font_size", 22)
-	t.add_theme_color_override("font_color", Theme_.AMBER)
+	Theme_.as_title(t, 30)
 	col.add_child(t)
 	var sc_box := ScrollContainer.new()
 	sc_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1907,7 +1891,7 @@ func _fit_options() -> void:
 func _sound_sliders(v: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Som"
-	t.add_theme_color_override("font_color", Theme_.AMBER)
+	Theme_.as_title(t, 21)
 	v.add_child(t)
 	for row in [["master", "Geral"], ["music", "Música"], ["sfx", "Efeitos"]]:
 		var kind: String = row[0]

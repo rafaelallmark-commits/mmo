@@ -1,12 +1,13 @@
 extends RefCounted
-## Barra de atalhos com ícones (D197). Os 8 botões da HUD (hud.gd) viram quadrados de 60 px: o ícone desenhado da
-## habilidade (glyphs.gd, pelo tipo do efeito e do dano) ou do tônico, o número da tecla no canto, o custo de mana
+## Barra de atalhos com ícones (D197). Os 8 botões da HUD (hud.gd) viram quadrados de 60 px: a pintura da
+## habilidade (glyphs.gd) ou do tônico, o número da tecla no canto, o custo de mana
 ## embaixo, a recarga como um setor escuro que gira (com os segundos no meio) e, ao passar o mouse, o nome, o que faz,
 ## o custo e a recarga. A lógica (teclas, fila, recusas) continua em hud.gd; aqui só se desenha.
 
 const Glyphs = preload("res://scripts/glyphs.gd")
 const Icons = preload("res://scripts/icons.gd")
-const SLOT := 54.0
+const Theme_ = preload("res://scripts/ui_theme.gd")
+const SLOT := 56.0
 
 var hud
 var _slot_skill := {}  # índice -> id da habilidade no espaço (a dica própria, skill_tip.gd)
@@ -18,19 +19,25 @@ class SlotDraw extends Control:
 	var tex: Texture2D
 	var key := ""
 	var corner := ""          # custo de mana ou quantidade
-	var corner_color := Color("#9fc7ff")
+	var corner_color := Color("#d6ecff")
 	var cd_frac := 0.0        # 0..1 da recarga que falta
 	var cd_text := ""
 	var dim := false          # bloqueada (nível) ou sem tônico
 	var red := false          # falta mana
 	var lock_text := ""
 
+	static func _rounded(r: Rect2, rad: float) -> PackedVector2Array:
+		var o := PackedVector2Array()
+		for k in 4:
+			var ctr := Vector2(r.end.x - rad if k in [0, 3] else r.position.x + rad, r.end.y - rad if k < 2 else r.position.y + rad)
+			for i in 6:
+				o.append(ctr + Vector2.from_angle(PI / 2.0 * (float(k) + float(i) / 5.0)) * rad)
+		return o
+
 	func _draw() -> void:
 		var r := Rect2(Vector2(4, 4), size - Vector2(8, 8))
 		if tex:
-			draw_texture_rect(tex, r, false, Color(1, 1, 1, 0.35) if dim else Color.WHITE)
-		if red:
-			draw_rect(r, Color(0.8, 0.1, 0.1, 0.35))
+			draw_texture_rect(tex, r, false, Color(1, 1, 1, 0.38) if dim else (Color(1.0, 0.62, 0.58) if red else Color.WHITE))
 		var f := ThemeDB.fallback_font
 		if cd_frac > 0.0:
 			var c := r.get_center()
@@ -40,23 +47,23 @@ class SlotDraw extends Control:
 				var a := -PI / 2.0 + TAU * cd_frac * float(i) / float(steps)
 				pts.append(c + Vector2(cos(a), sin(a)) * r.size.x)
 			# corta o setor ao quadrado do ícone
-			var clipped := Geometry2D.intersect_polygons(pts, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
+			var clipped := Geometry2D.intersect_polygons(pts, _rounded(r.grow(-1.0), 7.0))
 			for poly in clipped:
-				draw_colored_polygon(poly, Color(0, 0, 0, 0.62))
+				draw_colored_polygon(poly, Color(0.25, 0.17, 0.36, 0.66))
 			if cd_text != "":
 				var w := f.get_string_size(cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-				draw_string_outline(f, Vector2(c.x - w / 2.0, c.y + 7), cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color.BLACK)
+				draw_string_outline(f, Vector2(c.x - w / 2.0, c.y + 7), cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Theme_.SHADE)
 				draw_string(f, Vector2(c.x - w / 2.0, c.y + 7), cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 		if lock_text != "":
 			var lw := f.get_string_size(lock_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string_outline(f, Vector2((size.x - lw) / 2.0, size.y / 2.0 + 4), lock_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
-			draw_string(f, Vector2((size.x - lw) / 2.0, size.y / 2.0 + 4), lock_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#cfc8b8"))
-		draw_string_outline(f, Vector2(7, 19), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
-		draw_string(f, Vector2(7, 19), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe39a"))
+			draw_string_outline(f, Vector2((size.x - lw) / 2.0, size.y / 2.0 + 4), lock_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Theme_.SHADE)
+			draw_string(f, Vector2((size.x - lw) / 2.0, size.y / 2.0 + 4), lock_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Theme_.LIGHT)
+		draw_string_outline(f, Vector2(7, 19), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Theme_.SHADE)
+		draw_string(f, Vector2(7, 19), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff0c0"))
 		if corner != "":
 			var cw := f.get_string_size(corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			draw_string_outline(f, Vector2(size.x - cw - 6, size.y - 7), corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
-			draw_string(f, Vector2(size.x - cw - 6, size.y - 7), corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ff7a70") if red else corner_color)
+			draw_string_outline(f, Vector2(size.x - cw - 6, size.y - 7), corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Theme_.SHADE)
+			draw_string(f, Vector2(size.x - cw - 6, size.y - 7), corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ffc0b0") if red else corner_color)
 
 func _init(h) -> void:
 	hud = h
@@ -72,6 +79,9 @@ func _init(h) -> void:
 			hud.skill_tip.attach(btn, func(): return str(_slot_skill.get(idx, "")), func(): return str(_slot_extra.get(idx, "")))
 		btn.custom_minimum_size = Vector2(SLOT, SLOT)
 		btn.autowrap_mode = TextServer.AUTOWRAP_OFF
+		btn.clip_text = true  # o texto reserva do hud não alarga o quadrado
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			btn.add_theme_stylebox_override(st, Theme_.item_slot_style(Theme_.BORDER, "common", st))
 		var d := SlotDraw.new()
 		d.name = "Slot"
 		d.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -100,7 +110,7 @@ func apply(acts: Array) -> void:
 			d.tex = Glyphs.skill_texture(str(a["id"]), s) if not s.is_empty() else null
 			d.dim = rank == 0
 			d.corner = str(mp) if rank > 0 else ""
-			d.corner_color = Color("#9fc7ff")
+			d.corner_color = Color("#d6ecff")
 			if rank == 0:
 				d.lock_text = "nv %d" % int(s.get("unlockLevel", 1))
 			var left: float = hud._cd_left(a["id"])
@@ -133,7 +143,7 @@ func apply(acts: Array) -> void:
 			d.tex = Icons.texture(str(a["id"]))
 			d.dim = count == 0
 			d.corner = "x%d" % count
-			d.corner_color = Color("#e8e1d3")
+			d.corner_color = Theme_.LIGHT
 			var nm := str(m.defs["items"].get(a["id"], {}).get("name", ""))
 			var itip := "%s  (tecla %d)\nVocê tem %d. Compre mais na loja de tônicos." % [nm, i + 1, count]
 			if b.tooltip_text != itip:

@@ -1,5 +1,5 @@
 extends Node3D
-## Cena 3D atrás das telas de menu: a ponte da abertura ao amanhecer, com um personagem
+## Cena 3D atrás das telas de menu: uma vila à beira do rio numa manhã clara, com um personagem
 ## em destaque (prévia da seleção e da criação). A câmera muda conforme a tela.
 
 const Art = preload("res://scripts/art.gd")
@@ -13,8 +13,8 @@ var stage: Node3D  # pedestal e luzes da prévia (só nas telas de personagem)
 var _spin := 0.5
 var _t := 0.0
 const VIEWS := {
-	"title": [Vector3(9, 4.5, 13), Vector3(0, 1.6, -4)],
-	"login": [Vector3(-7, 3.5, 9), Vector3(1, 1.4, 0)],
+	"title": [Vector3(-4, 3.2, 13), Vector3(-2, 2.6, -8)],
+	"login": [Vector3(6, 3.0, 11), Vector3(1, 2.4, -8)],
 	"chars": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
 	"create": [Vector3(0, 1.5, 4.5), Vector3(0, 1.05, 0)],
 }
@@ -93,10 +93,10 @@ func _build_stage() -> void:
 	laje.scale = Vector3(1.75 / lc.size.x, 0.18 / lc.end.y, 1.75 / lc.size.z)
 	stage.add_child(laje)
 	var ring := TorusMesh.new()
-	ring.inner_radius = 0.74
-	ring.outer_radius = 0.79
+	ring.inner_radius = 0.7
+	ring.outer_radius = 0.73
 	ring.rings = 48
-	Art.part(stage, ring, Art.toon(Color("#ffb24a"), false, Color(1.0, 0.55, 0.15)), Vector3(0, 0.16, 0))
+	Art.part(stage, ring, Art.toon(Color("#e3b04a"), false, Color(0.35, 0.22, 0.04)), Vector3(0, 0.175, 0))
 	var key := SpotLight3D.new()
 	key.position = Vector3(1.6, 3.2, 3.0)
 	key.light_color = Color("#ffe2b8")
@@ -113,8 +113,8 @@ func _build_stage() -> void:
 	stage.add_child(rim)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 0.45, 0.6)
-	glow.light_color = Color("#ff8a3a")
-	glow.light_energy = 0.8
+	glow.light_color = Color("#ffe0a0")
+	glow.light_energy = 0.12
 	glow.omni_range = 2.2
 	stage.add_child(glow)
 	var embers := CPUParticles3D.new()
@@ -138,14 +138,14 @@ func _build_stage() -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.albedo_color = Color(1.0, 0.65, 0.25)
+	m.albedo_color = Color(1.0, 0.92, 0.65)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
 	q.material = m
 	embers.mesh = q
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1, 0.8, 0.4, 1))
-	ramp.set_color(1, Color(1, 0.3, 0.1, 0))
+	ramp.set_color(0, Color(1, 0.95, 0.7, 1))
+	ramp.set_color(1, Color(1, 0.85, 0.5, 0))
 	embers.color_ramp = ramp
 	stage.add_child(embers)
 	stage.visible = false
@@ -179,7 +179,7 @@ func _process(delta: float) -> void:
 	var target: Array = VIEWS.get(view, VIEWS["title"])
 	var pos: Vector3 = target[0]
 	if view == "title":
-		pos = Vector3(cos(_t * 0.05) * 14.0, 4.5, sin(_t * 0.05) * 14.0 + 2.0)
+		pos.x += sin(_t * 0.08) * 5.0  # passeio lento de um lado a outro, sempre com a vila ao fundo
 	camera.position = camera.position.lerp(pos, 1.0 - exp(-5.0 * delta))  # igual em qualquer FPS (D189)
 	camera.look_at(target[1], Vector3.UP)
 	if preview:

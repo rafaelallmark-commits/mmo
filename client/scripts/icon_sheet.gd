@@ -1,6 +1,5 @@
 extends Node
-## Folha de contato dos ícones (D192, etapa 3): --iconsheet=pasta faz os ícones dos 262 itens do zero (sem o cache em
-## disco), mede o tempo (total, montagem por ícone e leitura) e salva folhas com as células da interface (borda da
+## Folha de contato dos ícones (D192, etapa 3): --iconsheet=pasta lê as pinturas dos 262 itens, mede o tempo (total, montagem por ícone e leitura) e salva folhas com as células da interface (borda da
 ## raridade, selo do refino): icones_armas, icones_armaduras, icones_outros e icones_celulas. Sai com 0 (1 se faltar
 ## algum ícone).
 
@@ -28,13 +27,12 @@ func start(dir: String) -> void:
 	var f := FileAccess.open(ProjectSettings.globalize_path("res://").path_join("../data/items.json"), FileAccess.READ)
 	defs = JSON.parse_string(f.get_as_text())
 	Skins.set_items(defs["items"])
-	RenderingServer.set_default_clear_color(Color("#1b1714"))
+	Theme_.install()
+	RenderingServer.set_default_clear_color(Theme_.BG)
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	OS.low_processor_usage_mode = false
 	Icons.reset(true)
-	Icons.use_disk = false
-	Icons.per_frame = 8
 	_ids = defs["items"].keys()
 	_build_pages()
 	print("[iconsheet] %d itens; fazendo os ícones..." % _ids.size())
@@ -169,7 +167,7 @@ func _build_pages() -> void:
 	var kinds := ["weapon", "offhand", "head", "body", "hands", "feet", "ring", "amulet", "potion", "material", "quest", "map"]
 	for i in kinds.size():
 		var tr := TextureRect.new()
-		tr.texture = ImageTexture.create_from_image(Icons.silhouette(kinds[i]))
+		tr.texture = Icons.silhouette(kinds[i])
 		tr.position = Vector2(10 + i * 60, 266)
 		tr.size = Vector2(52, 52)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

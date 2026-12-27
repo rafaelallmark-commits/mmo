@@ -162,7 +162,8 @@ mmo/
 │       ├── test-pg.mjs · pg-temp.mjsnpm run test:pg: sobe um PostgreSQL temporário e roda a suíte
 │       └── create-character.js    cria contas/personagens de teste no banco
 ├── tools/poses/                   modelo do braço e gerador da tabela WPOSES (poses guiadas pela arma)
-├── tools/audio/gerar_sons.py      síntese de todos os sons e blocos de música (Python + numpy, determinístico)
+├── tools/audio/                   montar_sons.py (corta, mistura e iguala as gravações) · conferir_sons.gd
+├── tools/interface/               montar_icones.py · montar_paineis.py (ícones e painéis pintados da interface)
 ├── tools/icone/gerar_icone.gd     PNG e .ico do ícone a partir do SVG (rasterizador do Godot, determinístico)
 ├── client/                        projeto Godot 4.8
 │   ├── project.godot              autoloads Net e Sfx; cena principal; ícone; a release grava a seção [cinzas]

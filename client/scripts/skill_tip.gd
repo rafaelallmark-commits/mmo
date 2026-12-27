@@ -1,5 +1,5 @@
 extends PanelContainer
-## Dica das habilidades (D215): painel próprio, no estilo da interface, que aparece ao passar o mouse sobre uma
+## Dica das habilidades (D217): painel próprio, no estilo da interface, que aparece ao passar o mouse sobre uma
 ## habilidade (barra de atalhos, janela de habilidades da ficha). Mostra o ícone, o nome, uma explicação simples
 ## (descricao_simples em data/skills.json), mana, recarga e alcance, e os detalhes com os números.
 
@@ -19,15 +19,7 @@ var _anchor: Control
 var skill_id := ""
 
 func _init() -> void:
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#1d1814", 0.97)
-	st.border_color = Color("#b58a4a")
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(6)
-	st.set_content_margin_all(12)
-	st.shadow_color = Color(0, 0, 0, 0.55)
-	st.shadow_size = 8
-	add_theme_stylebox_override("panel", st)
+	add_theme_stylebox_override("panel", Theme_.panel_style())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	custom_minimum_size = Vector2(WIDTH, 0)
@@ -49,8 +41,7 @@ func _init() -> void:
 	hv.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(hv)
 	_name = Label.new()
-	_name.add_theme_font_size_override("font_size", 17)
-	_name.add_theme_color_override("font_color", Color("#ffd58a"))
+	Theme_.as_title(_name, 21)
 	hv.add_child(_name)
 	_sub = Label.new()
 	_sub.add_theme_font_size_override("font_size", 12)
@@ -68,9 +59,9 @@ func _init() -> void:
 	_stats.add_theme_font_size_override("normal_font_size", 13)
 	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_stats)
-	_detail = _wrap_label(11, Color("#8f8675"))
+	_detail = _wrap_label(12, Theme_.MUTED)
 	v.add_child(_detail)
-	_extra = _wrap_label(12, Color("#ff8a70"))
+	_extra = _wrap_label(12, Theme_.NACRE)
 	v.add_child(_extra)
 
 func _wrap_label(fs: int, col: Color) -> Label:
@@ -115,11 +106,12 @@ func show_for(ctrl: Control, id: String, extra := "") -> void:
 	_sub.text = "%s · %s" % [cls, ("grau %d" % rank) if rank > 0 else ("libera no nível %d" % int(s.get("unlockLevel", 1)))]
 	_simple.text = str(s.get("descricao_simples", s.get("description", "")))
 	var mp := int(s.get("mp", 0)) + int(s.get("mpPerRank", 0)) * maxi(0, rank - 1)
-	_stats.text = "[color=#7fb4ff]Mana[/color] %d    [color=#e3a548]Recarga[/color] %s    [color=#9fd3d1]Alcance[/color] %s" % [mp, secs(int(s.get("cooldownMs", 0))), range_text(s)]
+	_stats.text = "[color=#2f62a8]Mana[/color] %d    [color=#8a5510]Recarga[/color] %s    [color=#1f716c]Alcance[/color] %s" % [mp, secs(int(s.get("cooldownMs", 0))), range_text(s)]
 	if rank > 0 and main.hud and main.hud.has_method("mastery_text"):
 		extra = (main.hud.mastery_text(id) + ("\n" + extra if extra != "" else "")).strip_edges()
 	_detail.text = "Detalhes: " + str(s.get("description", ""))
 	_extra.text = extra
+	_extra.add_theme_color_override("font_color", Theme_.RED if extra.contains("Falta mana") or extra.contains("Libera no") else Theme_.NACRE)
 	_extra.visible = extra != ""
 	visible = true
 	get_parent().move_child(self, -1)

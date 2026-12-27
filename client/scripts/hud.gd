@@ -16,7 +16,7 @@ const Glyphs = preload("res://scripts/glyphs.gd")
 const Orbs = preload("res://scripts/hud_orbs.gd")
 var guide  # rastreador, marcadores, F e primeiros passos (D197)
 var skill_bar  # ícones e recarga da barra (D197)
-var skill_tip  # dica das habilidades (D215)
+var skill_tip  # dica das habilidades (D217)
 
 var main
 var name_label: Label
@@ -155,7 +155,7 @@ var _vig_strong: Array = []   # instantes (ms) dos pulsos fortes do último segu
 func _build_vignette(root: Control) -> void:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	g.colors = PackedColorArray([Color(0.75, 0.05, 0.03, 0.0), Color(0.75, 0.05, 0.03, 0.0), Color(0.75, 0.05, 0.03, 0.85)])
+	g.colors = PackedColorArray([Color(0.80, 0.16, 0.20, 0.0), Color(0.80, 0.16, 0.20, 0.0), Color(0.80, 0.16, 0.20, 0.85)])
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill = GradientTexture2D.FILL_RADIAL
@@ -218,8 +218,7 @@ func _overlay_label(bar: ProgressBar) -> Label:
 	# 12 px com contorno escuro (D190): sobre o preenchimento claro do XP (e o vermelho da vida) o texto claro
 	# sem contorno ficava abaixo de 4,5:1 e sumia com a barra quase cheia
 	l.add_theme_font_size_override("font_size", 12)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 4)
+	Theme_.on_world(l, Theme_.LIGHT, 4)
 	bar.add_child(l)
 	return l
 
@@ -233,7 +232,7 @@ var mp_orb: Control
 
 func _build_status(root: Control) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Orbs.plate_style(0.72))
+	p.add_theme_stylebox_override("panel", Orbs.plate_style(0.95))
 	p.position = Vector2(10, 10)
 	p.tooltip_text = "F falar · I bolsa · C ficha · J missões · M mapa · Q/E gira · Z/X zoom · F10 mestre"
 	root.add_child(p)
@@ -241,7 +240,7 @@ func _build_status(root: Control) -> void:
 	h.add_theme_constant_override("separation", 8)
 	p.add_child(h)
 	portrait = Control.new()
-	portrait.custom_minimum_size = Vector2(46, 46)
+	portrait.custom_minimum_size = Vector2(52, 52)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.draw.connect(_draw_portrait)
 	h.add_child(portrait)
@@ -249,8 +248,7 @@ func _build_status(root: Control) -> void:
 	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
 	name_label = Label.new()
-	name_label.add_theme_color_override("font_color", Theme_.AMBER)
-	name_label.add_theme_font_size_override("font_size", 15)
+	Theme_.as_title(name_label, 18)
 	v.add_child(name_label)
 	sub_label = Label.new()
 	sub_label.add_theme_color_override("font_color", Theme_.MUTED)
@@ -270,49 +268,52 @@ func _build_status(root: Control) -> void:
 	mp_bar = _bar(legacy, Theme_.MP)
 	mp_text = _overlay_label(mp_bar)
 	var sh: Shader = Orbs.shader()
-	hp_orb = Orbs.make(sh, Color("#b3201a"), hp_bar, "Vida")
+	hp_orb = Orbs.make(sh, Theme_.HP, hp_bar, "Vida")
 	hp_orb.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hp_orb.position = Vector2(2, -Orbs.FH - 2)
 	root.add_child(hp_orb)
-	mp_orb = Orbs.make(sh, Color("#2357c4"), mp_bar, "Mana")
+	mp_orb = Orbs.make(sh, Theme_.MP, mp_bar, "Mana")
 	mp_orb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	mp_orb.position = Vector2(-Orbs.FW - 2, -Orbs.FH - 2)
 	root.add_child(mp_orb)
 	# XP: barra fina dentro da moldura da barra de atalhos (montada em _build_hotbar)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(0, 9)
+	xp_bar.custom_minimum_size = Vector2(0, 14)
 	xp_bar.add_theme_stylebox_override("fill", Theme_.bar_style(Theme_.XP))
 	xp_bar.add_theme_stylebox_override("background", Theme_.bar_bg())
 	xp_text = _overlay_label(xp_bar)
-	xp_text.add_theme_font_size_override("font_size", 9)
-	xp_text.add_theme_constant_override("outline_size", 3)
+	xp_text.add_theme_font_size_override("font_size", 11)
+	xp_text.add_theme_color_override("font_color", Theme_.TEXT)
+	xp_text.add_theme_constant_override("outline_size", 0)
 
-## Retrato: medalhão redondo com a inicial da classe (sem arte de personagem por enquanto).
+## Retrato: o emblema pintado da classe no aro de ouro, com o nível num selo de papel.
 func _draw_portrait() -> void:
-	var c := Vector2(23, 23)
-	portrait.draw_circle(c, 22.0, Color("#17130f"))
-	portrait.draw_circle(c, 19.0, Color("#3a2c20"))
-	portrait.draw_arc(c, 21.0, 0, TAU, 48, Color("#8a6a3a"), 2.0, true)
-	var letter := "?"
+	var c := Vector2(25, 25)
+	var cid := ""
 	var lvl := ""
 	if main and not main.ch.is_empty():
-		var cls: Dictionary = main.defs["classes"].get(main.ch["classId"], {})
-		letter = str(cls.get("name", "?")).substr(0, 1).to_upper()
+		cid = str(main.ch["classId"])
 		lvl = str(int(main.ch["level"]))
+	var tex := Glyphs.class_texture(cid)
+	if tex:
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 40:
+			var d := Vector2.from_angle(TAU * float(i) / 40.0)
+			pts.append(c + d * 22.0)
+			uvs.append(Vector2(0.5, 0.5) + d * 0.42)
+		portrait.draw_colored_polygon(pts, Color.WHITE, uvs, tex)
+	portrait.draw_texture_rect(Theme_.image("aro"), Rect2(0, 0, 50, 50), false)
 	var f := ThemeDB.fallback_font
-	var w := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	portrait.draw_string_outline(f, Vector2(c.x - w / 2.0, c.y + 8), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color.BLACK)
-	portrait.draw_string(f, Vector2(c.x - w / 2.0, c.y + 8), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Theme_.AMBER)
-	# selo do nível embaixo
-	portrait.draw_circle(Vector2(38, 38), 9.0, Color("#17130f"))
-	portrait.draw_arc(Vector2(38, 38), 9.0, 0, TAU, 24, Color("#8a6a3a"), 1.5, true)
-	var lw := f.get_string_size(lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	portrait.draw_string(f, Vector2(38 - lw / 2.0, 42), lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#f0e6d2"))
+	portrait.draw_circle(Vector2(42, 42), 10.0, Theme_.GOLD, true, -1.0, true)
+	portrait.draw_circle(Vector2(42, 42), 8.5, Color("#fff4d6"), true, -1.0, true)
+	var lw := f.get_string_size(lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	portrait.draw_string(f, Vector2(42 - lw / 2.0, 46), lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Theme_.TEXT)
 
 func _build_target(root: Control) -> void:
 	target_box = PanelContainer.new()
-	target_box.add_theme_stylebox_override("panel", Orbs.plate_style(0.75))
+	target_box.add_theme_stylebox_override("panel", Orbs.plate_style(0.95))
 	target_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	target_box.position = Vector2(-170, 10)
 	target_box.custom_minimum_size = Vector2(340, 0)
@@ -321,11 +322,10 @@ func _build_target(root: Control) -> void:
 	target_box.add_child(v)
 	target_label = Label.new()
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	target_label.add_theme_font_size_override("font_size", 14)
-	target_label.add_theme_color_override("font_color", Color("#f0d8b0"))
+	Theme_.as_title(target_label, 17, Theme_.TEXT)
 	v.add_child(target_label)
 	target_bar = _bar(v, Theme_.HP, 326)
-	target_bar.custom_minimum_size.y = 10
+	target_bar.custom_minimum_size.y = 11
 	# a descrição do monstro (data/monsters.json) numa linha; o texto inteiro fica na dica
 	target_desc = Label.new()
 	target_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -351,8 +351,8 @@ func _build_hotbar(root: Control) -> void:
 	p.offset_top = -6
 	p.offset_bottom = -6
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	root.add_child(Orbs.bar_frame(p))   # moldura trabalhada atrás do painel (D208)
 	root.add_child(p)
+	root.add_child(Orbs.bar_frame(p))   # enfeite pintado sobre a borda do painel (D208)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	p.add_child(col)
@@ -387,8 +387,7 @@ func _build_messages(root: Control) -> void:
 
 func _build_chat(root: Control) -> void:
 	var p := PanelContainer.new()
-	var cs := Orbs.plate_style(0.22)
-	cs.border_color = Color("#4d4136", 0.0)
+	var cs := Orbs.plate_style(0.9)
 	p.add_theme_stylebox_override("panel", cs)
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	p.position = Vector2(10, -Orbs.FH - 166)  # acima do orbe de vida com a moldura (D203, D208)
@@ -431,22 +430,64 @@ const DOLL := {"head": Vector2(0, 0), "body": Vector2(0, 64), "hands": Vector2(0
 const SLOT_KIND := {"weapon": "weapon", "offhand": "offhand", "head": "head", "body": "body", "hands": "hands", "feet": "feet", "ring1": "ring", "ring2": "ring", "amulet": "amulet"}
 const SLOT_NAMES := {"weapon": "Arma", "offhand": "Mão secundária", "head": "Cabeça", "body": "Corpo", "hands": "Mãos", "feet": "Pés", "ring1": "Anel", "ring2": "Anel", "amulet": "Amuleto"}
 
-## Silhueta do corpo no meio do boneco.
-class DollFigure extends Control:
-	func _draw() -> void:
-		var c := Color(0.85, 0.78, 0.66, 0.1)
-		var line := Color(0.85, 0.78, 0.66, 0.22)
-		var w := size.x
-		var cx := w * 0.5
-		draw_circle(Vector2(cx, 34), 20, c)
-		var body := PackedVector2Array([Vector2(cx - 34, 62), Vector2(cx + 34, 62), Vector2(cx + 40, 74), Vector2(cx + 52, 150), Vector2(cx + 40, 154),
-			Vector2(cx + 30, 100), Vector2(cx + 26, 150), Vector2(cx + 30, 250), Vector2(cx + 8, 250), Vector2(cx, 166), Vector2(cx - 8, 250),
-			Vector2(cx - 30, 250), Vector2(cx - 26, 150), Vector2(cx - 30, 100), Vector2(cx - 40, 154), Vector2(cx - 52, 150), Vector2(cx - 40, 74)])
-		draw_colored_polygon(body, c)
-		var closed := body.duplicate()
-		closed.append(body[0])
-		draw_polyline(closed, line, 1.0, true)
-		draw_arc(Vector2(cx, 34), 20, 0, TAU, 32, line, 1.0, true)
+## O próprio personagem no meio do boneco, com o que está vestindo: uma vista 3D pequena, desenhada só com a bolsa aberta.
+class DollFigure extends SubViewportContainer:
+	const Art := preload("res://scripts/art.gd")
+	var main
+	var _vp: SubViewport
+	var _node: Node3D
+	var _sig := ""
+	var _wait := 0.0
+
+	func _init() -> void:
+		stretch = true
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _ready() -> void:
+		_vp = SubViewport.new()
+		_vp.own_world_3d = true
+		_vp.transparent_bg = true
+		_vp.msaa_3d = Viewport.MSAA_4X
+		_vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		add_child(_vp)
+		var we := WorldEnvironment.new()
+		var e := Environment.new()
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = Color(0, 0, 0, 0)
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color("#e6def2")
+		e.ambient_light_energy = 0.9
+		we.environment = e
+		_vp.add_child(we)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-30, 25, 0)
+		sun.light_color = Color("#fff0d2")
+		sun.light_energy = 1.1
+		_vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.fov = 28
+		cam.position = Vector3(0, 0.95, 4.6)
+		_vp.add_child(cam)
+
+	## Refaz a figura só quando a classe ou o equipamento mudam, um instante depois de a bolsa abrir.
+	func _process(delta: float) -> void:
+		if main == null or not is_visible_in_tree() or main.ch.is_empty():
+			return
+		var g: Dictionary = Art.gear_from_items(main.ch.get("items", []))
+		var w: Dictionary = main.equipped_in("weapon")
+		var sig := "%s|%s|%s|%s" % [main.ch.get("classId", ""), w.get("defId", ""), w.get("enh", 0), g]
+		if sig == _sig:
+			_wait = 0.0
+			return
+		_wait += delta
+		if _wait < 0.15:
+			return
+		_sig = sig
+		if _node:
+			_node.queue_free()
+		_node = Art.character(str(main.ch.get("classId", "")), str(w.get("defId", "")), false, Color("#c9b07a"), 0, "?", "", int(w.get("enh", 0)), g)
+		_node.rotation.y = 0.35
+		_vp.add_child(_node)
 
 func _build_inventory(root: Control) -> void:
 	inv_panel = PanelContainer.new()
@@ -462,25 +503,35 @@ func _build_inventory(root: Control) -> void:
 	left.custom_minimum_size = Vector2(236, 0)
 	h.add_child(left)
 	var t1 := Label.new()
-	t1.text = "Equipamento (clique para guardar)"
-	t1.add_theme_color_override("font_color", Theme_.AMBER)
+	t1.text = "Equipamento"
+	Theme_.as_title(t1, 20)
 	left.add_child(t1)
+	var t1b := Label.new()
+	t1b.text = "clique para guardar"
+	t1b.add_theme_font_size_override("font_size", 12)
+	t1b.add_theme_color_override("font_color", Theme_.MUTED)
+	left.add_child(t1b)
 	inv_equip = Control.new()
 	inv_equip.custom_minimum_size = Vector2(236, 332)
 	left.add_child(inv_equip)
 	var fig := DollFigure.new()
-	fig.position = Vector2(60, 0)
-	fig.size = Vector2(116, 262)
+	fig.main = main
+	fig.position = Vector2(58, 0)
+	fig.size = Vector2(118, 262)
 	fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inv_equip.add_child(fig)
 	var mid := VBoxContainer.new()
 	mid.custom_minimum_size = Vector2(BAG_COLS * BAG_CELL + (BAG_COLS - 1) * 6 + 4, 0)
 	h.add_child(mid)
 	inv_title = Label.new()
-	inv_title.add_theme_color_override("font_color", Theme_.AMBER)
-	inv_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Theme_.as_title(inv_title, 20)
 	inv_title.custom_minimum_size = Vector2(mid.custom_minimum_size.x, 0)
 	mid.add_child(inv_title)
+	var inv_hint := Label.new()
+	inv_hint.text = "clique: equipar ou usar · direito: vender"
+	inv_hint.add_theme_font_size_override("font_size", 12)
+	inv_hint.add_theme_color_override("font_color", Theme_.MUTED)
+	mid.add_child(inv_hint)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -527,7 +578,7 @@ func _build_overlays(root: Control) -> void:
 
 func _overlay(root: Control, text: String, button: String, cb: Callable, focus := false) -> Control:
 	var o := ColorRect.new()
-	o.color = Color(0, 0, 0, 0.6)
+	o.color = Theme_.veil(0.55)
 	o.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(o)
 	var c := CenterContainer.new()
@@ -601,6 +652,7 @@ func _build_ping(root: Control) -> void:
 	ping_label.offset_bottom = -Orbs.FH - 6.0
 	ping_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ping_label.add_theme_font_size_override("font_size", 12)
+	Theme_.on_world(ping_label, Theme_.LIGHT, 4)
 	ping_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ping_label.tooltip_text = "Tempo de ida e volta até o servidor"
 	root.add_child(ping_label)
@@ -608,7 +660,7 @@ func _build_ping(root: Control) -> void:
 ## Barra de canalização (interações com tempo, como recalibrar um medidor): acima da barra de atalhos.
 func _build_channel(root: Control) -> void:
 	channel_box = PanelContainer.new()
-	channel_box.add_theme_stylebox_override("panel", Theme_.panel_style(0.85))
+	channel_box.add_theme_stylebox_override("panel", Orbs.plate_style(0.95))
 	channel_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	channel_box.offset_left = -170.0
 	channel_box.offset_right = 170.0
@@ -623,7 +675,7 @@ func _build_channel(root: Control) -> void:
 	channel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	channel_label.add_theme_color_override("font_color", Theme_.AMBER)
 	v.add_child(channel_label)
-	channel_bar = _bar(v, Color("#ffb347"), 320.0)
+	channel_bar = _bar(v, Theme_.XP, 320.0)
 	channel_bar.max_value = 1.0
 	# cronômetro da defesa, no alto da tela, enquanto ela dura
 	defense_label = Label.new()
@@ -632,8 +684,8 @@ func _build_channel(root: Control) -> void:
 	defense_label.offset_right = 160.0
 	defense_label.offset_top = 96.0
 	defense_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	defense_label.add_theme_color_override("font_color", Theme_.AMBER)
-	defense_label.add_theme_font_size_override("font_size", 18)
+	Theme_.as_title(defense_label, 24)
+	Theme_.on_world(defense_label, Theme_.XP, 7)
 	defense_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_label.visible = false
 	root.add_child(defense_label)
@@ -642,8 +694,7 @@ func _build_channel(root: Control) -> void:
 ## progresso da missão (o servidor manda a dica de cada objetivo, com a dica da classe em "tip").
 func _build_tutorial(root: Control) -> void:
 	tut_panel = PanelContainer.new()
-	var ts := Orbs.plate_style(0.72)
-	ts.border_color = Color("#8a6a3a", 0.7)
+	var ts := Orbs.plate_style(0.95)
 	tut_panel.add_theme_stylebox_override("panel", ts)
 	# à direita, abaixo do minimapa e do rastreador de missões (D203; a posição segue o rastreador em _process)
 	tut_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -658,8 +709,7 @@ func _build_tutorial(root: Control) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tut_panel.add_child(v)
 	tut_title = Label.new()
-	tut_title.add_theme_color_override("font_color", Theme_.AMBER)
-	tut_title.add_theme_font_size_override("font_size", 12)
+	Theme_.as_title(tut_title, 15)
 	tut_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tut_title.custom_minimum_size = Vector2(238, 0)
 	v.add_child(tut_title)
@@ -672,7 +722,7 @@ func _build_tutorial(root: Control) -> void:
 	tut_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tut_tip.custom_minimum_size = Vector2(238, 0)
 	tut_tip.add_theme_font_size_override("font_size", 12)
-	tut_tip.add_theme_color_override("font_color", Color("#9fd3d1"))
+	tut_tip.add_theme_color_override("font_color", Theme_.NACRE)
 	v.add_child(tut_tip)
 
 func refresh_tutorial() -> void:
@@ -828,7 +878,7 @@ func _tick_ping(delta: float) -> void:
 		ping_ms = ms if ping_ms < 0.0 else lerpf(ping_ms, ms, 0.5)
 		if ping_label:
 			ping_label.text = "ping %d ms" % int(round(ping_ms))
-			var c := Color("#7fd47f") if ping_ms < 80.0 else (Theme_.AMBER if ping_ms < 150.0 else Color("#ff6a5a"))
+			var c := Color("#c9f0b0") if ping_ms < 80.0 else (Color("#ffe39a") if ping_ms < 150.0 else Color("#ffb3a0"))
 			ping_label.add_theme_color_override("font_color", c))
 
 func _process(delta: float) -> void:
@@ -902,8 +952,7 @@ func toggle_perf() -> void:
 		perf_label.offset_top = 150.0
 		perf_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		perf_label.add_theme_font_size_override("font_size", 12)
-		perf_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		perf_label.add_theme_constant_override("outline_size", 4)
+		Theme_.on_world(perf_label, Theme_.LIGHT, 4)
 		perf_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(get_child(0) as Control).add_child(perf_label)
 		perf_label.visible = false
@@ -1161,9 +1210,7 @@ func on_debuff(m: Dictionary) -> void:
 	if e.is_empty() or not is_instance_valid(e.get("label")):
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", col)
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_color_override("font_color", Theme_.ink(col))
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		debuff_box.add_child(l)
 		e = {"label": l}
@@ -1283,10 +1330,8 @@ func _flash(text: String, color: Color) -> void:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 5)
-	l.add_theme_font_size_override("font_size", 15)
+	Theme_.on_world(l, color, 6)
+	l.add_theme_font_size_override("font_size", 17)
 	msg_box.add_child(l)
 	if msg_box.get_child_count() > 3:
 		msg_box.get_child(0).queue_free()
@@ -1297,7 +1342,7 @@ func _flash(text: String, color: Color) -> void:
 	tw.tween_callback(l.queue_free)
 
 func system(text: String) -> void:
-	_flash(text, Theme_.TEXT)
+	_flash(text, Theme_.LIGHT)
 	chat_line("[color=#9a927f]%s[/color]" % esc(text))
 
 func error(text: String) -> void:
@@ -1306,7 +1351,7 @@ func error(text: String) -> void:
 
 func chat_line(bb: String) -> void:
 	if chat_log:
-		chat_log.append_text(bb + "\n")
+		chat_log.append_text(Theme_.ink_bb(bb) + "\n")
 
 # Texto livre de jogador (fala, mensagem do dia) entra no chat como texto, nunca como BBCode:
 # «[» vira «[lb]», então ninguém muda fonte, cor ou imagem na tela dos outros nem imita o sistema.
@@ -1374,7 +1419,7 @@ func _item_cell(inst: Dictionary, px := BAG_CELL, note := "") -> Button:
 func show_item_tip(inst: Dictionary, cmp = null, note := "") -> void:
 	inv_tip.clear()
 	inv_tip.add_image(Icons.texture(str(inst.get("defId", ""))), 56, 56)
-	inv_tip.append_text("\n" + ("[color=#9fd3d1]%s[/color]\n" % note if note != "" else "") + ItemText.describe(main.defs, inst, main.ch, cmp))
+	inv_tip.append_text(Theme_.ink_bb("\n" + ("[color=#9fd3d1]%s[/color]\n" % note if note != "" else "") + ItemText.describe(main.defs, inst, main.ch, cmp)))
 
 func _refresh_inventory() -> void:
 	# fora da árvore já agora (o nome "slot_<espaço>" fica livre para a célula nova)
@@ -1398,13 +1443,13 @@ func _refresh_inventory() -> void:
 				cell.modulate = Color(1, 1, 1, 0.35)
 			else:
 				cell = Icons.cell("", main.defs, 0, 1, DOLL_CELL)
-				(cell.get_node("Icon") as TextureRect).texture = ImageTexture.create_from_image(Icons.silhouette(SLOT_KIND[s]))
+				(cell.get_node("Icon") as TextureRect).texture = Icons.silhouette(SLOT_KIND[s])
 			cell.add_theme_stylebox_override("normal", Theme_.item_slot_style(Theme_.BORDER, "common"))
 			cell.add_theme_stylebox_override("hover", Theme_.item_slot_style(Theme_.BORDER, "common", "hover"))
 			var label: String = SLOT_NAMES[s]
 			var occupied: bool = s == "offhand" and two_handed
 			cell.mouse_entered.connect(func():
-				inv_tip.text = "[color=#e3a548]%s[/color]\n%s" % [label, "Ocupada pela arma de duas mãos." if occupied else "Vazio. Clique num item da bolsa para equipar."])
+				inv_tip.text = "[color=#8a5510]%s[/color]\n%s" % [label, "Ocupada pela arma de duas mãos." if occupied else "Vazio. Clique num item da bolsa para equipar."])
 		else:
 			cell = _item_cell(it, DOLL_CELL)
 			var slot: String = s
@@ -1434,16 +1479,14 @@ func _refresh_inventory() -> void:
 			var r := Label.new()
 			r.text = "R"
 			r.add_theme_font_size_override("font_size", 11)
-			r.add_theme_color_override("font_color", Theme_.NACRE)
-			r.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-			r.add_theme_constant_override("outline_size", 4)
+			Theme_.on_world(r, Color("#9fe3d8"), 4)
 			r.position = Vector2(BAG_CELL - 12, 1)
 			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(r)
 			var iid: String = it["id"]
 			b.pressed.connect(func(): Net.request("claim_recovery", {"instance": iid}))
 			inv_bag.add_child(b)
-	inv_title.text = "Bolsa %d/%d (clique: equipar ou usar · botão direito: vender ou descartar)" % [used, int(main.ch.get("bagCapacity", 30))]
+	inv_title.text = "Bolsa %d/%d" % [used, int(main.ch.get("bagCapacity", 30))]
 
 ## Último comerciante (loja ou ferreiro) com quem você falou nos últimos 5 min: dá para vender a ele
 ## (o servidor confere se você ainda está perto).
@@ -1591,8 +1634,7 @@ func _refresh_sheet() -> void:
 	var c: Dictionary = main.ch
 	var t := Label.new()
 	t.text = "Ficha de %s" % c["name"]
-	t.add_theme_color_override("font_color", Theme_.AMBER)
-	t.add_theme_font_size_override("font_size", 18)
+	Theme_.as_title(t, 24)
 	sheet_box.add_child(t)
 	# título mostrado acima do nome: um dos já ganhos (respostas e missões) ou nenhum
 	var titles: Array = c.get("titles", [])
@@ -1676,7 +1718,7 @@ func _refresh_sheet() -> void:
 	sk.text = "Habilidades — pontos livres: %d" % int(c["skillPoints"])
 	sk.add_theme_color_override("font_color", Theme_.AMBER)
 	sheet_box.add_child(sk)
-	# habilidades com ícone (D215): um cartão por habilidade; passar o mouse mostra a dica (skill_tip.gd)
+	# habilidades com ícone (D217): um cartão por habilidade; passar o mouse mostra a dica (skill_tip.gd)
 	var grid := GridContainer.new()
 	grid.columns = 1
 	grid.add_theme_constant_override("h_separation", 6)
@@ -1691,12 +1733,7 @@ func _refresh_sheet() -> void:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.custom_minimum_size = Vector2(0, 54)
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		var cs := StyleBoxFlat.new()
-		cs.bg_color = Color("#2b231d") if rank > 0 else Color("#211c18")
-		cs.border_color = Color("#7a5a32") if rank > 0 else Color("#3e342b")
-		cs.set_border_width_all(1)
-		cs.set_corner_radius_all(5)
-		cs.set_content_margin_all(5)
+		var cs := Theme_.inset_style(rank > 0)
 		card.add_theme_stylebox_override("panel", cs)
 		grid.add_child(card)
 		var row := HBoxContainer.new()
@@ -1710,7 +1747,7 @@ func _refresh_sheet() -> void:
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if rank == 0:
-			ic.modulate = Color(0.55, 0.55, 0.55, 0.8)
+			ic.modulate = Color(0.86, 0.8, 0.74, 0.55)
 		row.add_child(ic)
 		var tv := VBoxContainer.new()
 		tv.add_theme_constant_override("separation", 0)
@@ -1721,7 +1758,7 @@ func _refresh_sheet() -> void:
 		var l := Label.new()
 		l.text = str(sd["name"])
 		l.add_theme_font_size_override("font_size", 13)
-		l.add_theme_color_override("font_color", Color("#f1dcb0") if rank > 0 else Theme_.MUTED)
+		l.add_theme_color_override("font_color", Theme_.TEXT if rank > 0 else Theme_.MUTED)
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.custom_minimum_size = Vector2(90, 0)
 		tv.add_child(l)
@@ -1787,14 +1824,26 @@ func _panel_at(root: Control, preset: int, pos: Vector2, size: Vector2) -> Panel
 	root.add_child(p)
 	return p
 
+## O painel acompanha o conteúdo até a altura máxima; dali em diante, rola.
+func _fit_scroll(panel: PanelContainer, sc: ScrollContainer, box: Control, max_h: float) -> void:
+	var fit := func():
+		var h := clampf(box.get_combined_minimum_size().y, 60.0, max_h)
+		if not is_equal_approx(h, sc.custom_minimum_size.y):
+			sc.custom_minimum_size.y = h
+			panel.reset_size.call_deferred()
+	box.minimum_size_changed.connect(fit)
+	box.resized.connect(fit)
+
 func _build_m2(root: Control) -> void:
-	npc_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-240, -220), Vector2(480, 0))
+	npc_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-290, -220), Vector2(580, 0))
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(460, 380)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(560, 380)
 	npc_panel.add_child(sc)
 	npc_box = VBoxContainer.new()
 	npc_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(npc_box)
+	_fit_scroll(npc_panel, sc, npc_box, 380.0)
 	npc_panel.visible = false
 	journal_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-260, -240), Vector2(520, 0))
 	var sc2 := ScrollContainer.new()
@@ -1803,6 +1852,7 @@ func _build_m2(root: Control) -> void:
 	journal_box = VBoxContainer.new()
 	journal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc2.add_child(journal_box)
+	_fit_scroll(journal_panel, sc2, journal_box, 440.0)
 	journal_panel.visible = false
 	tracker = RichTextLabel.new()
 	tracker.bbcode_enabled = true
@@ -1849,8 +1899,7 @@ func _title(box: Container, text: String, size := 16) -> void:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.add_theme_color_override("font_color", Theme_.AMBER)
-	l.add_theme_font_size_override("font_size", size)
+	Theme_.as_title(l, size + 4)
 	box.add_child(l)
 
 func _text(box: Container, text: String, color := Theme_.TEXT) -> void:
@@ -2221,7 +2270,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 		_title(box, "Depósito da conta (%d/%d)" % [st["items"].size(), int(st["capacity"])], 14)
 		for it in st["items"]:
 			var b := Button.new()
-			b.text = "Pegar: %s%s  (guardado por %s)" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else "", it["owner"]]
+			b.text = "Pegar: %s  (guardado por %s)" % [ItemText.item_name(main.defs, it), it["owner"]]
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			Icons.on_button(b, str(it["defId"]))
 			var iid: String = it["id"]
@@ -2241,7 +2290,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 			if it["loc"] != "bag" or main.defs["items"].get(it["defId"], {}).get("questItem", false):
 				continue
 			var b2 := Button.new()
-			b2.text = "Guardar: %s%s" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else ""]
+			b2.text = "Guardar: %s" % ItemText.item_name(main.defs, it)
 			b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			Icons.on_button(b2, str(it["defId"]))
 			var iid2: String = it["id"]
@@ -2270,10 +2319,10 @@ func clear_boss() -> void:
 func show_boss(m: Dictionary) -> void:
 	if boss_label == null:
 		boss_label = Label.new()
-		boss_label.add_theme_font_size_override("font_size", 18)
-		boss_label.add_theme_color_override("font_color", Color("#ffcf9a"))
-		boss_label.add_theme_color_override("font_outline_color", Color("#1a1210"))
-		boss_label.add_theme_constant_override("outline_size", 6)
+		boss_label.add_theme_font_size_override("font_size", 16)
+		boss_label.add_theme_color_override("font_color", Theme_.TEXT)
+		boss_label.add_theme_stylebox_override("normal", Theme_.plate(0.95, 12))
+		boss_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		boss_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		boss_label.position = Vector2(-320, 104)
@@ -2320,7 +2369,7 @@ var _trial_hint_until := 0
 ## emboscada, fora do posto) e a dica da habilidade emprestada.
 func _build_trial() -> void:
 	trial_panel = PanelContainer.new()
-	trial_panel.add_theme_stylebox_override("panel", Theme_.panel_style(0.82))
+	trial_panel.add_theme_stylebox_override("panel", Orbs.plate_style(0.95))
 	trial_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	trial_panel.position = Vector2(12, 126)
 	trial_panel.custom_minimum_size = Vector2(400, 0)
@@ -2331,8 +2380,7 @@ func _build_trial() -> void:
 	trial_panel.add_child(v)
 	trial_title = Label.new()
 	trial_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	trial_title.add_theme_color_override("font_color", Theme_.AMBER)
-	trial_title.add_theme_font_size_override("font_size", 17)
+	Theme_.as_title(trial_title, 20)
 	v.add_child(trial_title)
 	trial_goal = Label.new()
 	trial_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -2349,9 +2397,7 @@ func _build_trial() -> void:
 	trial_alert = Label.new()
 	trial_alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	trial_alert.autowrap_mode = TextServer.AUTOWRAP_WORD
-	trial_alert.add_theme_color_override("font_color", Color("#ffb347"))
-	trial_alert.add_theme_color_override("font_outline_color", Color("#1a1210"))
-	trial_alert.add_theme_constant_override("outline_size", 5)
+	trial_alert.add_theme_color_override("font_color", Theme_.RED)
 	trial_alert.add_theme_font_size_override("font_size", 15)
 	v.add_child(trial_alert)
 	trial_hint = Label.new()

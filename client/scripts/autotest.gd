@@ -912,7 +912,7 @@ func _process(_d: float) -> void:
 			if main.hud.tut_panel.visible:
 				fail("a dica do tutorial ficou por cima da bolsa e da ficha")
 				return
-			# habilidades com ícone e dica (D215): cartões na ficha e dica própria na ficha e na barra
+			# habilidades com ícone e dica (D217): cartões na ficha e dica própria na ficha e na barra
 			main.hud.inv_panel.visible = false
 			var grid: Control = main.hud.sheet_box.find_child("SkillGrid", true, false)
 			if grid == null or grid.get_child_count() != main.class_skills().size():

@@ -34,9 +34,7 @@ func build(h, root: Control) -> void:
 	seals.offset_left = -300
 	seals.offset_right = 300
 	seals.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	seals.add_theme_color_override("font_color", Color("#8fd0ff"))
-	seals.add_theme_color_override("font_outline_color", Color.BLACK)
-	seals.add_theme_constant_override("outline_size", 4)
+	Theme_.on_world(seals, Color("#bfe3ff"), 5)
 	seals.add_theme_font_size_override("font_size", 13)
 	seals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(seals)

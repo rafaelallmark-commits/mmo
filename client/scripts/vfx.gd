@@ -160,9 +160,9 @@ func _attacker(eid) -> String:
 	return "m_" + String(world.main.defs.get("monsters", {}).get(d.get("def", ""), {}).get("family", "beast"))
 
 ## Disparo à distância: arco, azagaia ou foco mágico.
-func _launch_sound(fam: String, at: Vector3, magic := false) -> void:
+func _launch_sound(fam: String, at: Vector3, magic := false, element := "") -> void:
 	if magic or fam in CASTERS:
-		Sfx.play("spell_cast", at)
+		Sfx.cast(element, at)
 	elif fam == "bow":
 		Sfx.play("bow_release", at)
 	else:
@@ -651,21 +651,22 @@ func on_cast(m: Dictionary) -> void:
 	_mute = false
 
 func _cast_sounds(m: Dictionary, s: Dictionary, eff: Dictionary, kind: String, dtype: String, c: Color, src: Vector3, tgt, point, yaw: float, reach: float, fam: String) -> void:
+	var el := Sfx.element_of(str(m.get("skill", s.get("id", ""))), s)
 	match kind:
 		"strike", "aoe_strike":
 			if tgt != null and src.distance_to(tgt) > 3.5:
 				projectile(src, tgt, c, dtype == "phys", 0.25)
-				_launch_sound(fam, src, dtype != "phys")
+				_launch_sound(fam, src, dtype != "phys", el)
 			elif tgt != null:
 				slash(src.lerp(tgt, 0.6), yaw, c, 1.2)
 				Sfx.play("swing_heavy", src)
 			if kind == "aoe_strike":
 				ring(src, float(eff.get("radius", 3.0)), COLORS["sacred"])
-				Sfx.play("spell_impact", src, -2.0, 1.2)
+				Sfx.burst(el, src, -3.0, 1.1)
 		"spell":
 			if tgt != null:
 				projectile(src, tgt, c, false, 0.3)
-			Sfx.play("spell_cast", src)
+			Sfx.cast(el, src)
 		"cone_strike":
 			cone(src, yaw, reach, float(eff.get("angleDeg", 90)), c)
 			if int(eff.get("projectiles", 0)) > 0:
@@ -694,24 +695,27 @@ func _cast_sounds(m: Dictionary, s: Dictionary, eff: Dictionary, kind: String, d
 		"ground_aoe", "aoe_spell", "delayed_aoe":
 			var at = point if point != null else (tgt if tgt != null else src)
 			var magic := dtype == "magic"
-			_launch_sound(fam, src, magic)
+			_launch_sound(fam, src, magic, el)
 			if kind == "delayed_aoe":
 				warn_circle(at, float(eff.get("radius", 4.0)), float(eff.get("delayMs", 2000)), COLORS["magic"], "spell_fire")
 			else:
 				projectile(src, at, c, false, 0.3, func():
 					impact(at, c, true)
 					ring(at, float(eff.get("radius", 3.0)), c)
-					Sfx.play("spell_fire" if magic else "arrow_hit", at, 0.0 if magic else 2.0, 1.0 if magic else 0.85))
+					if magic:
+						Sfx.burst(el, at)
+					else:
+						Sfx.play("arrow_hit", at, 2.0, 0.85))
 		"heal", "party_heal":
 			column(m.get("target") if m.get("target") != null else m.get("eid"), COLORS["heal"])
 			if kind == "party_heal":
 				ring(src, 8.0, COLORS["heal"], 0.6)
-			Sfx.play("spell_cast", src, -6.0, 1.3)   # o sino da cura soa em quem é curado (on_heal)
+			Sfx.cast(el, src, -6.0, 1.3)   # o sino da cura soa em quem é curado (on_heal)
 		"buff_self", "party_buff", "aura_damage":
 			column(m.get("eid"), COLORS["buff"], 0.5)
 			ring(src, 3.0 if kind != "party_buff" else 8.0, COLORS["buff"])
 			if kind == "aura_damage":
-				Sfx.play("spell_cast", src, 0.0, 0.8)   # os reforços soam em on_buff
+				Sfx.cast(el, src, 0.0, 0.8)   # os reforços soam em on_buff
 		"debuff":
 			if tgt != null:
 				var victim = m.get("target")

@@ -1,16 +1,18 @@
 extends Node
 ## Som e música de CINZAS DO MERIDIANO (autoload "Sfx", carregado depois de Net).
-## Todos os sons são originais, sintetizados por tools/audio/gerar_sons.py em client/audio/.
+## Gravações e músicas de autor em client/assets/audio (fontes e licenças em LICENCA.txt dessa pasta), igualadas em
+## volume por tools/audio/montar_sons.py. Aqui só se escolhe, mistura e cruza: nada é sintetizado.
 ##
-## Efeitos (pools de AudioStreamPlayer e AudioStreamPlayer3D: vários sons se sobrepõem; o tom varia
-## um pouco a cada vez; volume, variação e limite de repetição por som na tabela SOUNDS):
+## Efeitos (pools de AudioStreamPlayer e AudioStreamPlayer3D: vários sons se sobrepõem; a tomada, o tom e o volume
+## variam um pouco a cada vez; volume, variação e limite de repetição por som na tabela SOUNDS):
 ##   Sfx.play("hit_blade", posicao)       # no mundo 3D: atenua com a distância do ouvinte
 ##   Sfx.play("loot_coins")               # sem posição: toca direto (interface, o próprio jogador)
 ##   Sfx.ui("ui_click")                   # atalho para sons de interface
+##   Sfx.cast(elemento, posicao), Sfx.burst(elemento, posicao)   # magia por elemento (ver element_of)
+##   Sfx.voice(monstro, familia, "hurt" | "die", posicao, dB, tom)
 ##   Sfx.warn("valve")                    # avisos do chefe: "valve" (primeiro toque), "line" (segundo
 ##                                        # toque), "gate" (comporta descendo), "alarm" (apito)
-## Música (sequenciador generativo: só agenda notas pré-gravadas sobre um bordão em laço; nada é
-## sintetizado em tempo real):
+## Música (faixas gravadas; cada clima tem uma lista, e a troca de clima ou de faixa é um crossfade):
 ##   Sfx.set_zone("estrada_velha")        # clima base do mapa: cidade "town", caça "explore", calabouço "dungeon"
 ##   Sfx.set_mood("title")                # força o clima base: explore, combat, boss, town, dungeon, title
 ##   Sfx.combat_ping()                    # o jogador local lutou agora: "combat" até ~6 s sem luta
@@ -19,141 +21,143 @@ extends Node
 ##   Sfx.set_volume("master" | "music" | "sfx", v), Sfx.get_volume(tipo), Sfx.save_settings()
 ## Barramentos (D190): Master ← MusicDuck ← Music (o MusicDuck abaixa a música sob os avisos sem mexer no controle do
 ## jogador), SFX (compressor e eco da zona: sons do jogo), UI (sem efeitos: Sfx.ui). O controle "Efeitos" vale para
-## SFX e UI.
+## SFX, UI e o ambiente (Ambient ← SFX).
 ## Em modo headless (driver de áudio Dummy) tudo roda igual, só que sem saída de som.
 
-const SFX_DIR := "res://audio/sfx/"
-const MUSIC_DIR := "res://audio/music/"
+const SFX_DIR := "res://assets/audio/sfx/"
+const MUSIC_DIR := "res://assets/audio/musica/"
+const AMBIENT_DIR := "res://assets/audio/ambiente/"
 const SETTINGS_PATH := "user://settings.cfg"
 const COMBAT_HOLD_MS := 6000          # volta ao clima base depois de 6 s sem luta
 const HEAR_DISTANCE := 48.0           # além disso, sons do mundo nem tocam
 const POOL_UI := 10
 const POOL_WORLD := 28
-const POOL_NOTES := 14
-const POOL_DRONES := 3                # o atual, o que está saindo e um livre (trocas rápidas de clima)
 const SILENT_DB := -80.0
+const FADE_IN_COMBAT := 1.2           # s: a música de luta entra rápido
+const FADE_MOOD := 3.5                # s: as outras trocas de clima
+const FADE_TRACK := 4.0               # s: de uma faixa para a próxima (ou de volta ao começo)
 
-## nome: [volume dB, variação de tom (±), intervalo mínimo entre repetições (s), variantes, vozes ao mesmo tempo]
+## nome: [volume dB, variação de tom (±), intervalo mínimo entre repetições (s), tomadas, vozes ao mesmo tempo]
 const SOUNDS := {
-	"footstep_dirt": [-10.5, 0.10, 0.0, 3, 6],
-	"footstep_stone": [-10.0, 0.08, 0.0, 3, 6],
-	"swing_light": [-2.0, 0.10, 0.03, 3, 4],
-	"swing_heavy": [-2.0, 0.08, 0.03, 3, 4],
-	"hit_blade": [1.5, 0.08, 0.03, 3, 5],
-	"hit_blunt": [-2.5, 0.08, 0.03, 3, 5],
-	"hit_flesh": [0.5, 0.10, 0.03, 3, 5],
-	"bow_release": [1.0, 0.06, 0.03, 1, 3],
-	"arrow_hit": [-0.5, 0.08, 0.03, 3, 4],
-	"javelin_throw": [0.5, 0.06, 0.03, 1, 3],
-	"spell_cast": [-0.5, 0.06, 0.05, 1, 3],
-	"spell_fire": [0.0, 0.06, 0.05, 1, 3],
-	"spell_impact": [-1.5, 0.08, 0.04, 3, 4],
-	"heal_chime": [0.0, 0.03, 0.08, 1, 3],
-	"shield_up": [-0.5, 0.04, 0.08, 1, 2],
-	"buff": [0.0, 0.04, 0.08, 1, 2],
-	"debuff": [-0.5, 0.05, 0.08, 1, 2],
-	"monster_hurt": [-1.0, 0.12, 0.08, 3, 3],
-	"monster_die": [0.0, 0.10, 0.05, 1, 3],
-	"player_hurt": [-1.0, 0.08, 0.3, 1, 2],
-	"player_die": [-2.5, 0.0, 0.5, 1, 1],
-	"level_up": [6.5, 0.0, 0.5, 1, 2],
-	"quest_done": [5.0, 0.0, 0.5, 1, 1],
-	"loot_coins": [2.0, 0.06, 0.06, 1, 2],
-	"loot_item": [-1.0, 0.06, 0.06, 1, 2],
-	"potion": [-1.5, 0.04, 0.2, 1, 1],
-	"ui_click": [-7.0, 0.05, 0.03, 1, 2],
-	"ui_open": [-5.0, 0.04, 0.05, 1, 2],
-	"ui_close": [-5.5, 0.04, 0.05, 1, 2],
-	"ui_error": [-2.5, 0.0, 0.25, 1, 1],
-	"refine_ok": [4.0, 0.0, 0.3, 1, 1],
-	"refine_fail": [2.5, 0.0, 0.3, 1, 1],
-	"portal": [4.0, 0.03, 0.4, 1, 2],
-	"bell_warn_1": [4.0, 0.0, 0.8, 1, 1],
-	"bell_warn_2": [5.5, 0.0, 0.8, 1, 1],
-	"gate_rumble": [0.5, 0.03, 1.0, 1, 1],
-	"alarm_pulse": [2.5, 0.0, 0.6, 1, 1],
-	"steam_vent": [6.0, 0.03, 1.0, 1, 2],
+	"footstep_dirt": [-15.0, 0.08, 0.0, 6, 6],
+	"footstep_grass": [-15.0, 0.08, 0.0, 6, 6],
+	"footstep_mud": [-17.0, 0.08, 0.0, 5, 6],
+	"footstep_stone": [-15.0, 0.07, 0.0, 5, 6],
+	"footstep_metal": [-17.0, 0.07, 0.0, 5, 4],
+	"swing_light": [-7.0, 0.10, 0.03, 5, 4],
+	"swing_heavy": [-5.0, 0.08, 0.03, 5, 4],
+	"hit_blade": [-1.0, 0.08, 0.03, 5, 5],
+	"hit_blunt": [-1.5, 0.08, 0.03, 5, 5],
+	"hit_flesh": [-2.0, 0.10, 0.03, 3, 5],
+	"hit_metal": [-3.5, 0.08, 0.05, 5, 4],
+	"bow_release": [-2.0, 0.06, 0.03, 2, 3],
+	"arrow_hit": [-2.5, 0.08, 0.03, 4, 4],
+	"javelin_throw": [-3.0, 0.06, 0.03, 2, 3],
+	"spell_cast": [-4.0, 0.06, 0.05, 3, 3],
+	"spell_cast_fire": [-3.5, 0.06, 0.05, 3, 3],
+	"spell_cast_holy": [-5.0, 0.03, 0.05, 2, 3],
+	"spell_cast_wind": [-4.0, 0.06, 0.05, 2, 3],
+	"spell_cast_earth": [-4.0, 0.06, 0.05, 2, 3],
+	"spell_fire": [0.0, 0.06, 0.05, 2, 3],
+	"spell_burst_holy": [-2.0, 0.03, 0.05, 2, 3],
+	"spell_burst_wind": [-1.0, 0.06, 0.05, 2, 3],
+	"spell_burst_earth": [0.0, 0.06, 0.05, 2, 3],
+	"spell_impact": [-3.0, 0.08, 0.04, 3, 4],
+	"spell_impact_glass": [-4.5, 0.08, 0.04, 3, 4],
+	"heal_chime": [-5.0, 0.03, 0.08, 1, 3],
+	"shield_up": [-4.0, 0.04, 0.08, 1, 2],
+	"buff": [-6.0, 0.04, 0.08, 2, 2],
+	"debuff": [-6.0, 0.05, 0.08, 1, 2],
+	"voice_beast_hurt": [-5.0, 0.10, 0.08, 4, 3],
+	"voice_beast_die": [-3.0, 0.08, 0.05, 3, 3],
+	"voice_rodent_hurt": [-7.0, 0.10, 0.08, 4, 3],
+	"voice_rodent_die": [-5.0, 0.08, 0.05, 2, 3],
+	"voice_insect_hurt": [-6.0, 0.10, 0.08, 3, 3],
+	"voice_insect_die": [-4.0, 0.08, 0.05, 2, 3],
+	"voice_reptile_hurt": [-5.0, 0.10, 0.08, 4, 3],
+	"voice_reptile_die": [-3.0, 0.08, 0.05, 2, 3],
+	"voice_slime_hurt": [-5.0, 0.10, 0.08, 4, 3],
+	"voice_slime_die": [-3.0, 0.08, 0.05, 3, 3],
+	"voice_spirit_hurt": [-6.0, 0.08, 0.08, 4, 3],
+	"voice_spirit_die": [-4.0, 0.06, 0.05, 3, 3],
+	"machine_die": [-2.0, 0.08, 0.05, 2, 3],
+	"boss_roar": [0.0, 0.0, 5.0, 1, 1],
+	"player_hurt": [-3.0, 0.08, 0.3, 3, 2],
+	"player_die": [-3.0, 0.0, 0.5, 1, 1],
+	"level_up": [0.0, 0.0, 0.5, 1, 2],
+	"quest_done": [-2.5, 0.0, 0.5, 1, 1],
+	"loot_coins": [-5.0, 0.06, 0.06, 4, 2],
+	"loot_item": [-7.0, 0.06, 0.06, 3, 2],
+	"potion": [-5.0, 0.04, 0.2, 1, 1],
+	"ui_click": [-13.0, 0.05, 0.03, 1, 2],
+	"ui_open": [-10.0, 0.04, 0.05, 3, 2],
+	"ui_close": [-10.0, 0.04, 0.05, 1, 2],
+	"ui_error": [-9.0, 0.0, 0.25, 1, 1],
+	"refine_ok": [-2.0, 0.0, 0.3, 1, 1],
+	"refine_fail": [-3.0, 0.0, 0.3, 1, 1],
+	"portal": [-4.0, 0.03, 0.4, 1, 2],
+	"bell_warn_1": [1.0, 0.0, 0.8, 1, 1],
+	"bell_warn_2": [2.0, 0.0, 0.8, 1, 1],
+	"gate_rumble": [0.0, 0.03, 1.0, 1, 1],
+	"alarm_pulse": [-3.0, 0.0, 0.6, 1, 1],
+	"steam_vent": [-3.0, 0.03, 1.0, 2, 2],
 }
-const DEFAULT_SOUND := [-4.0, 0.05, 0.03, 1, 3]
+const DEFAULT_SOUND := [-6.0, 0.05, 0.03, 1, 3]
+
+## Voz de cada monstro; quem não está aqui usa a da família (bicho, espírito, máquina).
+const VOICES := {
+	"furrow_rat": "rodent", "echo_bat": "rodent", "basalt_mole": "rodent", "gear_rat": "rodent",
+	"ember_beetle": "insect", "conduit_spider": "insect", "thermal_larva": "insect",
+	"ballast_lizard": "reptile", "cistern_salamander": "reptile", "silt_eel": "reptile", "rust_heron": "reptile",
+	"pump_toad": "slime", "boiling_leech": "slime", "pressure_slag": "slime",
+}
+## Elemento das magias de cada classe (a Faísca de Vidro estala como vidro).
+const CLASS_ELEMENT := {"emberweaver": "fire", "veilsinger": "holy", "dawnshield": "holy", "windwalker": "wind",
+	"breaker": "earth", "bastion": "earth"}
 
 # ---------------- música ----------------
-## Notas pré-gravadas: semitons acima de Ré 3 -> arquivo. As que faltam saem do vizinho com pitch_scale.
-const BELLS := {0: "bell_d3", 3: "bell_f3", 5: "bell_g3", 7: "bell_a3", 8: "bell_bb3", 10: "bell_c4", 12: "bell_d4",
-	14: "bell_e4", 15: "bell_f4", 17: "bell_g4", 19: "bell_a4", 22: "bell_c5", 24: "bell_d5"}
-const FLUTES := {12: "flute_d4", 14: "flute_e4", 15: "flute_f4", 17: "flute_g4", 19: "flute_a4", 22: "flute_c5", 24: "flute_d5"}
-const SCALES := {
-	"dorian": [0, 2, 3, 5, 7, 9, 10],
-	"aeolian": [0, 2, 3, 5, 7, 8, 10],
-	"phrygian": [0, 1, 3, 5, 7, 8, 10],
-	"mixolydian": [0, 2, 4, 5, 7, 9, 10],
-}
-## Climas. bpm em semínimas (o relógio anda em colcheias, 8 por compasso). deg: faixa da melodia em graus da
-## escala a partir de Ré 3. perc: [arquivo, colcheias do compasso, chance, dB, tom, a cada N compassos].
-## motif: "intro" (abertura: primeiro e segundo toque com os sinos de aviso) ou "bells" (o mesmo desenho,
-## baixinho, nos sinos da música). ostinato: figura grave de sinos sobre a progressão "prog" (graus).
+## Faixas e volume de cada clima; ao entrar, começa por uma sorteada e segue a lista.
 const MOODS := {
-	"title": {"drone": "drone_explore", "drone_db": -6.0, "bpm": 60, "scale": "dorian", "deg": [5, 12],
-		"bell_p": 0.1, "bell_db": -6.0, "flute_p": 0.3, "flute_db": -8.0, "perc": [], "motif": "intro", "motif_every": 16},
-	"town": {"drone": "drone_town", "drone_db": -6.5, "bpm": 66, "scale": "mixolydian", "deg": [7, 14],
-		"bell_p": 0.08, "bell_db": -6.5, "flute_p": 0.45, "flute_db": -5.5,
-		"perc": [["perc_tick", [0, 4], 0.2, -14.5, 1.0, 1]]},
-	"explore": {"drone": "drone_explore", "drone_db": -3.5, "bpm": 72, "scale": "dorian", "deg": [4, 12],
-		"bell_p": 0.1, "bell_db": -4.5, "flute_p": 0.22, "flute_db": -5.5, "perc": []},
-	"combat": {"drone": "drone_combat", "drone_db": -7.5, "bpm": 112, "scale": "aeolian", "deg": [3, 10],
-		"bell_p": 0.05, "bell_db": -11.5, "ostinato": true, "ost_db": -9.5, "prog": [0, 0, 5, 6], "flute_p": 0.0,
-		"perc": [["perc_tank", [0, 3, 6], 0.85, -7.5, 1.0, 1], ["perc_anvil", [2, 6], 0.6, -13.5, 1.0, 1],
-			["perc_tick", [1, 3, 5, 7], 0.55, -17.5, 1.0, 1], ["perc_chain", [4], 0.3, -16.5, 1.0, 1],
-			["perc_gong", [0], 1.0, -11.5, 1.0, 4]]},
-	"dungeon": {"drone": "drone_dungeon", "drone_db": -4.0, "bpm": 56, "scale": "phrygian", "deg": [0, 9],
-		"bell_p": 0.06, "bell_db": -10.0, "flute_p": 0.06, "flute_db": -12.0,
-		"perc": [["perc_tick", [0, 1, 2, 3, 4, 5, 6, 7], 0.04, -21.0, 1.5, 1], ["perc_gong", [0], 0.6, -13.0, 0.9, 8]],
-		"motif": "bells", "motif_every": 8},
-	"boss": {"drone": "drone_boss", "drone_db": -7.5, "bpm": 100, "scale": "phrygian", "deg": [0, 9],
-		"bell_p": 0.04, "bell_db": -12.5, "ostinato": true, "ost_db": -10.5, "prog": [0, 0, 1, 0], "flute_p": 0.0,
-		"perc": [["perc_gong", [0], 1.0, -10.5, 1.0, 2], ["perc_tank", [0, 3, 4, 6], 0.9, -8.5, 0.92, 1],
-			["perc_anvil", [2, 6], 0.75, -14.5, 0.95, 1], ["perc_tick", [1, 3, 5, 7], 0.75, -18.5, 1.0, 1],
-			["perc_chain", [2, 6], 0.35, -18.5, 0.9, 1]],
-		"motif": "bells", "motif_every": 4},
+	"title": {"tracks": ["titulo"], "db": 0.0},
+	"town": {"tracks": ["cidade_ambar", "cidade_feira"], "db": -3.0},
+	"explore": {"tracks": ["estrada", "alaude"], "db": -3.0},
+	"combat": {"tracks": ["combate", "combate_2"], "db": -3.0},
+	"dungeon": {"tracks": ["calabouco", "caverna"], "db": -2.0},
+	"boss": {"tracks": ["chefe"], "db": -1.5},
 }
-## Sabor de cada mapa: clima base e ajustes que valem enquanto o clima tocando é o base.
-## verb: quanto de reverberação o barramento SFX ganha (túneis e câmaras ecoam mais).
+## Sabor de cada mapa: clima base, faixas próprias enquanto o clima tocando é o base, som ambiente [arquivo, dB]
+## e verb: quanto de reverberação o barramento SFX ganha (túneis e câmaras ecoam mais).
 const ZONES := {
-	"pedrambar": {"base": "town", "verb": 0.04},
-	"vau_de_nacar": {"base": "town", "scale": "dorian", "verb": 0.04},
-	"estrada_velha": {"base": "explore", "verb": 0.03},
-	"brejo_bombas": {"base": "explore", "scale": "aeolian", "bpm": 66, "flute_p": 0.32, "deg": [2, 10], "verb": 0.05},
-	"oficina_soterrada": {"base": "explore", "scale": "aeolian", "verb": 0.12,
-		"perc": [["perc_anvil", [0], 0.4, -13.5, 1.0, 2], ["perc_tick", [3, 6], 0.25, -15.5, 1.0, 1]]},
-	"galerias_eco": {"base": "explore", "scale": "phrygian", "echo": true, "bell_p": 0.08, "flute_p": 0.12, "verb": 0.2},
-	"canais_eclusa": {"base": "explore", "scale": "aeolian", "bpm": 64, "verb": 0.12,
-		"perc": [["perc_gong", [0], 0.5, -12.5, 1.0, 4]]},
-	# pós-v1: obras de antes das cidades — sinos que respondem com eco e um gongo grave e raro
-	"cava_primeira": {"base": "explore", "scale": "phrygian", "bpm": 60, "echo": true, "bell_p": 0.12, "flute_p": 0.08,
-		"deg": [2, 10], "verb": 0.18, "perc": [["perc_gong", [0], 0.35, -14.0, 0.85, 4]]},
-	"ultima_eclusa": {"base": "dungeon", "verb": 0.22},
-	"arena_prova": {"base": "dungeon", "motif": "", "verb": 0.1},
+	"pedrambar": {"base": "town", "amb": ["campo", -11.0], "verb": 0.04},
+	"vau_de_nacar": {"base": "town", "tracks": ["cidade_nacar", "alaude"], "amb": ["canal", -10.0], "verb": 0.04},
+	"estrada_velha": {"base": "explore", "amb": ["campo", -4.0], "verb": 0.03},
+	"brejo_bombas": {"base": "explore", "tracks": ["alaude", "caverna"], "db": -5.0, "amb": ["brejo", -2.0], "verb": 0.05},
+	"oficina_soterrada": {"base": "explore", "tracks": ["caverna", "calabouco"], "amb": ["oficina", -4.0], "verb": 0.12},
+	"galerias_eco": {"base": "explore", "tracks": ["calabouco", "caverna"], "amb": ["gruta", -2.0], "verb": 0.2},
+	"canais_eclusa": {"base": "explore", "tracks": ["caverna", "estrada"], "amb": ["canal", -3.0], "verb": 0.12},
+	"cava_primeira": {"base": "explore", "tracks": ["calabouco", "caverna"], "amb": ["vento", -4.0], "verb": 0.18},
+	"ultima_eclusa": {"base": "dungeon", "amb": ["oficina", -3.0], "verb": 0.22},
+	"arena_prova": {"base": "dungeon", "tracks": ["combate_2"], "db": -6.0, "amb": ["vento", -8.0], "verb": 0.1},
 }
 
 var volumes := {"master": 0.9, "music": 0.7, "sfx": 0.9}
-const BUSES := {"master": ["Master"], "music": ["Music"], "sfx": ["SFX", "UI"]}
+const BUSES := {"master": ["Master"], "music": ["Music"], "sfx": ["SFX", "UI", "Ambient"]}
 ## Barramentos criados em _ensure_buses, na ordem dos índices: um barramento só manda o som para um de índice menor,
 ## então o MusicDuck vem antes do Music.
-const BUS_SENDS := [["MusicDuck", "Master"], ["Music", "MusicDuck"], ["SFX", "Master"], ["UI", "Master"]]
+const BUS_SENDS := [["MusicDuck", "Master"], ["Music", "MusicDuck"], ["SFX", "Master"], ["UI", "Master"], ["Ambient", "Master"]]
 ## Abaixar a música sob um aviso (D190): [dB no MusicDuck, segurar (s), voltar (s)]. Desce em 0,05 s.
 const DUCK_WARN := [-9.0, 1.2, 0.4]
-const DUCK_SOFT := [-4.0, 0.8, 0.4]   # subir de nível e missão concluída
+const DUCK_SOFT := [-8.0, 2.6, 1.0]   # subir de nível e missão concluída: a fanfarra fica na frente
 
 var listener_pos := Vector3.ZERO
 var _listener_on := false
 var _ui: Array = []             # sons sem posição do jogo (barramento SFX)
 var _ui_bus: Array = []         # sons da interface (Sfx.ui, barramento UI, sem eco nem compressor)
 var _world: Array = []
-var _notes: Array = []
-var _drones: Array = []
-var _next := {"ui": 0, "ui_bus": 0, "world": 0, "notes": 0}
+var _next := {"ui": 0, "ui_bus": 0, "world": 0}
 var _last_var := {}             # som -> última tomada tocada (a seguinte é outra)
 var _duck_tw: Tween = null
-var _duck_until := 0            # ms: até quando a música está abaixada (o motivo dos sinos espera)
+var _duck_until := 0            # ms: até quando a música está abaixada
 var _streams := {}
 var _last := {}
 var _later: Array = []          # [ms, nome, posição, dB, tom]: efeitos agendados
@@ -166,19 +170,13 @@ var _mood := ""
 var _combat_until := 0
 var _boss := false
 var _boss_phase := 1
-var _cfg := {}
-var _step := 0
-var _acc := 0.0
-var _clock_us := 0
-var _deg := 0
-var _phrase: Array = []
-var _phrase_t := 0
-var _ost: Array = []
-var _queue: Array = []          # [colcheia, caminho, dB, tom]: notas agendadas (ecos, motivo)
-var _drone: AudioStreamPlayer = null   # bordão do clima atual
-var _drone_name := ""
+var _alarm_at := 0
+var _music := {}                # {pool, now, name, db}: canais das faixas
+var _amb := {}                  # o mesmo para o som ambiente
+var _list: Array = []           # faixas do clima atual, na ordem
+var _list_i := 0
+var _resume := {}               # faixa -> segundo em que parou (a volta da luta retoma a música do mapa)
 var _dirty := false             # volumes mudaram e ainda não foram salvos
-var _pending_mood := ""         # clima base à espera do fim do compasso para sair do combate (D190)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -188,12 +186,14 @@ func _ready() -> void:
 		_ui_bus.append(_player(false, "UI"))
 	for i in POOL_WORLD:
 		_world.append(_player(true, "SFX"))
-	for i in POOL_NOTES:
-		_notes.append(_player(false, "Music"))
-	for i in POOL_DRONES:
-		_drones.append(_player(false, "Music"))
+	_music = _deck("Music")
+	_amb = _deck("Ambient")
 	load_settings()
 	get_tree().node_added.connect(_on_node_added)
+
+## Três canais: o atual, o que está saindo e um livre (trocas rápidas de clima).
+func _deck(bus: String) -> Dictionary:
+	return {"pool": [_player(false, bus), _player(false, bus), _player(false, bus)], "now": null, "name": "", "db": 0.0}
 
 ## Ao fechar o jogo: salva volumes ainda não salvos (ex.: janela fechada com Opções aberta), para tudo e
 ## dá ao mixer um instante para soltar os sons que estavam tocando (o AudioServer libera as reproduções
@@ -202,7 +202,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _dirty:
 		save_settings()
-	for pool in [_ui, _ui_bus, _world, _notes, _drones]:
+	for pool in [_ui, _ui_bus, _world, _music["pool"], _amb["pool"]]:
 		for p in pool:
 			p.stop()
 	if not _streams.is_empty():
@@ -267,8 +267,33 @@ func duck_music(spec: Array) -> void:
 	_duck_tw.tween_interval(maxf(0.0, (_duck_until - Time.get_ticks_msec()) / 1000.0 - 0.05))
 	_duck_tw.tween_method(set_db, to, 0.0, float(spec[2])).set_trans(Tween.TRANS_SINE)
 
+## Elemento de uma habilidade (data/skills.json): fogo, sagrado, vento, terra, vidro ou "" (arcano).
+func element_of(id: String, skill: Dictionary) -> String:
+	if id == "glass_spark":
+		return "glass"
+	return str(CLASS_ELEMENT.get(str(skill.get("classId", "")), ""))
+
+## Conjurar e estourar uma magia, com o som do elemento.
+func cast(element: String, at = null, volume_db := 0.0, pitch := 1.0) -> void:
+	var el := "fire" if element == "glass" else element
+	play("spell_cast_" + el if SOUNDS.has("spell_cast_" + el) else "spell_cast", at, volume_db, pitch)
+
+func burst(element: String, at = null, volume_db := 0.0, pitch := 1.0) -> void:
+	if element == "glass":
+		play("spell_impact_glass", at, volume_db + 2.0, pitch)
+	else:
+		play("spell_burst_" + element if SOUNDS.has("spell_burst_" + element) else "spell_fire", at, volume_db, pitch)
+
+## Voz de um monstro ao apanhar ("hurt") ou cair ("die"). Máquinas não gritam: soam metal.
+func voice(def_id: String, fam: String, what: String, at = null, volume_db := 0.0, pitch := 1.0) -> void:
+	var v := str(VOICES.get(def_id, "" if fam == "machine" else ("spirit" if fam == "spirit" else "beast")))
+	if v != "":
+		play("voice_%s_%s" % [v, what], at, volume_db, pitch)
+	if fam == "machine":
+		play("machine_die" if what == "die" else "hit_metal", at, volume_db, pitch)
+
 ## Avisos de perigo do chefe (ouvidos por todos na câmara, sem posição). A música abaixa enquanto o aviso soa
-## (D190): o desenho dos sinos da música do chefe imita o aviso de propósito, e o aviso de verdade tem de vencer.
+## (D190): o aviso tem de vencer.
 func warn(kind: String) -> void:
 	duck_music(DUCK_WARN)
 	match kind:
@@ -298,6 +323,9 @@ func set_zone(map_id: String) -> void:
 	_boss_phase = 1
 	_combat_until = 0
 	_mood = "-"   # reaplica o clima: o sabor da zona pode ter mudado
+	_resume.clear()
+	var amb: Array = ZONES.get(map_id, {}).get("amb", [])
+	_swap(_amb, AMBIENT_DIR, str(amb[0]) if not amb.is_empty() else "", float(amb[1]) if not amb.is_empty() else 0.0, FADE_MOOD)
 	if _reverb:
 		_reverb.wet = float(ZONES.get(map_id, {}).get("verb", 0.04))
 
@@ -312,11 +340,14 @@ func combat_ping() -> void:
 
 ## Luta contra o Custódio em andamento (fase 1–3).
 func set_boss(active: bool, phase := 1) -> void:
+	if active and not _boss:
+		play("boss_roar")
 	_boss = active
 	_boss_phase = phase
 
 func stop_music() -> void:
 	_base = ""
+	_swap(_amb, AMBIENT_DIR, "", 0.0, 1.5)
 
 func current_mood() -> String:
 	return _mood
@@ -341,249 +372,88 @@ func _process(delta: float) -> void:
 				play(String(e[1]), e[2], float(e[3]), float(e[4]))
 			else:
 				i += 1
-	# sair do combate (ou do chefe) para o clima base espera o fim do compasso (D190): a percussão não para no meio
-	# e um gongo baixo fecha. Entrar no combate, trocar de zona e silenciar continuam na hora; um combat_ping no
-	# meio da espera cancela a troca
 	var want := _wanted_mood()
-	if want == _mood:
-		_pending_mood = ""
-	elif (_mood == "combat" or _mood == "boss") and want != "" and want != "combat" and want != "boss" and not _cfg.is_empty():
-		_pending_mood = want
-	else:
-		_pending_mood = ""
+	if want != _mood:
 		_apply_mood(want)
-	_note_offs()
-	# relógio real (monotônico), não o delta do quadro: sem v-sync o Godot suaviza o delta e o
-	# andamento sairia errado (mesmo motivo de D49 no movimento)
-	var now_us := Time.get_ticks_usec()
-	var dt := clampf(float(now_us - _clock_us) / 1000000.0, 0.0, 0.25) if _clock_us > 0 else delta
-	_clock_us = now_us
-	if _cfg.is_empty():
-		return
-	_acc = minf(_acc + dt, 1.0)
-	var step_len := 30.0 / float(_cfg["bpm"])
-	while _acc >= step_len:
-		_acc -= step_len
-		if _pending_mood != "" and _step % 8 == 0:
-			var m := _pending_mood
-			_pending_mood = ""
-			_apply_mood(m)
-			_note(MUSIC_DIR + "perc_gong.wav", -14.0, 1.0)
-			break
-		_tick()
-		_step += 1
+	_keep_going(_music, true)
+	_keep_going(_amb, false)
+	if _mood == "boss" and _boss_phase >= 3 and Time.get_ticks_msec() >= _alarm_at:
+		_alarm_at = Time.get_ticks_msec() + 9600
+		play("alarm_pulse", null, -6.0)
 
 func _apply_mood(m: String) -> void:
+	var from := _mood
 	_mood = m
-	_queue.clear()
-	_phrase = []
 	if m == "":
-		_cfg = {}
-		_fade_drone("")
+		_list = []
+		_swap(_music, MUSIC_DIR, "", 0.0, 2.0)
 		return
-	var cfg: Dictionary = MOODS[m].duplicate(true)
+	var cfg: Dictionary = MOODS[m]
 	var z: Dictionary = ZONES.get(_zone, {})
-	if String(z.get("base", "")) == m:
-		for k in z.keys():
-			if not (k in ["base", "verb"]):
-				cfg[k] = z[k]
-	_cfg = cfg
-	_step = 0
-	_acc = 0.0
-	_deg = int((int(cfg["deg"][0]) + int(cfg["deg"][1])) / 2)
-	if cfg.get("ostinato", false):
-		_ost = [[[0, 0], [3, 4], [6, 7]], [[0, 0], [3, 2], [5, 4], [6, 7]], [[0, 0], [2, 0], [3, 4], [6, 2]]].pick_random()
-	_fade_drone(String(cfg["drone"]))
+	var own: bool = str(z.get("base", "")) == m
+	_list = z.get("tracks", cfg["tracks"]) if own else cfg["tracks"]
+	var db := float(z.get("db", cfg["db"])) if own else float(cfg["db"])
+	# de volta da luta: retoma a faixa do mapa de onde ela parou
+	_list_i = randi() % _list.size()
+	for i in _list.size():
+		if _resume.has(_list[i]):
+			_list_i = i
+	_swap(_music, MUSIC_DIR, _list[_list_i], db, FADE_IN_COMBAT if m in ["combat", "boss"] and from != "" else FADE_MOOD)
 
-## Uma colcheia do relógio da música.
-func _tick() -> void:
-	var c := _cfg
-	var s := _step % 8
-	var bar := floori(_step / 8.0)  # compasso (divisão inteira explícita)
-	for q in _queue.duplicate():
-		if int(q[0]) <= _step:
-			_queue.erase(q)
-			_note(String(q[1]), float(q[2]), float(q[3]))
-	var every := int(c.get("motif_every", 0))
-	# o motivo dos sinos não "responde" a um aviso que está soando (música abaixada)
-	if every > 0 and s == 0 and bar % every == 0 and Time.get_ticks_msec() >= _duck_until:
-		_motif(String(c.get("motif", "")))
-	for h in c.get("perc", []):
-		if s in h[1] and bar % maxi(1, int(h[5])) == 0 and randf() < float(h[2]):
-			_note(MUSIC_DIR + String(h[0]) + ".wav", float(h[3]) + randf_range(-1.5, 0.0), float(h[4]) * randf_range(0.97, 1.03))
-	if c.get("ostinato", false):
-		var prog: Array = c.get("prog", [0])
-		var root := int(prog[bar % prog.size()])
-		for o in _ost:
-			if int(o[0]) == s:
-				_bell(_semi(root + int(o[1])), float(c.get("ost_db", -12.0)) + (0.0 if s == 0 else -3.0))
-	if randf() < float(c.get("bell_p", 0.0)) * (1.4 if s % 2 == 0 else 0.5):
-		var semi := _walk()
-		var db := float(c["bell_db"]) + randf_range(-4.0, 0.0)
-		_bell(semi, db)
-		if c.get("echo", false):
-			var r := _nearest(BELLS, semi)
-			_queue.append([_step + 3, MUSIC_DIR + String(r[0]) + ".wav", db - 7.0, float(r[1])])
-			_queue.append([_step + 6, MUSIC_DIR + String(r[0]) + ".wav", db - 13.0, float(r[1])])
-	if s == 0 and _phrase.is_empty() and randf() < float(c.get("flute_p", 0.0)):
-		_phrase = _make_phrase()
-		_phrase_t = 0
-	_play_phrase()
-	if _mood == "boss" and _boss_phase >= 3 and s == 0 and bar % 2 == 0:
-		play("alarm_pulse", null, -4.0)
-
-## Primeiro toque (um sino grave) e depois o segundo toque (duas batidas mais agudas): na abertura,
-## com os próprios sinos de aviso, um compasso e meio depois (quando o primeiro já se apagou); no
-## calabouço e no chefe, baixinho nos sinos da música, meio compasso depois.
-func _motif(kind: String) -> void:
-	match kind:
-		"intro":
-			_note(SFX_DIR + "bell_warn_1.wav", -1.0, 1.0)
-			_queue.append([_step + 12, SFX_DIR + "bell_warn_2.wav", -2.0, 1.0])
-		"bells":
-			var db := float(_cfg.get("bell_db", -14.0)) - 1.0
-			_bell(0, db + 2.0)
-			var r := _nearest(BELLS, 7)
-			_queue.append([_step + 4, MUSIC_DIR + String(r[0]) + ".wav", db, float(r[1])])
-			_queue.append([_step + 5, MUSIC_DIR + String(r[0]) + ".wav", db + 1.0, float(r[1])])
-
-func _semi(deg: int) -> int:
-	var sc: Array = SCALES.get(String(_cfg.get("scale", "dorian")), SCALES["dorian"])
-	return int(sc[posmod(deg, sc.size())]) + 12 * floori(float(deg) / float(sc.size()))
-
-## Passeio da melodia pelos graus da escala (passos curtos, saltos raros), dentro da faixa do clima.
-func _walk() -> int:
-	var lo := int(_cfg["deg"][0])
-	var hi := int(_cfg["deg"][1])
-	var r := randf()
-	var mv := -3
-	if r < 0.32:
-		mv = 1
-	elif r < 0.64:
-		mv = -1
-	elif r < 0.78:
-		mv = 2
-	elif r < 0.9:
-		mv = -2
-	elif r < 0.95:
-		mv = 4
-	_deg += mv
-	if _deg > hi:
-		_deg = hi - (_deg - hi)
-	if _deg < lo:
-		_deg = lo + (lo - _deg)
-	_deg = clampi(_deg, lo, hi)
-	return _semi(_deg)
-
-## Frase de flauta: 3 a 5 notas por graus vizinhos, terminando longa.
-func _make_phrase() -> Array:
-	var n := (SCALES.get(String(_cfg.get("scale", "dorian")), SCALES["dorian"]) as Array).size()
-	var notes := []
-	var count := randi_range(3, 5)
-	var at := 0
-	var deg := randi_range(n, n + 4)
-	for i in count:
-		var dur: int = [2, 2, 3, 4].pick_random() if i < count - 1 else [4, 6].pick_random()
-		notes.append([at, _semi(deg), dur])
-		at += dur
-		deg = clampi(deg + [-2, -1, -1, 1, 1, 2].pick_random(), n, 2 * n)
-	return notes
-
-func _play_phrase() -> void:
-	if _phrase.is_empty():
+## Perto do fim da faixa entra a próxima da lista (ou a mesma, do começo), cruzando as duas.
+func _keep_going(deck: Dictionary, music: bool) -> void:
+	var p: AudioStreamPlayer = deck["now"]
+	if p == null or p.stream == null:
 		return
-	var step_s := 30.0 / float(_cfg["bpm"])
-	while not _phrase.is_empty() and int(_phrase[0][0]) <= _phrase_t:
-		var nt: Array = _phrase.pop_front()
-		var r := _nearest(FLUTES, int(nt[1]))
-		_note(MUSIC_DIR + String(r[0]) + ".wav", float(_cfg.get("flute_db", -14.0)) + randf_range(-2.0, 0.0), float(r[1]), step_s * float(nt[2]) + 0.05)
-	_phrase_t += 1
+	if p.playing and p.get_playback_position() < p.stream.get_length() - FADE_TRACK - 0.1:
+		return
+	var next: String = deck["name"]
+	if music and not _list.is_empty():
+		_list_i = (_list_i + 1) % _list.size()
+		next = _list[_list_i]
+	_swap(deck, MUSIC_DIR if music else AMBIENT_DIR, next, float(deck["db"]), FADE_TRACK, true)
 
-func _nearest(table: Dictionary, semi: int) -> Array:
-	var best := -1000
-	for k in table.keys():
-		if absi(semi - int(k)) < absi(semi - best):
-			best = int(k)
-	return [table[best], pow(2.0, float(semi - best) / 12.0)]
-
-func _bell(semi: int, db: float) -> void:
-	var r := _nearest(BELLS, semi)
-	_note(MUSIC_DIR + String(r[0]) + ".wav", db, float(r[1]))
-
-## Toca uma nota num canal livre da música; dur_s > 0 corta com fade depois desse tempo.
-func _note(path: String, db: float, pitch := 1.0, dur_s := 0.0) -> void:
-	var s := _load(path)
+## Troca o que toca num grupo de canais com crossfade de potência constante: o atual desce enquanto o novo sobe e a
+## soma fica no mesmo volume. Mesmo arquivo: só o volume se ajusta, a não ser com `restart` (volta ao começo).
+func _swap(deck: Dictionary, dir: String, file: String, db: float, time: float, restart := false) -> void:
+	var old: AudioStreamPlayer = deck["now"]
+	deck["db"] = db
+	if file == deck["name"] and file != "" and old != null and not restart:
+		_fade(old, db, time)
+		return
+	if old != null:
+		if old.playing and not restart:
+			_resume[deck["name"]] = old.get_playback_position()
+		_fade(old, SILENT_DB, time, true)
+	deck["now"] = null
+	deck["name"] = file
+	if file == "":
+		return
+	var s := _load(dir + file + ".ogg")
 	if s == null:
 		return
-	var p: AudioStreamPlayer = _pick(_notes, "notes")
+	var p := _quietest(deck["pool"], old)
 	_kill_tween(p)
 	p.stop()
 	p.stream = s
-	p.volume_db = db
-	p.pitch_scale = maxf(0.05, pitch)
-	p.set_meta("off", Time.get_ticks_msec() + int(dur_s * 1000.0) if dur_s > 0.0 else 0)
-	p.play()
+	p.volume_db = SILENT_DB
+	var at := float(_resume.get(file, 0.0))
+	_resume.erase(file)
+	p.play(at if not restart and at < s.get_length() - 2.0 * FADE_TRACK else 0.0)
+	deck["now"] = p
+	_fade(p, db, time)
 
-func _note_offs() -> void:
-	var now := Time.get_ticks_msec()
-	for p in _notes:
-		var off := int(p.get_meta("off", 0))
-		if off > 0 and now >= off:
-			p.set_meta("off", 0)
-			if p.playing:
-				_fade(p, SILENT_DB, 0.18, true)
-
-## Troca o bordão com crossfade de potência constante: o atual desce enquanto o novo sobe e a soma
-## fica no mesmo volume, sem buraco no meio. Mesmo bordão: só o volume se ajusta. Um bordão que ainda
-## está saindo de uma troca recente (ex.: combate ↔ caça) volta a subir de onde está, sem recomeçar;
-## um novo começa num ponto qualquer do laço, num canal livre (ou no que já está mais baixo).
-func _fade_drone(drone: String) -> void:
-	var target := float(_cfg.get("drone_db", -14.0))
-	if drone == _drone_name and drone != "" and _drone != null:
-		_fade(_drone, target, 2.0)
-		return
-	if _drone != null:
-		_fade(_drone, SILENT_DB, 3.0, true)
-	_drone = null
-	_drone_name = drone
-	if drone == "":
-		return
-	var s := _load(MUSIC_DIR + drone + ".wav")
-	if s == null:
-		return
-	_ensure_loop(s)
-	var p: AudioStreamPlayer = null
-	for d in _drones:
-		if d.playing and d.stream == s:
-			p = d
-			break
-	if p == null:
-		p = _quietest(_drones)
-		_kill_tween(p)
-		p.stop()
-		p.stream = s
-		p.volume_db = SILENT_DB
-		p.play(randf() * 4.0)
-	_drone = p
-	_fade(p, target, 3.0)
-
-## Canal livre do grupo ou, se todos estiverem tocando, o mais baixo (o que já quase sumiu).
-func _quietest(pool: Array) -> AudioStreamPlayer:
+## Canal livre do grupo ou, se todos estiverem tocando, o mais baixo (nunca o que acabou de começar a sair).
+func _quietest(pool: Array, avoid: AudioStreamPlayer) -> AudioStreamPlayer:
 	var best: AudioStreamPlayer = null
 	for p in pool:
+		if p == avoid:
+			continue
 		if not p.playing:
 			return p
 		if best == null or p.volume_db < best.volume_db:
 			best = p
 	return best
-
-## Os bordões já vêm com o ponto de laço no WAV; se o importador não o leu, liga o laço aqui.
-func _ensure_loop(s: AudioStream) -> void:
-	var w := s as AudioStreamWAV
-	if w and w.loop_mode == AudioStreamWAV.LOOP_DISABLED:
-		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		w.loop_begin = 0
-		w.loop_end = int(round(w.get_length() * float(w.mix_rate)))
 
 ## Leva o volume do canal até `db` em `time` s interpolando a potência (curva seno²), não os dB: dois
 ## canais que se cruzam com o mesmo tempo somam sempre a mesma potência (crossfade sem buraco).
@@ -718,19 +588,12 @@ func _busy(pool: Array, snd: String) -> int:
 	return c
 
 func _sfx_stream(snd: String, variants: int) -> AudioStream:
-	var file := snd
-	if variants > 1:
-		# sorteia entre as outras tomadas: nunca a mesma duas vezes seguidas (D190)
-		var last := int(_last_var.get(snd, -1))
-		var k := randi() % variants
-		if last >= 0:
-			k = randi() % (variants - 1)
-			if k >= last:
-				k += 1
-		_last_var[snd] = k
-		if k > 0:
-			file = "%s_%d" % [snd, k + 1]
-	return _load(SFX_DIR + file + ".wav")
+	# sorteia entre as outras tomadas: nunca a mesma duas vezes seguidas (D190)
+	var k := randi() % variants
+	if variants > 1 and _last_var.has(snd):
+		k = (int(_last_var[snd]) + 1 + randi() % (variants - 1)) % variants
+	_last_var[snd] = k
+	return _load("%s%s_%d.ogg" % [SFX_DIR, snd, k + 1])
 
 func _load(path: String) -> AudioStream:
 	if _streams.has(path):

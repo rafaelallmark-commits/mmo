@@ -23,14 +23,19 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()
-	bg.color = Color(0.04, 0.03, 0.02, 0.82)
+	bg.color = Theme_.veil(0.5)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	var paper := Panel.new()
+	paper.add_theme_stylebox_override("panel", Theme_.panel_style())
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(paper)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
+		margin.add_theme_constant_override("margin_" + side, 42)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 	var v := VBoxContainer.new()
@@ -39,8 +44,7 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	v.add_child(top)
 	title = Label.new()
-	title.add_theme_color_override("font_color", Theme_.AMBER)
-	title.add_theme_font_size_override("font_size", 24)
+	Theme_.as_title(title, 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	var close := Button.new()
@@ -49,7 +53,7 @@ func _ready() -> void:
 	close.pressed.connect(func(): visible = false)
 	top.add_child(close)
 	goal_label = Label.new()
-	goal_label.add_theme_color_override("font_color", Draw.C_GOAL)
+	goal_label.add_theme_color_override("font_color", Theme_.AMBER)
 	goal_label.add_theme_font_size_override("font_size", 14)
 	v.add_child(goal_label)
 	var h := HBoxContainer.new()
@@ -74,7 +78,7 @@ func _ready() -> void:
 
 func _legend() -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Theme_.panel_style(0.9))
+	panel.add_theme_stylebox_override("panel", Theme_.inset_style())
 	panel.custom_minimum_size = Vector2(190, 0)
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var box := VBoxContainer.new()
@@ -82,15 +86,14 @@ func _legend() -> Control:
 	panel.add_child(box)
 	var t := Label.new()
 	t.text = "Legenda"
-	t.add_theme_color_override("font_color", Theme_.AMBER)
-	t.add_theme_font_size_override("font_size", 16)
+	Theme_.as_title(t, 20)
 	box.add_child(t)
 	var rows := [
 		["me", "Você (e a direção)"], ["goal", "Objetivo da missão"], ["mark", "Ponto marcado"],
 		["portal", "Portal / saída"], ["?", "Entregar missão"],
 	]
 	for r in Draw.ROLE:
-		rows.append(["role:" + r, str(Draw.ROLE[r][2]).capitalize()])
+		rows.append(["role:" + r, _first_up(str(Draw.ROLE[r][2]))])
 	rows += [["party", "Grupo"], ["player", "Outro jogador"], ["mon", "Monstro"], ["elite", "Monstro elite"], ["boss", "Chefe"],
 		["road", "Estrada"], ["water", "Água"], ["block", "Área bloqueada"], ["safe", "Zona segura (posto)"]]
 	for r in rows:
@@ -108,16 +111,21 @@ func _legend() -> Control:
 		box.add_child(row)
 	return panel
 
+func _first_up(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
 func _legend_icon(ci: Control, kind: String) -> void:
 	var c := Vector2(10, 9)
 	match kind:
 		"me": Draw.arrow(ci, c, PI, 8.0, Draw.C_ME)
 		"goal": Draw.star(ci, c, 8.0, Draw.C_GOAL)
-		"mark": Draw.flag(ci, c + Vector2(-3, 6), 5.0)
+		"mark": Draw.flag(ci, c + Vector2(-4, 8), 6.5)
 		"portal": Draw.diamond(ci, c, 6.0, Draw.C_PORTAL)
 		"?": Draw.badge(ci, c, 6.5, "?", Draw.C_GOAL)
 		"party": ci.draw_circle(c, 5.0, Draw.C_PARTY)
-		"player": ci.draw_circle(c, 3.0, Draw.C_PLAYER)
+		"player":
+			ci.draw_circle(c, 4.0, Color("#5b3f2c"))
+			ci.draw_circle(c, 3.0, Draw.C_PLAYER)
 		"mon": ci.draw_circle(c, 3.0, Draw.C_MON)
 		"elite": ci.draw_circle(c, 4.5, Draw.C_ELITE)
 		"boss": ci.draw_circle(c, 6.0, Draw.C_BOSS)
@@ -194,12 +202,13 @@ func _label_at(p: Vector2, t: String, col: Color, fs := 12, gap := 10.0) -> void
 	var best: Vector2 = tries[0]
 	for o in tries:
 		var c: Vector2 = p + o
+		c.x = clampf(c.x, _off.x + w / 2.0 + 4.0, canvas.size.x - _off.x - w / 2.0 - 4.0)
 		var r := Rect2(Vector2(c.x - w / 2.0, c.y + fs * 0.35 - fs), Vector2(w, fs * 1.3))
 		if not _placed.any(func(x): return (x as Rect2).intersects(r)):
 			best = o
 			break
 	var at: Vector2 = p + best
-	at.x = clampf(at.x, w / 2.0 + 2.0, canvas.size.x - w / 2.0 - 2.0)
+	at.x = clampf(at.x, _off.x + w / 2.0 + 4.0, canvas.size.x - _off.x - w / 2.0 - 4.0)
 	Draw.text(canvas, at, t, col, fs)
 	_placed.append(Rect2(Vector2(at.x - w / 2.0, at.y + fs * 0.35 - fs), Vector2(w, fs * 1.3)))
 
@@ -220,7 +229,7 @@ func _draw_map() -> void:
 	for b in m.get("blocked", []):
 		var r := Rect2(Draw.P(_off, _s, b["x0"], b["z0"]), Vector2(float(b["x1"]) - float(b["x0"]), float(b["z1"]) - float(b["z0"])) * _s)
 		if r.size.x > 50.0 or r.size.y > 50.0:
-			labels.append([6, r.get_center(), str(b.get("name", "")), Color("#e6dcc8"), 12])
+			labels.append([6, r.get_center(), str(b.get("name", "")), Theme_.MUTED, 12])
 	var gp: Dictionary = m.get("guardPost", {})
 	if not gp.is_empty():
 		var gc := Draw.P(_off, _s, gp["x"], gp["z"])
@@ -240,7 +249,7 @@ func _draw_map() -> void:
 			Draw.badge(canvas, nc, 8.0, "?", Draw.C_GOAL)
 		else:
 			Draw.badge(canvas, nc, 7.0, role[0], role[1])
-		labels.append([4, nc, str(n.get("name", "")).get_slice(",", 0), Color(role[1]).lightened(0.3), 12])
+		labels.append([4, nc, str(n.get("name", "")).get_slice(",", 0), Color(role[1]), 12])
 	for e in Draw.live_entities(main):
 		var ec := Draw.P(_off, _s, e["pos"].x, e["pos"].y)
 		if e["kind"] == "mon":
@@ -261,7 +270,7 @@ func _draw_map() -> void:
 		var mk := Draw.P(_off, _s, marker.x, marker.y)
 		Draw.dashed(canvas, mec, mk, Color(Draw.C_MARK, 0.7), 2.0, 6.0)
 		Draw.flag(canvas, mk, 8.0)
-		labels.append([1, mk, "marca (%d m)" % int(Vector2(me3.x, me3.z).distance_to(marker)), Draw.C_MARK, 12])
+		labels.append([1, mk - Vector2(0, 12), "marca (%d m)" % int(Vector2(me3.x, me3.z).distance_to(marker)), Draw.C_MARK, 12])
 	var g := Draw.quest_goal(main)
 	if not g.is_empty():
 		var gc2 := Draw.P(_off, _s, g["pos"].x, g["pos"].y)
