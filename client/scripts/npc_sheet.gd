@@ -1,6 +1,6 @@
 extends Node3D
 ## Vitrine dos NPCs (D206): --npcsheet=pasta monta lado a lado cada NPC de data/maps.json (um por id), como o
-## mundo monta (NpcModels.build, com a arma da classe nos mestres; reserva VRM com --npc-antigo) e salva
+## mundo monta (NpcModels.build, com a arma da classe nos mestres) e salva
 ## "npcs_moradores" (quem não é mestre), "npcs_mestres" e "npcs_perto" (três de perto, um acenando).
 
 const Art = preload("res://scripts/art.gd")

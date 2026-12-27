@@ -347,6 +347,7 @@ static func vrm_character(class_id: String, weapon_family := "", is_npc := false
 	elif class_id == "pikeman":
 		look["scarf"] = Color("#8a2a2a")
 	var c = VrmChar.new()
+	c.class_id = "" if is_npc else class_id
 	c.setup(model_id, look, weapon_family, acc, weapon_node(weapon if weapon != "" else weapon_family, look.get("trim", Gear.GOLD), enh) if weapon_family != "" else null, {} if is_npc else gear)
 	if is_npc:
 		# moradores variam a pose parada: braços soltos, mãos juntas à frente ou para trás

@@ -1,5 +1,5 @@
 extends RefCounted
-## Créditos e licenças (D151): créditos do jogo e dos modelos VRM, a licença do Godot Engine e os componentes
+## Créditos e licenças (D151): créditos do jogo e dos modelos, a licença do Godot Engine e os componentes
 ## de terceiros que vêm com ele, lidos do próprio motor (Engine.get_license_text, get_copyright_info e
 ## get_license_info). A tela "Créditos e licenças" do título mostra estes textos, e a release grava o mesmo
 ## conteúdo em LICENCAS-TERCEIROS.txt, que vai dentro de cada pacote (--licenses=arquivo).
@@ -9,7 +9,7 @@ extends RefCounted
 const FILE_NAME := "LICENCAS-TERCEIROS.txt"
 const FILE_WIDTH := 100
 
-## Créditos do jogo (resumo de docs/CREDITOS.md; o crédito do Seed-san é obrigatório pela licença VRM).
+## Créditos do jogo (resumo de docs/CREDITOS.md).
 static func game_text(version: String) -> String:
 	var v: Dictionary = Engine.get_version_info()
 	return "\n".join(PackedStringArray([
@@ -17,20 +17,14 @@ static func game_text(version: String) -> String:
 		"",
 		"Um MMORPG original: o mundo, a história e os personagens dela, as missões, a interface, o código, o ícone, os efeitos sonoros e a música foram criados para o jogo. Os sons e a música são sintetizados do zero — nada foi gravado, baixado ou tirado de bancos de sons. Os modelos 3D dos personagens e as peças prontas do cenário vêm de fora (abaixo).",
 		"",
-		"MODELOS DE PERSONAGEM (VRM)",
-		"Os personagens jogáveis (e os NPCs, quando falta o modelo próprio) usam dois modelos de exemplo publicados pelo VRM Consortium no repositório da especificação VRM (vrm-c/vrm-specification, pasta samples), modificados pelo jogo em tempo de execução (materiais, cores, peças ocultas, animação e equipamento):",
-		"  • Seed-san — Seed-san model by VirtualCast, Inc. — VRM Public License 1.0",
-		"  • VRM1_Constraint_Twist_Sample — © 2022 pixiv Inc. — VRM Public License 1.0",
-		"Licença: https://vrm.dev/licenses/1.0/ — os metadados de cada arquivo permitem o uso como avatar por qualquer pessoa, o uso comercial, a redistribuição e a modificação.",
+		"PERSONAGENS, NPCs E ANIMAÇÕES",
+		"Os corpos, os cabelos e as roupas dos personagens e dos NPCs vêm dos pacotes Universal Base Characters e Modular Character Outfits - Fantasy de Quaternius (quaternius.com); o elmo, o chapéu, a capa e as saias, do KayKit: Adventurers de Kay Lousberg (www.kaylousberg.com). As armas são de Quaternius (Medieval Weapons Pack, RPG Characters e Fantasy Props MegaKit) e do KayKit: Adventurers. As animações são da Universal Animation Library 1 e 2 e do RPG Characters (Quaternius) e dos KayKit: Adventurers e Skeletons (Kay Lousberg), transferidas para o esqueleto do jogo. Tudo com licença CC0 (domínio público), recolorido pelo jogo.",
 		"",
 		"MODELOS DO CENÁRIO",
 		"Árvores, arbustos, flores, relva, pedras, casas, bancas, barris, caixas e lampiões vêm dos kits Stylized Nature MegaKit, Medieval Village MegaKit e Fantasy Props MegaKit de Quaternius (quaternius.com), licença CC0 (domínio público). Muralhas, troncos, barraca, fonte e colunas são peças dos kits de Kenney (kenney.nl), CC0. Os cristais são do Lowpoly Crystals Pack de iPoly3D (OpenGameArt), CC0. Tudo recolorido pelo jogo.",
 		"",
 		"MODELOS DOS MONSTROS",
 		"Os monstros usam modelos 3D animados de Quaternius (quaternius.com): Animated Monster Pack (Bat, Dragon, Skeleton, Slime) e Cute Animated Monsters (Alien, Alien_Tall, Bat, Bee, Crab, Cthulhu, Cyclops, Deer, Demon, Ghost, Panda, Skull, YellowDragon, Yeti), publicados no OpenGameArt.org, licença CC0 (domínio público), recoloridos pelo jogo.",
-		"",
-		"NPCs",
-		"Os NPCs dos mapas são pessoas animadas do Ultimate Animated Character Pack de Quaternius (quaternius.com, via OpenGameArt), licença CC0 (domínio público), com o tom de pele, a arma dos mestres e as animações escolhidos pelo jogo.",
 		"",
 		"TEXTURAS DO TERRENO",
 		"Relva: \"Hand painted materials\", de Oiva Kahri (https://opengameart.org/content/hand-painted-materials), licença Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/), reduzida e recolorida pelo jogo. As outras texturas pintadas do chão e da água são CC0 (domínio público), do OpenGameArt.org: Starry Skydancer, MELLE, Drummyfish e PamNawi.",

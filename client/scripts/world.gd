@@ -255,7 +255,7 @@ func _build_map(map: Dictionary) -> void:
 		var npc_col := Color("#e3a548") if n.get("role", "") == "master" else Color.from_hsv(float(hash(n["id"]) % 360) / 360.0, 0.35, 0.75)
 		var npc: Node3D = null
 		if n.get("role", "") == "master" and n.has("classId"):
-			# modelo animado CC0 (D206) com a arma do kit na mão; sem o arquivo, o corpo VRM de antes
+			# corpo modular (npc_models.gd) com a arma do kit na mão; sem o arquivo, o personagem de reserva
 			var mkit := Art.kit_of(n["classId"], main.defs.get("classes", {}), main.defs.get("items", {}))
 			var mw := str(mkit["weapon"]) if str(mkit["weapon"]) != "" else _kit_family(n["classId"])
 			npc = NpcModels.build(n, Art.weapon_node(mw) if mw != "" else null)
