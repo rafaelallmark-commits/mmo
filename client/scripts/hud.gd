@@ -1824,6 +1824,16 @@ func _panel_at(root: Control, preset: int, pos: Vector2, size: Vector2) -> Panel
 	root.add_child(p)
 	return p
 
+## O painel acompanha o conteúdo até a altura máxima; dali em diante, rola.
+func _fit_scroll(panel: PanelContainer, sc: ScrollContainer, box: Control, max_h: float) -> void:
+	var fit := func():
+		var h := clampf(box.get_combined_minimum_size().y, 60.0, max_h)
+		if not is_equal_approx(h, sc.custom_minimum_size.y):
+			sc.custom_minimum_size.y = h
+			panel.reset_size.call_deferred()
+	box.minimum_size_changed.connect(fit)
+	box.resized.connect(fit)
+
 func _build_m2(root: Control) -> void:
 	npc_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-290, -220), Vector2(580, 0))
 	var sc := ScrollContainer.new()
@@ -1833,6 +1843,7 @@ func _build_m2(root: Control) -> void:
 	npc_box = VBoxContainer.new()
 	npc_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(npc_box)
+	_fit_scroll(npc_panel, sc, npc_box, 380.0)
 	npc_panel.visible = false
 	journal_panel = _panel_at(root, Control.PRESET_CENTER, Vector2(-260, -240), Vector2(520, 0))
 	var sc2 := ScrollContainer.new()
@@ -1841,6 +1852,7 @@ func _build_m2(root: Control) -> void:
 	journal_box = VBoxContainer.new()
 	journal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc2.add_child(journal_box)
+	_fit_scroll(journal_panel, sc2, journal_box, 440.0)
 	journal_panel.visible = false
 	tracker = RichTextLabel.new()
 	tracker.bbcode_enabled = true
@@ -2258,7 +2270,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 		_title(box, "Depósito da conta (%d/%d)" % [st["items"].size(), int(st["capacity"])], 14)
 		for it in st["items"]:
 			var b := Button.new()
-			b.text = "Pegar: %s%s  (guardado por %s)" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else "", it["owner"]]
+			b.text = "Pegar: %s  (guardado por %s)" % [ItemText.item_name(main.defs, it), it["owner"]]
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			Icons.on_button(b, str(it["defId"]))
 			var iid: String = it["id"]
@@ -2278,7 +2290,7 @@ func _storage_refresh(npc: Dictionary, box: VBoxContainer) -> void:
 			if it["loc"] != "bag" or main.defs["items"].get(it["defId"], {}).get("questItem", false):
 				continue
 			var b2 := Button.new()
-			b2.text = "Guardar: %s%s" % [ItemText.item_name(main.defs, it), (" ×%d" % int(it["qty"])) if int(it["qty"]) > 1 else ""]
+			b2.text = "Guardar: %s" % ItemText.item_name(main.defs, it)
 			b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			Icons.on_button(b2, str(it["defId"]))
 			var iid2: String = it["id"]
@@ -2307,8 +2319,10 @@ func clear_boss() -> void:
 func show_boss(m: Dictionary) -> void:
 	if boss_label == null:
 		boss_label = Label.new()
-		boss_label.add_theme_font_size_override("font_size", 18)
-		Theme_.on_world(boss_label, Color("#ffd9a8"), 7)
+		boss_label.add_theme_font_size_override("font_size", 16)
+		boss_label.add_theme_color_override("font_color", Theme_.TEXT)
+		boss_label.add_theme_stylebox_override("normal", Theme_.plate(0.95, 12))
+		boss_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		boss_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		boss_label.position = Vector2(-320, 104)

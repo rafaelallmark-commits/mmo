@@ -119,7 +119,7 @@ func _legend_icon(ci: Control, kind: String) -> void:
 	match kind:
 		"me": Draw.arrow(ci, c, PI, 8.0, Draw.C_ME)
 		"goal": Draw.star(ci, c, 8.0, Draw.C_GOAL)
-		"mark": Draw.flag(ci, c + Vector2(-3, 6), 5.0)
+		"mark": Draw.flag(ci, c + Vector2(-4, 8), 6.5)
 		"portal": Draw.diamond(ci, c, 6.0, Draw.C_PORTAL)
 		"?": Draw.badge(ci, c, 6.5, "?", Draw.C_GOAL)
 		"party": ci.draw_circle(c, 5.0, Draw.C_PARTY)
@@ -202,12 +202,13 @@ func _label_at(p: Vector2, t: String, col: Color, fs := 12, gap := 10.0) -> void
 	var best: Vector2 = tries[0]
 	for o in tries:
 		var c: Vector2 = p + o
+		c.x = clampf(c.x, _off.x + w / 2.0 + 4.0, canvas.size.x - _off.x - w / 2.0 - 4.0)
 		var r := Rect2(Vector2(c.x - w / 2.0, c.y + fs * 0.35 - fs), Vector2(w, fs * 1.3))
 		if not _placed.any(func(x): return (x as Rect2).intersects(r)):
 			best = o
 			break
 	var at: Vector2 = p + best
-	at.x = clampf(at.x, w / 2.0 + 2.0, canvas.size.x - w / 2.0 - 2.0)
+	at.x = clampf(at.x, _off.x + w / 2.0 + 4.0, canvas.size.x - _off.x - w / 2.0 - 4.0)
 	Draw.text(canvas, at, t, col, fs)
 	_placed.append(Rect2(Vector2(at.x - w / 2.0, at.y + fs * 0.35 - fs), Vector2(w, fs * 1.3)))
 

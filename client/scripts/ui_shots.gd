@@ -103,7 +103,10 @@ func _run() -> void:
 	await _shot("23_diario")
 	hud.journal_panel.visible = false
 	hud.toggle_map()
+	hud.map_panel.marker = Vector2(60.0, 28.0)
+	hud.map_panel.marker_map = main.map_id
 	await _shot("24_mapa", 6)
+	hud.map_panel.marker_map = ""
 	hud.map_panel.visible = false
 	hud.skill_tip.show_for(hud.hot_buttons[0], main.class_skills()[0], "Tecla 1.")
 	hud.system("Você encontrou o Posto da Ponte.")
@@ -128,9 +131,10 @@ func _run() -> void:
 	hud.channel_box.visible = false
 	hud.show_trial({"title": "O Muro que Anda", "objective": "Segure as três filas até o sino.", "hint": "Use a guarda antes da investida.", "skillName": "Juramento", "skill": "oath"})
 	hud.update_trial({"left": 74000, "text": "Fila 2 de 3", "sub": "", "frac": 0.6, "bar": "Muro", "alert": "Investida chegando!"})
-	hud.show_boss({"state": "fight", "phase": 1, "hp": 700, "mhp": 1000, "protected": true})
-	await _shot("27_prova_chefe", 5)
+	await _shot("27_prova", 5)
 	hud.hide_trial()
+	hud.show_boss({"state": "fight", "phase": 1, "hp": 700, "mhp": 1000, "protected": true})
+	await _shot("27b_chefe", 5)
 	hud.clear_boss()
 	main.toggle_pause_menu()
 	await _shot("28_pausa")

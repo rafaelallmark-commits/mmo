@@ -117,10 +117,12 @@ static func arrow(ci: CanvasItem, c: Vector2, yaw: float, r: float, col: Color) 
 	ci.draw_polyline(tri, C_EDGE, 1.5, true)
 
 static func flag(ci: CanvasItem, c: Vector2, r: float) -> void:
-	ci.draw_line(c, c + Vector2(0, -r * 1.8), C_EDGE, 2.5)
-	ci.draw_line(c, c + Vector2(0, -r * 1.8), Color.WHITE, 1.2)
-	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 1.8), c + Vector2(r * 1.2, -r * 1.4), c + Vector2(0, -r)]), C_MARK)
-	ci.draw_circle(c, 2.0, C_MARK)
+	var top := c + Vector2(0, -r * 2.2)
+	ci.draw_line(c, top, C_EDGE, maxf(1.5, r * 0.3), true)
+	var cloth := PackedVector2Array([top, top + Vector2(r * 1.7, r * 0.6), top + Vector2(0, r * 1.2)])
+	ci.draw_colored_polygon(cloth, C_MARK)
+	cloth.append(top)
+	ci.draw_polyline(cloth, C_EDGE, 1.2, true)
 
 ## Disco com uma letra (NPC por função, "?" de entrega).
 static func badge(ci: CanvasItem, c: Vector2, r: float, letter: String, col: Color) -> void:

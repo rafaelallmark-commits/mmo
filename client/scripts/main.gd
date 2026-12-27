@@ -1515,7 +1515,7 @@ var intro: Node3D = null
 func _maybe_play_intro(c: Dictionary) -> void:
 	# --abertura=pasta: força a abertura (mesmo no autoteste) e grava capturas nela, para conferência
 	var forced := args.has("abertura")
-	if intro or args.has("sem-abertura") or (not forced and (args.has("autotest") or args.has("navshots") or args.has("sceneshots"))):
+	if intro or args.has("sem-abertura") or (not forced and (args.has("autotest") or args.has("navshots") or args.has("sceneshots") or args.has("uishots"))):
 		return
 	if int(c.get("level", 1)) != 1 or int(c.get("xp", 0)) != 0 or str(c.get("mapId", map_id)) != "estrada_velha":
 		return
