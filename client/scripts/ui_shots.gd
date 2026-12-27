@@ -53,9 +53,15 @@ func _run() -> void:
 	while main.state != "chars":
 		await get_tree().process_frame
 	if main.chars_cache.is_empty():
-		await _req("create_char", {"name": "Liora", "classId": main.args.get("class", "dawnshield")})
-		await _req("create_char", {"name": "Bento", "classId": "breaker"})
+		for c in [["Liora", str(main.args.get("class", "dawnshield"))], ["Bento", "breaker"]]:
+			var made := await _req("create_char", {"name": c[0], "classId": c[1]})
+			if not made.get("ok", false):  # nome já usado neste servidor
+				await _req("create_char", {"name": c[0] + ["bel", "dan", "mir", "nor", "sel", "tar"].pick_random() + ["a", "e", "i", "o"].pick_random(), "classId": c[1]})
 		main.chars_cache = (await _req("list_chars"))["chars"]
+	if main.chars_cache.is_empty():
+		print("[uishots] FALHA: sem personagem")
+		get_tree().quit(1)
+		return
 	main.show_chars(int(main.chars_cache[0]["id"]))
 	await _shot("10_selecao", 8)
 	main.show_create()
@@ -163,6 +169,10 @@ func _city() -> void:
 		hud.show_npc(r)
 		await _shot(spec[3], 8)
 		hud.npc_panel.visible = false
+	await _req("gm", {"cmd": "teleport", "mapId": "estrada_velha", "x": 40.0, "z": 50.0})
+	while main.map_id != "estrada_velha" or main.world == null:
+		await get_tree().process_frame
+	await _frames(12)
 	hud.toggle_map()
-	await _shot("38_mapa_cidade", 6)
+	await _shot("38_mapa_estrada", 6)
 	hud.map_panel.visible = false

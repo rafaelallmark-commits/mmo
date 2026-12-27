@@ -25,32 +25,32 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -50, 0)
 	sun.light_color = Color("#ffeccb")
-	sun.light_energy = 1.35
+	sun.light_energy = 0.95
 	sun.shadow_enabled = true
 	add_child(sun)
 	Art.publish_sun(sun)
 	var ground := PlaneMesh.new()
 	ground.size = Vector2(160, 160)
-	var gm: ShaderMaterial = Art.ground(Color("#a9cf72"), Color("#8dbf69"))
+	var gm: ShaderMaterial = Art.ground(Color("#8fbf55"), Color("#6fae58"))
 	gm.set_shader_parameter("shade_tint", Color("#8f8fd0"))
 	Art.part(self, ground, gm, Vector3.ZERO)
 	var river := PlaneMesh.new()
 	river.size = Vector2(160, 7)
 	Art.part(self, river, Art.water(), Vector3(0, 0.03, -11))
 	# vila à beira do rio, com peças prontas dos kits (altura em metros)
-	for e in [["town/windmill", -14.0, -20.0, 7.5, 0.5], ["town/watermill", 6.5, -15.5, 3.2, 0.0], ["castle/tower-square", 17.0, -24.0, 9.0, 0.3],
+	for e in [["town/watermill", 6.5, -15.5, 3.2, 0.0], ["castle/tower-square", 34.0, -46.0, 9.0, 0.3],
 			["town/cart", -4.6, -3.2, 1.5, 0.7], ["town/stall-green", -7.5, -4.6, 2.3, 0.5], ["town/stall-red", 7.6, -4.2, 2.3, -0.5],
 			["nature/tent_detailedOpen", 11.0, -5.5, 2.0, -0.7], ["nature/campfire_stones", 9.0, -2.6, 0.35, 0.0], ["town/lantern", -3.0, -1.6, 2.2, 0.0],
 			["town/lantern", 3.4, -2.6, 2.2, 0.0], ["town/banner-green", 5.2, -4.4, 2.2, 0.0], ["nature/log_stack", -9.5, -1.5, 0.9, 1.0], ["nature/sign", 4.9, 1.0, 1.2, -0.4]]:
 		_prop(e[0], Vector3(e[1], 0, e[2]), e[3], e[4])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var leaves := [Color("#7fbf5a"), Color("#5fae7a"), Color("#a5c85a"), Color("#f0b8a0")]
-	for i in 150:
+	var leaves := [Color("#7fbf5a"), Color("#5fae7a"), Color("#a5c85a"), Color("#c3d66e")]
+	for i in 130:
 		var at := rng.randf() * TAU
 		var r := rng.randf_range(9.0, 48.0)
 		var p := Vector3(cos(at) * r, 0, sin(at) * r)
-		if absf(p.z + 11) < 5.5 or (p.z > 0 and p.length() < 20.0) or (absf(p.x) < 9.0 and p.z > -8.0):
+		if absf(p.z + 11) < 5.5 or p.z > -4.0 or (absf(p.x) < 9.0 and p.z > -8.0):
 			continue
 		var k := rng.randf()
 		if k < 0.5:
@@ -59,12 +59,12 @@ func _ready() -> void:
 			_prop("nature/plant_bushDetailed", p, rng.randf_range(0.7, 1.2), rng.randf() * TAU, {"leafs": leaves[rng.randi() % 3]})
 		else:
 			_prop(["nature/rock_largeA", "nature/rock_largeC"][rng.randi() % 2], p, rng.randf_range(0.7, 1.4), rng.randf() * TAU)
-	for i in 170:
+	for i in 130:
 		var p2 := Vector3(rng.randf_range(-16, 16), 0, rng.randf_range(-7, 9))
 		if p2.length() < 1.6:
 			continue
-		var f: String = ["nature/grass_leafsLarge", "nature/grass_leafsLarge", "nature/flower_redA", "nature/flower_yellowA", "nature/flower_purpleA"][rng.randi() % 5]
-		_prop(f, p2, rng.randf_range(0.16, 0.34), rng.randf() * TAU, {"grass": Color("#8fcb62")})
+		var f: String = ["nature/plant_bush", "nature/flower_redA", "nature/flower_yellowA", "nature/flower_purpleA"][rng.randi() % 4]
+		_prop(f, p2, rng.randf_range(0.16, 0.34), rng.randf() * TAU, {"grass": Color("#9ad867"), "leafs": Color("#8ed060")})
 	_build_stage()
 	camera = Camera3D.new()
 	camera.fov = 40
@@ -77,14 +77,19 @@ func _sky() -> Environment:
 	var e: Environment = Art.environment("estrada_velha")
 	if e.sky and e.sky.sky_material is ShaderMaterial:
 		var sm := e.sky.sky_material as ShaderMaterial
-		sm.set_shader_parameter("top_color", Color("#7fb6e6"))
-		sm.set_shader_parameter("horizon_color", Color("#ffeed2"))
+		sm.set_shader_parameter("top_color", Color("#5f9ede"))
+		sm.set_shader_parameter("horizon_color", Color("#f6e2c0"))
 		sm.set_shader_parameter("ground_color", Color("#cfd9c4"))
 		sm.set_shader_parameter("cloud_lit", Color("#fffaf0"))
-		sm.set_shader_parameter("cloud_shade", Color("#cdc4e6"))
+		sm.set_shader_parameter("cloud_shade", Color("#dccdf0"))
+		sm.set_shader_parameter("cloud_cover", 0.28)
 	e.ambient_light_color = Color("#cfcaf0")
-	e.ambient_light_energy = maxf(e.ambient_light_energy, 0.75)
-	e.fog_light_color = Color("#dcd9f0")
+	e.ambient_light_energy = minf(e.ambient_light_energy, 0.5)
+	e.fog_light_color = Color("#c9cdf0")
+	e.fog_density = 0.45
+	e.fog_depth_begin = 30.0
+	e.fog_depth_end = 110.0
+	e.fog_sky_affect = 0.0
 	return e
 
 func _prop(id: String, at: Vector3, height: float, rot: float, recolor := {}) -> void:
@@ -102,8 +107,8 @@ func _prop(id: String, at: Vector3, height: float, rot: float, recolor := {}) ->
 func _build_stage() -> void:
 	stage = Node3D.new()
 	add_child(stage)
-	Art.part(stage, Art.cyl(0.92, 1.0, 0.1, 48), Art.toon(Color("#d9ccb4"), false), Vector3(0, 0.05, 0))
-	Art.part(stage, Art.cyl(0.78, 0.82, 0.08, 48), Art.toon(Color("#f3e7cf"), false), Vector3(0, 0.14, 0))
+	Art.part(stage, Art.cyl(0.92, 1.0, 0.1, 48), Art.toon(Color("#b9a98e"), false), Vector3(0, 0.05, 0))
+	Art.part(stage, Art.cyl(0.78, 0.82, 0.08, 48), Art.toon(Color("#d8c8a8"), false), Vector3(0, 0.14, 0))
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.7
 	ring.outer_radius = 0.73
@@ -112,7 +117,7 @@ func _build_stage() -> void:
 	var key := SpotLight3D.new()
 	key.position = Vector3(1.6, 3.2, 3.0)
 	key.light_color = Color("#ffe2b8")
-	key.light_energy = 1.4
+	key.light_energy = 0.55
 	key.spot_range = 9.0
 	key.spot_angle = 28.0
 	stage.add_child(key)
@@ -120,13 +125,13 @@ func _build_stage() -> void:
 	var rim := OmniLight3D.new()
 	rim.position = Vector3(-1.2, 2.0, -1.4)
 	rim.light_color = Color("#8fd0ff")
-	rim.light_energy = 1.4
+	rim.light_energy = 0.7
 	rim.omni_range = 4.0
 	stage.add_child(rim)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, 0.45, 0.6)
 	glow.light_color = Color("#ffe0a0")
-	glow.light_energy = 0.4
+	glow.light_energy = 0.12
 	glow.omni_range = 2.2
 	stage.add_child(glow)
 	var embers := CPUParticles3D.new()

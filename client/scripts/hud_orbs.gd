@@ -152,7 +152,7 @@ class BarFrame extends TextureRect:
 		if target == null or not is_instance_valid(target):
 			return
 		visible = target.is_visible_in_tree()
-		position = target.position + Vector2(target.size.x / 2.0 - size.x / 2.0, -size.y * 0.5 - 1.0)
+		position = target.position + Vector2(target.size.x / 2.0 - size.x / 2.0, -size.y * 0.5 - 5.0)
 
 static func bar_frame(target: Control) -> Control:
 	return BarFrame.new(target)
