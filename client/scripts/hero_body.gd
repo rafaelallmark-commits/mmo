@@ -72,6 +72,8 @@ const CABECAS := {"mulher": ["cab_lia", "cab_rosa", "cab_nina", "cab_clara", "ca
 const CABELOS := [Color("#5a3a28"), Color("#8a5430"), Color("#c99a52"), Color("#3a2c30"), Color("#a8a4a8"), Color("#a04a2a"), Color("#e0c078"), Color("#6a4a3a")]
 const PANOS := [Color("#b8604a"), Color("#6f8f4e"), Color("#4f7f9a"), Color("#c99a48"), Color("#8a6a9a"), Color("#c07a86"), Color("#5a8f86"), Color("#a8785a")]
 
+const CALCAS := [Color("#5a4634"), Color("#46506a"), Color("#6a5a3e"), Color("#44523e"), Color("#74503a"), Color("#4a4048")]
+
 static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
@@ -80,6 +82,8 @@ static func villager_recipe(sex: String, look := {}, seed := 0) -> Dictionary:
 	var cabs: Array = CABECAS[fem]
 	var a: Color = look.get("outfit", PANOS[rng.randi() % PANOS.size()])
 	var b: Color = PANOS[rng.randi() % PANOS.size()].lerp(Color("#e2d3b0"), 0.45)
+	if not fem == "mulher":
+		b = CALCAS[rng.randi() % CALCAS.size()]
 	var hc: Color = look.get("hair", CABELOS[rng.randi() % CABELOS.size()])
 	var tom := pele(rng.randf() * 0.85)
 	return {"modelo": corpos[rng.randi() % corpos.size()], "cabeca": cabs[rng.randi() % cabs.size()], "partes": [],
@@ -190,6 +194,12 @@ static func _outline(m: ShaderMaterial, w: float) -> void:
 	o.set_shader_parameter("thickness", w)
 	m.next_pass = o
 
+## A tinta dos panos muda o matiz e mantém o claro-escuro da pintura (faixas claras não lavam o vermelho em rosa).
+static func _mesmo_tom(c: Color, ref: float) -> Color:
+	var l := c.srgb_to_linear()
+	var k := pow(ref / maxf(l.r * 0.299 + l.g * 0.587 + l.b * 0.114, 0.02), 0.85)
+	return Color(Color(l.r * k, l.g * k, l.b * k).linear_to_srgb(), c.a)
+
 ## grupo: "corpo", "rosto" ou "cabelo"; parte: peça opcional ("capa", "tiara", "chapeu").
 static func material(model: String, grupo: String, parte: String, r: Dictionary) -> ShaderMaterial:
 	var tinta := {}
@@ -238,15 +248,20 @@ static func material(model: String, grupo: String, parte: String, r: Dictionary)
 				m.set_shader_parameter("dye_on", true)
 				m.set_shader_parameter("region_tex", tex(model + "_corpo_regioes"))
 				m.set_shader_parameter("region_ref", d.get("ref", Vector3(0.3, 0.3, 0.3)))
+				var ref: Vector3 = d.get("ref", Vector3(0.3, 0.3, 0.3))
+				var panos: Dictionary = CLASSES[model]["regioes"] if CLASSES.has(model) else {}
 				for g in ["a", "b", "c"]:
-					m.set_shader_parameter("region_" + g, tinta.get(g, Color(0, 0, 0, 0)))
+					var c: Color = tinta.get(g, Color(0, 0, 0, 0))
+					if str(panos.get(g, "")).begins_with("pano"):
+						c = _mesmo_tom(c, ref["abc".find(g)])
+					m.set_shader_parameter("region_" + g, c)
 			_outline(m, 0.0045)
 	_mats[key] = m
 	return m
 
 # ---------------- molas (cabelo, saia, capa, mangas) ----------------
 ## [rigidez, arrasto, gravidade, raio] por tipo de corrente.
-const MOLAS := {"cabelo": [1.6, 0.42, 0.25, 0.018], "saia": [1.1, 0.5, 0.7, 0.03], "capa": [0.45, 0.45, 1.3, 0.03], "manga": [1.4, 0.5, 0.5, 0.02]}
+const MOLAS := {"cabelo": [1.6, 0.42, 0.25, 0.018], "saia": [1.1, 0.5, 0.7, 0.03], "capa": [0.45, 0.45, 1.3, 0.11], "manga": [1.4, 0.5, 0.5, 0.02]}
 ## Cápsulas que as correntes não atravessam: [osso, osso seguinte, raio].
 const CAPSULAS := [["thigh_l", "calf_l", 0.085], ["thigh_r", "calf_r", 0.085], ["calf_l", "foot_l", 0.065], ["calf_r", "foot_r", 0.065], ["pelvis", "spine_02", 0.115], ["spine_02", "neck_01", 0.115]]
 
@@ -281,7 +296,7 @@ static func _molas(skel: Skeleton3D, r: Dictionary) -> void:
 		s.set_stiffness(i, p[0])
 		s.set_drag(i, p[1])
 		s.set_gravity(i, p[2])
-		s.set_radius(i, p[3])
+		s.set_radius(i, 0.19 if L[i][0] == "capa" and CLASSES.get(r["modelo"], {}).get("kind", "") == "heavy" and r["modelo"] != "dawnshield" else p[3])
 		s.set_enable_all_child_collisions(i, true)
 	for c in CAPSULAS:
 		var i0 := skel.find_bone(c[0])

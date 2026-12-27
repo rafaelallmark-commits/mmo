@@ -323,6 +323,13 @@ def fonte(raiz, nome):
         s = Source(os.path.join(raiz, f['arq']), f['tipo'], f.get('altura'))
         for p in s.prims:
             p['img'] = f.get('imagem', {}).get(p['mat'], p['img'])
+        if 'veste' in f:     # peça solta posta no corpo de outra fonte: escala por eixo e deslocamento; as juntas são as dela
+            de, k, d = f['veste']
+            s.joints, s.extra = dict(fonte(raiz, de).joints), {}
+            for p in s.prims:
+                p['V'] = p['V'] * k + d
+                n = p['N'] / np.array(k)
+                p['N'] = n / np.linalg.norm(n, axis=1, keepdims=True)
         if 'juntas' in f:
             for k, v in f['juntas'].items():
                 if k.endswith('_'):
@@ -482,7 +489,7 @@ def montar(raiz, saida, nome):
             if regra.get('liso'):
                 liso(p)
             if 'fora' in regra:
-                fora(p, prims, regra['fora'], P['pelvis'][1] - .1)
+                fora(p, prims, regra['fora'], P['pelvis'][1] - regra.get('fora_ate', .1))
             if 'cadeias' in regra:
                 molas += pano(p, regra['cadeias'], P, extra, '%d_%d' % (ci, len(prims)))
             prims.append(p)
