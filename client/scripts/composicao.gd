@@ -506,7 +506,7 @@ func povoa() -> void:
 			saco.append(g)
 	if saco.is_empty():
 		return
-	var alvo := int(rotas.w * rotas.h / (240.0 if sub else (90.0 if map.get("city", false) else 215.0)))
+	var alvo := int(rotas.w * rotas.h / ((170.0 if id == "oficina_soterrada" else 240.0) if sub else (90.0 if map.get("city", false) else 215.0)))
 	var feitos := 0
 	for t in alvo * 26:
 		if feitos >= alvo:
@@ -580,7 +580,7 @@ func beira() -> void:
 			if sc.terrain.outside_dist(c.x, c.y) > 0.0 or sc.terrain.road_dist(c.x, c.y) < 0.9:
 				continue
 			miudezas(c, r(1.2, 1.9), 7)
-			if sub and rng.randf() < 0.3:
+			if sub and rng.randf() < (0.55 if id == "oficina_soterrada" else 0.3):
 				# vela ou lampião de mineiro no chão: o caminho se lê de longe
 				p("cripta/lantern_standing", c.x, c.y, rng.randf() * 360.0, 0.62, {"emissao": Color(0.10, 0.06, 0.02)}, true, 80.0)
 				luz(c.x, 0.9, c.y, Color("#ffb868"), 1.7, 6.5)

@@ -47,7 +47,7 @@ const TINTAS := {
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
 		"grama": [Color("#56683c"), Color("#8a8c48"), Color("#c8b45c"), Color("#f0c878")], "caverna": 1.0,
-		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#8c7058"), "rocha": Color("#a89888"),
+		"trilha": Color("#e0b88c"), "trilha_borda": Color("#805844"), "terra": Color("#927460"), "rocha": Color("#a8a4a4"),
 		"copas": [[Color("#3c6a5c"), Color("#7ca070"), Color("#d0cc80")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#4c6440"), Color("#8c9850"), Color("#d8c470")],
 		"cristais": [Color("#ffb45c"), Color("#5ce0d4"), Color("#ffb45c")], "pedra": Color(1.08, 0.94, 0.80), "casca": Color(1.1, 0.95, 0.85), "musgo_f": 0.25,
@@ -554,8 +554,8 @@ const SKIES := {
 const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog_height": -40.0, "fog_height_density": 0.0,
 	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.0, "under": false, "glow": 0.45, "volume": 0.0022, "sol": Vector2(-50, -40), "gente": 0.30}
 const LOOK := {
-	"brejo_bombas": {"fog_end": 105.0, "fog_max": 0.86, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.80, "amb_energy": 0.62, "volume": 0.006, "sol": Vector2(-36, -72)},
-	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.74, "amb_energy": 0.52, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
+	"brejo_bombas": {"fog_end": 105.0, "fog_max": 0.86, "fog_curve": 1.2, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.90, "amb_energy": 0.60, "contrast": 1.05, "saturation": 1.08, "volume": 0.006, "sol": Vector2(-36, -72)},
+	"oficina_soterrada": {"fog_end": 95.0, "fog_max": 0.9, "fog_curve": 1.1, "sun_energy": 0.90, "amb_energy": 0.50, "contrast": 1.08, "saturation": 1.12, "under": true, "glow": 0.7, "volume": 0.006, "sol": Vector2(-42, -78)},
 	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95, "sol": Vector2(-46, -62)},
 	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92, "sol": Vector2(-52, -18)},
 	"galerias_eco": {"fog_end": 88.0, "fog_max": 0.94, "fog_curve": 1.0, "sun_energy": 0.52, "amb_energy": 0.60, "under": true, "glow": 0.85, "volume": 0.006, "sol": Vector2(-62, -30), "gente": 0.34},
