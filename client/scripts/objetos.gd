@@ -44,8 +44,8 @@ static func quadro() -> Node3D:
 
 static func marco() -> Node3D:
 	var r := Node3D.new()
-	var ob := MM.caixa(K + "nature/statue_obelisk")
-	_p(r, K + "nature/statue_obelisk", Vector3.ZERO, Vector3.ZERO, 1.7 / ob.size.y, {"cores": {"*": Color("#d8c8b8")}, "tri": "T_Brick.jpg", "tri_esc": 0.5})
+	var ob := MM.caixa("ruinas/pilar_baixo")
+	_p(r, "ruinas/pilar_baixo", Vector3.ZERO, Vector3.ZERO, 1.7 / ob.size.y, {"musgo": 0.6})
 	_p(r, A + "Banner_1_Cloth", Vector3(0, 1.45, ob.size.z * 0.5 * 1.7 / ob.size.y * 0.8), Vector3.ZERO, Vector3(0.6, 0.4, 0.6))
 	for k in 3:
 		_p(r, "natureza/Pebble_Round_%d" % (k + 1), Vector3(cos(k * 2.1) * 0.55, 0, sin(k * 2.1) * 0.55), Vector3(0, k * 70, 0), 0.8)
@@ -53,8 +53,8 @@ static func marco() -> Node3D:
 
 static func paginas() -> Node3D:
 	var r := Node3D.new()
-	var st := MM.caixa(K + "nature/stump_round")
-	_p(r, K + "nature/stump_round", Vector3.ZERO, Vector3.ZERO, Vector3(1.0 / st.size.x, 0.62 / st.size.y, 1.0 / st.size.z), {"cores": {"*": Color("#b98a5c")}, "tri": "T_Trim_Furniture.jpg", "tri_esc": 0.6})
+	var st := MM.caixa("terreno/stump")
+	_p(r, "terreno/stump", Vector3.ZERO, Vector3.ZERO, Vector3(1.0 / st.size.x, 0.62 / st.size.y, 1.0 / st.size.z))
 	_p(r, A + "Book_Stack_1", Vector3(-0.12, 0.62, 0), Vector3(0, 24, 0), 1.7)
 	_p(r, A + "Scroll_1", Vector3(0.22, 0.62, 0.18), Vector3(0, -35, 0), 1.9)
 	_p(r, A + "Scroll_1", Vector3(0.62, 0.02, 0.3), Vector3(0, 40, 0), 1.9)
@@ -132,9 +132,7 @@ static func caixote() -> Node3D:
 static func portao() -> Node3D:
 	var r := Node3D.new()
 	_p(r, V + "DoorFrame_Round_Brick", Vector3(0, -0.1, 0), Vector3.ZERO, Vector3(3.4, 2.3, 4.2), {"tinta": Color(0.98, 0.92, 1.0), "altura_tom": 3.0})
-	var g := MM.caixa(K + "castle/gate")
-	var mi := _p(r, K + "castle/gate", Vector3.ZERO, Vector3.ZERO, Vector3(3.9 / g.size.x, 4.6 / g.size.y, 0.4 / g.size.z), {"cores": {"*": Color("#b87848")}, "tri": "T_WoodTrim.jpg", "tri_esc": 0.4, "emissao": Color(0.10, 0.05, 0.01)})
-	mi.position = Vector3(0, 2.3, 0) - mi.basis * g.get_center()
+	_p(r, "masmorra/wall_gated", Vector3(0, -0.05, -0.1), Vector3.ZERO, Vector3(1.02, 1.05, 0.9), {"pedra": Color(1.0, 0.9, 0.92)})
 	for k in [-1.0, 1.0]:
 		_p(r, A + "Lantern_Wall", Vector3(k * 2.7, 1.9, 0.5), Vector3.ZERO, 1.2, {"emissao": Color(0.3, 0.18, 0.05)})
 	return r

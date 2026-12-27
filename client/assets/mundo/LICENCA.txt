@@ -22,3 +22,56 @@ texturas/chao_calcada.jpg: "4 hand painted ground textures" (pavement_1), de Dru
 texturas/chao_rocha.jpg:   "Brushed rocks" (off-grey), de Starry Skydancer - https://opengameart.org/content/brushed-rocks - CC0 1.0
 texturas/chao_caverna.jpg: "Handpainted stone texture" (stone_6), de MELLE - https://opengameart.org/content/handpainted-stone-texture - CC0 1.0
 texturas/agua.jpg:         "Hand painted water texture 2k" (water_21), de PamNawi - https://opengameart.org/content/hand-painted-water-texture-2k - CC0 1.0
+
+Marcos, rochas, minas, água e cidade (D219), CC0 1.0 (domínio público). Mudanças em todas: só os modelos usados, convertidos
+para .glb em metros, malhas reduzidas, sombreado de contato na cor do vértice, recoloridas pelo jogo:
+
+ruinas/ (exceto estatua e farol):
+  "3TD Fantasy Ruins Pack", de hreikin - https://opengameart.org/content/3td-fantasy-ruins-pack - CC0 1.0
+
+ruinas/estatua.glb:
+  "Knight statue", de yd - https://opengameart.org/content/knight-statue - CC0 1.0
+
+ruinas/farol.glb:
+  "Statue holding Lightpost", de Colorado Stark - https://opengameart.org/content/statue-holding-lightpost - CC0 1.0
+
+rochas/pintada_*.glb e texturas/rocha_pintada_*.jpg:
+  "handpainted style rocks", de rubberduck - https://opengameart.org/content/handpainted-style-rocks - CC0 1.0
+
+rochas/laje_*.glb:
+  "Stylized Desert Stones", de FabinhoSC - https://opengameart.org/content/stylized-desert-stones - CC0 1.0
+
+rochas/penhasco_*.glb e bloco_*.glb:
+  "Big LowPoly Environment Pack", de zisongbr - https://opengameart.org/content/big-lowpoly-environment-pack - CC0 1.0
+
+rochas/ponta_*, pontas_*, cascalho_*, mina/, texturas/madeira.jpg e ferro.jpg:
+  "free mine assets pack", de rubberduck - https://opengameart.org/content/free-mine-assets-pack - CC0 1.0
+
+agua/barco.glb:
+  "Medieval Boat", de AnyRPG - https://opengameart.org/content/medieval-boat - CC0 1.0
+
+cidade/fonte*.glb:
+  "Medieval Fountains", de AnyRPG - https://opengameart.org/content/medieval-fountains - CC0 1.0
+
+cidade/barraca, toldo e tenda:
+  "Medieval Tents", de AnyRPG - https://opengameart.org/content/medieval-tents - CC0 1.0
+
+cidade/poco.glb e texturas/poco.jpg:
+  "Covered well", de Iconoclast - https://opengameart.org/content/covered-well - CC0 1.0
+
+terreno/:
+  "Modular Terrain", de Keith at Fertile Soil Productions - https://opengameart.org/content/modular-terrain - CC0 1.0
+
+masmorra/ e texturas/kk_masmorra.png:
+  KayKit: Dungeon Remastered 1.0, de Kay Lousberg (https://kaylousberg.com, https://github.com/KayKit-Game-Assets) - CC0 1.0
+
+cripta/ e texturas/kk_cripta.png:
+  KayKit: Halloween Bits 1.0, de Kay Lousberg (https://kaylousberg.com, https://github.com/KayKit-Game-Assets) - CC0 1.0
+
+hexa/ e texturas/kk_hexa.png:
+  KayKit: Medieval Hexagon Pack 1.0, de Kay Lousberg (https://kaylousberg.com, https://github.com/KayKit-Game-Assets) - CC0 1.0
+
+texturas/lava.jpg:
+  "Hand Painted Texture Pack 1" (Lava), de Chloe Wolfe / Cairo Creative Studios - https://opengameart.org/content/hand-painted-texture-pack-1
+  Licença: Creative Commons Attribution 3.0 (CC-BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+  Mudanças: reduzida para 1024 px; o jogo a anima em duas camadas e recolore.

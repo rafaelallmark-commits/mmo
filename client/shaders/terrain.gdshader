@@ -16,6 +16,7 @@ uniform vec3 pico : source_color = vec3(0.86, 0.86, 0.96);
 uniform vec3 longe_cor : source_color = vec3(0.60, 0.74, 0.62);
 uniform float calcamento = 0.0;     // 1 = ruas calçadas (cidades)
 uniform float caverna = 0.0;        // 1 = chão de pedra da caverna no lugar da relva
+uniform float piso = 0.0;           // 1 = salão lajeado (Última Eclusa)
 uniform float areia = 0.0;          // 1 = areia da arena no lugar da relva
 uniform vec2 mapa = vec2(160.0, 100.0);
 
@@ -79,9 +80,24 @@ void fragment() {
 		pedra *= mix(vec3(0.84, 0.86, 1.02), vec3(1.14, 1.08, 1.0), mancha(p * 1.6));
 		c = mix(pedra, c, smoothstep(0.30, 0.62, vcol.a + (n3 - 0.5) * 0.3 + tr * 0.25));
 	}
+	if (piso > 0.5) {
+		// roda de pedra miúda no centro, lajes grandes em volta, com um anel claro entre as duas
+		float raio = length(p - mapa * 0.5);
+		vec3 pv = max(desenho(tex_calcada, p * 0.15, med_calcada), vec3(0.42, 0.38, 0.42));
+		vec3 pl = max(desenho(tex_caverna, q * 0.085, med_caverna), vec3(0.42, 0.38, 0.46));
+		pv = mix(pv, pl, smoothstep(12.6, 13.0, raio)) * (1.0 + 0.55 * smoothstep(12.0, 12.4, raio) * (1.0 - smoothstep(13.2, 13.6, raio)));
+		c = rocha * pv * mix(vec3(0.72, 0.68, 0.76), vec3(1.16, 1.06, 0.96), mancha(p * 2.2));
+		c = mix(c, terra * desenho(tex_rocha, q * 0.12, med_rocha), smoothstep(0.62, 0.80, ruido(q * 0.17 + 31.0) + (n3 - 0.5) * 0.2) * 0.8);
+	}
 	if (areia > 0.5) {
 		c = mix(grama_meio, grama_luz, mancha(p * 2.0)) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 		c = mix(c, grama_sombra, smoothstep(0.55, 0.85, ruido(q * 0.3 + 5.0)) * 0.35);
+		// anel de pedra e roda central gastos, meio cobertos de areia
+		float ra = length(p - mapa * 0.5);
+		float an = max(smoothstep(10.6, 10.9, ra) * (1.0 - smoothstep(12.4, 12.7, ra)), 1.0 - smoothstep(3.6, 3.9, ra));
+		an = max(an, smoothstep(0.0, 1.2, max(abs(p.x - mapa.x * 0.5), abs(p.y - mapa.y * 0.5)) - mapa.x * 0.5 + 2.4));
+		vec3 pe = calcada * vec3(0.98, 0.80, 0.62) * max(desenho(tex_calcada, p * 0.2, med_calcada), vec3(0.5, 0.44, 0.42));
+		c = mix(c, pe, an * smoothstep(0.22, 0.48, ruido(q * 0.45 + 2.0) + n3 * 0.15));
 	}
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
 	float de = (0.5 - vcol.r) * 8.0 + (n2 - 0.5) * 0.7 + (n3 - 0.5) * 0.35;   // metros até a borda
@@ -89,6 +105,11 @@ void fragment() {
 	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13, med_trilha), 0.9);
 	vec3 rd = mix(trilha_borda, trilha, smoothstep(0.42, 0.85, r)) * tt;
 	rd *= mix(vec3(0.90, 0.90, 0.98), vec3(1.07, 1.03, 0.96), ruido(q * 0.35));
+	if (caverna > 0.5) {
+		// caminho antigo das cavernas: lajes gastas que aparecem no chão batido
+		vec3 lj = trilha * 0.94 * max(desenho(tex_calcada, p * 0.17, med_calcada), vec3(0.42, 0.38, 0.40));
+		rd = mix(rd, lj, smoothstep(0.34, 0.60, ruido(q * 0.21 + 9.0) + (n3 - 0.5) * 0.3) * smoothstep(0.5, 0.75, r) * 0.95);
+	}
 	// trilhos de roda, bem de leve
 	c *= 1.0 - 0.20 * smoothstep(0.18, 0.36, r) * (1.0 - smoothstep(0.36, 0.46, r));
 	float rb = smoothstep(0.36, 0.50, r + tr * 0.12);

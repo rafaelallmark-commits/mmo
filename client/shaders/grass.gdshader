@@ -12,13 +12,13 @@ uniform float vento = 0.16;
 uniform float longe = 46.0;
 
 varying float ponta;
-varying flat vec3 raiz;   // mancha, clareira florida e sorteio do tufo: contados uma vez por vértice, não por ponto da tela
+varying flat vec4 raiz;   // mancha, clareira florida e sorteio do tufo: contados uma vez por vértice, não por ponto da tela
 
 void vertex() {
 	// world_vertex_coords: VERTEX já vem no mundo, sem inverter a matriz do tufo
 	vec3 o = MODEL_MATRIX[3].xyz;
 	float tom = hash_c(floor(o.xz * 7.0));
-	raiz = vec3(mancha(o.xz), florida(o.xz), tom);
+	raiz = vec4(mancha(o.xz), florida(o.xz), tom, campo(o.xz));
 	ponta = clamp((VERTEX.y - o.y) / (altura * length(MODEL_MATRIX[1].xyz)), 0.0, 1.0);
 	float k = 1.0 - smoothstep(longe * 0.62, longe, distance(CAMERA_POSITION_WORLD, o) + tom * 6.0);
 	if (k < 0.04) { k = 0.0; }   // um ponto só: nada a desenhar
@@ -32,7 +32,8 @@ void fragment() {
 	// a grama do kit vem com dupla face: a normal não vira nas costas da folha
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float pt = ponta > 0.0 ? min(ponta, 1.0) : 0.0;   // também barra NaN de folha fininha longe
-	vec3 c = tinta_grama(raiz.x, raiz.y, mix(-0.35, 1.0, smoothstep(0.0, 1.0, pt)) + (raiz.z - 0.5) * 0.5);
+	float tt = mix(-0.35, 1.0, smoothstep(0.0, 1.0, pt)) + (raiz.z - 0.5) * 0.5;
+	vec3 c = com_campo(tinta_grama(raiz.x, raiz.y, tt), raiz.w, tt);
 	c *= mix(vec3(0.86, 0.90, 0.95), vec3(1.10, 1.08, 1.0), pt);
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

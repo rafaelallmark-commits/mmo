@@ -10,6 +10,7 @@ uniform vec4 deep : source_color = vec4(0.08, 0.36, 0.50, 1.0);
 uniform vec4 shallow : source_color = vec4(0.38, 0.76, 0.74, 1.0);
 uniform vec4 foam : source_color = vec4(0.96, 0.99, 0.95, 1.0);
 uniform vec4 sky_reflect : source_color = vec4(0.74, 0.88, 0.94, 1.0);
+uniform float brilho = 0.0;   // água que tem luz própria (Galerias)
 uniform vec2 size = vec2(10.0, 10.0);
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D prof : hint_depth_texture, filter_nearest, repeat_disable;
@@ -58,5 +59,6 @@ void fragment() {
 	float e2 = (1.0 - smoothstep(0.012, 0.05, abs(linha))) * smoothstep(0.35, 0.6, w + 0.15);
 	c = mix(c, foam.rgb, clamp(e1 * 0.92 + e2 * 0.5, 0.0, 1.0));
 	ALBEDO = c * mix(vec3(1.0), sun_color.rgb, 0.4);
+	ALBEDO = mix(ALBEDO, c * 1.25 + shallow.rgb * 0.25 * (0.6 + 0.4 * sin(TIME * 0.8 + wpos.x * 0.3 + wpos.z * 0.2)), brilho);
 	ALPHA = clamp(smoothstep(0.0, 0.05, h) * mix(0.80, 0.96, fundo_k) + e1 * 0.1, 0.0, 1.0);
 }

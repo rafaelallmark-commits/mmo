@@ -19,10 +19,14 @@ float mancha(vec2 p) {
 // clareira florida: 0..1 em manchas largas
 float florida(vec2 p) { return smoothstep(0.62, 0.85, ruido(p * 0.06 + 40.0)) * 0.45; }
 // t: claro/escuro local (textura no chão, altura da folha na grama), -1..1; m = mancha(p), fl = florida(p)
+uniform vec3 grama_alt : source_color = vec3(0.6, 0.6, 0.3);   // segundo campo do mapa (capim dourado, urze, musgo)
+uniform float grama_alt_f = 0.0;
+float campo(vec2 p) { return smoothstep(0.50, 0.72, ruido(p * 0.028 + 91.0) + (ruido(p * 0.22) - 0.5) * 0.16) * grama_alt_f; }
 vec3 tinta_grama(float m, float fl, float t) {
 	float k = clamp(m * 0.92 + 0.10 + t * 0.32, 0.0, 1.0);
 	vec3 c = mix(grama_sombra, grama_meio, smoothstep(0.12, 0.5, k));
 	c = mix(c, grama_luz, smoothstep(0.5, 0.88, k));
 	return mix(c, grama_flor, fl * smoothstep(0.35, 0.7, k));
 }
-vec3 cor_grama(vec2 p, float t) { return tinta_grama(mancha(p), florida(p), t); }
+vec3 com_campo(vec3 c, float k, float t) { return mix(c, grama_alt * (1.0 + t * 0.35), k); }
+vec3 cor_grama(vec2 p, float t) { return com_campo(tinta_grama(mancha(p), florida(p), t), campo(p), t); }

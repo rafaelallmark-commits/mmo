@@ -23,6 +23,7 @@ varying vec3 inst;
 varying vec3 wpos;
 varying float alto;
 varying float tom;
+varying flat float some;   // copa inteira na frente do personagem
 varying vec3 nrm;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -44,10 +45,16 @@ void vertex() {
 	vec3 nl = normalize(mix(normalize(NORMAL + vec3(0.0, 1e-4, 0.0)), normalize(VERTEX - copa + vec3(0.0, 0.001, 0.0)), redonda));
 	nrm = (VIEW_MATRIX * vec4(normalize(mat3(MODEL_MATRIX) * nl), 0.0)).xyz;
 	tom = h21(inst.xz);
+	float esc = length(MODEL_MATRIX[1].xyz);
+	float alt_m = altura * esc;
+	some = (some_perto && alt_m > 3.0) ? occluder_whole(inst + vec3(0.0, alt_m * 0.62, 0.0), alt_m * 0.42, CAMERA_POSITION_WORLD) : 0.0;
 }
 
 void fragment() {
 	if (some_perto && occluder_cut(wpos, CAMERA_POSITION_WORLD, FRAGCOORD)) {
+		discard;
+	}
+	if (some > 0.0 && some * 0.72 > bayer8(FRAGCOORD.xy) + 0.5 / 64.0) {
 		discard;
 	}
 	NORMAL = dot(nrm, nrm) > 1e-6 ? normalize(nrm) : VIEW;   // não vira nas costas da folha

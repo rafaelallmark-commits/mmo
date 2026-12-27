@@ -11,6 +11,7 @@ float bayer8(vec2 a) {
 	return bayer2(0.25 * a) * 0.0625 + bayer2(0.5 * a) * 0.25 + bayer2(a);
 }
 
+// O vazado é um funil: largo perto da câmera (copas, telhados e paredões que tapariam a tela) e justo no personagem.
 bool occluder_cut(vec3 wp, vec3 cam, vec4 fragcoord) {
 	vec3 tgt = focus_pos + vec3(0.0, 1.1, 0.0);
 	vec3 seg = tgt - cam;
@@ -24,10 +25,26 @@ bool occluder_cut(vec3 wp, vec3 cam, vec4 fragcoord) {
 		return false;
 	}
 	float dist = length((wp - cam) - dirv * proj);
-	float r = 2.1;
-	if (dist >= r) {
-		return false;
+	float r = mix(3.2, 2.3, proj / len);
+	float fade = 0.0;
+	if (dist < r) {
+		fade = (1.0 - smoothstep(r * 0.55, r, dist)) * smoothstep(len - 0.9, len - 2.5, proj);
 	}
-	float fade = (1.0 - smoothstep(r * 0.45, r, dist)) * smoothstep(len - 0.9, len - 2.5, proj);
-	return fade * 0.8 > bayer8(fragcoord.xy) + 0.5 / 64.0;
+	// colado na câmera: some por inteiro
+	fade = max(fade, 1.0 - smoothstep(3.0, 6.0, proj));
+	return fade * 0.86 > bayer8(fragcoord.xy) + 0.5 / 64.0;
+}
+
+// Copa inteira entre a câmera e o personagem: 0..1 pela distância do centro dela até a linha do olhar.
+float occluder_whole(vec3 centro, float raio, vec3 cam) {
+	vec3 tgt = focus_pos + vec3(0.0, 1.1, 0.0);
+	vec3 seg = tgt - cam;
+	float len = max(length(seg), 0.01);
+	vec3 dirv = seg / len;
+	float proj = dot(centro - cam, dirv);
+	if (proj <= 0.0 || proj > len - 0.5) {
+		return 0.0;
+	}
+	float dist = length((centro - cam) - dirv * proj);
+	return 1.0 - smoothstep(raio * 0.55, raio * 1.15, dist);
 }

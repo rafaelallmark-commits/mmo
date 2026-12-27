@@ -21,6 +21,7 @@ uniform float variacao = 0.06;
 uniform float altura_tom = 0.0;     // pé mais frio e escuro, topo mais claro, até esta altura (m)
 uniform vec4 musgo : source_color = vec4(0.36, 0.5, 0.2, 1.0);
 uniform float musgo_forca = 0.0;    // relva pintada no que olha para cima
+uniform float topo = 0.0;           // luz de pincel: faces de cima quentes e claras, de lado e de baixo frias
 uniform bool some_perto = true;
 
 varying vec3 inst;
@@ -83,6 +84,9 @@ void fragment() {
 		c *= mix(vec3(0.76, 0.80, 0.92), vec3(1.05, 1.03, 1.0), a);
 	}
 	vec3 n = normalize(wnrm + vec3(1e-4)) * (FRONT_FACING ? 1.0 : -1.0);
+	if (topo > 0.0) {
+		c *= mix(vec3(1.0), mix(vec3(0.74, 0.74, 0.92), vec3(1.22, 1.14, 1.0), smoothstep(-0.35, 0.95, n.y + (ag - 0.5) * 0.35)), topo);
+	}
 	if (musgo_forca > 0.0) {
 		float mu = smoothstep(0.55, 0.85, n.y + (ag - 0.5) * 0.5) * musgo_forca;
 		c = mix(c, musgo.rgb * (0.85 + 0.3 * ag), mu);

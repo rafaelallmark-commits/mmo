@@ -71,7 +71,7 @@ Animações (`heroes/animacoes.res`), a flecha e o frasco (`weapons/armas.res`),
 
 O cenário pintado (D214) usa três kits de **Quaternius (quaternius.com)**, licença **CC0 1.0** (domínio público; crédito não obrigatório, mantido por cortesia): **Stylized Nature MegaKit** (árvores, arbustos, flores, relva, cogumelos e pedras), **Medieval Village MegaKit** (casas, telhados, portas, janelas, chaminés, heras, carroças e arcos) e **Fantasy Props MegaKit** (bancas, barris, caixas, lampiões, estandartes, bigorna, caldeirão...). Ficam em `client/assets/mundo/{natureza,vila,aderecos}/` (só os `.gltf`/`.bin` usados, com as texturas em `client/assets/mundo/texturas/`). Os cristais das cavernas são do **Lowpoly Crystals Pack** de **iPoly3D** (https://opengameart.org/content/lowpoly-crystals-pack), CC0, em `client/assets/mundo/cristais/`.
 
-O que não tem par nesses kits (muralha com ameias, torres, portão, fonte, colunas, tronco, toco, barraca, fogueira, placa, vitória-régia, roda) continua sendo de quatro kits de **Kenney (kenney.nl)**, licença **CC0 1.0**: **Nature Kit**, **Fantasy Town Kit**, **Castle Kit** e **Graveyard Kit**, em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta e o `License.txt` de cada kit), com uma textura pintada projetada por cima. Arquivo a arquivo em `client/assets/mundo/LICENCA.txt`; o crédito aparece também na tela **Créditos e licenças**.
+O que não tem par nesses kits (fogueira, cesto de fogo, obelisco, roda e uma pedra dos efeitos) continua sendo de três kits de **Kenney (kenney.nl)**, licença **CC0 1.0**: **Nature Kit**, **Fantasy Town Kit** e **Graveyard Kit**, em `client/assets/kenney/<kit>/` (só os `.glb` usados, a textura-paleta e o `License.txt` de cada kit), com uma textura pintada projetada por cima. Arquivo a arquivo em `client/assets/mundo/LICENCA.txt`; o crédito aparece também na tela **Créditos e licenças**.
 
 ## Modelos dos monstros (Quaternius, KayKit e OpenGameArt)
 
@@ -88,6 +88,28 @@ O jogo recolore cada modelo por monstro com um material pintado próprio, ajusta
 
 As 25 texturas pintadas de `client/assets/fx/` (fumaça, fogo, faíscas, clarões, cortes, símbolos) são do **Particle Pack** de **Kenney (kenney.nl)**, licença **CC0 1.0**; o `LICENCA.txt` da pasta traz o texto original. O jogo as tinge com a cor de cada classe.
 
+### Marcos, rochas, minas, água e cidades (D219)
+
+Peças prontas de outros autores, em `client/assets/mundo/`, convertidas para `.glb` em metros, com malha reduzida e recoloridas pelo jogo. Todas **CC0 1.0**:
+
+| Arquivos | Pacote | Autor |
+|---|---|---|
+| `ruinas/ (exceto estatua e farol)` | [3TD Fantasy Ruins Pack](https://opengameart.org/content/3td-fantasy-ruins-pack) | hreikin |
+| `ruinas/estatua.glb` | [Knight statue](https://opengameart.org/content/knight-statue) | yd |
+| `ruinas/farol.glb` | [Statue holding Lightpost](https://opengameart.org/content/statue-holding-lightpost) | Colorado Stark |
+| `rochas/pintada_*.glb e texturas/rocha_pintada_*.jpg` | [handpainted style rocks](https://opengameart.org/content/handpainted-style-rocks) | rubberduck |
+| `rochas/laje_*.glb` | [Stylized Desert Stones](https://opengameart.org/content/stylized-desert-stones) | FabinhoSC |
+| `rochas/penhasco_*.glb e bloco_*.glb` | [Big LowPoly Environment Pack](https://opengameart.org/content/big-lowpoly-environment-pack) | zisongbr |
+| `rochas/ponta_*, pontas_*, cascalho_*, mina/, texturas/madeira.jpg e ferro.jpg` | [free mine assets pack](https://opengameart.org/content/free-mine-assets-pack) | rubberduck |
+| `agua/barco.glb` | [Medieval Boat](https://opengameart.org/content/medieval-boat) | AnyRPG |
+| `cidade/fonte*.glb` | [Medieval Fountains](https://opengameart.org/content/medieval-fountains) | AnyRPG |
+| `cidade/barraca, toldo e tenda` | [Medieval Tents](https://opengameart.org/content/medieval-tents) | AnyRPG |
+| `cidade/poco.glb e texturas/poco.jpg` | [Covered well](https://opengameart.org/content/covered-well) | Iconoclast |
+| `terreno/` | [Modular Terrain](https://opengameart.org/content/modular-terrain) | Keith at Fertile Soil Productions |
+| `masmorra/ e texturas/kk_masmorra.png` | [KayKit: Dungeon Remastered 1.0](https://github.com/KayKit-Game-Assets) | Kay Lousberg (kaylousberg.com) |
+| `cripta/ e texturas/kk_cripta.png` | [KayKit: Halloween Bits 1.0](https://github.com/KayKit-Game-Assets) | Kay Lousberg (kaylousberg.com) |
+| `hexa/ e texturas/kk_hexa.png` | [KayKit: Medieval Hexagon Pack 1.0](https://github.com/KayKit-Game-Assets) | Kay Lousberg (kaylousberg.com) |
+
 ## Texturas do chão e da água (OpenGameArt, CC-BY 3.0 e CC0)
 
 Texturas pintadas à mão, reduzidas para 1024 px, em `client/assets/mundo/texturas/`; o jogo aproveita o desenho da pincelada e pinta com a paleta de cada mapa:
@@ -101,6 +123,7 @@ Texturas pintadas à mão, reduzidas para 1024 px, em `client/assets/mundo/textu
 | `chao_rocha.jpg` | [Brushed rocks](https://opengameart.org/content/brushed-rocks) | Starry Skydancer | CC0 1.0 |
 | `chao_caverna.jpg` | [Handpainted stone texture](https://opengameart.org/content/handpainted-stone-texture) | MELLE | CC0 1.0 |
 | `agua.jpg` | [Hand painted water texture 2k](https://opengameart.org/content/hand-painted-water-texture-2k) | PamNawi | CC0 1.0 |
+| `lava.jpg` | [Hand Painted Texture Pack 1](https://opengameart.org/content/hand-painted-texture-pack-1) | **Chloe Wolfe / Cairo Creative Studios** | **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/), crédito obrigatório |
 
 ## Ícone
 
