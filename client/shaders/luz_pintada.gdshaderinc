@@ -12,6 +12,7 @@ float faixa_sol(float ndl) {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
+	if (!(abs(ndl) <= 1.1)) { ndl = 0.0; }   // triângulo degenerado de algum modelo: sem normal não há luz (evita NaN no brilho)
 	vec3 lc = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
 		float l = faixa_sol(ndl) * smoothstep(0.02, 0.9, ATTENUATION);

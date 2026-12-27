@@ -16,6 +16,7 @@ uniform vec3 pico : source_color = vec3(0.86, 0.86, 0.96);
 uniform vec3 longe_cor : source_color = vec3(0.60, 0.74, 0.62);
 uniform float calcamento = 0.0;     // 1 = ruas calçadas (cidades)
 uniform float caverna = 0.0;        // 1 = chão de pedra da caverna no lugar da relva
+uniform float areia = 0.0;          // 1 = areia da arena no lugar da relva
 uniform vec2 mapa = vec2(160.0, 100.0);
 
 uniform sampler2D tex_grama : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,8 +58,18 @@ void fragment() {
 	float tr = mix(t1 * 0.9, t2 * 1.1, mk) * detalhe;
 	vec3 c = cor_grama(p, clamp(tr * 1.3, -1.0, 1.0) - 0.05);
 	// chão de caverna: lajes de pedra pintadas com musgo da paleta nas manchas
-	vec3 pedra = rocha * desenho(tex_caverna, q * 0.13) * mix(0.82, 1.12, mancha(p));
-	c = mix(c, mix(pedra, c, smoothstep(0.55, 0.8, mancha(p + 60.0)) * 0.55), caverna);
+	if (caverna > 0.5) {
+		vec3 dl = max(desenho(tex_caverna, q * 0.10), vec3(0.52, 0.48, 0.60));
+		// entre as lajes, chão batido liso em manchas; as lajes só aparecem em parte do piso
+		float laje = smoothstep(0.38, 0.62, ruido(q * 0.13 + 71.0) + (n3 - 0.5) * 0.25);
+		vec3 pedra = mix(terra * 1.15 * mix(vec3(1.0), desenho(tex_rocha, p * 0.09), 0.55), rocha * dl, laje * 0.9);
+		pedra *= mix(vec3(0.84, 0.86, 1.02), vec3(1.14, 1.08, 1.0), mancha(p * 1.6));
+		c = mix(pedra, c, smoothstep(0.30, 0.62, vcol.a + (n3 - 0.5) * 0.3 + tr * 0.25));
+	}
+	if (areia > 0.5) {
+		c = mix(grama_meio, grama_luz, mancha(p * 2.0)) * mix(vec3(1.0), desenho(tex_trilha, p * 0.13), 0.9);
+		c = mix(c, grama_sombra, smoothstep(0.55, 0.85, ruido(q * 0.3 + 5.0)) * 0.35);
+	}
 	// trilha: areia clara no miolo, terra na margem, e um filete de relva escura em volta (a tinta "junta" na borda)
 	float r = vcol.r + (n2 - 0.5) * 0.30 + (n3 - 0.5) * 0.16;
 	vec3 tt = mix(vec3(1.0), desenho(tex_trilha, p * 0.13), 0.9);

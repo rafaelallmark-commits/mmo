@@ -35,7 +35,7 @@ void vertex() {
 		VERTEX.z += cos(TIME * 1.1 + inst.x * 0.3) * balanco * 0.6 * k * k;
 	}
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL + vec3(0.0, 1e-5, 0.0));
 }
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -51,7 +51,7 @@ void fragment() {
 	vec3 c = vec3(1.0);
 	if (usa_tex) {
 		if (tri > 0.0) {
-			vec3 w = pow(abs(normalize(wnrm)), vec3(4.0));
+			vec3 w = pow(abs(normalize(wnrm + vec3(1e-4))), vec3(4.0));
 			w /= w.x + w.y + w.z;
 			vec3 tx = texture(tex, vec2(wpos.z, -wpos.y) * tri, maciez).rgb;
 			vec3 ty = texture(tex, wpos.xz * tri, maciez).rgb;
@@ -79,7 +79,7 @@ void fragment() {
 		float a = smoothstep(0.0, altura_tom, wpos.y - inst.y);
 		c *= mix(vec3(0.76, 0.80, 0.92), vec3(1.05, 1.03, 1.0), a);
 	}
-	vec3 n = normalize(wnrm) * (FRONT_FACING ? 1.0 : -1.0);
+	vec3 n = normalize(wnrm + vec3(1e-4)) * (FRONT_FACING ? 1.0 : -1.0);
 	if (musgo_forca > 0.0) {
 		float mu = smoothstep(0.55, 0.85, n.y + (ag - 0.5) * 0.5) * musgo_forca;
 		c = mix(c, musgo.rgb * (0.85 + 0.3 * ag), mu);

@@ -35,7 +35,7 @@ const TINTAS := {
 		"betula": [[Color("#c47038"), Color("#f4b048"), Color("#ffe07c")], [Color("#c86c80"), Color("#f8aaa0"), Color("#ffdcc0")]],
 		"pinho": [Color("#25706a"), Color("#449468"), Color("#94c878")], "arbusto": [Color("#348050"), Color("#74b450"), Color("#cce270")]},
 	"brejo_bombas": {
-		"grama": [Color("#2f7a6a"), Color("#56a070"), Color("#9cc878"), Color("#c8b8d8")],
+		"grama": [Color("#2f7a6a"), Color("#56a070"), Color("#9cc878"), Color("#b8e0a8")],
 		"trilha": Color("#b89c78"), "trilha_borda": Color("#7c7458"), "terra": Color("#5c6a54"), "rocha": Color("#8492a4"),
 		"copas": [[Color("#1c5a5c"), Color("#3f8f70"), Color("#9acb80")], [Color("#2c5a6c"), Color("#5a9a94"), Color("#b4dcb0")]],
 		"salgueiro": [[Color("#1d5e62"), Color("#469a78"), Color("#a8d488")], [Color("#5a4a86"), Color("#9a7cc0"), Color("#dcbce8")]],
@@ -43,8 +43,8 @@ const TINTAS := {
 		"pinho": [Color("#184f56"), Color("#2f7a68"), Color("#74b088")], "arbusto": [Color("#1f6a60"), Color("#4fa070"), Color("#a8d680")],
 		"casca": Color(0.92, 0.96, 1.08), "agua": [Color("#1c5f6c"), Color("#63b89c")]},
 	"oficina_soterrada": {
-		"grama": [Color("#6c5a78"), Color("#a07c74"), Color("#cfa27c"), Color("#7cb0a0")], "caverna": 1.0,
-		"trilha": Color("#dcb488"), "trilha_borda": Color("#94705c"), "terra": Color("#7c5c60"), "rocha": Color("#a8909c"),
+		"grama": [Color("#3f7a78"), Color("#6ca484"), Color("#b4c884"), Color("#e8c890")], "caverna": 1.0,
+		"trilha": Color("#dcb488"), "trilha_borda": Color("#94705c"), "terra": Color("#a88478"), "rocha": Color("#c0a8a4"),
 		"copas": [[Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")]], "pinho": [Color("#3c5a64"), Color("#5c8a80"), Color("#a0c49c")],
 		"betula": [[Color("#a85a34"), Color("#eca23c"), Color("#ffd970")]], "arbusto": [Color("#3c6a6c"), Color("#6ca48c"), Color("#c0d89c")],
 		"cristais": [Color("#ffb060"), Color("#ff8a6c"), Color("#7ce0dc")], "pedra": Color(1.12, 0.98, 1.0)},
@@ -54,14 +54,14 @@ const TINTAS := {
 		"betula": [[Color("#b0642c"), Color("#f0ae3c"), Color("#ffe07c")]],
 		"pinho": [Color("#1f6054"), Color("#3f8a5c"), Color("#90c06c")], "arbusto": [Color("#2f7a48"), Color("#74b048"), Color("#cce06c")]},
 	"vau_de_nacar": {
-		"grama": [Color("#3a8f78"), Color("#6cb882"), Color("#b4dc90"), Color("#f4c8d0")], "calcada": Color("#dfe0ea"),
+		"grama": [Color("#3a8f78"), Color("#6cb882"), Color("#b4dc90"), Color("#d4eeb0")], "calcada": Color("#dfe0ea"),
 		"trilha": Color("#e6d6bc"), "rocha": Color("#a4aec8"),
 		"copas": [[Color("#2a7a70"), Color("#5cb488"), Color("#b8e094")], [Color("#b85c84"), Color("#f4a4b8"), Color("#ffdcdc")]],
 		"betula": [[Color("#b85c84"), Color("#f4a4b8"), Color("#ffdcdc")], [Color("#8a68b0"), Color("#c4a0dc"), Color("#f0d8f4")]],
 		"pinho": [Color("#1f6468"), Color("#409080"), Color("#90ccA0")], "arbusto": [Color("#2f8070"), Color("#68b888"), Color("#c0e49c")]},
 	"galerias_eco": {
-		"grama": [Color("#3c4a86"), Color("#5c74ac"), Color("#84acc8"), Color("#8ce0d8")], "caverna": 1.0,
-		"trilha": Color("#b4b4cc"), "trilha_borda": Color("#747ca4"), "terra": Color("#4c5484"), "rocha": Color("#8490bc"),
+		"grama": [Color("#2f7c8c"), Color("#4cac9c"), Color("#94dcac"), Color("#c4a8ec")], "caverna": 1.0,
+		"trilha": Color("#dcd0dc"), "trilha_borda": Color("#8c84ac"), "terra": Color("#8880b0"), "rocha": Color("#b4acd0"),
 		"copas": [[Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")]], "pinho": [Color("#2c4a7c"), Color("#4c7ca4"), Color("#8cc8d0")],
 		"betula": [[Color("#5a4a96"), Color("#9080cc"), Color("#d0c0f0")]], "arbusto": [Color("#2c5a8a"), Color("#4c9cb4"), Color("#9ce4dc")],
 		"cristais": [Color("#6ad8ff"), Color("#a48cff"), Color("#7cf0d0")], "pedra": Color(0.86, 0.94, 1.24), "casca": Color(0.8, 0.9, 1.2)},
@@ -73,15 +73,15 @@ const TINTAS := {
 		"pinho": [Color("#1b565c"), Color("#357f6c"), Color("#80b88c")], "arbusto": [Color("#27705c"), Color("#5ca874"), Color("#b4d888")],
 		"agua": [Color("#1a6478"), Color("#60bcb0")]},
 	"cava_primeira": {
-		"grama": [Color("#6a3c5c"), Color("#9c5c60"), Color("#cc8460"), Color("#f0b070")], "caverna": 1.0,
-		"trilha": Color("#d8a07c"), "trilha_borda": Color("#8c5a58"), "terra": Color("#6c4058"), "rocha": Color("#a47a88"),
+		"grama": [Color("#8c5a50"), Color("#c0884c"), Color("#ecbc64"), Color("#f49c74")], "caverna": 1.0,
+		"trilha": Color("#f0c09c"), "trilha_borda": Color("#a87068"), "terra": Color("#94687c"), "rocha": Color("#b898a8"),
 		"copas": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "pinho": [Color("#5c3c5c"), Color("#985c64"), Color("#d89470")],
 		"betula": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "arbusto": [Color("#6c3c58"), Color("#b0645c"), Color("#f0a068")],
 		"cristais": [Color("#ff9a54"), Color("#ff6c6c"), Color("#ffcc6c")], "pedra": Color(1.18, 0.92, 0.96), "casca": Color(1.05, 0.85, 0.9),
 		"agua": [Color("#3c3c74"), Color("#6c84b0")]},
 	"ultima_eclusa": {
-		"grama": [Color("#5c3c60"), Color("#7c5468"), Color("#a87468"), Color("#d89c70")], "caverna": 1.0,
-		"trilha": Color("#b88c80"), "trilha_borda": Color("#74505c"), "terra": Color("#5c3c58"), "rocha": Color("#94748c"),
+		"grama": [Color("#7c5460"), Color("#a87c60"), Color("#d4a470"), Color("#e8a47c")], "caverna": 1.0,
+		"trilha": Color("#b88c80"), "trilha_borda": Color("#74505c"), "terra": Color("#846078"), "rocha": Color("#b090a4"),
 		"copas": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "pinho": [Color("#5c3c5c"), Color("#985c64"), Color("#d89470")],
 		"betula": [[Color("#7c3c50"), Color("#c86c54"), Color("#ffb46c")]], "arbusto": [Color("#6c3c58"), Color("#b0645c"), Color("#f0a068")],
 		"cristais": [Color("#ff9a54")], "pedra": Color(1.12, 0.92, 1.0)},
@@ -109,9 +109,13 @@ func build(p_map: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
 		return # sem tela (testes automáticos): só o relevo, para as alturas
 	var pal := tintas(str(map.get("id", "")))
+	var t0 := Time.get_ticks_msec()
 	_build_terrain(pal)
+	print("T terreno ", Time.get_ticks_msec() - t0)
 	SceneryKit.props(self, map, pal)
+	print("T pecas ", Time.get_ticks_msec() - t0)
 	_build_ground_cover(pal)
+	print("T relva ", Time.get_ticks_msec() - t0)
 	_build_water(pal)
 	SceneryKit.estruturas(self, map, pal)
 	if map.get("id", "") == "ultima_eclusa":
@@ -119,7 +123,9 @@ func build(p_map: Dictionary) -> void:
 	SceneryKit.acampamento(self, map, pal)
 	SceneryKit.portais(self, map, pal)
 	SceneryKit.arredores(self, map, pal)
+	print("T estr ", Time.get_ticks_msec() - t0)
 	descarrega()
+	print("T descarga ", Time.get_ticks_msec() - t0)
 	_build_motes()
 
 func height(x: float, z: float) -> float:
@@ -215,6 +221,7 @@ func _build_terrain(pal: Dictionary) -> void:
 	m.set_shader_parameter("longe_cor", (ceu["fog"] as Color).lerp(pal["grama"][1], 0.35))
 	m.set_shader_parameter("pico", (ceu["fog"] as Color).lightened(0.35))
 	m.set_shader_parameter("caverna", pal["caverna"])
+	m.set_shader_parameter("areia", 1.0 if id == "arena_prova" else 0.0)
 	m.set_shader_parameter("mapa", Vector2(terrain.w, terrain.h))
 	m.set_shader_parameter("calcamento", 1.0 if map.get("city", false) else 0.0)
 	m.set_shader_parameter("banda_dura", 0.35)
@@ -231,7 +238,7 @@ func _paleta_grama(m: ShaderMaterial, pal: Dictionary) -> void:
 	m.set_shader_parameter("grama_flor", g[3])
 
 ## Relva (tufos do kit em blocos com alcance de visão), canteiros de flores, trevos, samambaias e pedrinhas.
-const RELVA := {"oficina_soterrada": 0.0, "galerias_eco": 0.0, "cava_primeira": 0.0, "arena_prova": 0.0, "ultima_eclusa": 0.0,
+const RELVA := {"oficina_soterrada": 1.7, "galerias_eco": 1.7, "cava_primeira": 1.7, "arena_prova": 0.0, "ultima_eclusa": 0.0,
 	"brejo_bombas": 2.3, "canais_eclusa": 1.9, "pedrambar": 2.0, "vau_de_nacar": 2.0}
 
 func _build_ground_cover(pal: Dictionary) -> void:
@@ -262,6 +269,8 @@ func _build_ground_cover(pal: Dictionary) -> void:
 					var z := cz + rng.randf() * bloco
 					var v := livre.relva(x, z)
 					if v <= 0.0:
+						continue
+					if sub and terrain.musgo(x, z) < 0.55:
 						continue
 					# touceiras: mais alta e mais cheia nas manchas do ruído, rala nas clareiras
 					var n := terrain.noise.get_noise_2d(x * 2.3 + 50.0, z * 2.3) * 0.5 + 0.5
@@ -467,10 +476,10 @@ const SKIES := {
 	"oficina_soterrada": {"sun": Color("#ffd29c"), "ambient": Color("#9a86c0"), "top": Color("#584a84"), "meio": Color("#a4749c"), "horizon": Color("#f4b48c"), "ground": Color("#84647c"), "fog": Color("#b08aa0"), "cloud_lit": Color("#ffd4ac"), "cloud_shade": Color("#8468a0"), "cover": 0.55},
 	"pedrambar": {"sun": Color("#ffe4b0"), "ambient": Color("#9698cc"), "top": Color("#4e9cd8"), "meio": Color("#98cee4"), "horizon": Color("#ffecc4"), "ground": Color("#b4cc9c"), "fog": Color("#cfe2d8"), "cloud_lit": Color("#fffaf0"), "cloud_shade": Color("#bcbce4"), "cover": 0.45},
 	"vau_de_nacar": {"sun": Color("#fff0d4"), "ambient": Color("#98a2dc"), "top": Color("#5aa6e0"), "meio": Color("#a4d4ee"), "horizon": Color("#ffe8e0"), "ground": Color("#b0d0cc"), "fog": Color("#cfe4ec"), "cloud_lit": Color("#ffffff"), "cloud_shade": Color("#bcc4f0"), "cover": 0.45},
-	"galerias_eco": {"sun": Color("#bcd4ff"), "ambient": Color("#747ccc"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#4e62a4"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
+	"galerias_eco": {"sun": Color("#e0e6ff"), "ambient": Color("#8088cc"), "top": Color("#2c3470"), "meio": Color("#4c5ca0"), "horizon": Color("#7c94cc"), "ground": Color("#3c4478"), "fog": Color("#4e62a4"), "cloud_lit": Color("#9cb4ec"), "cloud_shade": Color("#4c5898"), "cover": 0.6},
 	"canais_eclusa": {"sun": Color("#ffe8bc"), "ambient": Color("#8696cc"), "top": Color("#5c94c0"), "meio": Color("#a0c8d0"), "horizon": Color("#f4e4c4"), "ground": Color("#8cb0a4"), "fog": Color("#b0d2cc"), "cloud_lit": Color("#fcf6ec"), "cloud_shade": Color("#a4b0d8"), "cover": 0.58},
-	"cava_primeira": {"sun": Color("#ffc494"), "ambient": Color("#8c70b4"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#7c4a68"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
-	"ultima_eclusa": {"sun": Color("#ffc094"), "ambient": Color("#8870b0"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#684060"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
+	"cava_primeira": {"sun": Color("#ffd8b4"), "ambient": Color("#947cb8"), "top": Color("#40284c"), "meio": Color("#7c4460"), "horizon": Color("#d47c5c"), "ground": Color("#583454"), "fog": Color("#7c4a68"), "cloud_lit": Color("#f0a07c"), "cloud_shade": Color("#6c4468"), "cover": 0.6},
+	"ultima_eclusa": {"sun": Color("#ffd4b0"), "ambient": Color("#907cb8"), "top": Color("#38244c"), "meio": Color("#6c3c60"), "horizon": Color("#c06c5c"), "ground": Color("#4c3050"), "fog": Color("#684060"), "cloud_lit": Color("#e08c74"), "cloud_shade": Color("#5c3c64"), "cover": 0.7},
 	"arena_prova": {"sun": Color("#ffdca4"), "ambient": Color("#a08cc8"), "top": Color("#5c7cc4"), "meio": Color("#c8a4c4"), "horizon": Color("#ffd0a0"), "ground": Color("#d4a88c"), "fog": Color("#f0ccac"), "cloud_lit": Color("#fff0d4"), "cloud_shade": Color("#c494bc"), "cover": 0.5},
 }
 
@@ -479,12 +488,12 @@ const SKIES := {
 const LOOK_DEFAULT := {"fog_end": 190.0, "fog_max": 0.72, "fog_curve": 1.5, "fog_height": -40.0, "fog_height_density": 0.0,
 	"sun_energy": 0.92, "amb_energy": 0.62, "contrast": 1.02, "saturation": 1.04, "under": false, "glow": 0.45, "volume": 0.0022}
 const LOOK := {
-	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.8, "fog_height": 0.1, "fog_height_density": 0.18, "sun_energy": 0.82, "amb_energy": 0.66, "volume": 0.004},
+	"brejo_bombas": {"fog_end": 130.0, "fog_max": 0.8, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.82, "amb_energy": 0.66, "volume": 0.004},
 	"oficina_soterrada": {"fog_end": 130.0, "fog_max": 0.8, "sun_energy": 0.78, "amb_energy": 0.64, "volume": 0.004},
 	"pedrambar": {"fog_end": 230.0, "fog_max": 0.6, "sun_energy": 0.95},
 	"vau_de_nacar": {"fog_end": 220.0, "fog_max": 0.6, "sun_energy": 0.92},
-	"galerias_eco": {"fog_end": 110.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.56, "amb_energy": 0.74, "under": true, "glow": 0.75, "volume": 0.006},
-	"canais_eclusa": {"fog_end": 150.0, "fog_max": 0.78, "fog_height": 0.0, "fog_height_density": 0.18, "sun_energy": 0.88, "volume": 0.0035},
+	"galerias_eco": {"fog_end": 110.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.66, "amb_energy": 0.74, "under": true, "glow": 0.75, "volume": 0.006},
+	"canais_eclusa": {"fog_end": 150.0, "fog_max": 0.78, "fog_height": -0.3, "fog_height_density": 0.10, "sun_energy": 0.88, "volume": 0.0035},
 	"cava_primeira": {"fog_end": 110.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.66, "amb_energy": 0.70, "under": true, "glow": 0.75, "volume": 0.006},
 	"ultima_eclusa": {"fog_end": 90.0, "fog_max": 0.88, "fog_curve": 1.2, "sun_energy": 0.68, "amb_energy": 0.70, "under": true, "glow": 0.75, "volume": 0.006},
 	"arena_prova": {"fog_end": 170.0, "sun_energy": 0.88},
@@ -605,10 +614,8 @@ var valve_rings := []
 func _eclusa_chamber() -> void:
 	var w: float = terrain.w
 	var h: float = terrain.h
-	var metal := tinta(Color("#a08c9c"), "T_Trim_Metal.jpg", 0.3)
 	var dark := tinta(Color("#74607c"), "T_Trim_Metal.jpg", 0.3)
 	var rust := tinta(Color("#d08a54"), "T_Trim_Metal.jpg", 0.5)
-	var walls := []
 	for sd in [[Vector2(0.4, 0.4), Vector2(w - 0.4, 0.4)], [Vector2(w - 0.4, 0.4), Vector2(w - 0.4, h - 0.4)], [Vector2(w - 0.4, h - 0.4), Vector2(0.4, h - 0.4)], [Vector2(0.4, h - 0.4), Vector2(0.4, 0.4)]]:
 		var a: Vector2 = sd[0]
 		var b: Vector2 = sd[1]
@@ -626,14 +633,18 @@ func _eclusa_chamber() -> void:
 				skip = true # entrada
 			if skip:
 				continue
-			var size := Vector3(len / n + 0.02, 6.0, 1.2) if horizontal else Vector3(1.2, 6.0, len / n + 0.02)
-			walls.append([Gear.box(size), xf(Vector3(c.x, 3.0, c.y))])
+			var giro := 0.0 if horizontal else 90.0
+			var cw := MM.caixa("kenney/castle/wall")
+			put("kenney/castle/wall", em(Vector3(c.x, -0.05, c.y), giro, Vector3((len / n + 0.02) / cw.size.x, 6.0 / cw.size.y, 1.3 / cw.size.z)), {"cores": {"*": Color("#c8a8b0")}, "tri": "T_Brick.jpg", "tri_esc": 0.3, "altura_tom": 4.0})
 			if k % 2 == 0:
-				walls.append([Gear.cyl(0.35, 0.35, 6.4, 10), xf(Vector3(c.x, 3.2, c.y))])
-	var wm := MeshInstance3D.new()
-	wm.mesh = merge(walls)
-	wm.material_override = metal
-	add_child(wm)
+				var cc := MM.caixa("kenney/nature/statue_column")
+				var pra_dentro := (Vector2(w, h) * 0.5 - c)
+				pra_dentro = Vector2(0, signf(pra_dentro.y)) if horizontal else Vector2(signf(pra_dentro.x), 0)
+				put("kenney/nature/statue_column", em(Vector3(c.x + pra_dentro.x * 0.8, 0, c.y + pra_dentro.y * 0.8), giro, 6.2 / cc.size.y), {"cores": {"*": Color("#e0bca8")}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
+			else:
+				var pd := (Vector2(w, h) * 0.5 - c)
+				var g2 := (0.0 if pd.y > 0 else 180.0) if horizontal else (90.0 if pd.x > 0 else -90.0)
+				put("aderecos/Lantern_Wall", em(Vector3(c.x, 2.6, c.y) + Vector3(sin(deg_to_rad(g2)), 0, cos(deg_to_rad(g2))) * 0.66, g2, 1.2), {"emissao": Color(0.12, 0.08, 0.03)}, false)
 	# trilhas metálicas do piso (onde as descargas passam)
 	var strips := []
 	for v in [8.0, 16.0, 24.0, 32.0, 40.0]:
@@ -653,9 +664,12 @@ func _eclusa_chamber() -> void:
 		wheel.position = p + Vector3(0, 1.6, 0)
 		wheel.rotation.y = atan2(to_c.x, to_c.y)
 		add_child(wheel)
-		_part(wheel, Gear.torus(0.55, 0.7, 18), rust, Vector3.ZERO, Vector3(90, 0, 0))
-		for k in 3:
-			_part(wheel, Gear.box(Vector3(1.2, 0.08, 0.08)), rust, Vector3.ZERO, Vector3(0, 0, k * 60))
+		var roda := MeshInstance3D.new()
+		roda.mesh = MM.mesh("kenney/town/wheel", {"cores": {"*": Color("#e8a868")}, "tri": "T_Trim_Metal.jpg", "tri_esc": 0.5})
+		var rc := roda.mesh.get_aabb()
+		var rb := Basis(Vector3.UP, 0.0 if rc.size.z < rc.size.x else PI / 2.0) * Basis.from_scale(Vector3.ONE * 1.7 / rc.size.y)
+		roda.transform = Transform3D(rb, -(rb * rc.get_center()))
+		wheel.add_child(roda)
 		valve_wheels.append(wheel)
 		var ring := TorusMesh.new()
 		ring.inner_radius = 2.2

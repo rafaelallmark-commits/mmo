@@ -97,6 +97,9 @@ class Livre:
 		var v := _bil(livre, x, z)
 		return v if v > 0.25 else 0.0
 
+static func _luminoso(c: Color) -> Dictionary:
+	return {"tinta": c.lightened(0.1) * Color(0.75, 0.75, 0.75), "emissao": c * 0.35}
+
 static func _escolhe(l: Array, i: int) -> Variant:
 	return l[posmod(i, l.size())]
 
@@ -139,7 +142,7 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					op["musgo"] = 0.55
 					op["musgo_cor"] = pal["grama"][1]
 			elif t == "mushroom" and sub:
-				op = {"emissao": (pal["cristais"][i % (pal["cristais"] as Array).size()] as Color) * 0.55}
+				op = _luminoso(pal["cristais"][i % (pal["cristais"] as Array).size()])
 			var cx := MM.caixa(id)
 			var base := maxf(cx.size.x, cx.size.z) if info["eixo"] == "xz" else cx.size.y
 			var e := s * float(info["tam"]) / maxf(base, 0.01) * rng.randf_range(0.92, 1.1)
@@ -165,7 +168,7 @@ static func props(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 					var a := k * 2.4 + giro
 					var q := pos + Vector3(cos(a), 0, sin(a)) * (0.12 + 0.13 * k)
 					q.y = sc.terrain.height(q.x, q.z) - 0.05
-					sc.put(N + ("Grass_Wispy_Tall" if k % 2 else "Grass_Common_Tall"), sc.em(q, rad_to_deg(a), Vector3(0.75, s * (0.75 + 0.12 * (k % 3)), 0.75)), {"relva": 1, "tinta": pal["grama"][2] if k % 2 else pal["arbusto"][1]}, false, 70.0)
+					sc.put(N + ("Grass_Wispy_Tall" if k % 2 else "Grass_Common_Tall"), sc.em(q, rad_to_deg(a), Vector3(0.75, s * (0.75 + 0.12 * (k % 3)), 0.75)), {"relva": 1, "tinta": (pal["grama"][2] if k % 2 else pal["arbusto"][2]) * 1.25}, false, 70.0)
 				if i % 2 == 0:
 					sc.put(N + "Plant_1", sc.em(pos + Vector3(0.5, 0, 0.3), giro, 0.8 * s), {}, false, 60.0)
 			"crystal":
@@ -304,8 +307,11 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 			var g := rng.randf() * 360.0
 			if sub:
 				var cor: Color = pal["cristais"][c % (pal["cristais"] as Array).size()]
-				if tipo < 3:
-					sc.put(N + "Mushroom_Common", sc.em(q, g, rng.randf_range(0.8, 1.7)), {"emissao": cor * 0.5}, false, 55.0)
+				if tipo == 5:
+					if k < 4:
+						_cristal(sc, pal, 4 * c + 1 + (k & 1) * 4, q, g, rng.randf_range(0.25, 0.7))
+				elif tipo < 3:
+					sc.put(N + "Mushroom_Common", sc.em(q, g, rng.randf_range(0.8, 1.7)), _luminoso(cor), false, 55.0)
 				else:
 					sc.put(N + ("Fern_1" if tipo == 3 else "Plant_7_Big"), sc.em(q, g, rng.randf_range(0.10, 0.2) if tipo == 3 else rng.randf_range(0.6, 1.0)), {"planta": pal["grama"][2]}, false, 55.0)
 				continue
@@ -318,6 +324,8 @@ static func canteiros(sc: Node3D, map: Dictionary, pal: Dictionary, livre: Livre
 				5:
 					if k < 2:
 						sc.put(N + "Fern_1", sc.em(q, g, rng.randf_range(0.15, 0.28)), {"balanco": 0.03}, false, 60.0)
+	if id == "arena_prova":
+		return
 	# pedrinhas e lajes na beira das estradas
 	for r in sc.terrain.roads:
 		var pts: Array = r["pts"]
@@ -366,7 +374,7 @@ static func margem(sc: Node3D, r: Rect2, pal: Dictionary, sub: bool) -> void:
 		if rng.randf() < 0.3 or sub:
 			sc.put(N + str(_escolhe(["Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3"], rng.randi())), sc.em(Vector3(q.x, y - 0.1, q.y), rng.randf() * 360.0, rng.randf_range(0.18, 0.42)), {"pedra": pal["pedra"]}, true, 80.0)
 		else:
-			sc.put(N + ("Grass_Wispy_Tall" if rng.randf() < 0.5 else "Grass_Common_Tall"), sc.em(Vector3(q.x, y - 0.05, q.y), rng.randf() * 360.0, Vector3(0.8, rng.randf_range(0.6, 1.0), 0.8)), {"relva": 1, "tinta": pal["grama"][2] if rng.randf() < 0.5 else pal["arbusto"][1]}, false, 60.0)
+			sc.put(N + ("Grass_Wispy_Tall" if rng.randf() < 0.5 else "Grass_Common_Tall"), sc.em(Vector3(q.x, y - 0.05, q.y), rng.randf() * 360.0, Vector3(0.8, rng.randf_range(0.6, 1.0), 0.8)), {"relva": 1, "tinta": (pal["grama"][2] if rng.randf() < 0.5 else pal["arbusto"][2]) * 1.25}, false, 60.0)
 
 # ---------------- estruturas ----------------
 static func estruturas(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
@@ -500,7 +508,7 @@ static func _alvenaria(cor: Color, tx := "T_Brick.jpg", esc := 0.34) -> Dictiona
 	return {"cores": {"*": cor}, "tri": tx, "tri_esc": esc, "musgo": 0.35, "variacao": 0.02, "altura_tom": 3.0}
 
 static func _pedra_cidade(map: Dictionary) -> Color:
-	return Color("#ccd0e2") if map.get("id", "") == "vau_de_nacar" else Color("#dcc29c")
+	return Color("#b8b8cc") if map.get("id", "") == "vau_de_nacar" else Color("#dcc29c")
 
 static func _telha_torre(map: Dictionary) -> Dictionary:
 	if map.get("id", "") == "vau_de_nacar":
@@ -651,7 +659,7 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 	root.rotation_degrees.y = float(p.get("rot", 0))
 	sc.add_child(root)
 	var relogio: bool = p.get("style", "balance") == "clock"
-	var pedra := Color("#dfe4f4") if relogio else Color("#f0dcba")
+	var pedra := Color("#b8bcd0") if relogio else Color("#dcc4a0")
 	var fo := MM.caixa(K + "town/fountain-round-detail")
 	sc.put(K + "town/fountain-round-detail", sc.em(root.position - Vector3(0, 0.05, 0), 0.0, 4.4 / fo.size.x), {"cores": {"water": Color("#5cc4cc"), "*": pedra}, "tri": "T_Brick.jpg", "tri_esc": 0.4})
 	# água de verdade no espelho da fonte
@@ -847,7 +855,7 @@ static func arena(sc: Node3D, pal: Dictionary) -> void:
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h
 	var cx := MM.caixa(K + "castle/wall")
-	var op := _alvenaria(Color("#f0cca0"))
+	var op := _alvenaria(Color("#d8ac84"))
 	for face in 4:
 		var compr := w if face % 2 == 0 else h
 		var fora := (h if face % 2 == 0 else w) / 2.0
@@ -1058,7 +1066,7 @@ static func _veu() -> GradientTexture2D:
 ## fundo. As estradas que saem e os rios ficam abertos.
 static func arredores(sc: Node3D, map: Dictionary, pal: Dictionary) -> void:
 	var id: String = map.get("id", "")
-	if id in ["arena_prova", "ultima_eclusa"]:
+	if id == "ultima_eclusa":
 		return
 	var w: float = sc.terrain.w
 	var h: float = sc.terrain.h

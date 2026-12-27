@@ -11,6 +11,8 @@ var hills := FastNoiseLite.new()
 var ridges := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
 var roads := []          # [{w, pts:[Vector2]}]
+const PERTO := 9.0       # além disso a estrada não influi em nada: nem precisa medir
+var _segs := []          # [caixa, a, b, meia largura]
 var carves := []         # [{rect: Rect2, depth, kind}]
 var flats := []          # [Vector2 centro, raio]
 var amp := 0.5
@@ -40,6 +42,9 @@ func _init(p_map: Dictionary) -> void:
 		for p in r["pts"]:
 			pts.append(Vector2(float(p[0]), float(p[1])))
 		roads.append({"w": float(r["w"]), "pts": pts})
+		for i in pts.size() - 1:
+			var cx := Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(float(r["w"]) * 0.5 + PERTO)
+			_segs.append([cx, pts[i], pts[i + 1], float(r["w"]) * 0.5])
 	for b in map.get("blocked", []):
 		var x0 := float(b["x0"])
 		var z0 := float(b["z0"])
@@ -78,11 +83,14 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 func road_dist(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	var best := 1e9
-	for r in roads:
-		var pts: Array = r["pts"]
-		for i in pts.size() - 1:
-			best = minf(best, _seg_dist(p, pts[i], pts[i + 1]) - float(r["w"]) * 0.5)
+	for s in _segs:
+		if (s[0] as Rect2).has_point(p):
+			best = minf(best, _seg_dist(p, s[1], s[2]) - float(s[3]))
 	return best
+
+## 0..1: manchas de musgo e relva no chão das cavernas (o mesmo valor vai no alfa da cor do vértice e nos tufos).
+func musgo(x: float, z: float) -> float:
+	return smoothstep(0.02, 0.26, noise.get_noise_2d(x * 1.15 + 310.0, z * 1.15 - 170.0) + detail.get_noise_2d(x, z) * 0.08)
 
 ## 0..1: quanto o terreno é "estrada" (1 no meio, desce na borda com ruído).
 func road_mask(x: float, z: float) -> float:
@@ -157,7 +165,7 @@ static func _lines(lo: float, hi: float, fine: float, near: float, far: float) -
 		out.append(hi + d)
 	return out
 
-## Malha do terreno (cores por vértice: R estrada, G variação, B terra/pedra/lama).
+## Malha do terreno (cores por vértice: R estrada, G variação, B terra/pedra/lama, A musgo das cavernas).
 func build_mesh(fine := 1.25, near := 18.0, far := 420.0) -> ArrayMesh:
 	var xs := _lines(0.0, w, fine, near, far)
 	var zs := _lines(0.0, h, fine, near, far)
@@ -185,7 +193,7 @@ func build_mesh(fine := 1.25, near := 18.0, far := 420.0) -> ArrayMesh:
 			elif cm[1] == "water":
 				dirt = clampf(float(cm[0]) / 0.6, 0.0, 1.0) * 0.85
 			var rocky := smoothstep(6.0, 26.0, out) * (0.55 + 0.45 * detail.get_noise_2d(x * 0.2, z * 0.2))
-			cols[k] = Color(road, noise.get_noise_2d(x * 2.0, z * 2.0) * 0.5 + 0.5, maxf(dirt, rocky), 1.0)
+			cols[k] = Color(road, noise.get_noise_2d(x * 2.0, z * 2.0) * 0.5 + 0.5, maxf(dirt, rocky), musgo(x, z))
 			uvs[k] = Vector2(x, z)
 	var idx := PackedInt32Array()
 	idx.resize((nx - 1) * (nz - 1) * 6)
