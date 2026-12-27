@@ -741,6 +741,23 @@ static func monumento(sc: Node3D, p: Dictionary, pal: Dictionary) -> void:
 			sc._part(root, Gear.cyl(0.80, 0.80, 0.14, 28), mostr, n * 1.24 + Vector3(0, 5.5, 0)).rotation = Vector3(PI / 2.0, a, 0)
 			sc._part(root, Gear.box(Vector3(0.08, 0.56, 0.04)), ouro, n * 1.34 + Vector3(0, 5.7, 0)).rotation = Vector3(0, a, 0.35)
 			sc._part(root, Gear.box(Vector3(0.07, 0.42, 0.04)), ouro, n * 1.35 + Vector3(0, 5.5, 0)).rotation = Vector3(0, a, -1.6)
+	else:
+		# a balança que dá nome à praça, montada com peças do kit em tom de bronze: coluna, travessão, correntes e pratos
+		var br := {"tinta": Color(1.22, 0.94, 0.55), "emissao": Color(0.05, 0.03, 0.0)}
+		var pau := V + "Corner_Exterior_Wood"
+		var cp := MM.caixa(pau)
+		var base: Transform3D = sc.em(root.position + Vector3(0, 4.0, 0), root.rotation_degrees.y)
+		sc.put("masmorra/column", base * Transform3D(Basis.from_scale(Vector3(0.7, 2.5 / MM.caixa("masmorra/column").size.y, 0.7)), Vector3.ZERO), br)
+		var tomba := Basis(Vector3.BACK, 0.10)
+		sc.put(pau, base * Transform3D(tomba * Basis(Vector3.BACK, PI / 2.0) * Basis.from_scale(Vector3(1.5, 4.6 / cp.size.y, 1.5)), Vector3(0, 2.45, 0) + tomba * Vector3(2.3, 0, 0)), br)
+		for k in [-1.0, 1.0]:
+			var pt := Vector3(0, 2.45, 0) + tomba * Vector3(2.05 * k, 0, 0)
+			for c in 3:
+				var a := c * TAU / 3.0
+				var pe := pt + Vector3(cos(a) * 0.62, -1.45, sin(a) * 0.62)
+				var eixo := (pt - pe).normalized()
+				sc.put(pau, base * Transform3D(Basis(Quaternion(Vector3.UP, eixo)) * Basis.from_scale(Vector3(0.28, pt.distance_to(pe) / cp.size.y, 0.28)), pe), br, false)
+			sc.put(A + "Cauldron", base * Transform3D(Basis.from_scale(Vector3(1.55, 0.42, 1.55)), pt + Vector3(0, -1.7, 0)), {"tinta": Color(1.9, 1.3, 0.7)})
 	for k in 6:
 		# bancos e vasos de flor em volta da praça, virados para a água
 		var a := (k + 0.5) * TAU / 6.0
