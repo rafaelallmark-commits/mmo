@@ -12,6 +12,7 @@ uniform float gain = 1.0;                             // clareia texturas escura
 uniform vec4 glow : source_color = vec4(0.0);
 uniform float glow_level = 0.0;                       // luz própria nas partes acesas do modelo
 uniform float ember = 0.0;                            // brasa nas partes escuras (escória, larva)
+uniform float hot = 0.0;                              // brasa nas partes de cor viva do modelo (cristais do golem)
 uniform float metal = 0.0;
 uniform vec4 rim : source_color = vec4(1.0, 0.95, 0.82, 1.0);
 uniform float rim_level = 0.35;
@@ -28,7 +29,7 @@ void fragment() {
 	float l = clamp(dot(t, vec3(0.3, 0.59, 0.11)), 0.0, 1.0);
 	// escala de cor da espécie: escuro puxado para o violeta, claro puxado para o creme
 	vec3 dark = tint.rgb * mix(vec3(0.42, 0.36, 0.55), vec3(0.6), metal * 0.5);
-	vec3 light = mix(tint.rgb, vec3(1.0, 0.94, 0.8), 0.38 + 0.12 * metal);
+	vec3 light = mix(tint.rgb, vec3(1.0, 0.94, 0.8), 0.2 + 0.16 * metal);
 	float s = sqrt(l);
 	vec3 r = mix(dark, tint.rgb, smoothstep(0.08, 0.55, s));
 	r = mix(r, light, smoothstep(0.6, 1.0, s));
@@ -36,12 +37,16 @@ void fragment() {
 	// pincelada larga: em cima um pouco mais quente e claro, embaixo mais frio
 	float up = wn.y * 0.5 + 0.5;
 	c *= mix(vec3(0.80, 0.80, 0.95), vec3(1.07, 1.04, 0.97), smoothstep(0.1, 0.9, up));
+	float cl = dot(c, vec3(0.3, 0.59, 0.11));
+	c = clamp(mix(vec3(cl), c, 1.18), 0.0, 1.0) * 0.92;
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	float fr = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
 	float g = max(texture(glow_tex, UV).r, max(texture(glow_tex, UV).g, texture(glow_tex, UV).b));
 	vec3 em = glow.rgb * (g * glow_level + ember * (1.0 - smoothstep(0.12, 0.5, s)) * 1.4);
-	em += rim.rgb * smoothstep(0.35, 0.75, fr) * rim_level * (0.35 + 0.65 * up) * mix(c, vec3(1.0), 0.35);
+	float sat = (max(t.r, max(t.g, t.b)) - min(t.r, min(t.g, t.b))) / max(max(t.r, max(t.g, t.b)), 0.02);
+	em += glow.rgb * hot * smoothstep(0.45, 0.7, sat);
+	em += rim.rgb * smoothstep(0.35, 0.75, fr) * rim_level * (0.35 + 0.65 * up) * c;
 	// piso de cor: a sombra nunca vira preto
 	em += c * vec3(0.10, 0.10, 0.17);
 	EMISSION = em;

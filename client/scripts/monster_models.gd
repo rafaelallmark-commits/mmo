@@ -18,7 +18,7 @@ const MODELS := {
 	"frog": ["frog", -0.02, 1.47, "", 0.0], "snake": ["snake", 0.0, 3.11, "", 0.0], "spider": ["spider", 0.0, 1.93, "", 0.0],
 	"stego": ["stego", -0.11, 10.5, "", 0.0], "croc": ["croc", -0.066, 1.284, "", 0.0], "boar": ["boar", -1.035, 2.122, "", 0.0],
 	"mole": ["mole", -0.019, 1.41, "", 0.0], "roach": ["roach", 0.0, 0.427, "", 0.0], "larva": ["larva", 0.0, 0.57, "", 0.0],
-	"leech": ["leech", 0.0, 1.402, "", 0.0], "bat": ["bat", -0.2, 2.2, "", 0.0], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
+	"limule": ["limule", 0.0, 1.26, "", 0.0], "dredge": ["dredge", -0.6, 11.0, "", 0.0], "bat": ["bat", -0.2, 2.2, "", 0.0], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
 	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0], "trilobite": ["trilobite", 0.0, 2.389, "", 0.0],
 	"george": ["mech_george", 0.0, 6.455, "", 0.0], "leela": ["mech_leela", 0.0, 5.213, "", 0.0], "mike": ["mech_mike", 0.0, 5.287, "", 0.0], "stan": ["mech_stan", 0.0, 6.412, "", 0.0],
 	"clanker": ["kk_clanker", 0.0, 3.79, "large", 0.0], "4gtn": ["kk_4gtn", 0.0, 4.156, "large", 0.0], "forgotten": ["kk_4gtn_forgotten", 0.0, 4.156, "large", 0.0],
@@ -34,16 +34,16 @@ const MONSTERS := {
 	# Estrada Velha
 	"furrow_rat": {"m": "rat", "h": 0.62, "t": Color("#b07a4c"), "a": 0.85, "gain": 2.6, "parts": {"Pink": Color("#eeb09a")}},
 	"ember_beetle": {"m": "roach", "h": 0.72, "t": Color("#d8552c"), "a": 0.75, "gain": 1.7, "glow": Color("#ff8a2a"), "ember": 0.35},
-	"rust_hound": {"m": "wolf", "h": 1.08, "t": Color("#c4683a"), "a": 0.9, "gain": 2.0, "parts": {"Main_Light": Color("#f2cf9a"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#4a2f33")}},
-	"ballast_lizard": {"m": "stego", "h": 1.05, "t": Color("#7fa05a"), "a": 0.85, "gain": 2.6, "parts": {"DarkBrown": Color("#4f8a86"), "LightBrown": Color("#e6d9a0")}},
+	"rust_hound": {"m": "wolf", "h": 1.08, "t": Color("#9a5236"), "a": 0.95, "gain": 1.7, "parts": {"Main_Light": Color("#d9ab7c"), "Eyes_Black": Color("#ffd35a"), "Nose": Color("#33232b")}},
+	"ballast_lizard": {"m": "stego", "h": 1.05, "t": Color("#7fa05a"), "a": 0.85, "gain": 2.6, "thin": ["Brown"], "parts": {"DarkBrown": Color("#4f8a86"), "LightBrown": Color("#e6d9a0")}},
 	"ash_boar": {"m": "boar", "h": 0.98, "t": Color("#8d7f8e"), "a": 0.55, "gain": 1.5},
-	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#b9896a"), "a": 0.45, "gain": 1.15, "met": 0.6, "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ff9a3a")},
+	"cracked_foreman": {"m": "clanker", "h": 1.5, "t": Color("#b9764a"), "a": 0.4, "gain": 0.95, "met": 0.6, "r": ["w_axe", 1.0], "atk": "slash", "glow": Color("#ff9a3a")},
 	# Várzea
 	"pump_toad": {"m": "frog", "h": 0.78, "t": Color("#6fb36a"), "a": 0.35, "gain": 1.35, "parts": {"Yellow": Color("#f0dc8a")}},
 	"silt_eel": {"m": "snake", "h": 0.98, "t": Color("#5f9c94"), "a": 0.4, "gain": 1.1},
 	"errant_valve": {"m": "eyedrone", "h": 0.85, "t": Color("#d8a24a"), "a": 0.8, "gain": 1.6, "met": 1.0, "fly": 0.8, "glow": Color("#7fe0ff")},
 	"rust_heron": {"m": "eagle", "h": 0.95, "t": Color("#c9764a"), "a": 0.0, "fly": 1.0, "parts": {"Wings": Color("#c06a44"), "Head": Color("#f0e2c4"), "Beak": Color("#e8a83a"), "Claws": Color("#d8963a")}},
-	"boiling_leech": {"m": "leech", "h": 1.05, "t": Color("#d0454a"), "a": 0.8, "gain": 1.9, "glow": Color("#ff6a3a")},
+	"boiling_leech": {"m": "limule", "h": 0.42, "t": Color("#b8283c"), "a": 0.95, "gain": 1.0, "met": 0.8, "glow": Color("#ff6a3a")},
 	"master_pump": {"m": "mike", "h": 1.45, "t": Color("#d0793a"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#ffb14a")},
 	# Fábrica
 	"digger_automaton": {"m": "stan", "h": 1.5, "t": Color("#dca63e"), "a": 0.65, "gain": 1.3, "met": 0.6, "glow": Color("#ffd87a")},
@@ -54,27 +54,27 @@ const MONSTERS := {
 	# Galerias do Eco
 	"echo_bat": {"m": "bat", "h": 0.42, "t": Color("#8a6cb8"), "a": 0.85, "gain": 3.6, "fly": 1.25},
 	"thermal_larva": {"m": "larva", "h": 0.72, "t": Color("#f0a040"), "a": 0.75, "gain": 1.6, "glow": Color("#ff8a2a"), "ember": 0.6},
-	"echoer": {"m": "sk_rogue", "h": 1.5, "t": Color("#8fd0f0"), "ghost": true, "glow": Color("#dff6ff"), "gain": 1.6, "atk": "slash"},
+	"echoer": {"m": "sk_rogue", "h": 1.5, "t": Color("#3f9ad8"), "ghost": true, "glow": Color("#a8e6ff"), "gain": 1.6, "atk": "slash"},
 	"gallery_guardian": {"m": "knight", "h": 1.6, "t": Color("#b8894a"), "a": 0.75, "gain": 2.4, "met": 1.0, "r": ["w_sword", 1.0], "l": ["w_shield", 1.0], "atk": "slash"},
 	"conduit_spider": {"m": "spider", "h": 0.72, "t": Color("#6a62a0"), "a": 0.9, "gain": 3.0, "parts": {"Material.001": Color("#f0a83a")}},
-	"echo_mother": {"m": "necromancer", "h": 1.6, "t": Color("#b79cf0"), "ghost": true, "glow": Color("#f4e2ff"), "gain": 1.8, "atk": "cast"},
+	"echo_mother": {"m": "necromancer", "h": 1.6, "t": Color("#7a58d0"), "ghost": true, "glow": Color("#d8b8ff"), "gain": 1.8, "atk": "cast"},
 	# Comporta / Última Eclusa
 	"gate_watcher": {"m": "leela", "h": 1.45, "t": Color("#5f9a8a"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#ffe07a")},
-	"living_dredge": {"m": "trilobite", "h": 1.2, "t": Color("#4f9a94"), "a": 0.65, "gain": 1.5, "met": 0.6, "glow": Color("#ffb04a")},
-	"pressure_slag": {"m": "golem", "h": 1.5, "t": Color("#8a5a60"), "a": 0.9, "gain": 1.0, "glow": Color("#ff6a24"), "ember": 1.0, "atk": "smash"},
-	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#7fa890"), "a": 0.6, "gain": 1.3, "met": 0.8, "glow": Color("#8ff0d0"), "atk": "smash"},
-	"lock_custodian": {"m": "4gtn", "h": 4.6, "t": Color("#e0a648"), "a": 0.55, "gain": 1.35, "met": 1.0, "glow": Color("#ffcf5a"), "atk": "slam"},
+	"living_dredge": {"m": "dredge", "h": 1.95, "t": Color("#4a8f8c"), "a": 0.0, "met": 1.0, "parts": {"Orange plastic": Color("#4f9c94"), "Metal grid": Color("#d8a04a"), "Black rubber": Color("#5b5170")}},
+	"pressure_slag": {"m": "golem", "h": 1.5, "t": Color("#6a4a5c"), "a": 0.95, "gain": 0.7, "glow": Color("#ff6a1c"), "hot": 1.3, "ember": 0.5, "atk": "smash"},
+	"custodian_shard": {"m": "4gtn", "h": 1.55, "t": Color("#6fae98"), "a": 0.9, "gain": 0.75, "met": 0.8, "glow": Color("#8ff0d0"), "atk": "smash"},
+	"lock_custodian": {"m": "4gtn", "h": 4.6, "t": Color("#d99a34"), "a": 0.92, "gain": 0.72, "met": 1.0, "glow": Color("#ffb83a"), "atk": "slam"},
 	# A Cava Primeira
 	"cistern_salamander": {"m": "croc", "h": 0.5, "t": Color("#e8743a"), "a": 0.8, "gain": 1.8, "glow": Color("#ff9a3a")},
 	"bronze_bellringer": {"m": "clanker", "h": 1.6, "t": Color("#d8953a"), "a": 0.85, "gain": 1.25, "met": 1.0, "r": ["w_mace", 1.0], "l": ["bell", 0.16], "atk": "slash", "glow": Color("#ffe08a")},
-	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#86d8b0"), "ghost": true, "glow": Color("#e4ffe8"), "gain": 1.6, "atk": "cast"},
+	"buried_voice": {"m": "sk_mage", "h": 1.5, "t": Color("#3fb58a"), "ghost": true, "glow": Color("#b8ffd8"), "gain": 1.6, "atk": "cast"},
 	"basalt_mole": {"m": "mole", "h": 0.95, "t": Color("#6f6a8c"), "a": 0.8, "gain": 1.8, "glow": Color("#ff9a5a")},
 	"deep_sealer": {"m": "forgotten", "h": 1.65, "t": Color("#5aa0a0"), "a": 0.35, "gain": 1.25, "met": 0.5, "glow": Color("#7ff0ff"), "atk": "slam"},
 	# prova de classe
 	"trial_construct": {"m": "robot_one", "h": 1.5, "t": Color("#b8b0c8"), "a": 0.4, "gain": 1.2, "met": 0.6, "atk": "punch"},
 	"trial_sentinel": {"m": "knight", "h": 1.6, "t": Color("#6f8fc0"), "a": 0.75, "gain": 2.4, "met": 1.0, "l": ["w_shield", 1.0], "atk": "punch"},
 	"trial_archer": {"m": "robot_two", "h": 1.5, "t": Color("#b89a5a"), "a": 0.6, "gain": 1.25, "met": 0.5, "r": ["w_crossbow", 1.0], "atk": "shoot"},
-	"trial_spark": {"m": "fox", "h": 0.95, "t": Color("#ffa040"), "ghost": true, "glow": Color("#fff0b0"), "gain": 2.6},
+	"trial_spark": {"m": "fox", "h": 0.95, "t": Color("#f07a24"), "ghost": true, "glow": Color("#ffd870"), "gain": 2.6},
 	"trial_runner": {"m": "leela", "h": 1.35, "t": Color("#4fb0b0"), "a": 0.65, "gain": 1.35, "met": 0.6},
 }
 
@@ -180,6 +180,7 @@ static func _hold(model: Node3D, side: String, c: Dictionary, id: String, rank: 
 	at.add_child(w)
 	w.scale = Vector3.ONE * float(c[side][1])
 	if c[side][0] == "bell":
+		_center(w)
 		w.position.y = -0.35
 	_paint(w, id + "|" + str(c[side][0]), c, rank, h)
 
@@ -219,14 +220,22 @@ static func _material(src: BaseMaterial3D, nm: String, c: Dictionary, rank: Stri
 		return mat
 	mat.set_shader_parameter("recolor", 0.0 if own else float(c.get("a", 0.5)))
 	mat.set_shader_parameter("metal", float(c.get("met", 0.0)))
+	mat.set_shader_parameter("hot", float(c.get("hot", 0.0)))
 	mat.set_shader_parameter("ember", 0.0 if own else float(c.get("ember", 0.0)))
-	if src != null and src.emission_enabled:
+	if src != null and src.emission_enabled and (src.emission_texture != null or nm.to_lower().contains("glow")):
 		mat.set_shader_parameter("glow_tex", src.emission_texture if src.emission_texture != null else _white())
 		mat.set_shader_parameter("glow_level", 1.6)
 	if rank != "normal":
 		# elite e chefe: borda dourada mais forte
 		mat.set_shader_parameter("rim", Color("#ffd27a"))
 		mat.set_shader_parameter("rim_level", 0.85)
+	if nm in (c.get("thin", []) as Array):
+		# lâminas de uma face só (as placas do lagarto): dos dois lados e sem contorno
+		if _two_sided == null:
+			_two_sided = Shader.new()
+			_two_sided.code = PAINT.code.replace("cull_back", "cull_disabled")
+		mat.shader = _two_sided
+		return mat
 	var o := ShaderMaterial.new()
 	o.shader = OUTLINE
 	if rank != "normal":
@@ -235,6 +244,7 @@ static func _material(src: BaseMaterial3D, nm: String, c: Dictionary, rank: Stri
 	mat.next_pass = o
 	return mat
 
+static var _two_sided: Shader = null
 static var _white_tex: Texture2D = null
 static func _white() -> Texture2D:
 	if _white_tex == null:
@@ -270,13 +280,20 @@ static func piece(kind: String) -> Node3D:
 				var glow := Node3D.new()
 				glow.name = "Glow"
 				root.add_child(glow)
-				var halo := Sprite3D.new()
-				halo.texture = load("res://assets/fx/light_02.png")
-				halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-				halo.pixel_size = 3.4 / float(halo.texture.get_width())
-				halo.modulate = Color(1.0, 0.78, 0.36, 0.8)
-				halo.position.y = 1.8
-				halo.render_priority = -1
+				var halo := MeshInstance3D.new()
+				var q := QuadMesh.new()
+				q.size = Vector2.ONE * 2.6
+				halo.mesh = q
+				var hm := StandardMaterial3D.new()
+				hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				hm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				hm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+				hm.albedo_texture = load("res://assets/fx/light_02.png")
+				hm.albedo_color = Color(1.0, 0.7, 0.28, 0.55)
+				halo.material_override = hm
+				halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				halo.position.y = 1.75
 				glow.add_child(halo)
 				var li := OmniLight3D.new()
 				li.light_color = Color("#ffc860")
@@ -293,12 +310,29 @@ static func piece(kind: String) -> Node3D:
 		return null
 	return root
 
+## Centra a peça no eixo (o sino do pacote vem fora da origem).
+static func _center(n: Node3D) -> void:
+	var bb := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = mi
+		while p != null and p != n:
+			t = (p as Node3D).transform * t
+			p = p.get_parent()
+		var b: AABB = t * (mi as MeshInstance3D).get_aabb()
+		bb = b if first else bb.merge(b)
+		first = false
+	var c := bb.get_center() * n.scale
+	n.position += Vector3(-c.x, 0.0, -c.z)
+
 static func _part(root: Node3D, file: String, id: String, tint: Color, k: float, c: Dictionary, rank := "normal") -> Node3D:
 	var n := _inst(file)
 	if n == null:
 		return null
 	c["t"] = tint
 	n.scale = Vector3.ONE * k
+	_center(n)
 	_paint(n, "piece_" + id, c, rank, 1.0)
 	root.add_child(n)
 	return n
@@ -311,7 +345,7 @@ func _map_anims(atk: String) -> void:
 			if ap.has_animation(kk):
 				return kk
 		return ""
-	anim["idle"] = has.call(["idle", "walk"])
+	anim["idle"] = has.call(["idle", "walk"] if _fly < 1.0 or not ap.has_animation("walk") else ["walk"])
 	anim["walk"] = has.call(["walk", "idle"])
 	anim["run"] = has.call(["run"])
 	anim["attack"] = has.call([atk, "attack"])
