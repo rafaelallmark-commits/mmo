@@ -604,20 +604,15 @@ static func cart() -> Node3D:
 static func monster(def: Dictionary) -> Node3D:
 	# peças paradas da prova de classe (pilar, boneco, alvo, sino) têm modelo próprio, sem esqueleto
 	var model: String = def.get("model", "")
-	var piece := trial_piece(model)
+	var piece: Node3D = MonsterModels.piece("gate_lock" if str(def.get("id", "")) == "gate_lock" else model)
+	if piece == null:
+		piece = trial_piece(model)
 	if piece != null:
 		return piece
-	# modelo 3D animado CC0 (monster_models.gd, D205); sem ele, o visual antigo por primitivas logo abaixo
+	# modelo animado de autor (monster_models.gd, D218); sem ele, o visual antigo por primitivas logo abaixo.
+	# elite e chefe se distinguem no próprio modelo: tamanho, contorno e borda dourados
 	var mm: Node3D = MonsterModels.build(def)
 	if mm != null:
-		var rk: String = def.get("rank", "normal")
-		if rk == "elite" or rk == "boss":
-			# coroa dourada de elite/chefe, acima da cabeça do modelo
-			var cs := 1.0 if rk == "elite" else 1.8
-			var crown = pivot(mm.get("body"), Vector3(0, float(mm.get_meta("top")) + 0.12, 0))
-			for i in 5:
-				var a = float(i) / 5.0 * TAU
-				part(crown, cyl(0.0, 0.07 * cs, 0.28 * cs, 5), toon(Color("#e3a548"), true, Color(0.4, 0.25, 0.05)), Vector3(cos(a) * 0.22 * cs, 0, sin(a) * 0.22 * cs))
 		return mm
 	var root: Node3D = Rig.new()
 	root.step_speed = 12.0

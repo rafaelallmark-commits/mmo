@@ -4,8 +4,10 @@ extends Node3D
 ##   1. antecipação — brilho na mão/arma e círculo de conjuração girando no chão sob quem usa;
 ##   2. disparo — no instante em que o golpe sai (release_in do corpo): rastro de arma em arco ou reto que se desfaz
 ##      com ruído (skill_trail.gdshader), estocada, projétil com cauda de brilho, onda no chão;
-##   3. impacto — clarão curto, faíscas na forma da classe, anel de choque e uma luzinha (não no modo leve);
-##   4. resíduo — decalque de rachadura/brasa no chão (skill_ground.gdshader) e brasas ou fumaça que sobem e somem.
+##   3. impacto — estouro pintado, centelhas na forma da classe, anel de choque, poeira e uma luzinha (não no modo leve);
+##   4. resíduo — marca pintada no chão (skill_ground.gdshader) e pontos de luz ou fumaça que sobem e somem.
+## As formas são texturas feitas à mão (Kenney Particle Pack, CC0, client/assets/fx/): o código só posiciona, anima e
+## colore, com a cor da classe em três tons macios.
 ## "Reduzir clarões" (main.settings.reduce_flash) tira o clarão e a luz e baixa o brilho; o modo leve (Gear.light_mode)
 ## corta partículas pela metade, a luz e a fumaça. Chamado por vfx.gd (on_cast, on_cast_start, on_hit): quando
 ## on_cast devolve true, vfx.gd só toca os sons e não desenha as formas antigas por cima.
@@ -14,22 +16,24 @@ const Gear := preload("res://scripts/gear.gd")
 const TRAIL_SHADER := preload("res://shaders/skill_trail.gdshader")
 const GROUND_SHADER := preload("res://shaders/skill_ground.gdshader")
 const GLOW_SHADER := preload("res://shaders/skill_glow.gdshader")
+const LOOT_SHADER := preload("res://shaders/loot_beam.gdshader")
 
 var vfx  # vfx.gd (dono deste nó)
 var world  # world.gd
 
-## Identidade por classe: c = cor principal, c2 = núcleo claro, shape = forma das partículas, spokes = pontas do círculo.
+## Identidade por classe: c = cor principal, c2 = núcleo claro, shape = forma das partículas, circle = desenho do círculo
+## de conjuração (textura de assets/fx/).
 const CLASS_FX := {
-	"breaker": {"c": Color(1.0, 0.45, 0.12), "c2": Color(1.0, 0.85, 0.55), "shape": "rock", "spokes": 5.0},
-	"bastion": {"c": Color(0.9, 0.58, 0.22), "c2": Color(1.0, 0.88, 0.6), "shape": "plate", "spokes": 6.0},
-	"pikeman": {"c": Color(0.38, 0.6, 1.0), "c2": Color(0.88, 0.94, 1.0), "shape": "shard", "spokes": 4.0},
-	"warden": {"c": Color(0.3, 0.9, 0.18), "c2": Color(0.8, 1.0, 0.45), "shape": "thorn", "spokes": 7.0},
-	"dawnshield": {"c": Color(1.0, 0.78, 0.25), "c2": Color(1.0, 0.98, 0.82), "shape": "ray", "spokes": 8.0},
-	"windwalker": {"c": Color(0.1, 0.82, 1.0), "c2": Color(0.62, 0.98, 1.0), "shape": "streak", "spokes": 3.0},
-	"veilsinger": {"c": Color(0.66, 0.4, 1.0), "c2": Color(1.0, 0.86, 0.55), "shape": "note", "spokes": 5.0},
-	"emberweaver": {"c": Color(1.0, 0.34, 0.08), "c2": Color(1.0, 0.82, 0.35), "shape": "ember", "spokes": 6.0},
+	"breaker": {"c": Color(1.0, 0.45, 0.12), "c2": Color(1.0, 0.85, 0.55), "shape": "rock", "circle": "magic_01"},
+	"bastion": {"c": Color(0.9, 0.58, 0.22), "c2": Color(1.0, 0.88, 0.6), "shape": "plate", "circle": "magic_02"},
+	"pikeman": {"c": Color(0.38, 0.6, 1.0), "c2": Color(0.88, 0.94, 1.0), "shape": "shard", "circle": "magic_03"},
+	"warden": {"c": Color(0.3, 0.9, 0.18), "c2": Color(0.8, 1.0, 0.45), "shape": "thorn", "circle": "magic_01"},
+	"dawnshield": {"c": Color(1.0, 0.78, 0.25), "c2": Color(1.0, 0.98, 0.82), "shape": "ray", "circle": "magic_03"},
+	"windwalker": {"c": Color(0.1, 0.82, 1.0), "c2": Color(0.62, 0.98, 1.0), "shape": "streak", "circle": "twirl_02"},
+	"veilsinger": {"c": Color(0.66, 0.4, 1.0), "c2": Color(1.0, 0.86, 0.55), "shape": "note", "circle": "magic_02"},
+	"emberweaver": {"c": Color(1.0, 0.34, 0.08), "c2": Color(1.0, 0.82, 0.35), "shape": "ember", "circle": "magic_02"},
 }
-const DEFAULT_FX := {"c": Color(1.0, 0.9, 0.75), "c2": Color(1, 1, 1), "shape": "ember", "spokes": 6.0}
+const DEFAULT_FX := {"c": Color(1.0, 0.9, 0.75), "c2": Color(1, 1, 1), "shape": "ember", "circle": "magic_02"}
 
 ## Habilidade -> tipo de efeito (docs/07, "Efeitos das habilidades"). Habilidade fora da tabela cai no efeito antigo.
 const SKILL_FX := {
@@ -97,40 +101,107 @@ func _style(skill_id: String) -> Dictionary:
 	var s: Dictionary = world.main.defs.get("skills", {}).get(skill_id, {})
 	return CLASS_FX.get(str(s.get("classId", "")), DEFAULT_FX)
 
+# --- texturas ------------------------------------------------------------------------------------------------
+
+## Formas pintadas dos efeitos: Kenney Particle Pack (CC0), em tons de cinza, 256 px (assets/fx/, LICENCA.txt).
+const FX_DIR := "res://assets/fx/"
+static var _tex_cache := {}
+static var _shared_done := false
+
+## Textura com mipmaps feitos aqui (o jogo não depende da configuração de importação: os .import não vão ao git).
+static func tex(name: String) -> Texture2D:
+	if not _tex_cache.has(name):
+		var out: Texture2D = null
+		var path := FX_DIR + name + ".png"
+		if ResourceLoader.exists(path):
+			out = load(path)
+			var img := out.get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				img.generate_mipmaps()
+				out = ImageTexture.create_from_image(img)
+		_tex_cache[name] = out
+	return _tex_cache[name]
+
+## Texturas que valem para o shader inteiro (padrão do uniforme): a fumaça que desfia rastros e marcas, e o feixe
+## do saque, cujo material nasce em world.gd.
+static func _shared_textures() -> void:
+	if _shared_done:
+		return
+	_shared_done = true
+	var smoke := tex("smoke_04")
+	if smoke != null:
+		RenderingServer.shader_set_default_texture_parameter(TRAIL_SHADER.get_rid(), "grain", smoke.get_rid())
+		RenderingServer.shader_set_default_texture_parameter(GROUND_SHADER.get_rid(), "grain", smoke.get_rid())
+	var trace := tex("trace_04")
+	if trace != null:
+		RenderingServer.shader_set_default_texture_parameter(LOOT_SHADER.get_rid(), "tex", trace.get_rid())
+
+func _init() -> void:
+	_shared_textures()
+
 # --- peças --------------------------------------------------------------------------------------------------
+
+## Cor da borda: a da classe mais funda e puxada para o violeta (a sombra da paleta do jogo, nunca preto).
+static func edge_of(c: Color) -> Color:
+	return c.darkened(0.3).lerp(Color(0.42, 0.26, 0.5), 0.35)
+
+## Estilo a partir de uma cor solta (golpes básicos, curas, avisos: vfx.gd).
+static func style_of(c: Color, shape := "ember") -> Dictionary:
+	return {"c": c, "c2": c.lerp(Color(1.0, 0.98, 0.9), 0.72), "shape": shape, "circle": "magic_02"}
 
 func _add_mat(c: Color, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# somar luz só no escuro: no chão claro do dia a soma estoura em branco e as peças viram recortes chapados
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if _dark() else BaseMaterial3D.BLEND_MODE_MIX
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var cc := c
-	if not _dark():
-		cc = Color.from_hsv(c.h, minf(c.s * 1.3 + 0.08, 1.0), c.v)
-	m.albedo_color = Color(cc.r, cc.g, cc.b, alpha)
+	m.albedo_color = Color(c.r, c.g, c.b, alpha)
 	return m
 
-## Brilho macio (skill_glow.gdshader): borda some com o ângulo, núcleo claro; "alpha" anima o sumiço.
-func _glow_mat(st: Dictionary, alpha := 1.0, soft := 1.6) -> ShaderMaterial:
+## Material do sprite pintado (skill_glow.gdshader). facing: 0 de frente para a câmera, 1 em volta do eixo Y, 2 parado.
+func _spr_mat(t: String, st: Dictionary, alpha := 1.0, facing := 0, body := 1.0, soft := 0.35) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GLOW_SHADER
+	m.set_shader_parameter("tex", tex(t))
 	m.set_shader_parameter("tint", st["c"])
 	m.set_shader_parameter("core", st["c2"])
-	m.set_shader_parameter("alpha", alpha)
-	m.set_shader_parameter("soft", soft)
-	m.set_shader_parameter("glow", 0.8 if _dark() and not _calm() else 0.0)
+	m.set_shader_parameter("edge", st.get("edge", edge_of(st["c"])))
+	m.set_shader_parameter("alpha", alpha * (0.7 if _calm() else 1.0))
+	m.set_shader_parameter("dissolve", 0.0)
+	m.set_shader_parameter("body", body)
+	m.set_shader_parameter("facing", facing)
+	m.set_shader_parameter("soft_depth", soft)
+	m.set_shader_parameter("glow", 0.9 if _dark() and not _calm() else 0.0)
 	return m
 
-## Esfera lisa para o brilho (a "orb" das partículas tem 6 lados: grande, vira um losango chapado).
-func _orb_hi() -> Mesh:
-	return _cached("orb_hi", func(): return Gear.sphere(1.0, 16, 8))
+func _quad() -> Mesh:
+	return _cached("quad", func():
+		var q := QuadMesh.new()
+		q.size = Vector2(1, 1)
+		return q)
+
+## Quadrado com a origem no pé (coluna, chama): cresce para cima.
+func _quad_up() -> Mesh:
+	return _cached("quad_up", func():
+		var q := QuadMesh.new()
+		q.size = Vector2(1, 1)
+		q.center_offset = Vector3(0, 0.5, 0)
+		return q)
+
+## Um sprite solto, do tamanho dado (m).
+func sprite(t: String, st: Dictionary, pos: Vector3, size: float, alpha := 1.0, parent: Node3D = null, body := 1.0) -> MeshInstance3D:
+	var m := _spr_mat(t, st, alpha, 0, body)
+	m.set_shader_parameter("roll", randf() * TAU)
+	var mi := _mi(_quad(), m, pos, parent)
+	mi.scale = Vector3.ONE * size
+	mi.extra_cull_margin = size
+	return mi
 
 func _solid_mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
-	m.roughness = 0.9
+	m.roughness = 0.95
 	return m
 
 func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
@@ -147,18 +218,30 @@ func _cached(key: String, make: Callable) -> Mesh:
 		_mesh_cache[key] = make.call()
 	return _mesh_cache[key]
 
-## Malha da partícula da classe (tamanho ~1, a escala da partícula dá o tamanho final).
-func _shape_mesh(shape: String) -> Mesh:
-	match shape:
-		"rock":
-			return _cached("rock", func(): return Gear.box(Vector3(1, 0.8, 0.9)))
-		"plate":
-			return _cached("plate", func(): return Gear.cyl(0.8, 0.8, 0.18, 6))
-		"shard", "ray", "streak":
-			return _cached("shard", func(): return Gear.box(Vector3(0.18, 1.6, 0.18)))
-		"thorn":
-			return _cached("thorn", func(): return Gear.cyl(0.0, 0.3, 1.6, 5))
-	return _cached("orb", func(): return Gear.sphere(0.6, 6, 3))
+## Pedra de verdade (Kenney Nature Kit, CC0, já usada no cenário) para os estilhaços das classes de pedra.
+func _rock_mesh() -> Mesh:
+	return _cached("rock", func():
+		var path := "res://assets/kenney/nature/rock_smallA.glb"
+		if ResourceLoader.exists(path):
+			var n: Node = (load(path) as PackedScene).instantiate()
+			var found := n.find_children("*", "MeshInstance3D", true, false)
+			var m: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
+			n.free()
+			if m != null:
+				return m
+		return Gear.box(Vector3(1, 0.8, 0.9)))
+
+## Partículas por classe: [textura, tamanho mínimo, máximo, alinhada ao voo].
+const BITS := {
+	"rock": ["dirt_02", 0.35, 0.7, false],
+	"plate": ["star_07", 0.22, 0.45, false],
+	"shard": ["trace_06", 0.3, 0.6, true],
+	"thorn": ["flame_05", 0.35, 0.7, true],
+	"ray": ["star_06", 0.25, 0.55, false],
+	"streak": ["trace_05", 0.35, 0.8, true],
+	"note": ["symbol_02", 0.3, 0.6, false],
+	"ember": ["fire_01", 0.16, 0.38, false],
+}
 
 func _plane() -> Mesh:
 	return _cached("plane", func():
@@ -166,25 +249,25 @@ func _plane() -> Mesh:
 		p.size = Vector2(2, 2)
 		return p)
 
-## Fita em arco no plano XZ (raio externo 1, largura relativa w, ângulo total arc); UV.x ao longo do arco.
+## Fita em arco no plano XZ (raio externo 1, largura relativa w, ângulo total arc); UV.x ao longo do arco. A largura
+## afina nas pontas (meia-lua), como uma pincelada.
 func _arc_mesh(arc: float, w: float) -> Mesh:
 	var key := "arc|%.2f|%.2f" % [arc, w]
 	if _mesh_cache.has(key):
 		return _mesh_cache[key]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 24
+	var n := 28
+	var full := arc > TAU * 0.8
 	for i in n:
-		var t0 := float(i) / n
-		var t1 := float(i + 1) / n
-		var a0 := -arc / 2.0 + arc * t0
-		var a1 := -arc / 2.0 + arc * t1
-		var o0 := Vector3(sin(a0), 0, cos(a0))
-		var o1 := Vector3(sin(a1), 0, cos(a1))
-		var i0 := o0 * (1.0 - w)
-		var i1 := o1 * (1.0 - w)
-		for v in [[i0, Vector2(t0, 0)], [o0, Vector2(t0, 1)], [o1, Vector2(t1, 1)], [i0, Vector2(t0, 0)], [o1, Vector2(t1, 1)], [i1, Vector2(t1, 0)]]:
-			st.set_uv(v[1])
+		var q := []
+		for t in [float(i) / n, float(i + 1) / n]:
+			var a: float = -arc / 2.0 + arc * t
+			var o := Vector3(sin(a), 0, cos(a))
+			var ww: float = w * (1.0 if full else (0.25 + 0.75 * sin(PI * clampf(t, 0.0, 1.0))))
+			q.append([o * (1.0 - ww), o, t])
+		for v in [[q[0][0], q[0][2], 0], [q[0][1], q[0][2], 1], [q[1][1], q[1][2], 1], [q[0][0], q[0][2], 0], [q[1][1], q[1][2], 1], [q[1][0], q[1][2], 0]]:
+			st.set_uv(Vector2(v[1], v[2]))
 			st.add_vertex(v[0])
 	_mesh_cache[key] = st.commit()
 	return _mesh_cache[key]
@@ -201,25 +284,35 @@ func _strip_mesh() -> Mesh:
 			st.add_vertex(v[0])
 		return st.commit())
 
-func _trail_mat(st: Dictionary) -> ShaderMaterial:
+func _trail_mat(st: Dictionary, bow := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = TRAIL_SHADER
+	m.set_shader_parameter("tex", tex("trace_05"))
 	m.set_shader_parameter("tint", st["c"])
 	m.set_shader_parameter("core", st["c2"])
-	m.set_shader_parameter("seed", randf() * 50.0)
-	m.set_shader_parameter("energy", 0.75 if _calm() else (1.5 if _dark() else 1.15))
+	m.set_shader_parameter("edge", edge_of(st["c"]))
+	m.set_shader_parameter("seed", randf() * 5.0)
+	m.set_shader_parameter("energy", 0.95 if _calm() else (1.6 if _dark() else 1.15))
+	m.set_shader_parameter("alpha", 0.7 if _calm() else 1.0)
+	m.set_shader_parameter("bow", bow)
 	m.set_shader_parameter("head", 0.0)
+	m.set_shader_parameter("dissolve", 0.0)
 	return m
 
+## mode: 0 círculo de conjuração, 1 resíduo, 2 onda de choque, 3 faixa.
 func _ground_mat(st: Dictionary, mode: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
+	m.set_shader_parameter("tex", tex([str(st.get("circle", "magic_02")), "scorch_03", "circle_03", "trace_04"][mode]))
+	if mode == 0:
+		m.set_shader_parameter("tex2", tex("light_03"))
 	m.set_shader_parameter("tint", st["c"])
 	m.set_shader_parameter("tint2", st["c2"])
+	m.set_shader_parameter("edge", edge_of(st["c"]))
 	m.set_shader_parameter("mode", mode)
-	m.set_shader_parameter("seed", randf() * 50.0)
-	m.set_shader_parameter("spokes", st.get("spokes", 6.0))
-	m.set_shader_parameter("glow", 1.4 if _dark() and not _calm() else 1.0)
+	m.set_shader_parameter("fade", 1.0)
+	m.set_shader_parameter("seed", randf() * TAU)
+	m.set_shader_parameter("glow", 1.5 if _dark() and not _calm() else 1.05)
 	m.render_priority = -1
 	return m
 
@@ -229,39 +322,37 @@ func _tw_param(tw: Tween, m: ShaderMaterial, param: String, a: float, b: float, 
 
 # --- primitivas por fase -------------------------------------------------------------------------------------
 
-## Antecipação: brilho que cresce na mão e círculo de conjuração sob os pés.
+## Antecipação: estrela de luz que cresce na mão e círculo de conjuração sob os pés.
 func charge_up(at: Vector3, yaw: float, st: Dictionary, t: float, circle := 1.6) -> void:
 	var hand := at + Vector3(0, 1.25, 0) + Vector3(sin(yaw), 0, cos(yaw)) * 0.45
-	var orb := _mi(_orb_hi(), _glow_mat(st, 0.95), hand)
-	orb.scale = Vector3.ONE * 0.03
+	var orb := sprite("star_09", st, hand, 0.1, 0.95)
 	var tw := create_tween()
-	tw.tween_property(orb, "scale", Vector3.ONE * 0.2, maxf(t, 0.08)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(orb, "scale", Vector3.ONE * 0.03, 0.08)
+	tw.tween_property(orb, "scale", Vector3.ONE * 0.85, maxf(t, 0.08)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(orb, "scale", Vector3.ONE * 0.1, 0.08)
 	tw.tween_callback(orb.queue_free)
 	_bits(hand, st, 8, -1.6, 0.0, maxf(t, 0.15), 180.0, 0.5)   # partículas puxadas para a mão (velocidade negativa)
 	circle_at(at, circle, st, t + 0.35)
 
 func circle_at(at: Vector3, radius: float, st: Dictionary, life: float) -> void:
 	var m := _ground_mat(st, 0)
-	m.set_shader_parameter("width", 0.06)
 	m.set_shader_parameter("spin", 1.6)
 	var mi := _mi(_plane(), m, at + Vector3(0, 0.09, 0))
-	mi.scale = Vector3.ONE * radius
+	mi.scale = Vector3.ONE * radius * 1.12
 	var tw := create_tween()
 	_tw_param(tw, m, "progress", 0.3, 1.0, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(maxf(0.0, life - 0.4))
 	_tw_param(tw, m, "fade", 1.0, 0.0, 0.22)
 	tw.tween_callback(mi.queue_free)
 
-## Disparo: rastro de arma em arco (yaw = para onde, tilt = inclinação do corte, arc em radianos).
+## Disparo: pincelada em arco (yaw = para onde, tilt = inclinação do corte, arc em radianos).
 func arc_trail(at: Vector3, yaw: float, radius: float, arc: float, tilt: float, st: Dictionary, t := 0.18, w := 0.3, h := 1.1) -> void:
 	var root := Node3D.new()
 	add_child(root)
 	root.position = at + Vector3(0, h, 0)
 	root.rotation = Vector3(0, yaw, tilt)
-	var m := _trail_mat(st)
-	m.set_shader_parameter("tail_len", 0.75)
-	var mi := _mi(_arc_mesh(arc, w), m, Vector3.ZERO, root)
+	var m := _trail_mat(st, 1.0)
+	m.set_shader_parameter("tail_len", 0.9)
+	var mi := _mi(_arc_mesh(arc, clampf(w * 1.5, 0.2, 0.6)), m, Vector3.ZERO, root)
 	mi.scale = Vector3.ONE * radius
 	var tw := create_tween()
 	_tw_param(tw, m, "head", 0.0, 1.0, t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -274,86 +365,156 @@ func straight_trail(a: Vector3, b: Vector3, st: Dictionary, w := 0.35, t := 0.12
 	d.y = 0
 	if d.length() < 0.05:
 		return
-	var m := _trail_mat(st)
-	m.set_shader_parameter("tail_len", 0.9)
-	var mi := _mi(_strip_mesh(), m, a + Vector3(0, lift, 0))
-	mi.rotation.y = atan2(d.x, d.z)
-	mi.scale = Vector3(w, 1, d.length())
-	# uma segunda fita de pé cruza a primeira: a estocada lê de qualquer ângulo de câmera
-	var m2 := m
-	var mi2 := _mi(_strip_mesh(), m2, Vector3.ZERO, mi)
-	mi2.rotation.z = PI / 2.0
+	# duas pinceladas que viram para a câmera em volta do eixo da estocada: o halo largo e o fio claro
+	var root := _along(a + Vector3(0, lift, 0), b + Vector3(0, lift, 0))
+	var len := d.length()
+	var mats := []
+	for q in [["trace_05", 1.9, 0.75], ["trace_06", 0.55, 1.0]]:
+		var m := _spr_mat(q[0], st, q[2], 1, 1.0, 0.1)
+		var mi := _mi(_quad_up(), m, Vector3.ZERO, root)
+		mi.scale = Vector3(w * float(q[1]) * 1.6, 0.05, 1)
+		mi.extra_cull_margin = len
+		mats.append([m, mi])
 	var tw := create_tween()
-	_tw_param(tw, m, "head", 0.0, 1.0, t).set_ease(Tween.EASE_OUT)
-	_tw_param(tw, m, "dissolve", 0.0, 1.0, 0.28)
-	tw.tween_callback(mi.queue_free)
+	tw.set_parallel(true)
+	for q in mats:
+		tw.tween_property(q[1], "scale:y", len * 1.08, t).set_ease(Tween.EASE_OUT)
+		_tw_param(tw, q[0], "dissolve", 0.0, 1.0, 0.26).set_delay(t)
+		tw.tween_property(q[1], "scale:x", 0.02, 0.26).set_delay(t).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(root.queue_free)
 
-## Impacto: clarão, faíscas da classe, anel de choque e luzinha.
+## Nó em p0 com o eixo +Y apontando para p1 (fitas, raios e caudas que giram em volta do próprio eixo).
+func _along(p0: Vector3, p1: Vector3, parent: Node3D = null) -> Node3D:
+	var root := Node3D.new()
+	(parent if parent else self).add_child(root)
+	var y := (p1 - p0).normalized()
+	var x := y.cross(Vector3.UP)
+	x = x.normalized() if x.length() > 0.01 else Vector3.RIGHT
+	root.transform = Transform3D(Basis(x, y, x.cross(y)), p0)
+	return root
+
+## Impacto: estouro pintado, estilhaços da classe, onda de choque, tufo de poeira e uma luzinha.
 func burst(at: Vector3, st: Dictionary, big := false, ring_r := 1.4) -> void:
 	var p := at + Vector3(0, 0.9, 0)
-	if not _calm():
-		var fm := _glow_mat(st, 0.9, 2.2)
-		var fl := _mi(_orb_hi(), fm, p)
-		fl.scale = Vector3.ONE * (0.3 if big else 0.18)
-		var tw := create_tween()
-		tw.tween_property(fl, "scale", Vector3.ONE * (0.95 if big else 0.6), 0.1).set_ease(Tween.EASE_OUT)
-		_tw_param(tw.parallel(), fm, "alpha", 0.9, 0.0, 0.16)
-		tw.tween_callback(fl.queue_free)
-		if not _lite():
-			var l := OmniLight3D.new()
-			l.light_color = st["c"]
-			l.light_energy = 2.5 if big else 1.4
-			l.omni_range = 4.0 if big else 2.5
-			l.shadow_enabled = false
-			add_child(l)
-			l.position = p
-			var tl := create_tween()
-			tl.tween_property(l, "light_energy", 0.0, 0.25)
-			tl.tween_callback(l.queue_free)
-	_bits(p, st, 18 if big else 10, 4.5 if big else 3.0, 0.6, 0.5, 80.0)
+	flash(p, st, 2.6 if big else 1.6, big)
+	if not _calm() and not _lite():
+		var l := OmniLight3D.new()
+		l.light_color = st["c"]
+		l.light_energy = 2.5 if big else 1.4
+		l.omni_range = 4.0 if big else 2.5
+		l.shadow_enabled = false
+		add_child(l)
+		l.position = p
+		var tl := create_tween()
+		tl.tween_property(l, "light_energy", 0.0, 0.25)
+		tl.tween_callback(l.queue_free)
+	_bits(p, st, 14 if big else 8, 4.5 if big else 3.0, 0.6, 0.5, 80.0)
+	if big and not _lite():
+		puff(at + Vector3(0, 0.35, 0), st["c"].lerp(Color(0.93, 0.86, 0.8), 0.6), 7, ring_r * 0.45, 1.1, 0.75, 0.5)
 	shock(at, ring_r * (1.5 if big else 1.0), st, 0.3)
+
+## Clarão do impacto: estouro de tinta com uma estrela no meio, abrindo depressa e se desfazendo.
+func flash(p: Vector3, st: Dictionary, size: float, big := false) -> void:
+	for q in [["scorch_03" if big else "scorch_01", 1.0, 0.24, 0.9], ["star_09", 0.62, 0.14, 0.95]]:
+		if q[0] == "star_09" and _calm():
+			continue
+		var s := sprite(q[0], st, p, size * 0.35 * float(q[1]), q[3])
+		var m: ShaderMaterial = s.material_override
+		var tw := create_tween()
+		tw.tween_property(s, "scale", Vector3.ONE * size * float(q[1]), float(q[2]) * 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		_tw_param(tw, m, "dissolve", 0.02, 1.0, float(q[2]))
+		tw.tween_callback(s.queue_free)
+
+## Tufo de fumaça ou poeira pintada: nuvens macias que incham, sobem um pouco e se desfazem (sem miolo claro).
+func puff(at: Vector3, c: Color, amount: int, radius: float, size: float, life := 0.9, alpha := 0.55, up := 0.5) -> void:
+	var st := {"c": c, "c2": c.lightened(0.35), "edge": c.lerp(Color(0.52, 0.46, 0.66), 0.55)}
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = _n(amount)
+	p.lifetime = life
+	p.explosiveness = 0.92
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = radius
+	p.direction = Vector3.UP
+	p.spread = 75.0
+	p.initial_velocity_min = up
+	p.initial_velocity_max = up + radius * 0.9
+	p.damping_min = 1.0
+	p.damping_max = 2.0
+	p.gravity = Vector3(0, 0.35, 0)
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -35.0
+	p.angular_velocity_max = 35.0
+	p.scale_amount_min = size * 0.7
+	p.scale_amount_max = size * 1.25
+	p.scale_amount_curve = _swell_curve()
+	p.color_ramp = _fade_ramp()
+	p.mesh = _quad()
+	p.material_override = _spr_mat(["smoke_04", "smoke_07", "smoke_08"].pick_random(), st, alpha, 0, 0.35, 0.6)
+	add_child(p)
+	p.position = at
+	p.emitting = true
+	get_tree().create_timer(life + 0.4).timeout.connect(p.queue_free)
+
+static var _swell: Curve
+static func _swell_curve() -> Curve:
+	if _swell == null:
+		_swell = Curve.new()
+		_swell.add_point(Vector2(0, 0.35))
+		_swell.add_point(Vector2(0.35, 0.85))
+		_swell.add_point(Vector2(1, 1.0))
+	return _swell
+
+static var _ramp: Gradient
+static func _fade_ramp() -> Gradient:
+	if _ramp == null:
+		_ramp = Gradient.new()
+		_ramp.offsets = PackedFloat32Array([0.0, 0.12, 0.5, 1.0])
+		_ramp.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.7), Color(1, 1, 1, 0.0)])
+	return _ramp
 
 ## Anel de choque no chão que corre até o raio.
 func shock(at: Vector3, radius: float, st: Dictionary, t := 0.35) -> void:
 	var m := _ground_mat(st, 2)
-	m.set_shader_parameter("width", clampf(0.5 / maxf(radius, 0.5), 0.04, 0.2))
 	var mi := _mi(_plane(), m, at + Vector3(0, 0.11, 0))
-	mi.scale = Vector3.ONE * radius
+	mi.scale = Vector3.ONE * radius * 1.12
 	var tw := create_tween()
-	_tw_param(tw, m, "progress", 0.1, 0.95, t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_tw_param(tw, m, "fade", 1.0, 0.0, t * 0.7).set_delay(t * 0.4)
+	_tw_param(tw, m, "progress", 0.15, 0.98, t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_tw_param(tw.parallel(), m, "fade", 1.0, 0.0, t).set_delay(t * 0.45)
 	tw.tween_callback(mi.queue_free)
 
-## Resíduo: decalque com ruído (rachadura, brasa) que demora a sumir; half_angle recorta um leque (yaw à frente).
+## Resíduo: marca pintada no chão que demora a sumir; half_angle recorta um leque (yaw à frente).
 func decal(at: Vector3, radius: float, st: Dictionary, life := 1.6, yaw := 0.0, half_angle := 3.2) -> void:
 	var m := _ground_mat(st, 1)
 	m.set_shader_parameter("half_angle", half_angle)
 	var mi := _mi(_plane(), m, at + Vector3(0, 0.08, 0))
-	mi.scale = Vector3.ONE * radius
+	mi.scale = Vector3.ONE * radius * 1.1
 	mi.rotation.y = yaw
 	var tw := create_tween()
 	_tw_param(tw, m, "progress", 0.2, 1.0, 0.16).set_ease(Tween.EASE_OUT)
 	# área grande some mais cedo (não fica cobrindo a tela)
 	var k := clampf(2.5 / maxf(radius, 0.5), 0.55, 1.0)
-	tw.tween_interval(life * 0.4 * k)
-	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.45 * k)
+	tw.tween_interval(life * 0.25 * k)
+	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.6 * k)
 	tw.tween_callback(mi.queue_free)
 
-## Faixa no chão com fenda que se abre de a até o comprimento (golpes em linha).
+## Faixa no chão que corre de a até o comprimento (golpes em linha).
 func ground_line(at: Vector3, yaw: float, length: float, width: float, st: Dictionary, t := 0.18, life := 1.2) -> void:
 	var m := _ground_mat(st, 3)
 	var mi := _mi(_plane(), m, at + Vector3(sin(yaw), 0, cos(yaw)) * (length / 2.0) + Vector3(0, 0.09, 0))
 	mi.rotation.y = yaw
-	mi.scale = Vector3(width / 2.0, 1, length / 2.0)
+	mi.scale = Vector3(width / 2.0 * 1.25, 1, length / 2.0)
 	var tw := create_tween()
-	_tw_param(tw, m, "progress", 0.0, 1.05, t)
-	tw.tween_interval(life * 0.4)
+	_tw_param(tw, m, "progress", 0.0, 1.1, t)
+	tw.tween_interval(life * 0.3)
 	_tw_param(tw, m, "fade", 1.0, 0.0, life * 0.6)
 	tw.tween_callback(mi.queue_free)
 
 ## Partículas na forma da classe. speed < 0 puxa para o centro (antecipação).
 func _bits(at: Vector3, st: Dictionary, amount: int, speed: float, up: float, life: float, spread := 70.0, radius := 0.0) -> void:
 	var shape: String = st.get("shape", "ember")
+	var spec: Array = BITS.get(shape, BITS["ember"])
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.amount = _n(amount)
@@ -376,178 +537,143 @@ func _bits(at: Vector3, st: Dictionary, amount: int, speed: float, up: float, li
 		p.gravity = Vector3(0, -9.0, 0) if shape in ["rock", "plate"] else (Vector3(0, 1.2, 0) if shape in ["ember", "note", "ray"] else Vector3(0, -2.5, 0))
 		p.damping_min = 1.0
 		p.damping_max = 3.0
-	var sm := 0.065
-	var sx := 0.14
-	match shape:
-		"rock":
-			sm = 0.07; sx = 0.16
-			p.angular_velocity_min = -360.0
-			p.angular_velocity_max = 360.0
-		"plate":
-			sm = 0.09; sx = 0.16
-		"shard", "ray", "streak", "thorn":
-			p.particle_flag_align_y = true
-			sm = 0.08; sx = 0.16
-	p.scale_amount_min = sm
-	p.scale_amount_max = sx
+	p.particle_flag_align_y = spec[3]
+	if not spec[3]:
+		p.angle_min = 0.0 if shape != "note" else -25.0
+		p.angle_max = 360.0 if shape != "note" else 25.0
+	p.scale_amount_min = spec[1]
+	p.scale_amount_max = spec[2]
 	p.scale_amount_curve = Gear.shrink_curve()
-	p.mesh = _shape_mesh(shape)
-	if shape == "rock":
-		p.material_override = _solid_mat(st["c"].darkened(0.55))
-	elif shape == "plate":
-		p.material_override = _add_mat(st["c"], 0.9)
-	else:
-		p.material_override = _add_mat(st["c2"] if shape in ["ray", "note"] else st["c"], 1.0)
+	p.mesh = _quad()
+	p.material_override = _spr_mat(spec[0], st, 1.0, 1 if spec[3] else 0, 1.0, 0.12)
 	add_child(p)
 	p.position = at
 	p.emitting = true
 	get_tree().create_timer(life + 0.4).timeout.connect(p.queue_free)
-	if shape == "rock":   # pedra vem com faísca laranja
-		_bits_plain(at, st["c"], amount / 2, speed, life * 0.8)
+	if shape == "rock" and speed > 0.0:   # as pedrinhas pintadas vêm com umas poucas pedras de verdade
+		_rocks(at, amount / 3, speed, life)
 
-func _bits_plain(at: Vector3, c: Color, amount: int, speed: float, life: float) -> void:
+func _rocks(at: Vector3, amount: int, speed: float, life: float) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.amount = _n(maxi(amount, 2))
-	p.lifetime = life
+	p.lifetime = life * 1.2
 	p.explosiveness = 0.95
 	p.direction = Vector3.UP
-	p.spread = 80.0
-	p.initial_velocity_min = absf(speed) * 0.5
-	p.initial_velocity_max = absf(speed) * 1.1
-	p.gravity = Vector3(0, -6, 0)
-	p.particle_flag_align_y = true
-	p.scale_amount_min = 0.03
-	p.scale_amount_max = 0.06
+	p.spread = 55.0
+	p.initial_velocity_min = speed * 0.5
+	p.initial_velocity_max = speed * 1.1
+	p.gravity = Vector3(0, -10, 0)
+	p.particle_flag_rotate_y = true
+	p.angle_max = 360.0
+	p.scale_amount_min = 0.25
+	p.scale_amount_max = 0.6
 	p.scale_amount_curve = Gear.shrink_curve()
-	p.mesh = _shape_mesh("shard")
-	p.material_override = _add_mat(c, 1.0)
+	p.mesh = _rock_mesh()
+	p.material_override = _solid_mat(Color(0.62, 0.47, 0.38))
 	add_child(p)
 	p.position = at
 	p.emitting = true
-	get_tree().create_timer(life + 0.4).timeout.connect(p.queue_free)
+	get_tree().create_timer(life * 1.2 + 0.4).timeout.connect(p.queue_free)
 
-## Resíduo: brasas (ou notas, luz) que sobem devagar e somem; fumaça escura só fora do modo leve.
+## Resíduo: faíscas de luz que sobem devagar e somem; fumaça pintada só fora do modo leve.
 func residue(at: Vector3, radius: float, st: Dictionary, smoke := false) -> void:
+	motes(at + Vector3(0, 0.2, 0), st, int(clampf(radius * 5.0, 5.0, 20.0)), radius * 0.7, 1.4)
+	if smoke and not _lite():
+		puff(at + Vector3(0, 0.4, 0), st["c"].lerp(Color(0.72, 0.66, 0.74), 0.72), 7, radius * 0.45, clampf(radius * 0.7, 0.9, 2.2), 1.4, 0.42)
+
+## Pontos de luz subindo devagar numa área.
+func motes(at: Vector3, st: Dictionary, amount: int, radius: float, life := 1.2, up := 0.7, parent: Node3D = null, scale := 1.0) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
-	p.amount = _n(int(clampf(radius * 6.0, 6.0, 26.0)))
-	p.lifetime = 1.4
+	p.amount = _n(amount)
+	p.lifetime = life
 	p.explosiveness = 0.5
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(radius * 0.7, 0.1, radius * 0.7)
+	p.emission_box_extents = Vector3(radius, 0.1, radius)
 	p.direction = Vector3.UP
 	p.spread = 20.0
-	p.initial_velocity_min = 0.3
-	p.initial_velocity_max = 1.0
+	p.initial_velocity_min = up * 0.5
+	p.initial_velocity_max = up * 1.6
 	p.gravity = Vector3(0, 0.8, 0)
-	p.scale_amount_min = 0.03
-	p.scale_amount_max = 0.07
+	p.scale_amount_min = 0.12
+	p.scale_amount_max = 0.3
 	p.scale_amount_curve = Gear.shrink_curve()
-	p.mesh = _shape_mesh("orb")
-	p.material_override = _add_mat(st["c"], 1.0)
-	add_child(p)
-	p.position = at + Vector3(0, 0.2, 0)
+	p.mesh = _quad()
+	p.material_override = _spr_mat("star_05" if st.get("shape", "") != "ray" else "star_07", st, 1.0, 0, 1.0, 0.1)
+	(parent if parent else self).add_child(p)
+	p.position = at
+	p.scale = Vector3.ONE * scale
 	p.emitting = true
-	get_tree().create_timer(1.9).timeout.connect(p.queue_free)
-	if smoke and not _lite():
-		var s := CPUParticles3D.new()
-		s.one_shot = true
-		s.amount = 8
-		s.lifetime = 1.3
-		s.explosiveness = 0.7
-		s.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-		s.emission_sphere_radius = radius * 0.5
-		s.direction = Vector3.UP
-		s.spread = 30.0
-		s.initial_velocity_min = 0.4
-		s.initial_velocity_max = 0.9
-		s.gravity = Vector3(0, 0.5, 0)
-		s.scale_amount_min = 0.4
-		s.scale_amount_max = 0.8
-		var curve := Curve.new()
-		curve.add_point(Vector2(0, 0.4))
-		curve.add_point(Vector2(0.5, 1.0))
-		curve.add_point(Vector2(1, 0.0))
-		s.scale_amount_curve = curve
-		s.mesh = _shape_mesh("orb")
-		var sm := StandardMaterial3D.new()
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.albedo_color = Color(0.16, 0.14, 0.13, 0.35)
-		s.material_override = sm
-		add_child(s)
-		s.position = at + Vector3(0, 0.4, 0)
-		s.emitting = true
-		get_tree().create_timer(1.8).timeout.connect(s.queue_free)
+	get_tree().create_timer(life + 0.5).timeout.connect(p.queue_free)
 
-## Projétil com núcleo, halo esticado na direção do voo e cauda de brilho (partículas no espaço do mundo).
+## Projétil: miolo de luz, cauda de cometa na direção do voo e um fio de centelhas que fica para trás.
 func missile(a: Vector3, b: Vector3, st: Dictionary, arrow: bool, t: float, on_arrive := Callable()) -> void:
 	var from := a + Vector3(0, 1.2, 0)
 	var to := b + Vector3(0, 0.9, 0)
-	var root := Node3D.new()
-	add_child(root)
-	root.position = from
-	if from.distance_to(to) > 0.05:
-		root.look_at_from_position(from, to + Vector3(0.001, 0, 0), Vector3.UP)
-	var core := _mi(_orb_hi(), _glow_mat(st, 1.0, 0.8), Vector3.ZERO, root)
-	core.scale = Vector3(0.07, 0.07, 0.42) if arrow else Vector3.ONE * 0.16
-	var halo := _mi(_orb_hi(), _glow_mat(st, 0.55, 2.0), Vector3(0, 0, 0.15), root)
-	halo.scale = Vector3(0.18, 0.18, 0.85) if arrow else Vector3(0.34, 0.34, 0.8)
-	var tail := CPUParticles3D.new()
-	tail.amount = _n(24)
-	tail.lifetime = 0.35
-	tail.local_coords = false
-	tail.direction = Vector3(0, 0, 1)
-	tail.spread = 12.0
-	tail.initial_velocity_min = 0.2
-	tail.initial_velocity_max = 0.8
-	tail.gravity = Vector3.ZERO
-	tail.scale_amount_min = 0.06
-	tail.scale_amount_max = 0.12
-	tail.scale_amount_curve = Gear.shrink_curve()
-	tail.mesh = _shape_mesh("orb")
-	tail.material_override = _add_mat(st["c"], 1.0)
-	root.add_child(tail)
-	tail.emitting = true
+	if from.distance_to(to) < 0.05:
+		to = from + Vector3(0, 0, 0.1)
+	var root := _along(from, to)
+	var tail := _mi(_quad_up(), _spr_mat("trace_06" if arrow else "trace_05", st, 1.0, 1, 1.0, 0.1), Vector3(0, -1.5 if arrow else -1.25, 0), root)
+	tail.scale = Vector3(0.42, 1.75, 1) if arrow else Vector3(1.0, 1.55, 1)
+	tail.extra_cull_margin = 2.0
+	var core: MeshInstance3D = null
+	if not arrow:
+		core = sprite("star_09" if str(st.get("shape", "")) in ["ray", "note"] else "fire_01", st, Vector3.ZERO, 0.75, 1.0, root)
+	else:
+		core = sprite("star_07", st, Vector3.ZERO, 0.5, 0.9, root)
+	var sparks := CPUParticles3D.new()
+	sparks.amount = _n(18)
+	sparks.lifetime = 0.35
+	sparks.local_coords = false
+	sparks.direction = Vector3(0, -1, 0)
+	sparks.spread = 25.0
+	sparks.initial_velocity_min = 0.3
+	sparks.initial_velocity_max = 1.0
+	sparks.gravity = Vector3.ZERO
+	sparks.scale_amount_min = 0.14
+	sparks.scale_amount_max = 0.32
+	sparks.scale_amount_curve = Gear.shrink_curve()
+	sparks.angle_max = 360.0
+	sparks.mesh = _quad()
+	sparks.material_override = _spr_mat("star_05", st, 0.9, 0, 1.0, 0.1)
+	root.add_child(sparks)
+	sparks.emitting = true
 	var tw := create_tween()
 	tw.tween_property(root, "position", to, t).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func():
 		core.visible = false
-		halo.visible = false
-		tail.emitting = false
+		tail.visible = false
+		sparks.emitting = false
 		if on_arrive.is_valid():
 			on_arrive.call())
 	tw.tween_interval(0.4)
 	tw.tween_callback(root.queue_free)
 
-## Coluna de luz (cura, bênção, sentença) presa ao chão.
-func pillar(at: Vector3, st: Dictionary, h := 3.0, r := 0.7, t := 0.7) -> void:
-	# luz da classe com borda macia (não um cilindro branco opaco): só as laterais, sem tampa
-	var a0 := 0.35 if not _calm() else 0.2
-	var pm := _glow_mat({"c": st["c"], "c2": st["c"].lerp(st["c2"], 0.5)}, a0, 1.2)
-	var mi := _mi(_cached("pillar_open", func(): return _tube_mesh()), pm, at)
-	mi.scale = Vector3(r * 0.2, h, r * 0.2)
+## Coluna de luz (cura, bênção, sentença): duas pinceladas verticais de frente para a câmera e o halo no pé. Com
+## parent, acompanha o corpo (scale desfaz a escala dele).
+func pillar(at: Vector3, st: Dictionary, h := 3.0, r := 0.7, t := 0.7, parent: Node3D = null, scale := 1.0) -> void:
+	var root := Node3D.new()
+	(parent if parent else self).add_child(root)
+	root.position = at
+	root.scale = Vector3.ONE * scale
+	var mats := []
+	for q in [["trace_05", 3.6, 1.12, 0.55], ["trace_06", 1.5, 1.0, 0.6]]:
+		var m := _spr_mat(q[0], st, q[3], 1, 0.75, 0.5)
+		m.set_shader_parameter("flip_v", true)
+		var mi := _mi(_quad_up(), m, Vector3(0, -0.12 * h, 0), root)
+		mi.scale = Vector3(r * float(q[1]) * 0.25, h * float(q[2]), 1)
+		mi.extra_cull_margin = h
+		mats.append([m, mi, r * float(q[1])])
+	var halo := sprite("light_02", st, Vector3(0, 0.25, 0), r * 2.2, 0.35, root, 0.5)
+	mats.append([halo.material_override, halo, r * 2.6])
 	var tw := create_tween()
-	tw.tween_property(mi, "scale", Vector3(r, h, r), 0.12).set_ease(Tween.EASE_OUT)
-	tw.tween_property(mi, "scale", Vector3(r * 0.1, h, r * 0.1), t).set_ease(Tween.EASE_IN)
-	_tw_param(tw.parallel(), pm, "alpha", a0, 0.0, t)
-	tw.tween_callback(mi.queue_free)
-
-## Tubo aberto (raio 1, altura 0..1, sem tampas), com normais para fora: a coluna de luz.
-func _tube_mesh() -> Mesh:
-	var stt := SurfaceTool.new()
-	stt.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 20
-	for i in n:
-		var a0 := TAU * i / n
-		var a1 := TAU * (i + 1) / n
-		var d0 := Vector3(sin(a0), 0, cos(a0))
-		var d1 := Vector3(sin(a1), 0, cos(a1))
-		for v in [[d0, 0.0], [d1, 0.0], [d1, 1.0], [d0, 0.0], [d1, 1.0], [d0, 1.0]]:
-			stt.set_normal(v[0])
-			stt.add_vertex(v[0] + Vector3(0, v[1], 0))
-	return stt.commit()
+	tw.set_parallel(true)
+	for q in mats:
+		tw.tween_property(q[1], "scale:x", q[2], 0.14).set_ease(Tween.EASE_OUT)
+		tw.tween_property(q[1], "scale:x", float(q[2]) * 0.3, t).set_delay(0.14).set_ease(Tween.EASE_IN)
+		_tw_param(tw, q[0], "dissolve", 0.0, 1.0, t * 0.85).set_delay(0.14 + t * 0.15)
+	tw.chain().tween_callback(root.queue_free)
 
 ## Peças da classe girando em volta da entidade (escudo, carapaça, véu).
 func orbit(eid, st: Dictionary, count := 5, t := 1.0, r := 0.9) -> void:
@@ -560,41 +686,53 @@ func orbit(eid, st: Dictionary, count := 5, t := 1.0, r := 0.9) -> void:
 	root.position = Vector3(0, 1.0 * inv, 0)
 	root.scale = Vector3.ONE * inv
 	var shape: String = st.get("shape", "ember")
-	var mat: Material = _solid_mat(st["c"].darkened(0.5)) if shape == "rock" else _add_mat(st["c"], 0.85)
 	for i in count:
 		var a := TAU * i / count
-		var piece := _mi(_shape_mesh(shape), mat, Vector3(sin(a), randf_range(-0.4, 0.5), cos(a)) * r, root)
-		piece.scale = Vector3.ONE * (0.22 if shape in ["rock", "plate"] else 0.16)
-		piece.rotation = Vector3(randf() * TAU, a, randf() * TAU)
-		if shape == "plate":
-			piece.rotation = Vector3(PI / 2.0, a, 0)
+		var pos := Vector3(sin(a), randf_range(-0.4, 0.5), cos(a)) * r
+		if shape == "rock":
+			var piece := _mi(_rock_mesh(), _solid_mat(Color(0.62, 0.47, 0.38)), pos, root)
+			piece.scale = Vector3.ONE * 0.9
+			piece.rotation = Vector3(randf() * TAU, a, randf() * TAU)
+		else:
+			var spec: Array = BITS.get(shape, BITS["ember"])
+			var s := sprite(spec[0], st, pos, 0.75, 0.95, root)
+			if spec[3]:
+				(s.material_override as ShaderMaterial).set_shader_parameter("roll", 0.0)
+	# o véu da aura: uma pincelada em redemoinho em volta do corpo
+	var tm := _trail_mat(st, 0.0)
+	tm.set_shader_parameter("head", 1.0)
+	tm.set_shader_parameter("tail_len", 1.0)
+	var band := _mi(_arc_mesh(TAU * 0.9, 0.3), tm, Vector3(0, 0.05, 0), root)
+	band.scale = Vector3.ONE * r * 1.15
 	root.scale = Vector3.ONE * inv * 0.2
 	var tw := create_tween()
 	tw.tween_property(root, "scale", Vector3.ONE * inv, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(root, "rotation:y", TAU * t * 0.8, t)
-	tw.tween_property(root, "scale", Vector3.ONE * inv * 1.4, 0.15)
+	_tw_param(tw.parallel(), tm, "dissolve", 0.0, 1.0, t)
+	tw.tween_property(root, "scale", Vector3.ONE * inv * 0.05, 0.15)
 	tw.tween_callback(root.queue_free)
 
-## Raio entre dois pontos (fio incandescente, laço de proteção).
+## Raio entre dois pontos (fio incandescente, laço de proteção, corrente).
 func beam(a: Vector3, b: Vector3, st: Dictionary, t := 0.35, w := 0.12) -> void:
 	var p0 := a + Vector3(0, 1.2, 0)
 	var p1 := b + Vector3(0, 1.0, 0)
 	var d := p1.distance_to(p0)
 	if d < 0.1:
 		return
-	var root := Node3D.new()
-	add_child(root)
-	root.position = (p0 + p1) / 2.0
-	root.look_at_from_position(root.position, p1 + Vector3(0.001, 0, 0), Vector3.UP)
-	var inner := _mi(_cached("beam", func(): return Gear.cyl(1.0, 1.0, 1.0, 8)), _add_mat(st["c2"], 0.95), Vector3.ZERO, root)
-	inner.rotation.x = PI / 2.0
-	inner.scale = Vector3(w * 0.5, d, w * 0.5)
-	var outer := _mi(_cached("beam", func(): return Gear.cyl(1.0, 1.0, 1.0, 8)), _add_mat(st["c"], 0.4), Vector3.ZERO, root)
-	outer.rotation.x = PI / 2.0
-	outer.scale = Vector3(w * 1.6, d, w * 1.6)
+	var root := _along(p0, p1)
 	var tw := create_tween()
-	tw.tween_property(root, "scale", Vector3(0.2, 0.2, 1.0), t).set_ease(Tween.EASE_IN)
-	tw.tween_callback(root.queue_free)
+	tw.set_parallel(true)
+	for q in [["trace_06", 11.0, 0.7], ["trace_03", 9.0, 1.0]]:
+		var m := _spr_mat(q[0], st, q[2], 1, 1.0, 0.05)
+		var mi := _mi(_quad_up(), m, Vector3(0, -0.06 * d, 0), root)
+		mi.scale = Vector3(w * float(q[1]), d * 1.12, 1)
+		mi.extra_cull_margin = d
+		tw.tween_property(mi, "scale:x", w * 0.6, t).set_ease(Tween.EASE_IN)
+		_tw_param(tw, m, "dissolve", 0.0, 1.0, t * 0.6).set_delay(t * 0.5)
+	for e in [Vector3.ZERO, Vector3(0, d, 0)]:
+		var s := sprite("star_09", st, e, w * 7.0, 0.9, root)
+		tw.tween_property(s, "scale", Vector3.ONE * w, t)
+	tw.chain().tween_callback(root.queue_free)
 
 # --- peso do golpe (D211) --------------------------------------------------------------------------------------
 
@@ -607,7 +745,7 @@ const MAX_RIBBONS := 6
 var _ribbons := 0
 
 ## Fita que segue a base e a ponta do gume (vrm_character.weapon_edge) de delay até delay + t, guardando os pontos
-## dos últimos ~0,12 s; um ImmediateMesh refeito por quadro, com cor da classe e núcleo claro, que some pela cauda.
+## dos últimos ~0,12 s; um ImmediateMesh refeito por quadro, com a pincelada da classe (skill_trail.gdshader), que some pela cauda.
 func weapon_ribbon(node: Node3D, st: Dictionary, delay: float, t: float, heavy: bool) -> void:
 	if not node.has_method("weapon_edge") or _ribbons >= (MAX_RIBBONS >> 1 if _lite() else MAX_RIBBONS):
 		return
@@ -641,12 +779,9 @@ class Ribbon extends MeshInstance3D:
 		global_transform = Transform3D.IDENTITY
 		mesh = _im
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.vertex_color_use_as_albedo = true
-		m.no_depth_test = false
+		var m: ShaderMaterial = fx._trail_mat({"c": c, "c2": c2}, 1.0)   # a mesma pincelada dos arcos
+		m.set_shader_parameter("head", 1.0)
+		m.set_shader_parameter("tail_len", 1.0)
 		m.render_priority = 2   # por cima das marcas no chão (-1) e dos rastros fixos
 		material_override = m
 
@@ -673,20 +808,12 @@ class Ribbon extends MeshInstance3D:
 		_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		for p in _pts:
 			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
-			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
-			_im.surface_set_color(Color(c.r, c.g, c.b, 0.3 * a))
-			_im.surface_add_vertex(p[1])
-			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.9 * a))
-			_im.surface_add_vertex(mid)
-		_im.surface_end()
-		_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		for p in _pts:
-			var a := clampf(1.0 - (_t - float(p[0])) / keep, 0.0, 1.0)
-			var mid: Vector3 = (p[1] as Vector3).lerp(p[2], 0.55)
-			_im.surface_set_color(Color(c2.r, c2.g, c2.b, 0.9 * a))
-			_im.surface_add_vertex(mid)
-			_im.surface_set_color(Color(c.r, c.g, c.b, 0.8 * a))
-			_im.surface_add_vertex(p[2])
+			# o gume novo vai até a ponta da pincelada; a cauda se afina até a ponta da arma
+			var base: Vector3 = (p[2] as Vector3).lerp(p[1], 0.35 + 0.65 * a)
+			for v in [[base, 0.0], [p[2], 1.0]]:
+				_im.surface_set_color(Color(1, 1, 1, a))
+				_im.surface_set_uv(Vector2(a * 0.95, v[1]))
+				_im.surface_add_vertex(v[0])
 		_im.surface_end()
 
 ## Peso do golpe pesado: tremor (world.shake_near respeita a opção "Tremor da tela"), pausa no impacto de quem golpeia
@@ -706,7 +833,7 @@ func punch(eid, at: Vector3, st: Dictionary, amount: float, victim = null) -> vo
 		if n.has_method("hit_stop"):
 			n.hit_stop(0.045)
 	var dust := {"c": st["c"].lerp(Color(0.55, 0.5, 0.42), 0.6), "c2": st["c2"], "shape": "ember"}
-	_bits(at + Vector3(0, 0.12, 0), dust, 10, 2.6, 0.15, 0.45, 85.0, 0.6)
+	puff(at + Vector3(0, 0.2, 0), dust["c"].lerp(Color(0.95, 0.88, 0.78), 0.45), 8, 0.6, 0.9, 0.7, 0.55, 0.2)
 
 # --- entrada pelo vfx.gd --------------------------------------------------------------------------------------
 
@@ -846,7 +973,7 @@ func _release_kind(kind: String, eid, st: Dictionary, eff: Dictionary, src: Vect
 			var to: Vector3 = tgt if (kind == "charge" and tgt != null) else src
 			var from: Vector3 = src - fwd * 2.5 if kind == "dash" else src
 			straight_trail(from, to if kind == "charge" else src, st, 0.9, 0.12, 0.9)
-			_bits(src + Vector3(0, 0.2, 0), {"c": Color(0.6, 0.52, 0.42), "c2": Color(0.8, 0.72, 0.6), "shape": "ember"}, 10, 1.6, 0.4, 0.6, 60.0)
+			puff(src + Vector3(0, 0.2, 0), Color(0.86, 0.78, 0.66), 8, 0.5, 0.8, 0.7, 0.55, 0.3)
 			_bits(src + Vector3(0, 0.8, 0), st, 10, 2.0, 0.3, 0.4, 70.0)
 			if kind == "charge" and tgt != null:
 				ground_line(src, yaw, src.distance_to(tgt), 0.9, st, 0.12, 0.8)
@@ -961,10 +1088,10 @@ func _rain(at: Vector3, radius: float, st: Dictionary, pulses: int, every: float
 			p.initial_velocity_max = 15.0
 			p.gravity = Vector3(0, -10, 0)
 			p.particle_flag_align_y = true
-			p.scale_amount_min = 0.12
-			p.scale_amount_max = 0.2
-			p.mesh = _shape_mesh(st.get("shape", "thorn"))
-			p.material_override = _add_mat(st["c"], 1.0)
+			p.scale_amount_min = 1.0
+			p.scale_amount_max = 1.7
+			p.mesh = _quad()
+			p.material_override = _spr_mat("trace_06", st, 1.0, 1, 1.0, 0.1)
 			add_child(p)
 			p.position = at + Vector3(0, 5.5, 0)
 			p.emitting = true

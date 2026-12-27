@@ -1,46 +1,38 @@
-// Rastro de golpe das habilidades (D198, skill_fx.gd): fita em arco ou reta com UV.x ao longo (0 = cauda, 1 = ponta)
-// e UV.y de través. A ponta avança com "head", a cauda some em "tail_len"; "dissolve" come a fita com ruído e
-// deixa a borda do recorte mais quente. Cor cheia misturada (núcleo claro, borda saturada), sem sombra e sem textura (compatível com gl_compatibility).
+// Rastro de golpe das habilidades (skill_fx.gd): fita em arco, reta ou presa ao gume da arma, com UV.x ao longo
+// (0 = cauda, 1 = ponta) e UV.y de través. O traço é a pincelada de uma textura de assets/fx/ (Kenney, CC0), esticada
+// ao longo da fita; a ponta avança com "head", a cauda some em "tail_len" e "dissolve" come a fita pela textura de
+// fumaça. Cor em três tons macios, como o sprite (skill_glow.gdshader).
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
+uniform sampler2D tex : filter_linear_mipmap, repeat_disable, hint_default_white;
+uniform sampler2D grain : filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform vec4 tint : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 uniform vec4 core : source_color = vec4(1.0, 0.95, 0.85, 1.0);
+uniform vec4 edge : source_color = vec4(0.5, 0.25, 0.4, 1.0);
 uniform float head = 1.0;
 uniform float tail_len = 0.7;
 uniform float dissolve = 0.0;
 uniform float seed = 0.0;
 uniform float energy = 1.0;
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = hash(i);
-	float b = hash(i + vec2(1.0, 0.0));
-	float c = hash(i + vec2(0.0, 1.0));
-	float d = hash(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
+uniform float alpha = 1.0;
+uniform float bow = 0.0;   // 1: gume no lado de fora (arcos): a pincelada encosta na borda externa
 
 void fragment() {
-	float x = UV.x;
-	float y = UV.y * 2.0 - 1.0;
-	float along = clamp((x - (head - tail_len)) / max(tail_len, 0.001), 0.0, 1.0);
-	along *= step(x, head);
-	float across = 1.0 - abs(y);
-	float d = vnoise(vec2(x * 11.0 + seed, y * 2.5 + TIME * 4.0)) * 0.65 + vnoise(vec2(x * 27.0 - seed, y * 6.0)) * 0.35;
-	if (d < dissolve) {
-		discard;
+	float along = clamp((UV.x - (head - tail_len)) / max(tail_len, 0.001), 0.0, 1.0) * step(UV.x, head);
+	float y = mix(UV.y, pow(UV.y, 2.2), bow);
+	// a pincelada (vertical na textura, miolo no meio) deitada ao longo da fita; ocupa a largura toda
+	float stroke = texture(tex, vec2(0.5 + (y - 0.5) * 0.36, 1.0 - clamp(along, 0.02, 0.98))).r;
+	float hair = texture(grain, vec2(y * 0.55 + seed, UV.x * 0.16 + seed * 0.37)).r;
+	float taper = smoothstep(0.0, 0.75, along) * (1.0 - smoothstep(0.97, 1.0, along));
+	float width = smoothstep(0.0, 0.35, UV.y) * (1.0 - smoothstep(mix(0.65, 0.93, bow), 1.0, UV.y));
+	float v = clamp(max(stroke, 0.55 * width) * mix(0.55, 1.25, hair) * 1.25, 0.0, 1.0) * taper * width;
+	if (dissolve > 0.0) {
+		v *= smoothstep(dissolve - 0.12, dissolve + 0.1, hair * 0.85 + 0.1 * along);
 	}
-	float edge = smoothstep(dissolve, dissolve + 0.14, d);
-	float hot = pow(across, 5.0) * along;
-	float a = pow(along, 1.4) * smoothstep(0.0, 0.55, across);
-	vec3 col = mix(tint.rgb, core.rgb, clamp(hot * 1.4, 0.0, 1.0));
-	col += tint.rgb * (1.0 - edge) * 1.6 * step(0.001, dissolve);
-	float lum = dot(col, vec3(0.299, 0.587, 0.114));
-	col = mix(vec3(lum), col, 1.3);
-	ALBEDO = clamp(col * energy, 0.0, 1.8);
-	ALPHA = clamp(a * 1.25 * mix(1.0, edge, step(0.001, dissolve)), 0.0, 1.0);
+	vec3 col = mix(edge.rgb, tint.rgb, smoothstep(0.08, 0.32, v));
+	float hot = smoothstep(0.5, 0.85, v);
+	col = mix(col, core.rgb, hot);
+	ALBEDO = col * mix(1.0, energy, hot);
+	ALPHA = clamp(v * 1.5, 0.0, 1.0) * alpha * COLOR.a;
 }

@@ -1,0 +1,3 @@
+# texturas extraídas pelo importador do Godot a partir dos .glb (recriadas na importação)
+*.png
+*.png.import

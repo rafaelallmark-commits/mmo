@@ -32,6 +32,7 @@ const SHOTS := [
 ]
 
 var out_dir := ""
+var only := ""
 var w: MockWorld
 var fx: Node3D
 var cam: Camera3D
@@ -51,6 +52,9 @@ func start(dir: String) -> void:
 	add_child(w)
 	# --skillshots-escuro: o mesmo palco embaixo da terra (Galerias do Eco, chão escuro, sol fraco)
 	var dark := "--skillshots-escuro" in OS.get_cmdline_user_args()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--skillclass="):
+			only = a.get_slice("=", 1)
 	var env := WorldEnvironment.new()
 	env.environment = Scenery.environment("galerias_eco" if dark else "pedrambar")
 	env.environment.fog_enabled = false
@@ -100,6 +104,9 @@ func _run() -> void:
 	_dummy("b", Vector3(0, 0, 4.0), Color(0.62, 0.32, 0.3))
 	_dummy("c", Vector3(2.2, 0, 1.2), Color(0.4, 0.52, 0.62))
 	for shot in SHOTS:
+		# --skillclass=emberweaver,bastion: só essas classes
+		if only != "" and not shot[0] in only.split(","):
+			continue
 		var cls: String = shot[0]
 		var ch: Node3D = Art.character(cls, shot[1], false, Color.WHITE, 0, shot[2])
 		w.add_child(ch)
