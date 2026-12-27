@@ -139,7 +139,7 @@ func _process(_d: float) -> void:
 				row[j]._process(0.001)
 				if row[j].ap != null:
 					for q in 6:
-						row[j].ap.advance(0.062 if j != 3 else 0.03)
+						row[j].ap.advance(0.045 if j != 3 else 0.03)
 			row[4].debug_death(1.0)
 		wait = 300
 	_until = Time.get_ticks_msec() + wait

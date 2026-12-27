@@ -19,7 +19,7 @@ const MODELS := {
 	"stego": ["stego", -0.11, 10.5, "", 0.0], "croc": ["croc", -0.066, 1.284, "", 0.0], "boar": ["boar", -1.035, 2.122, "", PI],
 	"mole": ["mole", -0.019, 1.41, "", 0.0], "roach": ["roach", 0.0, 0.427, "", 0.0], "larva": ["larva", 0.0, 0.57, "", 0.0],
 	"limule": ["limule", 0.0, 1.26, "", 0.0], "dredge": ["dredge", -0.6, 11.0, "", 0.0], "bat": ["bat", -0.2, 2.2, "", PI], "eagle": ["eagle", -1.5, 3.4, "", 0.0],
-	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0], "trilobite": ["trilobite", 0.0, 2.389, "", 0.0],
+	"eyedrone": ["eyedrone", -0.504, 0.994, "", 0.0], "quadshell": ["quadshell", 0.0, 1.326, "", 0.0],
 	"george": ["mech_george", 0.0, 6.455, "", 0.0], "leela": ["mech_leela", 0.0, 5.213, "", 0.0], "mike": ["mech_mike", 0.0, 5.287, "", 0.0], "stan": ["mech_stan", 0.0, 6.412, "", 0.0],
 	"clanker": ["kk_clanker", 0.0, 3.79, "large", 0.0], "4gtn": ["kk_4gtn", 0.0, 4.156, "large", 0.0], "forgotten": ["kk_4gtn_forgotten", 0.0, 4.156, "large", 0.0],
 	"golem": ["kk_frostgolem", 0.0, 4.16, "large", 0.0], "knight": ["kk_blackknight", 0.0, 4.691, "large", 0.0],

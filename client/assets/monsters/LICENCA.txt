@@ -26,7 +26,7 @@ OpenGameArt.org
   larva     Alien Bug Animated, cdmir           https://opengameart.org/content/alien-bug-animated
   bat       Vampire Bat (Animated), Danimal     https://opengameart.org/content/vampire-bat-animated
   bell      High-poly church bell, Lamoot       https://opengameart.org/content/high-poly-church-bell
-  limule    Limule, Snabisch
+  limule    Swamp Limule, Snabisch             (cópia CC0 publicada no conjunto cc0-monsters)
 
 CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 
@@ -36,4 +36,8 @@ CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
             continua sob a CC-BY-SA 3.0.
 
 Alterações nos demais: convertidos para .glb, só os clipes usados, texturas de até 1024 px, sem mapas de normal,
-normais suavizadas, o morcego com menos polígonos e a toupeira (rato) sem o rabo.
+normais suavizadas, o morcego com menos polígonos e a toupeira (rato) sem o rabo. O javali e a
+salamandra vinham com meia malha (espelho do Blender); a outra metade foi refeita por espelhamento.
+
+Os arquivos da KayKit vêm da The Complete KayKit Collection v6 (texto do autor: "License: (Creative Commons Zero,
+CC0)"), obtida de uma cópia pública no GitHub (GeorgeQLe/assets-kaykit-3d-characters) e dos repositórios do autor.
