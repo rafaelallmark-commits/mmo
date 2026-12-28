@@ -14,7 +14,7 @@ void vertex() {
 	// de perto a linha engrossa pouco; de longe afina com a distância
 	float px = width * clamp(20.0 / max(d, 0.1), 0.6, 1.7) * (VIEWPORT_SIZE.y / 1080.0);
 	clip.xy += off * px * 2.0 / VIEWPORT_SIZE * clip.w * min(1.0, length(n.xy) * 1.6);
-	POSITION = d > far_m ? vec4(0.0, 0.0, -10.0, 1.0) : clip;
+	POSITION = d > far_m || IN_SHADOW_PASS ? vec4(0.0, 0.0, -10.0, 1.0) : clip;
 }
 
 void fragment() {

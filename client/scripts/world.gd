@@ -1120,6 +1120,8 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 		cam_pos.y = floor_y
 	camera.global_position = cam_pos
 	camera.look_at(look, Vector3.UP)
+	if sun_light:
+		Scenery.sombra_de_jogo(sun_light, cam_pos.y - look.y + 1.2, -camera.global_rotation.x, cam_pos.distance_to(look), camera.fov)
 	_apply_shake()
 
 ## Soma trauma ao tremor da tela (só eventos do jogador local: golpes de outros jogadores virariam ruído).

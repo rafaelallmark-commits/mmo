@@ -15,6 +15,7 @@ uniform float max_thickness = 0.06;
 void vertex() {
 	float d = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
 	VERTEX += NORMAL * clamp(per_meter * d, min_thickness, max_thickness);
+	if (IN_SHADOW_PASS) { VERTEX = vec3(0.0); }   // a casca do traço não faz sombra
 }
 
 void fragment() {

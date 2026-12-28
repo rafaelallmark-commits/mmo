@@ -196,8 +196,34 @@ func descarrega() -> void:
 	for g in _lote.values():
 		var m := MM.mesh(g["id"], g["op"])
 		for lista in (g["cel"] as Dictionary).values():
-			_multimesh(m, null, lista, g["sombra"], g["alcance"])
+			var mmi := _multimesh(m, null, lista, false, g["alcance"])
+			if g["sombra"]:
+				mmi.set_meta("faz_sombra", true)   # para o medidor voltar ao jeito antigo (custo.gd)
+	_descarrega_sombras()
 	_lote.clear()
+
+## Quem faz sombra: a peça visível não entra no mapa de sombras; no lugar dela vai uma malha só de posições
+## (mundo_models.malha_sombra), a mesma para todas as tintas do modelo e em células menores.
+func _descarrega_sombras() -> void:
+	var lotes := {}
+	for g in _lote.values():
+		if not g["sombra"]:
+			continue
+		var k := "%s|%s|%s" % [g["id"], g["alcance"], g["op"].get("balanco", "")]
+		if not lotes.has(k):
+			lotes[k] = {"malha": MM.malha_sombra(g["id"], g["op"]), "alcance": g["alcance"], "cel": {}}
+		var cel: Dictionary = lotes[k]["cel"]
+		for lista in (g["cel"] as Dictionary).values():
+			for t: Transform3D in lista:
+				var c := Vector2i(int(floor(t.origin.x / CELULA_SOMBRA)), int(floor(t.origin.z / CELULA_SOMBRA)))
+				if not cel.has(c):
+					cel[c] = []
+				cel[c].append(t)
+	for g in lotes.values():
+		for lista in (g["cel"] as Dictionary).values():
+			_multimesh(g["malha"], null, lista, true, g["alcance"]).set_meta("so_sombra", true)
+
+const CELULA_SOMBRA := 36.0
 
 ## Transformação comum: posição, giro em graus e escala (número ou Vector3).
 static func em(pos: Vector3, giro := 0.0, esc: Variant = 1.0) -> Transform3D:
@@ -240,9 +266,7 @@ static func xf(pos: Vector3, rot_deg := Vector3.ZERO, scl := Vector3.ONE) -> Tra
 	return Transform3D(b, pos)
 
 # ---------------- montagem ----------------
-func _multimesh(mesh: Mesh, mat: Material, xforms: Array, shadows := true, vis_end := 0.0) -> void:
-	if xforms.is_empty():
-		return
+func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vis_end := 0.0) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -252,11 +276,12 @@ func _multimesh(mesh: Mesh, mat: Material, xforms: Array, shadows := true, vis_e
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if so_sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if vis_end > 0.0:
 		mmi.visibility_range_end = vis_end
 		mmi.visibility_range_end_margin = 6.0
 	add_child(mmi)
+	return mmi
 
 func _build_terrain(pal: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
@@ -341,7 +366,8 @@ func _build_ground_cover(pal: Dictionary) -> void:
 					var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(larg, alt / float(malhas[qual][2]), larg))
 					listas[qual].append(Transform3D(b, Vector3(x, livre.altura(x, z) - 0.02, z)))
 				for q in 3:
-					_multimesh(malhas[q][0], malhas[q][1], listas[q], false, 64.0)
+					if not listas[q].is_empty():
+						_multimesh(malhas[q][0], malhas[q][1], listas[q], false, 64.0)
 				cz += bloco
 			cx += bloco
 	SceneryKit.canteiros(self, map, pal, livre)
@@ -597,6 +623,39 @@ static func setup_sun(sun: DirectionalLight3D, map_id: String) -> void:
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 0.75
+
+## Sombra da câmera de jogo: uma faixa só, do tamanho do que a tela mostra. As quatro faixas se sobrepunham (com
+## a mistura entre elas, cada peça era desenhada até quatro vezes) e a primeira cobria o ar entre a câmera e o chão; com
+## o atlas inteiro numa faixa, o ponto da sombra em volta do personagem fica do mesmo tamanho ou menor que antes.
+## alto: altura da câmera sobre o chão; incl: inclinação (rad); dist: da câmera ao personagem.
+static func sombra_de_jogo(sun: DirectionalLight3D, alto: float, incl: float, dist: float, fov := 45.0) -> void:
+	# profundidade em que o topo da tela encontra o chão (1 m abaixo, para os baixios), com a folga do esmaecer
+	var meio := deg_to_rad(fov * 0.5)
+	var teto := maxf(58.0, dist * 1.3)
+	var a := incl - meio
+	var ate := teto if a < 0.05 else minf((alto + 1.0) * cos(meio) / sin(a) / 0.95, teto)
+	# em degraus e com folga na volta: mudar o alcance ou o corte muda a grade dos pontos da sombra
+	var agora := sun.directional_shadow_max_distance
+	var era_perto := sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# câmera baixa e colada: uma faixa para o personagem e outra para o fundo
+	var perto := dist < (15.0 if era_perto else 14.0) and ate > (31.0 if era_perto else 34.0)
+	var modo := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if perto else DirectionalLight3D.SHADOW_ORTHOGONAL
+	var alcance := agora
+	if sun.directional_shadow_mode != modo or ate > agora or ate < agora - 5.0:
+		alcance = ceilf(ate / 2.0) * 2.0
+	var esmaece := 0.8 if ate >= teto else 0.95
+	if sun.directional_shadow_mode == modo and alcance == agora and is_equal_approx(sun.directional_shadow_fade_start, esmaece) \
+			and (not perto or absf((dist + 6.0) / alcance - sun.directional_shadow_split_1) < 0.04):
+		return
+	sun.directional_shadow_mode = modo
+	sun.directional_shadow_max_distance = alcance
+	sun.directional_shadow_split_1 = (dist + 6.0) / alcance
+	sun.directional_shadow_fade_start = esmaece
+	# mesma maciez e mesmo descolamento em centímetros que as faixas de antes tinham à distância do personagem
+	var ponto := 1.85 * (alcance if not perto else (dist + 6.0) * 1.5) / 4096.0
+	var antes := remap(clampf(dist, 13.0, 21.0), 13.0, 21.0, 0.0136, 0.0244) if dist < 21.0 else remap(clampf(dist, 26.0, 48.0), 26.0, 48.0, 0.0244, 0.047)
+	sun.shadow_blur = clampf(0.75 * antes / ponto, 0.6, 1.5)
+	sun.shadow_bias = 0.05 * 70.0 / (1.85 * alcance + 20.0) / maxf(1.0, sun.shadow_blur)
 
 ## Luz ambiente dos materiais unshaded (personagens VRM; global ambient_tint, D190): a cor ambiente do mapa numa
 ## fração fixa, para acompanhar o clima do lugar sem lavar o personagem.

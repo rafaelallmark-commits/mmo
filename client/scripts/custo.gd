@@ -5,6 +5,7 @@ extends Node
 var main
 var QUENTE := 4
 var AMOSTRAS := 7
+var _cam := ""
 
 func _espera(n: int) -> void:
 	for i in n:
@@ -25,7 +26,11 @@ func start(m) -> void:
 		await get_tree().create_timer(2.5).timeout
 		while not main.in_world or main.world == null or main.world.me().is_empty() or get_tree().has_group("tela_carregando"):
 			await get_tree().process_frame
+		if q.size() > 4:   # mapa:x:z:distância:inclinação da câmera
+			main.world.cam_dist = float(q[3])
+			main.world.cam_pitch = float(q[4])
 		await get_tree().create_timer(3.0).timeout
+		_cam = "" if q.size() < 5 else "_" + q[3]
 		await _ponto(q[0])
 	print("[custo] OK")
 	get_tree().quit(0)
@@ -58,7 +63,7 @@ func _ponto(nome: String) -> void:
 		"filtro leve": [func(): RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW), func(): RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)],
 		"sem ruido novo": [func(): _ruido(w, true), func(): _ruido(w, false)],
 		"lod 1": [func(): vp.mesh_lod_threshold = 1.0, func(): vp.mesh_lod_threshold = 2.0],
-		"sombra 75": [func(): sol.directional_shadow_max_distance = 75.0, func(): sol.directional_shadow_max_distance = 58.0],
+		"sombra antiga": [func(): _sombra_antiga(w, true), func(): _sombra_antiga(w, false)],
 		# a versão de antes numa tela Retina de 1506 linhas, e a nova na mesma tela (1080 linhas) e no último degrau
 		"antes retina": [func(): _antes(w, true, 1506.0), func(): _antes(w, false, 0.0)],
 		"depois retina": [func(): vp.scaling_3d_scale = 1080.0 / vp.size.y, func(): vp.scaling_3d_scale = escala],
@@ -71,7 +76,7 @@ func _ponto(nome: String) -> void:
 		V[k][0].call()
 		await _mede(k)
 		if main.args.has("fotos"):
-			get_viewport().get_texture().get_image().save_png("%s/%s_%s_%s.png" % [main.args["sceneshots"], main.args["fotos"], nome, k.replace(" ", "_")])
+			get_viewport().get_texture().get_image().save_png("%s/%s_%s_%s.png" % [main.args["sceneshots"], main.args["fotos"], nome + _cam, k.replace(" ", "_")])
 		V[k][1].call()
 	if not main.args.has("vivo"):
 		w.process_mode = Node.PROCESS_MODE_INHERIT
@@ -107,9 +112,28 @@ func _antes(w, on: bool, linhas: float) -> void:
 		vp.scaling_3d_scale = _guarda["escala"]
 	w.world_env.ssil_enabled = on
 	vp.mesh_lod_threshold = 1.0 if on else 2.0
-	w.sun_light.directional_shadow_max_distance = 75.0 if on else 58.0
+	_sombra_antiga(w, on)
+	if on:
+		w.sun_light.directional_shadow_max_distance = 75.0
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if on else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 	_ruido(w, on)
+
+## A sombra de antes: quatro faixas e cada peça visível no mapa de sombras.
+func _sombra_antiga(w, on: bool) -> void:
+	var sol: DirectionalLight3D = w.sun_light
+	if on:
+		_guarda["sombra"] = {}
+		for p in ["directional_shadow_mode", "directional_shadow_split_1", "directional_shadow_max_distance", "directional_shadow_fade_start", "shadow_bias", "shadow_blur"]:
+			_guarda["sombra"][p] = sol.get(p)
+		w.scenery.setup_sun(sol, str(main.map_def().get("id", "")))
+	else:
+		for p in _guarda["sombra"]:
+			sol.set(p, _guarda["sombra"][p])
+	for c in w.scenery.get_children():
+		if c.has_meta("faz_sombra"):
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif c is MultiMeshInstance3D and c.has_meta("so_sombra"):
+			c.visible = not on
 
 func _relva(w, on: bool) -> void:
 	for c in w.scenery.get_children():

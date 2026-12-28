@@ -26,6 +26,7 @@ void vertex() {
 		vec3 olho = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 		VERTEX += normalize(VERTEX - olho) * recuo;
 	}
+	if (IN_SHADOW_PASS) { VERTEX = vec3(0.0); }   // a casca do traço não faz sombra
 }
 
 void fragment() {

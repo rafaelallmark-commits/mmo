@@ -9,6 +9,7 @@ const BASE := "res://assets/mundo/"
 const TEX := "res://assets/mundo/texturas/"
 const PINTADO := preload("res://shaders/pintado.gdshader")
 const VEU := preload("res://shaders/pintado_veu.gdshader")
+const SOMBRA := preload("res://shaders/sombra.gdshader")
 const FOLHA := preload("res://shaders/foliage.gdshader")
 
 ## material do kit -> [textura, tipo]. Tipos: solido, vertice (cor do vértice × textura), folha (escala de tintas),
@@ -118,6 +119,58 @@ static func mesh(id: String, op := {}) -> ArrayMesh:
 				out.surface_remove(s)
 	_mesh[key] = out
 	return out
+
+## Malha que só faz sombra: as superfícies opacas viram uma só, com posições soldadas e níveis de detalhe
+## próprios, sem o passe do véu. Folha e hera continuam recortadas pela textura.
+static func malha_sombra(id: String, op := {}) -> ArrayMesh:
+	var key := "sombra|%s|%s" % [id, op.get("balanco", "")]
+	if _mesh.has(key):
+		return _mesh[key]
+	var cru := _base(id)
+	var out: ArrayMesh = cru[0].duplicate()
+	var cx := out.get_aabb()
+	var pts := PackedVector3Array()
+	var ind := PackedInt32Array()
+	for s in range(out.get_surface_count() - 1, -1, -1):
+		var nome := str(cru[1][s])
+		if not (_nova(id) and NOVOS.has(nome)) and MATS.get(nome, ["", ""])[1] in ["folha", "planta", "hera"]:
+			var m := _material(id, nome, cru[2][s], op, cx)
+			_com_veu(m, 0.0)
+			out.surface_set_material(s, _veu.get(m, m))
+			continue
+		var de := out.surface_get_arrays(s)
+		var base := pts.size()
+		pts.append_array(de[Mesh.ARRAY_VERTEX])
+		var di: PackedInt32Array = de[Mesh.ARRAY_INDEX] if de[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pts.size() - base))
+		if base > 0:
+			for k in di.size():
+				di[k] += base
+		ind.append_array(di)
+		out.surface_remove(s)
+	if not ind.is_empty():
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = pts
+		a[Mesh.ARRAY_INDEX] = ind
+		var st := SurfaceTool.new()
+		st.create_from_arrays(a)
+		st.generate_normals()   # solda os pontos iguais; as normais só guiam a simplificação
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+		im.generate_lods(60.0, -1.0, [])
+		a = im.get_surface_arrays(0)
+		a[Mesh.ARRAY_NORMAL] = null
+		var lods := {}
+		for l in im.get_surface_lod_count(0):
+			lods[im.get_surface_lod_size(0, l)] = im.get_surface_lod_indices(0, l)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods)
+		if _mat_sombra == null:
+			_mat_sombra = ShaderMaterial.new()
+			_mat_sombra.shader = SOMBRA
+		out.surface_set_material(out.get_surface_count() - 1, _mat_sombra)
+	_mesh[key] = out
+	return out
+static var _mat_sombra: ShaderMaterial
 
 ## Só a peça alta tapa quem joga: ela ganha o passe do véu. A baixa nem faz a conta.
 static func _com_veu(m: ShaderMaterial, alto: float) -> ShaderMaterial:

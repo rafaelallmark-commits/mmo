@@ -39,6 +39,9 @@ void vertex() {
 		VERTEX.x += sin(TIME * 1.3 + inst.x * 0.37 + inst.z * 0.23) * balanco * k * k;
 		VERTEX.z += cos(TIME * 1.1 + inst.x * 0.3) * balanco * 0.6 * k * k;
 	}
+#ifdef VEU_PASSE
+	if (IN_SHADOW_PASS) { VERTEX = vec3(0.0); }   // o véu não faz sombra
+#endif
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL + vec3(0.0, 1e-5, 0.0));
 }
