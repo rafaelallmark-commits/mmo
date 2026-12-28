@@ -66,7 +66,7 @@ const nearest = (c, pred, from = c.me()) => (c.snap?.ents ?? []).filter((e) => e
 
 // Rato para os passos 2 e 3 longe de Ligia e de Caio, ainda presos: o caminho até um rato colado a eles faria
 // Ligia pedir o tônico (a fala de chegada sai uma vez só, a até 7 m) ou os bichos de Caio aparecerem antes da
-// hora (a até 6 m; o passo 6 os espera novos). Os ratos do Campo do Sulco vagam até perto dos dois; a 11 m, quem
+// hora (a até 6 m), no meio da luta com o rato. Os ratos do Campo do Sulco vagam até perto dos dois; a 11 m, quem
 // luta fica longe; sem nenhum rato assim, vale o mais perto.
 const ratForSteps = (c) => {
   const away = ['Ligia', 'Caio'].map((n) => follower(c, n)).filter((f) => f && f.st === 'trapped');
