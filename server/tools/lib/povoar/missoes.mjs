@@ -62,12 +62,12 @@ export class MapaDoMundo {
   alcancavel(mapId, mapaAtual, nivel) { return rota(this.adj, mapaAtual, mapId, nivel) !== null; }
 
   // Área para caçar o monstro: a mais perto pela rota (no mesmo mapa, a mais perto do robô).
-  areaDoMonstro(monstro, mapaAtual, nivel, eu) {
+  areaDoMonstro(monstro, mapaAtual, nivel, eu, lotacao = null) {
     let melhor = null, nota = Infinity;
     for (const a of this.spawns.get(monstro) ?? []) {
       const r = rota(this.adj, mapaAtual, a.mapId, nivel);
       if (!r) continue;
-      const n = r.length * 1000 + (a.mapId === mapaAtual && eu ? dist(eu, a) : 0);
+      const n = r.length * 1000 + (a.mapId === mapaAtual && eu ? dist(eu, a) : 0) + (lotacao ? lotacao(a) * 60 : 0);
       if (n < nota) { nota = n; melhor = a; }
     }
     return melhor;
@@ -151,7 +151,7 @@ export function proximoPasso(mundo, diario, ctx, { feitos, bloqueado, desistidas
       const chave = `${q.id}:${i}`;
       if (CACA.has(o.type)) {
         const m = mundo.monstroDoObjetivo(o, nivel);
-        if (!caca && m && mundo.cacavel(m, nivel, ctx.emGrupo) && !bloqueado(`caca:${m}`)) caca = { quest: q.id, monster: m };
+        if (!caca && m && mundo.cacavel(m, nivel, ctx.emGrupo) && !bloqueado(`caca:${m}`) && !ctx.lotado?.(m)) caca = { quest: q.id, monster: m };
         anteriores = false;
         continue;
       }

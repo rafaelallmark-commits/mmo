@@ -66,6 +66,21 @@ export class Praca {
     return true;
   }
 
+  // ---------- caça sem fila (D231) ----------
+  // Quantos outros robôs caçam na área, por monstro dela: 1 = um robô por monstro.
+  lotacao(r, area) {
+    let n = 0;
+    for (const o of this.robos.values()) if (o !== r && o.area?.id === area.id && !o.tarefa) n++;
+    return n / Math.max(1, area.count);
+  }
+
+  // Quantos outros robôs já batem neste monstro.
+  batendo(r, monstro) {
+    let n = 0;
+    for (const o of this.robos.values()) if (o !== r && o.mapa === r.mapa && o.alvoId === monstro) n++;
+    return n;
+  }
+
   // ---------- grupos ----------
   grupoDe(nome) {
     for (const [id, g] of this.grupos) if (g.membros.has(nome)) return { id, ...g, g };

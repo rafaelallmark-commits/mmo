@@ -209,7 +209,7 @@ export function areasDeCaca(data) {
 // proximidade — continuam na janela inteira e pesam mais. Áreas evitadas (onde o bot caiu há
 // pouco) ficam de fora enquanto houver outra: antes de voltar a uma delas, a janela desce um
 // nível por vez (até 3 abaixo); só então aceita as evitadas.
-export function escolherArea(areas, adj, { nivel, ajuste = 0, mapaAtual, evitar = new Set() }) {
+export function escolherArea(areas, adj, { nivel, ajuste = 0, mapaAtual, evitar = new Set(), lotacao = null }) {
   const perigo = ajuste < 0;
   const passivo = (a) => a.def.aggro === 'passive';
   const teto = (a) => (perigo && !passivo(a) ? nivel + ajuste : nivel + 1);
@@ -225,7 +225,8 @@ export function escolherArea(areas, adj, { nivel, ajuste = 0, mapaAtual, evitar 
     const r = rota(adj, mapaAtual, a.mapId, nivel);
     const L = a.def.level;
     const densidade = passivo(a) ? 0 : (a.count / (Math.PI * a.radius * a.radius)) * 100;
-    const nota = Math.abs(L - alvo(a)) + (L > alvo(a) ? 0.35 : 0) - (passivo(a) ? (perigo ? 1.2 : 0.3) : 0) + densidade * 0.05 + r.length * 0.05 - a.count * 0.01;
+    const nota = Math.abs(L - alvo(a)) + (L > alvo(a) ? 0.35 : 0) - (passivo(a) ? (perigo ? 1.2 : 0.3) : 0) + densidade * 0.05 + r.length * 0.05 - a.count * 0.01
+      + (lotacao ? lotacao(a) * 1.5 : 0); // cheia de colegas (robôs do povoador): prefere outra
     if (nota < melhorNota) { melhorNota = nota; melhor = a; }
   }
   return melhor;

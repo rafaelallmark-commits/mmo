@@ -29,6 +29,9 @@ const POCOES_MANA = ['potion_mp_m', 'potion_mp_s'];
 const AVISOS_DA_PROVA = new Set(['rock', 'steam']);
 const MARGEM_DENTRO = BODY + 0.5;
 const SAQUE_VALIDADE_MS = 30 * 60_000;
+const AJUDANTES = 2;           // quantos robôs batem no mesmo monstro normal (o servidor divide XP, saque e missão)
+const AJUDANTES_ELITE = 5;
+const AREA_CHEIA = 1.25;       // robôs por monstro: acima disso a caça de missão espera e ele caça em outro lugar
 const INTERVALO_CONVITE_MS = 10_500; // o servidor recusa (too_fast) um convite a menos de 10 s do anterior
 
 // Métodos do robô da simulação que só leem o estado (visão, ficha, planos): emprestados como estão.
@@ -87,7 +90,7 @@ export class Robo {
     this.andando = null; this.descansando = false; this.descansoDesde = 0; this.fuga = null;
     this.cd = {}; this.buffAte = {}; this.potPronto = 0; this.gcdAte = 0; this.conjurando = null;
     this.ultimaIdaEquip = -1e9; this.saque = new Map(); this.falhasSaque = new Map();
-    this.area = null; this.reavaliarArea = true; this.ajuste = 0; this.ajusteAte = 0; this.evitarArea = new Map();
+    this.area = null; this.areaEm = 0; this.passeio = null; this.reavaliarArea = true; this.ajuste = 0; this.ajusteAte = 0; this.evitarArea = new Map();
     this.tarefa = null; this.pendenteNivel = true; this.morto = false; this.morteEm = 0; this.ultimoAbate = 0;
     this.avisos = new Map(); this.esquiva = null; this.avisosProva = []; this.provaEstado = null; this.piloto = null;
     this.ultimoGolpe = -1e9; this.tentativasProva = 0; this.mecanicas = { avisos: 0, dentro: 0, esquivas: 0, esperas: 0, golpes: {}, efeitos: {} };
@@ -985,14 +988,18 @@ export class Robo {
     // líder de um grupo: fica no mapa do grupo (os colegas podem não ter rota, pelo nível, para outro);
     // uma caça de missão ou uma área melhor em outro mapa espera o grupo acabar
     const mapaDoGrupo = this.ctx.praca.mapaDoGrupo(this);
+    // de tempos em tempos olha de novo: um lugar que encheu perde para outro mais vazio
+    if (this.now - this.areaEm > 150_000) { this.areaEm = this.now; if (this.area && this.lotacao(this.area) > 0.75) this.reavaliarArea = true; }
     const aqui = (a) => !mapaDoGrupo || a.mapId === mapaDoGrupo;
-    const cacaMissao = this.cacaMissao ? this.mundoDados.areaDoMonstro(this.cacaMissao.monster, this.mapa, this.level, eu) : null;
+    const cacaMissao = this.cacaMissao ? this.areaDaMissao(this.cacaMissao.monster, eu) : null;
     if (cacaMissao && aqui(cacaMissao)) {
       if (cacaMissao.id !== this.area?.id) { this.area = cacaMissao; this.andando = null; this.log(`caça de missão: ${cacaMissao.monster} em ${cacaMissao.mapId}`); }
       this.area.missao = true;
     } else if (!this.area || this.reavaliarArea || this.area.missao || !aqui(this.area)) {
       const areas = mapaDoGrupo ? this.areas.filter(aqui) : this.areas;
-      const nova = escolherArea(areas, this.adj, { nivel: this.level, ajuste: this.ajuste, mapaAtual: this.mapa, evitar: this.areasEvitadas() });
+      const nova = escolherArea(areas, this.adj, { nivel: this.level, ajuste: this.ajuste, mapaAtual: this.mapa, evitar: this.areasEvitadas(),
+        // quem já está na área só sai se outra estiver bem mais vazia (nada de trocar toda hora)
+        lotacao: (a) => Math.max(0, this.lotacao(a) - (a.id === this.area?.id ? 0.35 : 0)) });
       if (nova && nova.id !== this.area?.id) { this.area = nova; this.andando = null; }
     }
     this.reavaliarArea = false;
@@ -1005,6 +1012,16 @@ export class Robo {
       return true;
     }
     return false;
+  }
+
+  lotacao(a) { return this.ctx.praca.lotacao(this, a); }
+
+  // Área da caça de missão: a mais perto, a não ser que outra do mesmo monstro esteja bem mais vazia.
+  areaDaMissao(monstro, eu) { return this.mundoDados.areaDoMonstro(monstro, this.mapa, this.level, eu, (a) => this.lotacao(a)); }
+
+  lotado(monstro, eu) {
+    const a = this.areaDaMissao(monstro, eu);
+    return !!a && this.lotacao(a) > AREA_CHEIA * (this.area?.id === a.id ? 1.4 : 1);
   }
 
   async cacar(eu, mundo) {
@@ -1032,8 +1049,12 @@ export class Robo {
       if (!def || def.daily) continue;
       const daArea = m.def === a.monster && dist(m, a) <= a.radius + 12;
       if (def.rank !== 'normal' && !daArea) continue;
-      // monstro de outro jogador (fora do grupo): não rouba
-      if (m.tgt && m.tgt !== this.eid && !(this.party && mundo.get(m.tgt)?.party === this.party.id)) continue;
+      // monstro de um jogador de verdade (fora do grupo): não rouba; o de outro robô, ajuda, até um limite
+      const dono = m.tgt && m.tgt !== this.eid ? mundo.get(m.tgt) : null;
+      const doGrupo = !!this.party && dono?.party === this.party.id;
+      if (m.tgt && m.tgt !== this.eid && !doGrupo && !this.ctx.praca.ehRobo(dono?.n)) continue;
+      const batendo = this.ctx.praca.batendo(this, m.id);
+      if (batendo >= (def.rank === 'normal' ? AJUDANTES : AJUDANTES_ELITE) && !doGrupo) continue;
       const dm = dist(eu, m);
       if (!daArea && (def.level > this.level + 1 || def.level < this.level - 2)) continue;
       if (!daArea && dm > 20) continue;
@@ -1045,7 +1066,7 @@ export class Robo {
         if (od?.aggro !== 'aggressive' || dist(o, m) > 8.5) continue;
         vizinhos += o.def === m.def ? 10 : 6;
       }
-      const n = dm + vizinhos;
+      const n = dm + vizinhos + batendo * 7; // um monstro livre um pouco mais longe vale mais que dividir
       if (daArea) { if (n < nota) { nota = n; alvo = m; } } else if (!longe && def.level >= this.level - 1 && n < notaOutro) { notaOutro = n; alvoOutro = m; }
     }
     alvo ??= alvoOutro;
@@ -1055,12 +1076,15 @@ export class Robo {
       else this.evitarAlvo.set(alvo.id, this.now + 10_000);
       return;
     }
-    if (dist(eu, p) > 2.5) {
-      if (!this.andando || this.andando.motivo !== 'area' || this.now - this.paradoDesde > 2000) {
-        if (!await this.moverPara(p.x, p.z, 'area')) await this.moverPara(a.x, a.z, 'area');
-      }
+    // ninguém livre agora: ronda a beirada da área (cada robô num lado) em vez de juntar todos no mesmo ponto
+    if (!this.passeio || this.passeio.area !== a.id || this.now > this.passeio.ate) {
+      const base = Math.atan2(p.z - a.z, p.x - a.x), r = dist(a, p);
+      const ang = base + (Math.random() - 0.5) * 2.4;
+      this.passeio = { area: a.id, x: a.x + Math.cos(ang) * r, z: a.z + Math.sin(ang) * r, ate: this.now + 5000 + Math.random() * 7000 };
+      if (dist(eu, this.passeio) > 1.5 && !await this.moverPara(this.passeio.x, this.passeio.z, 'area')) await this.moverPara(p.x, p.z, 'area');
       return;
     }
+    if (dist(eu, this.passeio) > 1.5) return;
     this.andando = null;
     // parado esperando o próximo monstro: de vez em quando um comentário
     if (Math.random() < 0.002) this.falar('caca');
@@ -1089,7 +1113,7 @@ export class Robo {
 
   async missoes(eu, mundo) {
     if (this.lider()) return false; // em grupo, quem decide para onde ir é o líder
-    const ctx = { classId: this.classId, nivel: this.level, mapa: this.mapa, emGrupo: !!this.party };
+    const ctx = { classId: this.classId, nivel: this.level, mapa: this.mapa, emGrupo: !!this.party, lotado: (m) => this.lotado(m, eu) };
     const { acao, caca } = proximoPasso(this.mundoDados, this.diario, ctx, { feitos: this.feitos, bloqueado: (k) => this.bloqueado(k), desistidas: this.desistidas });
     const mudouCaca = (caca?.monster ?? null) !== (this.cacaMissao?.monster ?? null);
     this.cacaMissao = caca;
