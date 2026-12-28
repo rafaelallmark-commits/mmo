@@ -10,6 +10,7 @@ const Gear := preload("res://scripts/gear.gd")
 const MM := preload("res://scripts/mundo_models.gd")
 const SceneryKit := preload("res://scripts/scenery_kit.gd")
 const SKY := preload("res://shaders/sky.gdshader")
+const RelvaMalhas := preload("res://scripts/relva_malhas.gd")
 const GRASS := preload("res://shaders/grass.gdshader")
 const TERRAIN_SH := preload("res://shaders/terrain.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
@@ -449,7 +450,7 @@ static func xf(pos: Vector3, rot_deg := Vector3.ZERO, scl := Vector3.ONE) -> Tra
 	return Transform3D(b, pos)
 
 # ---------------- montagem ----------------
-func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vis_end := 0.0) -> MultiMeshInstance3D:
+func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vis_end := 0.0, margem := ALCANCE_FOLGA) -> MultiMeshInstance3D:
 	if xforms.is_empty():
 		return null
 	var mm := MultiMesh.new()
@@ -464,7 +465,7 @@ func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vi
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if so_sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if vis_end > 0.0:
 		mmi.visibility_range_end = vis_end
-		mmi.visibility_range_end_margin = ALCANCE_FOLGA
+		mmi.visibility_range_end_margin = margem
 	add_child(mmi)
 	return mmi
 
@@ -507,6 +508,8 @@ func _paleta_grama(m: ShaderMaterial, pal: Dictionary) -> void:
 const RELVA := {"oficina_soterrada": 2.6, "galerias_eco": 2.6, "cava_primeira": 2.6, "arena_prova": 0.0, "ultima_eclusa": 0.0,
 	"brejo_bombas": 4.0, "canais_eclusa": 3.6, "pedrambar": 3.4, "vau_de_nacar": 3.6}
 
+const PEDACO_RELVA := 10.0
+
 func _build_ground_cover(pal: Dictionary) -> void:
 	var id: String = map.get("id", "")
 	var dens: float = RELVA.get(id, 4.2)
@@ -522,7 +525,8 @@ func _build_ground_cover(pal: Dictionary) -> void:
 			gm.set_shader_parameter("altura", par[1])
 			gm.set_shader_parameter("banda_dura", 0.35)
 			gm.set_shader_parameter("borda", 0.0)
-			malhas.append([MM.mesh(par[0]), gm, par[1]])
+			gm.set_meta("kit", par[0])
+			malhas.append([RelvaMalhas.malha(par[0]), gm, par[1]])
 		var bloco := 20.0
 		var cx := -10.0
 		while cx < terrain.w + 10.0:
@@ -550,9 +554,17 @@ func _build_ground_cover(pal: Dictionary) -> void:
 					var larg := alt / float(malhas[qual][2]) * rng.randf_range(1.5, 2.1)
 					var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(larg, alt / float(malhas[qual][2]), larg))
 					listas[qual].append(Transform3D(b, Vector3(x, livre.altura(x, z) - 0.02, z)))
+				# D228: o sorteio segue em blocos de 20 m, mas a placa recebe pedaços menores: fora da tela não custam
+				# nada e os do fundo usam a malha simplificada. O tufo some a 46 m (grass.gdshader): daí o alcance.
 				for q in 3:
-					if not listas[q].is_empty():
-						_multimesh(malhas[q][0], malhas[q][1], listas[q], false, 64.0)
+					var pedacos := {}
+					for t in listas[q]:
+						var c := Vector2i(int((t.origin.x - cx) / PEDACO_RELVA), int((t.origin.z - cz) / PEDACO_RELVA))
+						if not pedacos.has(c):
+							pedacos[c] = []
+						pedacos[c].append(t)
+					for l in pedacos.values():
+						_multimesh(malhas[q][0], malhas[q][1], l, false, 46.0 + PEDACO_RELVA * 0.75, 0.0)
 				cz += bloco
 			cx += bloco
 	SceneryKit.canteiros(self, map, pal, livre)

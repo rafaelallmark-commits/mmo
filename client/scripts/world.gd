@@ -1124,6 +1124,26 @@ func _update_camera(delta: float, focus: Vector3) -> void:
 	if sun_light:
 		Scenery.sombra_de_jogo(sun_light, cam_pos.y - look.y + 1.2, -camera.global_rotation.x, cam_pos.distance_to(look), camera.fov)
 	_apply_shake()
+	_poupa_fundo()
+
+## D228: com a câmera alta só se vê chão, e mesmo assim o céu (ou a névoa de fundo das cavernas) custa um passe da placa,
+## que guarda e relê as 4 amostras da tela inteira, além do mapa de luz dele. Se os dois cantos de cima da tela batem no
+## chão antes do fim do relevo (420 m além do mapa), o fundo sai; quando o horizonte entra na tela, ele volta.
+func _poupa_fundo() -> void:
+	if world_env == null or RenderingServer.get_current_rendering_method() != "forward_plus":
+		return
+	if not world_env.has_meta("fundo"):
+		world_env.set_meta("fundo", world_env.background_mode)
+	# atrás da tela Carregando o fundo é sempre desenhado: a placa monta o céu ali, não na primeira vez que o horizonte entra
+	var so_chao: bool = camera.current and main.loading == null and not main.args.has("fundo-sempre")
+	for x in [0.0, camera.get_viewport().get_visible_rect().size.x]:
+		var d := camera.project_ray_normal(Vector2(x, 0.0))
+		# 35 m: o ponto mais fundo do relevo, abaixo do zero (o lago de brasa da Última Eclusa)
+		so_chao = so_chao and (camera.global_position.y + 35.0) * Vector2(d.x, d.z).length() < -d.y * 380.0
+	# BG_CAMERA_FEED sem câmera nenhuma: no Forward+ é o único fundo que só limpa a tela, sem passe próprio
+	var modo: int = Environment.BG_CAMERA_FEED if so_chao else int(world_env.get_meta("fundo"))
+	if world_env.background_mode != modo:
+		world_env.background_mode = modo as Environment.BGMode
 
 ## Soma trauma ao tremor da tela (só eventos do jogador local: golpes de outros jogadores virariam ruído).
 func add_trauma(amount: float) -> void:

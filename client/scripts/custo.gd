@@ -52,6 +52,7 @@ func _ponto(nome: String) -> void:
 		Net.hold = true
 		w.process_mode = Node.PROCESS_MODE_DISABLED
 		main.ui.visible = false
+		Engine.time_scale = 0.0   # o vento dos shaders também para
 	var so := str(main.args.get("variantes", ""))
 	var V := {
 		"completo": [func(): pass, func(): pass],
@@ -69,6 +70,14 @@ func _ponto(nome: String) -> void:
 		"depois retina": [func(): vp.scaling_3d_scale = 1080.0 / vp.size.y, func(): vp.scaling_3d_scale = escala],
 		"depois minimo": [func(): vp.scaling_3d_scale = 670.0 / vp.size.y, func(): vp.scaling_3d_scale = escala],
 		"veu em tudo": [func(): w.scenery.veu_em_tudo(true), func(): w.scenery.veu_em_tudo(false)],   # como antes: discard e segundo passe no mapa inteiro
+		# D228: o que valia antes de cada corte de pontos e de memória da placa
+		"ceu sempre": [func(): env.background_mode = env.get_meta("fundo", env.background_mode), func(): w._poupa_fundo()],
+		"chao inteiro": [func(): _ruido(w, true, "CHAO_INTEIRO"), func(): _ruido(w, false)],
+		"relva em blocos": [func(): _relva_blocos(w, true), func(): _relva_blocos(w, false)],
+		"antes D228": [func(): _d228(w, true), func(): _d228(w, false)],
+		"msaa 2x": [func(): vp.msaa_3d = Viewport.MSAA_2X, func(): vp.msaa_3d = msaa],
+		# só os cortes da D228, na mesma resolução de "depois retina"
+		"retina sem cortes": [func(): _cortes(w, false); vp.scaling_3d_scale = 1080.0 / vp.size.y, func(): _cortes(w, true); vp.scaling_3d_scale = escala],
 		"sem relva": [func(): _relva(w, false), func(): _relva(w, true)],
 	}
 	for k in V:
@@ -79,13 +88,32 @@ func _ponto(nome: String) -> void:
 		if main.args.has("fotos"):
 			get_viewport().get_texture().get_image().save_png("%s/%s_%s_%s.png" % [main.args["sceneshots"], main.args["fotos"], nome + _cam, k.replace(" ", "_")])
 		V[k][1].call()
+	_andando(w)
 	if not main.args.has("vivo"):
 		w.process_mode = Node.PROCESS_MODE_INHERIT
 		main.ui.visible = true
+		Engine.time_scale = 1.0
 		Net.hold = false
 
+## Processador gasto por quadro para escolher as peças vazadas (scenery.vaza), andando 60 m a 6 m/s.
+func _andando(w) -> void:
+	var cam: Camera3D = w.camera
+	var p0 := cam.global_position
+	var foco: Vector3 = w.scenery._vaza_foco
+	var ts := []
+	for i in 600:
+		var d := Vector3(sin(i * 0.0105), 0, 1.0 - cos(i * 0.0105)) * 9.5
+		cam.global_position = p0 + d
+		var t := Time.get_ticks_usec()
+		w.scenery.vaza(foco + d)
+		ts.append((Time.get_ticks_usec() - t) / 1000.0)
+	cam.global_position = p0
+	w.scenery.vaza(foco)
+	ts.sort()
+	print("[custo] vazado andando: metade abaixo de %.2f ms, p95 %.2f, pior %.2f" % [ts[300], ts[570], ts[599]])
+
 var _guarda := {}
-func _ruido(w, conta: bool) -> void:
+func _ruido(w, conta: bool, def := "RUIDO_CONTA") -> void:
 	for c in w.scenery.get_children():
 		var m = c.get("material_override")
 		if not m is ShaderMaterial or m.shader == null or not m.shader.resource_path.get_file() in ["terrain.gdshader", "grass.gdshader"] and not _guarda.has(m):
@@ -94,10 +122,10 @@ func _ruido(w, conta: bool) -> void:
 			if _guarda.has(m):
 				continue   # material repetido em vários blocos: já trocado
 			_guarda[m] = m.shader
-			var k: String = "conta|" + m.shader.resource_path
+			var k: String = def + "|" + m.shader.resource_path
 			if not _guarda.has(k):
 				var s := Shader.new()
-				s.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define RUIDO_CONTA\n")
+				s.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define %s\n" % def)
 				_guarda[k] = s
 			m.shader = _guarda[k]
 		elif _guarda.has(m):
@@ -114,9 +142,14 @@ func _antes(w, on: bool, linhas: float) -> void:
 	w.world_env.ssil_enabled = on
 	vp.mesh_lod_threshold = 1.0 if on else 2.0
 	_sombra_antiga(w, on)
+	w.scenery.veu_em_tudo(on)
 	if on:
 		w.sun_light.directional_shadow_max_distance = 75.0
-	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if on else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
+		w.world_env.background_mode = w.world_env.get_meta("fundo", w.world_env.background_mode)
+	else:
+		w._poupa_fundo()
+	_relva_blocos(w, on)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if on else RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 300.0)
 	_ruido(w, on)
 
 ## A sombra de antes: quatro faixas e cada peça visível no mapa de sombras.
@@ -140,6 +173,42 @@ func _relva(w, on: bool) -> void:
 	for c in w.scenery.get_children():
 		if c is MultiMeshInstance3D and c.material_override is ShaderMaterial and (c.material_override as ShaderMaterial).shader == w.scenery.GRASS:
 			c.visible = on
+
+func _d228(w, on: bool) -> void:
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM if on else RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 300.0)
+	if on:
+		_relva_blocos(w, true)
+		_ruido(w, true, "CHAO_INTEIRO")
+		w.world_env.background_mode = w.world_env.get_meta("fundo", w.world_env.background_mode)
+	else:
+		_ruido(w, false)
+		_relva_blocos(w, false)
+		w._poupa_fundo()
+
+func _cortes(w, on: bool) -> void:
+	_d228(w, not on)
+	_sombra_antiga(w, not on)
+	w.scenery.veu_em_tudo(not on)
+
+## Relva em blocos de 20 m, com as malhas do kit e o alcance de antes.
+func _relva_blocos(w, on: bool) -> void:
+	_relva(w, not on)
+	for n in get_tree().get_nodes_in_group("relva_blocos"):
+		n.free()
+	if not on:
+		return
+	var g := {}
+	for c in w.scenery.get_children():
+		if c is MultiMeshInstance3D and c.material_override is ShaderMaterial and (c.material_override as ShaderMaterial).shader == w.scenery.GRASS:
+			for i in c.multimesh.instance_count:
+				var t: Transform3D = c.multimesh.get_instance_transform(i)
+				var k := [c.material_override, floorf((t.origin.x + 10.0) / 20.0), floorf((t.origin.z + 10.0) / 20.0)]
+				if not g.has(k):
+					g[k] = [w.scenery.MM.mesh(c.material_override.get_meta("kit")), []]
+				g[k][1].append(t)
+	for k in g:
+		w.scenery._multimesh(g[k][0], k[0], g[k][1], false, 64.0)
+		w.scenery.get_child(-1).add_to_group("relva_blocos")
 
 func _mede(nome: String) -> void:
 	await _espera(QUENTE)

@@ -6,7 +6,7 @@
 ; [display] window/stretch/mode="canvas_items": a interface (base 1280x720) acompanha a janela em 1080p, 4K e Retina;
 ; o 3D continua na resolução nativa. O jogo abre em tela cheia; F11, Alt+Enter ou as opções saem dela (main.gd).
 ; [rendering] Godot 4.8 com Forward+ em alta qualidade (D213): MSAA 3D 4x (sem FXAA), sombra direcional 4096 com
-; filtro suave médio e 4 faixas, SSAO/SSIL de qualidade alta. GPU sem Vulkan/D3D12 cai sozinha no OpenGL 3
+; filtro suave médio e 4 faixas, SSAO de qualidade baixa em meia resolução (D228: igual à média a olho nu). GPU sem Vulkan/D3D12 cai sozinha no OpenGL 3
 ; (rendering_device/fallback_to_opengl3), onde os efeitos de tela somem e o resto continua igual.
 
 config_version=5
@@ -146,7 +146,7 @@ anti_aliasing/quality/use_debanding=true
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
-environment/ssao/quality=2
+environment/ssao/quality=1
 textures/default_filters/anisotropic_filtering_level=4
 textures/default_filters/texture_mipmap_bias=-0.4
 textures/vram_compression/import_etc2_astc=true

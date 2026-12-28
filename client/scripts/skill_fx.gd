@@ -79,7 +79,7 @@ func _lite() -> bool:
 func _dark() -> bool:
 	var w3 := get_world_3d()
 	var env: Environment = w3.environment if w3 != null else null
-	return env != null and env.background_mode == Environment.BG_COLOR
+	return env != null and int(env.get_meta("fundo", env.background_mode)) == Environment.BG_COLOR   # ver world._poupa_fundo
 
 ## Perto e à vista da câmera (rastro da arma, tremor e pausa do golpe: os bots longe ou fora da tela não pagam isso).
 func _near_view(at: Vector3, max_d := 25.0) -> bool:

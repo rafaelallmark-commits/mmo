@@ -265,6 +265,9 @@ test('Marco 1 — dois jogadores do início ao equipamento persistido', { timeou
     log('redistribuição devolveu o machado à bolsa; após redistribuir de novo, reequipado');
 
     // 8) Queda de conexão e reconexão (sessão antiga ainda aberta: servidor a derruba)
+    const axes = (c) => c.char.items.filter((i) => i.defId === 'axe_1h_t5').map((i) => i.id).sort();
+    A.char = (await A.request('char')).char;
+    const axesBefore = axes(A);   // a caça até o nível 5 pode dar outro machado igual, de sorte
     const kicked = A.waitFor((m) => m.t === 'kicked', 5000);
     const left = B.waitFor((m) => m.t === 'left' && m.eid === A.char.eid, 5000);
     const A2 = await joinAs(url, 'A2', 'conta_a');
@@ -275,9 +278,11 @@ test('Marco 1 — dois jogadores do início ao equipamento persistido', { timeou
     assert.deepEqual(A2.char.alloc, { str: 5, tal: 3, vit: 12 });
     const again = await A2.request('pickup', { loot: axeLoot.id });
     assert.equal(again.ok, true); assert.equal(again.alreadyClaimed, true); assert.equal(again.instanceId, axeId);
-    assert.equal(A2.char.items.filter((i) => i.defId === 'axe_1h_t5').length, 1);
+    A2.char = (await A2.request('char')).char;
+    assert.deepEqual(axes(A2), axesBefore, 'o saque antigo não criou outro machado');
     assert.equal(new Set(allIds).size, allIds.length, 'IDs de instância únicos');
     assert.ok(allIds.length >= 2, 'ao menos machado e varinha');
+    log(`machados iguais na bolsa: ${axesBefore.length}`);
     log('reconexão: sessão antiga derrubada, machado continua equipado, saque antigo não duplica');
 
     // 9) Reinício completo do servidor com o mesmo banco
