@@ -535,7 +535,7 @@ jobs:
           head -5 metal-macos.log
           grep -vE 'quadros:' metal-macos.log | tail -n 60
           "$bin" --windowed --resolution 640x360 --rendering-method forward_plus --rendering-driver metal -- --server=ws://127.0.0.1:7779 \
-            --account=portais --password=portais12 --sceneshots="$PWD/metal-macos" --portais=2 --espera=2 > portais-macos.log 2>&1 &
+            --account=portais --password=portais12 --name=Portais --sceneshots="$PWD/metal-macos" --portais=2 --espera=2 > portais-macos.log 2>&1 &
           cliente=$!
           for _ in $(seq 1 200); do kill -0 "$cliente" 2> /dev/null || break; sleep 1; done
           kill "$cliente" 2> /dev/null && echo 'portais: tempo esgotado'
