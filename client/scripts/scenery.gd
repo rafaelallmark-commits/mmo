@@ -203,15 +203,20 @@ func descarrega() -> void:
 	_lote.clear()
 
 ## Quem faz sombra: a peça visível não entra no mapa de sombras; no lugar dela vai uma malha só de posições
-## (mundo_models.malha_sombra), a mesma para todas as tintas do modelo e em células menores.
+## (mundo_models.malha_sombra), a mesma para todas as tintas do modelo e em células menores. A peça com alcance repete a
+## célula da visível: o alcance conta do centro da célula, e com outra a sombra aparecia sem a peça (ou o contrário).
 func _descarrega_sombras() -> void:
 	var lotes := {}
 	for g in _lote.values():
 		if not g["sombra"]:
 			continue
-		var k := "%s|%s|%s" % [g["id"], g["alcance"], g["op"].get("balanco", "")]
+		if g["alcance"] > 0.0:
+			for lista in (g["cel"] as Dictionary).values():
+				_multimesh(MM.malha_sombra(g["id"], g["op"]), null, lista, true, g["alcance"]).set_meta("so_sombra", true)
+			continue
+		var k := "%s|%s" % [g["id"], g["op"].get("balanco", "")]
 		if not lotes.has(k):
-			lotes[k] = {"malha": MM.malha_sombra(g["id"], g["op"]), "alcance": g["alcance"], "cel": {}}
+			lotes[k] = {"malha": MM.malha_sombra(g["id"], g["op"]), "cel": {}}
 		var cel: Dictionary = lotes[k]["cel"]
 		for lista in (g["cel"] as Dictionary).values():
 			for t: Transform3D in lista:
@@ -221,7 +226,10 @@ func _descarrega_sombras() -> void:
 				cel[c].append(t)
 	for g in lotes.values():
 		for lista in (g["cel"] as Dictionary).values():
-			_multimesh(g["malha"], null, lista, true, g["alcance"]).set_meta("so_sombra", true)
+			var mmi := _multimesh(g["malha"], null, lista, true)
+			mmi.set_meta("so_sombra", true)
+			if map.get("city", false):
+				mmi.lod_bias = 100.0   # na cidade a peça visível (uma célula só) fica sempre inteira: a sombra acompanha
 
 const CELULA_SOMBRA := 36.0
 

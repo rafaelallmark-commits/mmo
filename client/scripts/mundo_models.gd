@@ -120,49 +120,56 @@ static func mesh(id: String, op := {}) -> ArrayMesh:
 	_mesh[key] = out
 	return out
 
-## Malha que só faz sombra: as superfícies opacas viram uma só, com posições soldadas e níveis de detalhe
-## próprios, sem o passe do véu. Folha e hera continuam recortadas pela textura.
+## Malha que só faz sombra: as superfícies opacas viram uma só, com posições soldadas e sem o passe do véu. Os níveis
+## de detalhe são os da peça visível, trocados às mesmas distâncias: com outros, a malha da sombra passa por cima da
+## que está na tela e suja a face iluminada. Folha e hera continuam recortadas pela textura.
 static func malha_sombra(id: String, op := {}) -> ArrayMesh:
 	var key := "sombra|%s|%s" % [id, op.get("balanco", "")]
 	if _mesh.has(key):
 		return _mesh[key]
 	var cru := _base(id)
-	var out: ArrayMesh = cru[0].duplicate()
-	var cx := out.get_aabb()
+	var peca: ArrayMesh = cru[0]
+	# malha nova: tirar superfícies e pôr outra com níveis de detalhe derruba o motor no desenho por OpenGL (4.8)
+	var out := ArrayMesh.new()
+	var cx := peca.get_aabb()
 	var pts := PackedVector3Array()
-	var ind := PackedInt32Array()
-	for s in range(out.get_surface_count() - 1, -1, -1):
+	var ponto := {}      # posição -> índice soldado
+	var partes := []     # por superfície: [[distância de troca, índices], ...], do mais fino ao mais simples
+	var trocas := {}
+	for s in peca.get_surface_count():
 		var nome := str(cru[1][s])
+		var de := peca.surface_get_arrays(s)
+		var vs: PackedVector3Array = de[Mesh.ARRAY_VERTEX]
+		var finos := _niveis(peca, s, vs.size())
 		if not (_nova(id) and NOVOS.has(nome)) and MATS.get(nome, ["", ""])[1] in ["folha", "planta", "hera"]:
 			var m := _material(id, nome, cru[2][s], op, cx)
 			_com_veu(m, 0.0)
-			out.surface_set_material(s, _veu.get(m, m))
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, de, [], finos, peca.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			out.surface_set_material(out.get_surface_count() - 1, _veu.get(m, m))
 			continue
-		var de := out.surface_get_arrays(s)
-		var base := pts.size()
-		pts.append_array(de[Mesh.ARRAY_VERTEX])
-		var di: PackedInt32Array = de[Mesh.ARRAY_INDEX] if de[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pts.size() - base))
-		if base > 0:
-			for k in di.size():
-				di[k] += base
-		ind.append_array(di)
-		out.surface_remove(s)
-	if not ind.is_empty():
+		var novo := PackedInt32Array()
+		novo.resize(vs.size())
+		for k in vs.size():
+			var i: int = ponto.get(vs[k], -1)
+			if i < 0:
+				i = pts.size()
+				ponto[vs[k]] = i
+				pts.append(vs[k])
+			novo[k] = i
+		var ind: PackedInt32Array = de[Mesh.ARRAY_INDEX] if de[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+		var niveis := [[0.0, _solda(ind, novo)]]
+		for t: float in finos:
+			niveis.append([t, _solda(finos[t], novo)])
+			trocas[t] = true
+		partes.append(niveis)
+	if not pts.is_empty():
 		var a := []
 		a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = pts
-		a[Mesh.ARRAY_INDEX] = ind
-		var st := SurfaceTool.new()
-		st.create_from_arrays(a)
-		st.generate_normals()   # solda os pontos iguais; as normais só guiam a simplificação
-		var im := ImporterMesh.new()
-		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
-		im.generate_lods(60.0, -1.0, [])
-		a = im.get_surface_arrays(0)
-		a[Mesh.ARRAY_NORMAL] = null
+		a[Mesh.ARRAY_INDEX] = _no_nivel(partes, 0.0)
 		var lods := {}
-		for l in im.get_surface_lod_count(0):
-			lods[im.get_surface_lod_size(0, l)] = im.get_surface_lod_indices(0, l)
+		for t: float in trocas:
+			lods[t] = _no_nivel(partes, t)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods)
 		if _mat_sombra == null:
 			_mat_sombra = ShaderMaterial.new()
@@ -170,6 +177,38 @@ static func malha_sombra(id: String, op := {}) -> ArrayMesh:
 		out.surface_set_material(out.get_surface_count() - 1, _mat_sombra)
 	_mesh[key] = out
 	return out
+
+## Níveis de detalhe da superfície: {distância de troca: índices}.
+static func _niveis(m: ArrayMesh, s: int, pontos: int) -> Dictionary:
+	var r := {}
+	for l: Dictionary in RenderingServer.mesh_get_surface(m.get_rid(), s).get("lods", []):
+		var dados: PackedByteArray = l["index_data"]
+		if pontos > 65536:
+			r[float(l["edge_length"])] = dados.to_int32_array()
+			continue
+		var li := PackedInt32Array()
+		li.resize(dados.size() / 2)
+		for k in li.size():
+			li[k] = dados.decode_u16(k * 2)
+		r[float(l["edge_length"])] = li
+	return r
+
+static func _solda(ind: PackedInt32Array, novo: PackedInt32Array) -> PackedInt32Array:
+	for k in ind.size():
+		ind[k] = novo[ind[k]]
+	return ind
+
+## Os índices de todas as superfícies no nível que cada uma usa a partir da distância de troca t.
+static func _no_nivel(partes: Array, t: float) -> PackedInt32Array:
+	var r := PackedInt32Array()
+	for niveis: Array in partes:
+		var usa: PackedInt32Array = niveis[0][1]
+		for n in niveis:
+			if n[0] <= t:
+				usa = n[1]
+		r.append_array(usa)
+	return r
+
 static var _mat_sombra: ShaderMaterial
 
 ## Só a peça alta tapa quem joga: ela ganha o passe do véu. A baixa nem faz a conta.
