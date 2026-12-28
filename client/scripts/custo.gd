@@ -148,9 +148,12 @@ func _antes(w, on: bool, linhas: float) -> void:
 		w.world_env.background_mode = w.world_env.get_meta("fundo", w.world_env.background_mode)
 	else:
 		w._poupa_fundo()
-	_relva_blocos(w, on)
+	if on:
+		_relva_blocos(w, true)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if on else RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 300.0)
 	_ruido(w, on)
+	if not on:
+		_relva_blocos(w, false)   # só depois de devolver os shaders: a relva é achada pelo shader
 
 ## A sombra de antes: quatro faixas e cada peça visível no mapa de sombras.
 func _sombra_antiga(w, on: bool) -> void:
