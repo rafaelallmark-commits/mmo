@@ -68,6 +68,7 @@ func _ponto(nome: String) -> void:
 		"antes retina": [func(): _antes(w, true, 1506.0), func(): _antes(w, false, 0.0)],
 		"depois retina": [func(): vp.scaling_3d_scale = 1080.0 / vp.size.y, func(): vp.scaling_3d_scale = escala],
 		"depois minimo": [func(): vp.scaling_3d_scale = 670.0 / vp.size.y, func(): vp.scaling_3d_scale = escala],
+		"veu em tudo": [func(): w.scenery.veu_em_tudo(true), func(): w.scenery.veu_em_tudo(false)],   # como antes: discard e segundo passe no mapa inteiro
 		"sem relva": [func(): _relva(w, false), func(): _relva(w, true)],
 	}
 	for k in V:

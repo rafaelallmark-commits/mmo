@@ -2,6 +2,7 @@ extends SceneTree
 ## Ferramenta de conferência do cenário (D214): monta o cenário de um mapa sem servidor, com a luz do jogo, e salva
 ## capturas. Uso: godot --path client --script res://scripts/mundo_probe.gd -- --mapa=estrada_velha --pasta=/tmp/x
 ## [--pontos=x,z,dist,pitch,yaw;...] ou --modelos=natureza/CommonTree_1,... (vitrine de modelos).
+## --fechadas (com --headless): refaz scripts/malhas_fechadas.gd; rodar quando entrar ou mudar um modelo.
 
 func _initialize() -> void:
 	_run()
@@ -16,6 +17,10 @@ func _run() -> void:
 	var Art: GDScript = load("res://scripts/art.gd")
 	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/maps.json")))["maps"]
 	var pasta: String = args.get("pasta", "/tmp")
+	if args.has("fechadas"):
+		_fechadas()
+		quit(0)
+		return
 	if args.has("menu"):
 		var ms = load("res://scripts/menu_scene.gd").new()
 		root.add_child(ms)
@@ -80,6 +85,7 @@ func _run() -> void:
 			we.environment.fog_depth_end = maxf(Scenery.look(id)["fog_end"], v[2] + 58.0)   # só nas vistas largas
 			RenderingServer.global_shader_parameter_set("focus_pos", cam.position + dir * 900.0 if args.has("tela") else foco - Vector3(0, 1, 0))   # --tela: foto das telas de carregar, sem o vazado
 			sc.follow(foco)
+			sc.vaza(cam.position + dir * 900.0 if args.has("tela") else foco - Vector3(0, 1, 0))
 			for k in 4:
 				await process_frame
 				_preto(id)
@@ -165,3 +171,81 @@ func _vitrine(sc: Node3D, ids: PackedStringArray, cam: Camera3D, pasta: String) 
 	for k in 4:
 		await process_frame
 	root.get_texture().get_image().save_png(pasta + "/vitrine_%s.png" % ids[0].get_slice("/", 0))
+
+## Superfícies em que toda peça ligada é um sólido fechado virado para fora: só essas podem esconder o avesso.
+func _fechadas() -> void:
+	var MM: GDScript = load("res://scripts/mundo_models.gd")
+	var ids := []
+	for pasta in MM.NOVAS_PASTAS + ["vila", "aderecos", "natureza", "cristais"]:
+		for f in ResourceLoader.list_directory("res://assets/mundo/" + pasta):
+			if f.get_extension() in ["glb", "gltf", "obj"]:
+				ids.append(pasta + "/" + f.get_basename())
+	for pasta in ResourceLoader.list_directory("res://assets/kenney"):
+		for f in ResourceLoader.list_directory("res://assets/kenney/" + pasta):
+			if f.get_extension() == "glb":
+				ids.append("kenney/" + pasta.trim_suffix("/") + "/" + f.get_basename())
+	ids.sort()
+	var out := "extends RefCounted\n## Gerado por mundo_probe.gd --fechadas: modelo -> superfícies fechadas (avesso nunca à vista). Não editar à mão.\n\nconst FECHADAS := {\n"
+	var n := 0
+	for id in ids:
+		var l := superficies_fechadas(MM._base(id)[0])
+		if not l.is_empty():
+			n += 1
+			out += "\t\"%s\": %s,\n" % [id, l]
+	FileAccess.open("res://scripts/malhas_fechadas.gd", FileAccess.WRITE).store_string(out + "}\n")
+	print("fechadas: ", n, " de ", ids.size(), " modelos")
+
+static func superficies_fechadas(m: ArrayMesh) -> Array:
+	var passo := maxf(m.get_aabb().get_longest_axis_size() * 2e-5, 1e-6)
+	var no := {}
+	var pos := PackedVector3Array()
+	var pai := PackedInt32Array()
+	var tris := []
+	var raiz := func(i: int) -> int:
+		while pai[i] != i:
+			pai[i] = pai[pai[i]]
+			i = pai[i]
+		return i
+	for s in m.get_surface_count():
+		var ar := m.surface_get_arrays(s)
+		var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+		var ix = ar[Mesh.ARRAY_INDEX]
+		if ix == null or ix.is_empty():
+			ix = PackedInt32Array(range(vs.size()))
+		var mapa := PackedInt32Array()
+		for v in vs:
+			var k := Vector3i((v / passo).round())
+			if not no.has(k):
+				no[k] = pos.size()
+				pai.append(pos.size())
+				pos.append(v)
+			mapa.append(no[k])
+		for t in range(0, ix.size(), 3):
+			var a := mapa[ix[t]]
+			var b := mapa[ix[t + 1]]
+			var c := mapa[ix[t + 2]]
+			if a == b or b == c or a == c:
+				continue
+			pai[raiz.call(b)] = raiz.call(a)
+			pai[raiz.call(c)] = raiz.call(a)
+			tris.append([s, a, b, c])
+	# cada aresta tem de ser percorrida uma vez em cada sentido; o volume dá o lado de fora (frente = horário no Godot)
+	var saldo := {}
+	var vol := {}
+	for t in tris:
+		var r: int = raiz.call(t[1])
+		var o := pos[r]
+		vol[r] = vol.get(r, 0.0) - (pos[t[1]] - o).dot((pos[t[2]] - o).cross(pos[t[3]] - o))
+		for e in [[t[1], t[2]], [t[2], t[3]], [t[3], t[1]]]:
+			var k := Vector2i(mini(e[0], e[1]), maxi(e[0], e[1]))
+			saldo[k] = saldo.get(k, 0) + (1 if e[0] < e[1] else -1)
+	var aberta := {}
+	for k in saldo:
+		if saldo[k] != 0:
+			aberta[raiz.call(k.x)] = true
+	var ruim := {}
+	for t in tris:
+		var r: int = raiz.call(t[1])
+		if aberta.has(r) or vol[r] <= 1e-9:
+			ruim[t[0]] = true
+	return range(m.get_surface_count()).filter(func(s): return not ruim.has(s))

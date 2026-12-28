@@ -9,7 +9,6 @@ const Terrain := preload("res://scripts/terrain.gd")
 const Gear := preload("res://scripts/gear.gd")
 const MM := preload("res://scripts/mundo_models.gd")
 const SceneryKit := preload("res://scripts/scenery_kit.gd")
-const PINTADO := preload("res://shaders/pintado.gdshader")
 const SKY := preload("res://shaders/sky.gdshader")
 const GRASS := preload("res://shaders/grass.gdshader")
 const TERRAIN_SH := preload("res://shaders/terrain.gdshader")
@@ -194,11 +193,14 @@ func put(id: String, xf: Transform3D, op := {}, sombra := true, alcance := 0.0) 
 
 func descarrega() -> void:
 	for g in _lote.values():
-		var m := MM.mesh(g["id"], g["op"])
+		var m := MM.mesh(g["id"], g["op"], vazavel)
+		var mv: ArrayMesh = MM.vazada(m) if vazavel else null
 		for lista in (g["cel"] as Dictionary).values():
 			var mmi := _multimesh(m, null, lista, false, g["alcance"])
 			if g["sombra"]:
 				mmi.set_meta("faz_sombra", true)   # para o medidor voltar ao jeito antigo (custo.gd)
+			if mv:
+				_registra(mmi, mv, lista, g["sombra"], g["alcance"])
 	_descarrega_sombras()
 	_lote.clear()
 
@@ -238,6 +240,179 @@ static func em(pos: Vector3, giro := 0.0, esc: Variant = 1.0) -> Transform3D:
 	var e: Vector3 = esc if esc is Vector3 else Vector3.ONE * float(esc)
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(giro)) * Basis.from_scale(e), pos)
 
+# ---------------- vazado só onde precisa ----------------
+## As peças dos lotes são opacas. A que chega perto da linha do olhar (o funil de fade.gdshaderinc, ou colada na câmera)
+## passa para um segundo lote, com o material vazado; o shader decide o desenho exato, então a troca não aparece.
+const VAZA_CEL := 8.0
+const VAZA_ENTRA := 0.5   # folga (m) para entrar; cobre o que câmera e foco andam entre duas contas (VAZA_PASSO)
+const VAZA_SAI := 1.1
+const VAZA_PASSO := 0.2
+const ALCANCE_FOLGA := 6.0
+var vazavel := true       # false antes do build() para quem não chama vaza() (tela inicial e abertura): véu fixo
+var _grupos := []         # {mm, malha, sombra, alcance, caixa, xfs, fora (índices), vaz (lote vazado, criado no primeiro uso)}
+var _pecas := []          # [centro, meia caixa, grupo, índice]
+var _grade := {}          # célula -> [peças]
+var _fora := {}           # peças no lote vazado
+var _mudou := {}          # grupos a refazer
+var _com_alcance := []    # grupos com alcance de visão
+var _ativos := {}         # grupos com alguma peça no lote vazado
+var _prontas := {}        # malhas vazadas que já têm um lote
+var _vaza_cam := Vector3.INF
+var _vaza_foco := Vector3.INF
+var _vaza_abre := 0.0
+
+func _registra(mmi: MultiMeshInstance3D, vazada: ArrayMesh, lista: Array, sombra: bool, alcance: float) -> void:
+	var cx := vazada.get_aabb()
+	var tudo: AABB = lista[0] * cx
+	for i in lista.size():
+		var b: AABB = lista[i] * cx
+		tudo = tudo.merge(b)
+		var n := _pecas.size()
+		_pecas.append([b.get_center(), b.size * 0.5, _grupos.size(), i])
+		for gx in range(floori(b.position.x / VAZA_CEL), floori(b.end.x / VAZA_CEL) + 1):
+			for gz in range(floori(b.position.z / VAZA_CEL), floori(b.end.z / VAZA_CEL) + 1):
+				_grade.get_or_add(Vector2i(gx, gz), []).append(n)
+	mmi.custom_aabb = tudo   # a peça tirada do lote não muda corte, alcance nem nível de detalhe das outras
+	var g := {"mm": mmi.multimesh, "malha": vazada, "sombra": sombra, "alcance": alcance, "caixa": tudo, "xfs": lista, "fora": {}, "vaz": null, "vis": alcance <= 0.0}
+	if alcance > 0.0:
+		_com_alcance.append(g)
+	if not _prontas.has(vazada):
+		_prontas[vazada] = true
+		_lote_vazado(g)   # um por malha já na montagem: nenhum shader para compilar andando
+	_grupos.append(g)
+
+func _lote_vazado(g: Dictionary) -> void:
+	var v := _multimesh(g["malha"], null, g["xfs"])   # a sombra vem de _descarrega_sombras, que tem a peça sempre no lugar
+	if g["sombra"]:
+		v.set_meta("faz_sombra", true)
+	v.multimesh.visible_instance_count = 0
+	v.visible = false
+	g["vaz"] = v
+
+func _troca(n: int, sai: bool) -> void:
+	var g: Dictionary = _grupos[_pecas[n][2]]
+	var i: int = _pecas[n][3]
+	var t: Transform3D = g["xfs"][i]
+	if sai:
+		_fora[n] = true
+		g["fora"][i] = true
+	else:
+		_fora.erase(n)
+		g["fora"].erase(i)
+	# miúda e muito abaixo do mapa, e não tirada da lista: as outras peças seguem na mesma ordem de desenho.
+	# Escala zero não serve: foliage.gdshader inverte MODEL_MATRIX, e o tronco divide o lote com a copa.
+	(g["mm"] as MultiMesh).set_instance_transform(i, Transform3D(t.basis * 0.001, t.origin - Vector3(0, 1000, 0)) if sai else t)
+	_mudou[_pecas[n][2]] = true
+
+func _refaz() -> void:
+	for k: int in _mudou:
+		var g: Dictionary = _grupos[k]
+		if g["vaz"] == null:
+			_lote_vazado(g)
+		var v: MultiMeshInstance3D = g["vaz"]
+		var ids: Array = g["fora"].keys()
+		ids.sort()
+		v.visible = not ids.is_empty()
+		if ids.is_empty():
+			_ativos.erase(k)
+		else:
+			_ativos[k] = true
+		v.multimesh.visible_instance_count = ids.size()
+		var cx: AABB = (g["malha"] as ArrayMesh).get_aabb()
+		var tudo := AABB()
+		for j in ids.size():
+			var t: Transform3D = g["xfs"][ids[j]]
+			v.multimesh.set_instance_transform(j, t)
+			tudo = t * cx if j == 0 else tudo.merge(t * cx)
+		v.custom_aabb = tudo
+	_mudou.clear()
+
+## foco: o mesmo valor de focus_pos. Chamar todo quadro, depois de mover a câmera.
+func vaza(foco: Vector3) -> void:
+	var c := get_viewport().get_camera_3d()
+	if c == null or _pecas.is_empty():
+		return
+	var cam := c.get_camera_transform().origin   # com o tremor, como o CAMERA_POSITION_WORLD do shader
+	_detalhe(cam)
+	var alvo := foco + Vector3(0, 1.1, 0)
+	var tam := get_viewport().get_visible_rect().size
+	var tl := maxf(cam.distance_to(alvo), 0.01)
+	var d := (alvo - cam) / tl
+	# meia abertura da tela na diagonal, mais o quanto a câmera olha para fora da linha (tremor incluso)
+	var abre := atan(tan(deg_to_rad(c.fov * 0.5)) * Vector2(1.0, tam.x / maxf(tam.y, 1.0)).length()) + d.angle_to(-c.global_basis.z) + 0.1
+	if cam.distance_to(_vaza_cam) + foco.distance_to(_vaza_foco) < VAZA_PASSO and absf(abre - _vaza_abre) < 0.05:
+		return
+	_vaza_cam = cam
+	_vaza_foco = foco
+	_vaza_abre = abre
+	for g: Dictionary in _com_alcance:   # a mesma folga do motor (_multimesh), um passo antes de o lote aparecer
+		g["vis"] = cam.distance_to((g["caixa"] as AABB).get_center()) < g["alcance"] + (ALCANCE_FOLGA if g["vis"] else VAZA_PASSO - ALCANCE_FOLGA)
+	var perto := 5.25 * tan(minf(abre, 1.4))
+	var folga := maxf(6.2, perto) + VAZA_SAI
+	var a := Vector2(cam.x, cam.z)
+	var b := Vector2(alvo.x, alvo.z)
+	var visto := {}
+	for gx in range(floori((minf(a.x, b.x) - folga) / VAZA_CEL), floori((maxf(a.x, b.x) + folga) / VAZA_CEL) + 1):
+		for gz in range(floori((minf(a.y, b.y) - folga) / VAZA_CEL), floori((maxf(a.y, b.y) + folga) / VAZA_CEL) + 1):
+			var lista = _grade.get(Vector2i(gx, gz))
+			if lista == null:
+				continue
+			var q := Vector2(gx + 0.5, gz + 0.5) * VAZA_CEL
+			if Geometry2D.get_closest_point_to_segment(q, a, b).distance_to(q) > folga + VAZA_CEL * 0.71:
+				continue
+			for n: int in lista:
+				if visto.has(n):
+					continue
+				visto[n] = true
+				if _tapa(_pecas[n], cam, d, tl, foco.y, perto, VAZA_SAI if _fora.has(n) else VAZA_ENTRA):
+					if not _fora.has(n):
+						_troca(n, true)
+				elif _fora.has(n):
+					_troca(n, false)
+	for n: int in _fora.keys():
+		if not visto.has(n):
+			_troca(n, false)
+	_refaz()
+	_detalhe(cam)
+
+## O motor escolhe o nível de detalhe pela distância à caixa do lote: o vazado usa o mesmo nível do lote de origem.
+func _detalhe(cam: Vector3) -> void:
+	for k: int in _ativos:
+		var g: Dictionary = _grupos[k]
+		var v: MultiMeshInstance3D = g["vaz"]
+		var lote := _longe(g["caixa"], cam)
+		v.lod_bias = clampf(_longe(v.custom_aabb, cam) / lote, 0.001, 100.0) if lote > 0.0 else 100.0
+
+static func _longe(b: AABB, p: Vector3) -> float:
+	return (b.position - p).max(p - b.end).max(Vector3.ZERO).length()
+
+## A caixa da peça toca a região onde occluder_fade passa de 0,16 (0,89 do raio do funil; 5,25 m da câmera)?
+func _tapa(p: Array, cam: Vector3, d: Vector3, tl: float, fy: float, perto: float, m: float) -> bool:
+	var h: Vector3 = p[1]
+	var v: Vector3 = p[0] - cam
+	var pr := v.dot(d)
+	var e := d.abs().dot(h) + m
+	if pr + e < 0.0 or pr - e > tl - 0.9:
+		return false
+	var lado := v - d * pr
+	var dist := lado.length()
+	var vao := dist - (lado / maxf(dist, 1e-3)).abs().dot(h) - m
+	var k := clampf((pr - e) / tl, 0.0, 1.0)
+	var r := lerpf(6.2, 4.4, k) if p[0].y + h.y + m > fy + 2.0 else lerpf(3.2, 2.3, k)
+	if vao > r * 0.89 and (pr - e > 5.25 or vao > perto):
+		return false
+	return _grupos[p[2]]["vis"]
+
+## Medição (custo.gd): o vazado em todas as peças, como antes.
+func veu_em_tudo(ligado: bool) -> void:
+	for n: int in _fora.keys():
+		_troca(n, false)
+	_refaz()
+	MM.veu_em_tudo(ligado)
+	_vaza_cam = Vector3.INF
+	if not ligado:
+		vaza(_vaza_foco)
+
 # ---------------- materiais ----------------
 ## Material pintado para o que não vem de um kit: cor e, se quiser, o desenho de uma textura pintada projetada.
 func tinta(cor: Color, textura := "", esc := 0.35, emissao := Color(0, 0, 0)) -> ShaderMaterial:
@@ -245,13 +420,13 @@ func tinta(cor: Color, textura := "", esc := 0.35, emissao := Color(0, 0, 0)) ->
 	if _mats.has(key):
 		return _mats[key]
 	var m := ShaderMaterial.new()
-	m.shader = PINTADO
 	m.set_shader_parameter("tinta", cor)
 	m.set_shader_parameter("emissao", emissao)
 	if textura != "":
 		m.set_shader_parameter("tex", MM.tex(textura))
 		m.set_shader_parameter("usa_tex", true)
 		m.set_shader_parameter("tri", esc)
+	m.shader = MM.VAZA
 	var veu: ShaderMaterial = m.duplicate()
 	veu.shader = MM.VEU
 	m.next_pass = veu
@@ -275,6 +450,8 @@ static func xf(pos: Vector3, rot_deg := Vector3.ZERO, scl := Vector3.ONE) -> Tra
 
 # ---------------- montagem ----------------
 func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vis_end := 0.0) -> MultiMeshInstance3D:
+	if xforms.is_empty():
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -287,7 +464,7 @@ func _multimesh(mesh: Mesh, mat: Material, xforms: Array, so_sombra := false, vi
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if so_sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if vis_end > 0.0:
 		mmi.visibility_range_end = vis_end
-		mmi.visibility_range_end_margin = 6.0
+		mmi.visibility_range_end_margin = ALCANCE_FOLGA
 	add_child(mmi)
 	return mmi
 

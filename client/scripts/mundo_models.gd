@@ -8,8 +8,12 @@ extends RefCounted
 const BASE := "res://assets/mundo/"
 const TEX := "res://assets/mundo/texturas/"
 const PINTADO := preload("res://shaders/pintado.gdshader")
+const FECHADO := preload("res://shaders/pintado_fechado.gdshader")
+const RECORTE := preload("res://shaders/pintado_recorte.gdshader")
+const VAZA := preload("res://shaders/pintado_vaza.gdshader")
 const VEU := preload("res://shaders/pintado_veu.gdshader")
 const SOMBRA := preload("res://shaders/sombra.gdshader")
+const FECHADAS := preload("res://scripts/malhas_fechadas.gd").FECHADAS
 const FOLHA := preload("res://shaders/foliage.gdshader")
 
 ## material do kit -> [textura, tipo]. Tipos: solido, vertice (cor do vértice × textura), folha (escala de tintas),
@@ -75,13 +79,15 @@ static var _mesh := {}
 static var _mat := {}
 static var _crua := {}
 static var _tex := {}
-static var _veu := {}
+static var _var := {}     # material de base -> {shader: variante}
+static var _fonte := {}   # malha de lote -> [é alta, materiais de base por superfície]
 
 ## Esvazia as peças guardadas do mapa que acabou de sair (D226); as que ainda estão em cena continuam vivas nos nós.
 static func soltar() -> void:
-	for m in _veu:
-		(m as ShaderMaterial).next_pass = null
-	for d in [_mesh, _mat, _crua, _tex, _veu]:
+	for v in _var.values():
+		for m in v.values():
+			(m as ShaderMaterial).next_pass = null
+	for d in [_mesh, _mat, _crua, _tex, _var, _fonte]:
 		d.clear()
 
 ## Textura com mipmaps. A importação padrão do Godot não os gera (e os .import não vão para o repositório): sem eles a
@@ -103,15 +109,26 @@ static func tex(nome: String) -> Texture2D:
 ##   folha: [sombra, meio, luz]; tinta: Color sobre tudo; telha: Color e telha_sat; pano: Color;
 ##   tri: nome da textura projetada (peças da Kenney) e tri_esc; cores: {material: Color}; musgo: 0..1;
 ##   musgo_cor; emissao: Color; balanco; altura_tom; casca: Color.
-static func mesh(id: String, op := {}) -> ArrayMesh:
-	var key := id + "|" + str(op)
+## lote: peça do cenário, toda opaca; scenery.vaza() troca pela malha vazada() só a que chega perto da linha do olhar.
+static func mesh(id: String, op := {}, lote := false) -> ArrayMesh:
+	var key := id + "|" + str(op) + ("|lote" if lote else "")
 	if _mesh.has(key):
 		return _mesh[key]
 	var cru := _base(id)
 	var out: ArrayMesh = cru[0].duplicate()
 	var cx := out.get_aabb()
+	var alta := cx.end.y > 0.9   # só a peça alta tapa quem joga
+	var fontes := []
+	var fechadas: Array = FECHADAS.get(id, [])
 	for s in out.get_surface_count():
-		out.surface_set_material(s, _com_veu(_material(id, str(cru[1][s]), cru[2][s], op, cx), cx.end.y))
+		var m := _material(id, str(cru[1][s]), cru[2][s], op, cx)
+		var pintada := m.shader == PINTADO
+		fontes.append(m if pintada else null)
+		if pintada:
+			m = _opaca(m, lote and s in fechadas) if lote or not alta else _vazada(m)
+		out.surface_set_material(s, m)
+	if lote and not op.has("so_folha"):
+		_fonte[out] = [alta, fontes]
 	if op.has("so_folha"):
 		# só a copa: segunda camada de folhas girada, para a copa fechar
 		for s in range(out.get_surface_count() - 1, -1, -1):
@@ -143,9 +160,8 @@ static func malha_sombra(id: String, op := {}) -> ArrayMesh:
 		var finos := _niveis(peca, s, vs.size())
 		if not (_nova(id) and NOVOS.has(nome)) and MATS.get(nome, ["", ""])[1] in ["folha", "planta", "hera"]:
 			var m := _material(id, nome, cru[2][s], op, cx)
-			_com_veu(m, 0.0)
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, de, [], finos, peca.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
-			out.surface_set_material(out.get_surface_count() - 1, _veu.get(m, m))
+			out.surface_set_material(out.get_surface_count() - 1, _opaca(m, false) if m.shader == PINTADO else m)
 			continue
 		var novo := PackedInt32Array()
 		novo.resize(vs.size())
@@ -211,18 +227,56 @@ static func _no_nivel(partes: Array, t: float) -> PackedInt32Array:
 
 static var _mat_sombra: ShaderMaterial
 
-## Só a peça alta tapa quem joga: ela ganha o passe do véu. A baixa nem faz a conta.
-static func _com_veu(m: ShaderMaterial, alto: float) -> ShaderMaterial:
-	if m.shader != PINTADO:
-		return m
-	if not _veu.has(m):
-		var b: ShaderMaterial = m.duplicate()
-		b.set_shader_parameter("some_perto", false)
+static func _variante(m: ShaderMaterial, sh: Shader) -> ShaderMaterial:
+	var d: Dictionary = _var.get_or_add(m, {})
+	if not d.has(sh):
 		var v: ShaderMaterial = m.duplicate()
-		v.shader = VEU
-		m.next_pass = v
-		_veu[m] = b
-	return m if alto > 0.9 else _veu[m]
+		v.shader = sh
+		d[sh] = v
+	return d[sh]
+
+static func _opaca(m: ShaderMaterial, fechada: bool) -> ShaderMaterial:
+	if m.get_shader_parameter("recorte") != null:
+		return _variante(m, RECORTE)
+	return _variante(m, FECHADO) if fechada else m
+
+static func _vazada(m: ShaderMaterial) -> ShaderMaterial:
+	var v := _variante(m, VAZA)
+	if v.next_pass == null:
+		v.next_pass = _variante(m, VEU)
+	return v
+
+## A malha de lote com os materiais do véu, para a peça que chega perto da linha do olhar; null se a peça não tapa.
+static func vazada(malha: ArrayMesh) -> ArrayMesh:
+	var f: Array = _fonte.get(malha, [false, []])
+	if not f[0] or f[1].all(func(m): return m == null):
+		return null
+	if f.size() == 2:
+		var v: ArrayMesh = malha.duplicate()
+		for s in v.get_surface_count():
+			if f[1][s]:
+				v.surface_set_material(s, _vazada(f[1][s]))
+		f.append(v)
+	return f[2]
+
+## Medição (custo.gd): devolve a todas as malhas de lote os materiais de antes, com o vazado no mapa inteiro.
+static func veu_em_tudo(ligado: bool) -> void:
+	for malha: ArrayMesh in _fonte:
+		for s in malha.get_surface_count():
+			var m: ShaderMaterial = _fonte[malha][1][s]
+			if m == null:
+				continue
+			var k := "novo%d" % s
+			if ligado:
+				malha.set_meta(k, malha.surface_get_material(s))
+				var v := _vazada(m)
+				if not _fonte[malha][0]:
+					v = v.duplicate()
+					v.next_pass = null
+					v.set_shader_parameter("some_perto", false)
+				malha.surface_set_material(s, v)
+			elif malha.has_meta(k):
+				malha.surface_set_material(s, malha.get_meta(k))
 
 ## Caixa do modelo, sem escala.
 static func caixa(id: String) -> AABB:

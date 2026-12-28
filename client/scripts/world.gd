@@ -963,6 +963,7 @@ func _process(delta: float) -> void:
 	Sfx.set_listener(focus)
 	RenderingServer.global_shader_parameter_set("focus_pos", focus)
 	scenery.follow(focus)
+	scenery.vaza(focus)
 	if selected != "" and entities.has(selected):
 		select_ring.visible = true
 		select_ring.position = entities[selected]["node"].position + Vector3(0, 0.06, 0)

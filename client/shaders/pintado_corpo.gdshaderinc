@@ -1,6 +1,10 @@
 // Peças sólidas do cenário pintado (D214): modelos dos kits com a textura pintada do próprio kit ou, nas peças lisas
 // (kits da Kenney), uma textura pintada projetada pelos três eixos. Luz de luz_pintada.gdshaderinc.
+// Sem VAZA, VEU_PASSE nem RECORTE não há discard nem escrita em VERTEX: a placa descarta o que está escondido antes de
+// pintar. scenery.vaza() troca para VAZA + VEU_PASSE só a peça que chega perto da linha do olhar.
+#if defined(VAZA) || defined(VEU_PASSE)
 #include "res://shaders/fade.gdshaderinc"
+#endif
 #include "res://shaders/luz_pintada.gdshaderinc"
 
 
@@ -18,7 +22,6 @@ uniform float saturacao = 1.0;
 uniform float clareia = 0.0;        // puxa os escuros da textura para cima
 uniform vec4 emissao : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float cor_vertice = 0.0;    // 1: multiplica pela cor do vértice
-uniform float balanco = 0.0;
 uniform float variacao = 0.06;
 uniform float altura_tom = 0.0;     // pé mais frio e escuro, topo mais claro, até esta altura (m)
 uniform vec4 musgo : source_color = vec4(0.36, 0.5, 0.2, 1.0);
@@ -34,11 +37,6 @@ void vertex() {
 	// triângulo degenerado de algum modelo vem sem normal: sem isto ela vira NaN e o brilho espalha um clarão branco
 	if (!(dot(NORMAL, NORMAL) > 1e-4)) { NORMAL = vec3(0.0, 1.0, 0.0); }
 	inst = MODEL_MATRIX[3].xyz;
-	if (balanco > 0.0) {
-		float k = max(abs(VERTEX.y), 0.0);
-		VERTEX.x += sin(TIME * 1.3 + inst.x * 0.37 + inst.z * 0.23) * balanco * k * k;
-		VERTEX.z += cos(TIME * 1.1 + inst.x * 0.3) * balanco * 0.6 * k * k;
-	}
 #ifdef VEU_PASSE
 	if (IN_SHADOW_PASS) { VERTEX = vec3(0.0); }   // o véu não faz sombra
 #endif
@@ -55,6 +53,7 @@ float rn(vec2 p) {
 
 void fragment() {
 	if (!(dot(NORMAL, NORMAL) > 0.01)) { NORMAL = VIEW; }
+#if defined(VAZA) || defined(VEU_PASSE)
 	float some = some_perto && !IN_SHADOW_PASS ? occluder_fade(wpos, CAMERA_POSITION_WORLD) : 0.0;
 #ifdef VEU_PASSE
 	if (some < 0.16) { discard; }
@@ -63,6 +62,7 @@ void fragment() {
 	ALPHA = some;
 #else
 	if (some >= 0.16) { discard; }   // esta parte sai no passe do véu
+#endif
 #endif
 	vec3 c = vec3(1.0);
 	if (usa_tex) {
@@ -78,7 +78,9 @@ void fragment() {
 		} else {
 			vec4 t = texture(tex, UV, maciez);
 			c = t.rgb;
+#if defined(VAZA) || defined(VEU_PASSE) || defined(RECORTE)
 			if (recorte > 0.0 && t.a < recorte) { discard; }
+#endif
 			if (relevo > 0.0) {
 				vec3 nt = texture(tex_n, UV, maciez).xyz * 2.0 - 1.0;
 				vec3 px = dFdx(VERTEX); vec3 py = dFdy(VERTEX);

@@ -64,6 +64,7 @@ static func montar_lugar(pai: Node3D, carga := true) -> void:
 		var t: String = ["tree_round", "tree_round", "tree_pine", "tree_birch", "bush", "rock_m", "bush", "rock_s", "log"][rng.randi() % 9]
 		m["props"].append({"t": t, "x": p.x, "z": p.y, "r": 0.5, "s": rng.randf_range(0.85, 1.2), "rot": rng.randf() * 360.0})
 	var sc := Scenery.new()
+	sc.vazavel = false
 	pai.add_child(sc)
 	sc.build(m)
 	var y: float = sc.height(c.x, c.y)
