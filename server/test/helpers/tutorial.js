@@ -169,16 +169,18 @@ export async function playTutorial(c, { skill, skillNeedsTarget = true, failBell
 
   // 6) Caio cercado: dois bichos aparecem e batem nele até alguém chamar a atenção
   const caio = follower(c, 'Caio');
-  const before = new Set((c.snap?.ents ?? []).filter((e) => e.k === 'm').map((e) => e.id));
   const saidCaio = c.waitFor((m) => m.t === 'say' && m.name === 'Caio', 20000, 'fala de Caio');
   await goTo(c, caio.x - 5, caio.z + 2);
   log(`Caio: "${(await saidCaio).text}"`);
+  // os bichos dele são os que o mordem: um rato do campo que renasce ou passeia ali perto não bate em Caio
   const guards = await waitUntil(() => {
-    const g = (c.snap?.ents ?? []).filter((e) => e.k === 'm' && !before.has(e.id) && d2(e, caio) < 6);
+    const biters = new Set(c.events.slice(mark).filter((m) => m.t === 'hit' && m.dst === caio.id).map((m) => m.src));
+    const g = (c.snap?.ents ?? []).filter((e) => e.k === 'm' && biters.has(e.id));
     return g.length >= 2 ? g : null;
   }, 5000, 'os dois bichos de Caio');
   assert.deepEqual(guards.map((g) => g.def).sort(), ['ember_beetle', 'furrow_rat']);
   for (const g of guards) await kill(c, g.id, skillNeedsTarget ? skill : null);
+  // Caio só se solta quando caem todos os bichos dele: um terceiro, se houvesse, prenderia o passo aqui
   await waitObjective(c, 5);
   await waitUntil(() => follower(c, 'Caio')?.st === 'follow', 5000, 'Caio seguindo');
   log('os dois bichos caíram: Caio solto');

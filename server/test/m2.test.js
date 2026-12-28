@@ -80,7 +80,9 @@ async function kill(c, eid, skill, { ally } = {}) {
     const me = c.me();
     if (!me) continue;
     if (me.dead) { await c.request('respawn'); await c.request('attack', { target: eid }); continue; }
-    if (me.hp / me.mhp < 0.4) { const pot = findItem(c, 'potion_hp_s', 'bag'); if (pot) await c.request('use_item', { instance: pot.id }); }
+    // o tônico mais forte primeiro: a recarga é uma só para todos, e o pequeno (45) bebido aqui barrava o médio
+    // (140) do laço da Cantora; o Bastião com o poço inteiro em cima entrava em queda e morria
+    if (me.hp / me.mhp < 0.4) { const pot = findItem(c, 'potion_hp_m', 'bag') ?? findItem(c, 'potion_hp_s', 'bag'); if (pot) await c.request('use_item', { instance: pot.id }); }
     if (skill && Date.now() > nextCast) { const r = await c.request('cast', { skill, target: eid, ally }); nextCast = Date.now() + (r.ok ? 300 : 150); }
   }
   await dead;
@@ -132,21 +134,26 @@ test('M2 — grupo de 5 papéis no Poço das Sanguessugas', { timeout: 240000 },
     // sem busca de caminho ainda: contorna a Lagoa funda por cima
     for (const [x, z] of [[30, 50], [90, 52], [130, 56]]) await Promise.all(cs.map((c) => goTo(c, x, z)));
     await Promise.all([L, V, W].map((c, i) => goTo(c, 152 - i, 50)));
-    await goTo(C, 155, 47); // dentro dos 16 m da cura até o Bastião e fora do raio de agressão do poço
+    // a até 16 m do Bastião (alcance da cura) e a mais de 20 m do meio do poço: nenhuma sanguessuga chega a 8 m
+    // dela (agressão) nem nascendo na beira (7 m do meio) e passeando (até 5 m)
+    await goTo(C, 152, 47);
     const xp = new Map(cs.map((c) => [c.label, 0]));
     for (const c of cs) c.ws.on('message', (buf) => { const m = JSON.parse(buf.toString()); if (m.t === 'xp') xp.set(c.label, xp.get(c.label) + m.gained); });
-    // a Cantora só cura (nunca ataca)
-    let healing = true;
+    // a Cantora só cura (nunca ataca); o Bastião bebe tônico e refaz a Placa Dinâmica (12 s) a cada recarga.
+    // De pé, ele segura todas; se cai, as sanguessugas vão, com razão, para quem o curava
+    let healing = true, nextPlate = 0;
     const healer = (async () => {
       while (healing) {
         await sleep(200);
         const me = B.me();
+        if (me && !me.dead && Date.now() > nextPlate) { const r = await B.request('cast', { skill: 'dynamic_plate' }).catch(() => ({})); nextPlate = Date.now() + (r.ok ? 4000 : 250); }
         if (me && !me.dead && me.hp < me.mhp * 0.85) await C.request('cast', { skill: 'sustain_chant', ally: B.char.eid }).catch(() => {});
         if (me && !me.dead && me.hp < me.mhp * 0.5) { const pot = findItem(B, 'potion_hp_m', 'bag'); if (pot) { const r = await B.request('use_item', { instance: pot.id }).catch(() => ({})); if (r.char) B.char = r.char; } }
       }
     })();
     assert.equal((await B.request('cast', { skill: 'dynamic_plate' })).ok, true);
-    await goTo(B, 168, 41);
+    const mark = C.events.length; // golpes na Cantora a partir daqui (os bichos da caminhada não contam)
+    await goTo(B, 165, 43); // na beira: puxa parte do poço; no meio dele vinham as 11 de uma vez
     let held = 0;
     const t0 = Date.now();
     while (held < 3 && Date.now() - t0 < 10000) {
@@ -174,6 +181,9 @@ test('M2 — grupo de 5 papéis no Poço das Sanguessugas', { timeout: 240000 },
     assert.equal(cHits, 0, 'a Cantora não causou dano');
     const heals = C.events.filter((m) => m.t === 'heal' && m.src === C.char.eid).length;
     assert.ok(heals > 0, 'a Cantora curou');
+    // o Bastião aguenta de pé, e enquanto isso nenhum monstro sai dele para a Cantora
+    const bDeaths = B.events.filter((m) => m.t === 'player_dead' && m.eid === B.char.eid).length;
+    assert.equal(bDeaths, 0, 'o Bastião não caiu');
     const cDeaths = C.events.filter((m) => m.t === 'player_dead' && m.eid === C.char.eid).length;
     if (process.env.DEBUG_M2) {
       const hitsOnC = C.events.filter((m) => m.t === 'hit' && m.dst === C.char.eid);
@@ -182,6 +192,7 @@ test('M2 — grupo de 5 papéis no Poço das Sanguessugas', { timeout: 240000 },
       console.log('DEBUG golpes na Cantora por origem', by, 'snap C', C.me());
     }
     assert.equal(cDeaths, 0, 'o Bastião segurou os monstros longe da Cantora');
+    assert.equal(C.events.slice(mark).filter((m) => m.t === 'hit' && m.dst === C.char.eid).length, 0, 'nenhum monstro golpeou a Cantora');
     log(`a Cantora curou ${heals} vezes sem causar dano e sem ser atingida, e recebeu ${xp.get('veilsinger')} XP`);
     // saque individual: cada um só recebe o próprio
     const lootOwners = cs.map((c) => [...c.loot.keys()]);
