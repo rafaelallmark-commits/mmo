@@ -203,7 +203,7 @@ conferir() {
       cat <<FIM
 
 PRONTO. Página do jogo (baixar para Windows e macOS): https://$dominio/
-O cliente já vem com o servidor wss://$dominio preenchido.
+O cliente já entra sozinho neste servidor (wss://$dominio).
 
 Conta de administrador: crie a conta pelo cliente e depois rode aqui:
   cd $PASTA/deploy && docker compose exec servidor npm run conta -- --conta NOME_DA_CONTA --papel admin
@@ -224,7 +224,7 @@ FIM
   return 1
 }
 
-# Cliente para baixar (Windows e macOS), exportado aqui mesmo pelo Godot 4.8 (D213), com o campo "Servidor" já preenchido
+# Cliente para baixar (Windows e macOS), exportado aqui mesmo pelo Godot 4.8 (D213), já apontando para este servidor
 # com wss://DOMINIO. Os pacotes ficam em deploy/site/baixar/ e a página do jogo (https://DOMINIO/) aponta para eles.
 GODOT_VERSAO="4.8-stable"
 GODOT_ZIP_SHA512="3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b"

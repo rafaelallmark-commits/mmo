@@ -1,6 +1,6 @@
 extends RefCounted
 ## O que a release grava no projeto na hora de exportar (release.yml, seção [cinzas] do project.godot; D150):
-## a versão inteira do cliente, o servidor padrão do campo "Servidor" e a página onde baixar a versão nova.
+## a versão inteira do cliente, o servidor padrão e a página onde baixar a versão nova.
 ## Rodando pelo editor nada disso existe e valem os padrões daqui.
 
 const LOCAL_SERVER := "ws://127.0.0.1:7777"
@@ -14,7 +14,7 @@ static func version() -> String:
 		v = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
 	return v if v != "" else "dev"
 
-## Servidor do campo "Servidor" para quem nunca digitou outro: cinzas/servidor_padrao (variável
+## Servidor em que o jogo entra: cinzas/servidor_padrao (variável
 ## SERVIDOR_PADRAO do repositório) ou o servidor local.
 static func default_server() -> String:
 	var s := str(ProjectSettings.get_setting("cinzas/servidor_padrao", "")).strip_edges()

@@ -83,7 +83,7 @@ func _send(d: Vector2) -> void:
 	sends += 1
 	_sync_speed()
 	Net.request("move_dir", {"dx": snappedf(d.x, 0.001), "dz": snappedf(d.y, 0.001), "len": LOOK}, func(r):
-		if active and r.get("ok", false):
+		if active and r.get("ok", false) and is_instance_valid(world):   # a resposta pode chegar depois da troca de mapa (D230)
 			_predict(r))
 
 ## Soltou as teclas: o destino é onde o personagem já está na tela, um pouco à frente (a frenagem curta do
@@ -97,7 +97,7 @@ func _stop_here() -> void:
 	var ahead: Vector2 = p + v.limit_length(6.0) * 0.06
 	_sync_speed()
 	Net.request("move", {"x": ahead.x, "z": ahead.y}, func(r):
-		if not active and r.get("ok", false):
+		if not active and r.get("ok", false) and is_instance_valid(world):
 			_predict(r))
 
 func _sync_speed() -> void:

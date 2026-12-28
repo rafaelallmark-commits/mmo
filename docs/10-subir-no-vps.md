@@ -236,7 +236,7 @@ na hora (sem o aviso de 30 s) e o servidor grava cada personagem nessa queda; du
 ("O servidor está reiniciando. Tente em instantes."). No ensaio, um jogador conectado durante o `restart`, o
 `down` + `up -d` e o reinício simulado do VPS voltou exatamente na mesma posição. O aviso "O servidor vai reiniciar
 em 30 s" chega quando só o servidor é recriado (atualização, passo 13). Teste também de um computador seu: o cliente
-com `wss://jogo.seudominio.com.br` no campo **Servidor**, *Criar conta*, código, entrar, criar personagem.
+com `wss://jogo.seudominio.com.br` em `--server`, *Criar conta*, código, entrar, criar personagem.
 
 ## 10. A conta de administrador
 
@@ -260,9 +260,9 @@ com `wss://jogo.seudominio.com.br` no campo **Servidor**, *Criar conta*, código
 - **Release do GitHub** **[não testado aqui]**: em *Settings → Secrets and variables → Actions → Variables* do
   repositório, crie `SERVIDOR_PADRAO` = `wss://jogo.seudominio.com.br` **antes** da tag; depois
   `git tag v0.4.0-teste.1 && git push origin v0.4.0-teste.1`. A Release roda todos os testes e publica os pacotes
-  de Windows, macOS e Linux com o campo **Servidor** já preenchido ([08 §8.8, "Releases"](08-operacao.md#releases-releaseyml)).
-- **Sem Release nova**: o jogador digita `wss://jogo.seudominio.com.br` no campo **Servidor** da tela *Entrar*; o
-  cliente lembra o endereço e usa `https://jogo.seudominio.com.br/contas` para as contas.
+  de Windows, macOS e Linux já apontando para o servidor ([08 §8.8, "Releases"](08-operacao.md#releases-releaseyml)).
+- **Sem Release nova**: abra o cliente com `-- --server=wss://jogo.seudominio.com.br`; ele
+  usa `https://jogo.seudominio.com.br/contas` para as contas.
 - A página `https://jogo.seudominio.com.br/` tem o link de download, o guia e os termos; troque o marcador
   `[e-mail da equipe]` (em `deploy/site/index.html` e `docs/GUIA.md`) pelo contato real.
 
@@ -330,7 +330,7 @@ em quando, `sudo docker image prune -f` para apagar as imagens antigas que os bu
 | `servidor` ou `contas` reiniciando sem parar | `sudo docker compose logs --tail 20 servidor contas` | A mensagem diz o motivo: segredo curto ou de exemplo (`openssl rand -hex 32`), `CINZAS_SMTP_FROM` vazio ou sem domínio, e assim por diante. Corrija o `.env` e `sudo docker compose up -d --wait`. |
 | Teste de fumaça: `FALHOU ... o e-mail com o código NÃO saiu`; jogador: "Conta criada, mas o e-mail com o código não saiu agora" | `sudo docker compose logs contas \| grep "falha no envio"` | `SMTP 535` = usuário ou senha recusados (senha de app sem espaços, verificação em duas etapas ligada). `SMTP: tempo esgotado` ou `ECONNREFUSED` = porta bloqueada (teste do passo 7). `certificate`/`altnames` = `CINZAS_SMTP_HOST` errado. A conta já existe: depois de corrigir, o jogador usa *Confirmar e-mail → Reenviar código*. |
 | O código chega no lixo eletrônico | — | SPF, DKIM e DMARC do domínio do remetente (provedor transacional, passo 7). |
-| Cliente: "Serviço de contas indisponível (https://DOMINIO/contas)" | `sudo docker compose ps contas` e `curl https://DOMINIO/contas/saude` | `contas` fora do ar ou o campo Servidor do cliente com outro endereço. Só num computador, com o resto entrando: antivírus ou rede de empresa que inspeciona HTTPS (o cliente só aceita o certificado verdadeiro, D179; GUIA §3). |
+| Cliente: "Serviço de contas indisponível (https://DOMINIO/contas)" | `sudo docker compose ps contas` e `curl https://DOMINIO/contas/saude` | `contas` fora do ar ou o cliente apontando para outro endereço. Só num computador, com o resto entrando: antivírus ou rede de empresa que inspeciona HTTPS (o cliente só aceita o certificado verdadeiro, D179; GUIA §3). |
 | `servidor` aparece `(unhealthy)` | `curl http://127.0.0.1:9100/health` | `laço do jogo parado`: `sudo docker compose restart servidor` (os personagens voltam do último salvamento, de 10 s em 10 s; itens e ouro são gravados na hora). Se o processo cair sozinho, o Docker o sobe de novo. |
 | `backup` aparece `(unhealthy)` | `sudo docker compose logs --tail 20 backup` | Não há cópia conferida há mais de 2 h: disco cheio (`df -h`) ou banco com defeito. |
 | Jogador: "Servidor cheio (200 jogadores)" | `curl -s http://127.0.0.1:9100/metrics \| grep cinzas_max_players` | Suba o teto com `CINZAS_MAX_PLAYERS=N` no `.env` e `sudo docker compose up -d --wait servidor`. |

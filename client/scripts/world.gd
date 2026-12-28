@@ -63,6 +63,7 @@ var npc_nodes := {}
 var object_nodes := {}
 var portal_nodes := {}
 var _portal_auto_at := 0.0 # próxima vez que o portal automático (WASD) pode pedir viagem
+var _portal_solto := false # quem chega com a tecla ainda apertada não volta pelo mesmo portal: só depois de soltar (D230)
 var clock: Motion.Clock = Motion.Clock.new()
 var pred: Motion.Predictor = Motion.Predictor.new()
 var _lp_offset := Vector2.ZERO
@@ -1001,7 +1002,9 @@ func _process(delta: float) -> void:
 		on.position.y = (o["pos"] as Vector3).y + 0.4 + sin(_t * 1.8 + (o["pos"] as Vector3).x) * 0.06
 		on.rotation.y += delta * 0.4
 	# andando pelo teclado (WASD), entrar no círculo do portal já viaja, sem clicar
-	if move_input.active and _t >= _portal_auto_at:
+	if not move_input.active:
+		_portal_solto = true
+	elif _portal_solto and _t >= _portal_auto_at:
 		for pid in portal_nodes:
 			var pd: Dictionary = portal_nodes[pid]
 			var pp: Vector3 = pd["pos"]

@@ -40,9 +40,8 @@ var journal := {}
 var party = null
 var chars_cache := []
 var classes_cache := []
-# "server": último servidor digitado na tela Entrar ("" = o padrão da release; ver _remember_server)
 # "screen_shake": força do tremor da tela (0–1); "reduce_flash": a vinheta de dano vira uma tinta fixa (D189)
-var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "server": "", "screen_shake": 0.7, "reduce_flash": false, "camera_follow": true}
+var settings := {"camera_sensitivity": 1.0, "show_names": true, "ui_scale": 1.0, "screen_shake": 0.7, "reduce_flash": false, "camera_follow": true}
 var snap_cache := {}   # entidades conhecidas (snapshots por diferença do servidor)
 const PROTOCOL := 3    # versão do protocolo que este cliente fala (o servidor manda no "hello")
 var server_hello := {}
@@ -77,12 +76,9 @@ func _ready() -> void:
 	ritmo.main = self
 	add_child(ritmo)
 	_load_settings()
-	# campo "Servidor": --server; senão o último que o jogador digitou (opções); senão o padrão que a release
-	# grava (cinzas/servidor_padrao); senão o servidor local
-	server_url = str(settings.get("server", ""))
-	if server_url == "":
-		server_url = BuildInfo.default_server()
-	server_url = args.get("server", server_url)
+	# --server; senão o padrão que a release grava (cinzas/servidor_padrao); senão o servidor local. O endereço não
+	# aparece em nenhuma tela (D229)
+	server_url = args.get("server", BuildInfo.default_server())
 	Net.connected.connect(_on_connected)
 	Net.disconnected.connect(_on_disconnected)
 	Net.message.connect(_on_message)
@@ -545,18 +541,17 @@ func show_login() -> void:
 	_ensure_menu_scene()
 	menu_scene.set_view("login")
 	var box := _menu_panel("Entrar")
-	var e_url := _field(box, "Servidor", server_url)
 	var e_acc := _field(box, "Conta", account)
 	var e_pass := _field(box, "Senha", password, true)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
 	var b1 := _button(row, "Entrar", func():
-		server_url = e_url.text.strip_edges(); account = e_acc.text.strip_edges(); password = e_pass.text
+		account = e_acc.text.strip_edges(); password = e_pass.text
 		connect_and_login(false), true)
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var b2 := _button(row, "Criar conta", func():
-		server_url = e_url.text.strip_edges(); account = e_acc.text.strip_edges(); password = e_pass.text
+		account = e_acc.text.strip_edges(); password = e_pass.text
 		connect_and_login(true))
 	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# serviço de contas: confirmar o e-mail a qualquer momento (não só logo depois do cadastro)
@@ -564,11 +559,10 @@ func show_login() -> void:
 	row2.add_theme_constant_override("separation", 8)
 	box.add_child(row2)
 	var b3 := _button(row2, "Confirmar e-mail", func():
-		server_url = e_url.text.strip_edges(); account = e_acc.text.strip_edges()
+		account = e_acc.text.strip_edges()
 		show_verify_accounts("", account))
 	b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var b4 := _button(row2, "Esqueci a senha", func():
-		server_url = e_url.text.strip_edges()
 		show_forgot_accounts())
 	b4.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_button(box, "Voltar", func():
@@ -580,22 +574,10 @@ func show_login() -> void:
 	e_acc.text_submitted.connect(func(_t): e_pass.grab_focus())
 	(e_pass if e_acc.text != "" else e_acc).grab_focus.call_deferred()
 
-## Guarda nas opções o servidor usado na tela Entrar (D150): na próxima vez o campo já vem com ele. O padrão
-## da release fica guardado como "" para que uma versão nova com outro SERVIDOR_PADRAO valha para quem nunca
-## mudou o campo; um --server da linha de comando vale só para aquela execução e não é guardado.
-func _remember_server() -> void:
-	if args.has("server") and server_url == str(args["server"]):
-		return
-	var keep := "" if server_url == BuildInfo.default_server() else server_url
-	if str(settings.get("server", "")) != keep:
-		settings["server"] = keep
-		_save_settings()
-
 func connect_and_login(register: bool) -> void:
-	_remember_server()
 	_pending_register = register
 	_kicked_reason = ""
-	set_status("Conectando a %s..." % server_url)
+	set_status("Conectando...")
 	if Net.is_open() and Net.url == server_url:
 		# a conexão de uma tentativa anterior (senha errada, e-mail a confirmar, termos novos) continua aberta,
 		# e o "hello" dela vale: zerá-lo deixaria o login esperando um "hello" que não vem mais
@@ -603,7 +585,7 @@ func connect_and_login(register: bool) -> void:
 	else:
 		server_hello = {}
 		_hello_waiters.clear()
-		Net.close()  # aberta para outro endereço (o campo Servidor mudou): fecha antes de abrir a nova
+		Net.close()  # aberta para outro endereço (transferência entre zonas): fecha antes de abrir a nova
 		Net.connect_to(server_url)
 
 func _on_connected() -> void:
@@ -956,7 +938,7 @@ func _accounts_login_blocked(body: Dictionary) -> bool:
 		show_terms_accounts(int(body.get("versao", 0)), str(body.get("erro", "")))
 	return true
 
-## Serviço de contas: --accounts ou, sem ele, deduzido do campo Servidor. wss://HOST (teste público, atrás do
+## Serviço de contas: --accounts ou, sem ele, deduzido do endereço do servidor. wss://HOST (teste público, atrás do
 ## proxy) → https://HOST/contas, com a porta quando houver (wss://HOST:8443 → https://HOST:8443/contas, D183);
 ## ws://HOST[:PORTA] (desenvolvimento) → http://HOST:7780, a porta padrão do serviço de contas.
 func _accounts_base() -> String:
@@ -992,7 +974,7 @@ func _accounts_post(path: String, body: Dictionary, cb: Callable) -> void:
 		var data = JSON.parse_string(raw.get_string_from_utf8()) if raw.size() > 0 else null
 		var d: Dictionary = data if data is Dictionary else {}
 		if result != HTTPRequest.RESULT_SUCCESS:
-			d = {"erro": "Serviço de contas indisponível (%s)." % _accounts_base()}
+			d = {"erro": "Serviço de contas indisponível. Tente de novo em instantes."}
 		cb.call(result == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300 and d.get("ok", false), d))
 	var err := http.request(_accounts_base() + path, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(body))
 	if err != OK:
@@ -2103,7 +2085,7 @@ func _on_message(m: Dictionary) -> void:
 				# o aviso diz onde baixar a versão nova (D150: cinzas/pagina_download, gravada na exportação)
 				var page := BuildInfo.download_page(server_url)
 				var why := "Versão incompatível: este cliente (%s) fala o protocolo %d e o servidor, o %d." % [BuildInfo.version(), PROTOCOL, int(m.get("protocol", 0))]
-				why += (" Baixe a versão nova em %s" % page) if page != "" else " Atualize o jogo."
+				why += (" Baixe a versão nova na página do jogo.") if page != "" else " Atualize o jogo."
 				# como numa expulsão: o fechamento da conexão que vem logo depois não troca o aviso
 				_kicked_reason = why
 				reconnecting = false

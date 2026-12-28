@@ -333,7 +333,7 @@ nomes dos pacotes e nas notas (D150). O fluxo:
 
 | Variável | Para quê |
 |---|---|
-| `SERVIDOR_PADRAO` | Endereço que o campo **Servidor** do cliente traz na primeira vez (ex.: `wss://jogo.exemplo.com.br`). Sem ela, `ws://127.0.0.1:7777`. Depois o cliente lembra o último servidor usado para entrar (em `user://opcoes.cfg`). |
+| `SERVIDOR_PADRAO` | Servidor em que o cliente entra; não aparece na tela (ex.: `wss://jogo.exemplo.com.br`). Sem ela, `ws://127.0.0.1:7777`. Outro endereço: só com `--server`. |
 | `PAGINA_DOWNLOAD` | Página que o aviso de **versão incompatível** do cliente manda abrir para baixar a versão nova (`https://…`). Sem ela: a página do jogo no domínio do `SERVIDOR_PADRAO` (`https://DOMINIO/`, que tem o link e os avisos) ou, sem `SERVIDOR_PADRAO` com `wss://`, a página de Releases do repositório. |
 
 Disparado à mão (*Run workflow*), o release roda o CI, exporta e guarda os pacotes como artefatos da execução
@@ -477,7 +477,7 @@ for cinzas-servidor" antes do build).
   `docker compose run --rm -T --no-deps servidor cat /data/backups/cinzas-AAAA-MM-DDTHH-MM-SS.db > cinzas-AAAA-MM-DDTHH-MM-SS.db`.
 - **Serviço de contas** (`contas`): mesma imagem, mesmo volume e mesmo banco; o Caddy repassa
   `https://DOMINIO/contas/*` para ele (o cliente usa essa base quando o servidor é `wss://`, com a mesma porta do
-  campo Servidor quando ele tiver uma, D183). O servidor de zona sobe com
+  endereço do servidor quando ele tiver uma, D183). O servidor de zona sobe com
   `CINZAS_AUTH=token`: cadastro e senha só pelo serviço de contas. `deploy/.env` precisa de `DOMINIO`,
   `CINZAS_TOKEN_SECRET` (`openssl rand -hex 32`) e `CINZAS_EMAIL`: o compose não sobe sem os três. Zona e contas
   recusam um segredo com menos de 32 caracteres ou o valor de exemplo do repositório (D139). Para enviar e-mail de
@@ -630,7 +630,7 @@ máquina de verdade tem: o volume, as permissões e as cópias reais.
 - O Caddy (`deploy/Caddyfile`) obtém e renova sozinho o certificado do domínio em `DOMINIO` (Let's Encrypt):
   o DNS precisa apontar para a máquina e as portas 80 e 443 precisam estar abertas. O volume `caddy_dados` guarda
   os certificados; não o apague (há limite de emissões).
-- Os jogadores conectam em `wss://jogo.exemplo.com.br` (campo **Servidor** da tela de entrada, ou
+- Os jogadores conectam em `wss://jogo.exemplo.com.br` (gravado no pacote pela release, ou
   `CinzasDoMeridiano.x86_64 -- --server=wss://jogo.exemplo.com.br`).
 - **Certificado do servidor no cliente** (D179): o cliente confere o certificado (do `wss://` e do serviço de contas)
   com a lista de autoridades da Mozilla que vai dentro dele, `client/certs/ca-certificates.crt`, apontada por
@@ -668,9 +668,9 @@ máquina de verdade tem: o volume, as permissões e as cópias reais.
   `/opt/cinzas/docs`).
 - **Servidor padrão e página de download do cliente**: com as variáveis do repositório `SERVIDOR_PADRAO` (ex.:
   `wss://jogo.exemplo.com.br`) e, se precisar, `PAGINA_DOWNLOAD` (tabela em *Releases*), a release grava
-  `cinzas/servidor_padrao` e `cinzas/pagina_download` no projeto: o campo **Servidor** já vem preenchido nos pacotes
-  publicados e o aviso de versão incompatível diz onde baixar a nova. Sem `SERVIDOR_PADRAO` o campo começa com
-  `ws://127.0.0.1:7777`; depois de entrar uma vez, o cliente lembra o último servidor usado.
+  `cinzas/servidor_padrao` e `cinzas/pagina_download` no projeto: os pacotes publicados já entram
+  nesse servidor e o aviso de versão incompatível diz onde baixar a nova. Sem `SERVIDOR_PADRAO` o cliente usa
+  `ws://127.0.0.1:7777`. O endereço não aparece na tela (D229).
 
 ### systemd (sem Docker)
 

@@ -182,7 +182,7 @@ jobs:
           ls -la "$destino"
 
       # Só nesta cópia de trabalho (nada é commitado; D150). O cliente lê a seção [cinzas] em
-      # client/scripts/build_info.gd: a versão inteira (título e /bug), o servidor padrão do campo "Servidor" e
+      # client/scripts/build_info.gd: a versão inteira (título e /bug), o servidor padrão e
       # a página para baixar a versão nova (aviso de versão incompatível).
       - name: Versão e endereços no projeto
         env:
@@ -199,8 +199,8 @@ jobs:
           if [ -n "$NUMERICA" ]; then
             sed -i "/^\[application\]\$/a config/version=\"${NUMERICA}\"" "$projeto"
           fi
-          # SERVIDOR_PADRAO (variável do repositório, ex.: wss://jogo.exemplo.com.br): o campo "Servidor" da tela
-          # de entrada já vem com ele
+          # SERVIDOR_PADRAO (variável do repositório, ex.: wss://jogo.exemplo.com.br): o servidor em que o
+          # jogo entra
           if [ -n "$SERVIDOR" ] && ! [[ "$SERVIDOR" =~ ^wss?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
             echo "::error::SERVIDOR_PADRAO precisa ser um endereço ws:// ou wss:// simples (ex.: wss://jogo.exemplo.com.br)"
             exit 1
@@ -626,9 +626,9 @@ jobs:
           if [ "$WINDOWS_ASSINADO" = true ]; then win="assinado (Authenticode, com carimbo de tempo)"; else win="**sem assinatura**: o SmartScreen avisa; \"Mais informações\" > \"Executar assim mesmo\". Com o Controle Inteligente de Aplicativos (Smart App Control) do Windows 11 ligado não há essa opção: veja o guia"; fi
           if [ "$MACOS_ASSINADO" = true ]; then mac="assinado (Developer ID) e notarizado"; else mac="**sem notarização** (assinatura ad-hoc): o Gatekeeper bloqueia na primeira vez; veja o guia (no macOS 15: Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim)"; fi
           if [ -n "$SERVIDOR" ]; then
-            jogar="Para jogar: abra o cliente; o campo **Servidor** da tela de entrada já vem com \`${SERVIDOR}\`."
+            jogar="Para jogar: abra o cliente, digite a conta e a senha e clique em **Entrar**."
           else
-            jogar="Para jogar: abra o cliente e, no campo **Servidor** da tela de entrada, use o endereço \`wss://\` divulgado para o teste."
+            jogar="Este pacote saiu sem servidor padrão: abra o cliente com \`-- --server=wss://ENDEREÇO\`."
           fi
           # documentos desta versão (a tag), no repositório
           docs="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs"

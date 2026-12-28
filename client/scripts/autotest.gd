@@ -1629,7 +1629,7 @@ func _nav_tick() -> void:
 # versão anterior dos termos), aceita os termos novos e entra. Confere também (D179, D180) que a tela de personagens tem
 # um botão Excluir conta só, que "Wss://" leva ao serviço de contas em https, e que, com a conexão caída na tela de
 # personagens, Jogar avisa na linha de status sem deixar a tela Carregando presa. E (D183): o serviço de contas
-# deduzido do campo Servidor mantém a porta do wss:// (e o ws:// segue para a 7780); Esc em Baixar meus dados, na
+# deduzido do endereço do servidor mantém a porta do wss:// (e o ws:// segue para a 7780); Esc em Baixar meus dados, na
 # Criação, em Excluir conta, em Excluir personagem e na lista faz o que o Voltar (ou Cancelar) de cada tela faz; com 4
 # personagens (criados aqui pela tela de criação) e um aviso de duas linhas, a lista cabe na janela padrão com 40 px
 # de folga.
@@ -1727,7 +1727,7 @@ func _accounts_tick() -> void:
 	match ac_step:
 		0:
 			main.show_login()
-			_ui_fill([null, acc, pw])
+			_ui_fill([acc, pw])
 			if not _ui_press("Criar conta"):
 				return
 		1:
@@ -1747,7 +1747,7 @@ func _accounts_tick() -> void:
 			main.show_title()
 		3:
 			main.show_login()
-			_ui_fill([null, acc, pw])
+			_ui_fill([acc, pw])
 			if not _ui_press("Entrar"):
 				return
 		4:
@@ -1801,7 +1801,7 @@ func _accounts_tick() -> void:
 			if excl != 1:
 				fail("a tela de personagens tem %d botões Excluir conta" % excl)
 				return
-			# serviço de contas deduzido do campo Servidor: https://HOST/contas também com o esquema em maiúscula
+			# serviço de contas deduzido do endereço do servidor: https://HOST/contas também com o esquema em maiúscula
 			# ("Wss://", D179), com a porta quando houver (D183); no desenvolvimento, http://HOST:7780
 			var keep_srv: String = main.server_url
 			var keep_acc: String = main.accounts_url
@@ -1821,9 +1821,9 @@ func _accounts_tick() -> void:
 			main.server_url = keep_srv
 			main.accounts_url = keep_acc
 			if wrong != "":
-				fail("serviço de contas deduzido do campo Servidor: " + wrong)
+				fail("serviço de contas deduzido do endereço do servidor: " + wrong)
 				return
-			say("serviço de contas deduzido do campo Servidor: com a porta do wss://, 7780 no ws://")
+			say("serviço de contas deduzido do endereço do servidor: com a porta do wss://, 7780 no ws://")
 			if not _ui_press("Baixar meus dados"):
 				return
 		10:
@@ -1871,7 +1871,7 @@ func _accounts_tick() -> void:
 			if _ui_title() != "Entrar":
 				return
 			var t: PackedStringArray = str(main.args["termos"]).split(":", true, 1)
-			_ui_fill([null, t[0], t[1] if t.size() > 1 else ""])
+			_ui_fill([t[0], t[1] if t.size() > 1 else ""])
 			if not _ui_press("Entrar"):
 				return
 		15:
@@ -2246,10 +2246,10 @@ static func mem_line() -> String:
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))]
 
 func _scene_tick() -> void:
-	if main.args.has("custo"):   # medidor de custo por efeito (custo.gd)
+	if main.args.has("custo") or main.args.has("portais"):   # custo por efeito (custo.gd) ou travessia de portais (portais.gd)
 		step = "custo"
 		deadline_ms = 3600000
-		var c = preload("res://scripts/custo.gd").new()
+		var c: Node = (preload("res://scripts/portais.gd") if main.args.has("portais") else preload("res://scripts/custo.gd")).new()
 		add_child(c)
 		c.start(main)
 		return
