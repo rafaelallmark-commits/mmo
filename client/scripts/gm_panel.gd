@@ -44,8 +44,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	offset_left = -440.0
 	offset_right = -16.0
-	offset_top = -300.0
-	offset_bottom = 300.0
+	offset_top = -230.0
+	offset_bottom = 260.0  # entre o minimapa e os orbes; dá para arrastar (D233)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	add_child(v)
@@ -102,10 +102,14 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		acts.add_child(b)
 
+	var on_btn := _btn("Quem está on-line")
+	on_btn.pressed.connect(func(): _send({"cmd": "online"}))
+	body.add_child(on_btn)
+
 	_section(body, "Personagem")
 	_level = _spin(1, 99, 1, 10)
 	_row(body, "Nível", _level, "Definir", func(): _send({"cmd": "xp", "level": int(_level.value)}, "Nível ajustado."))
-	_gold = _spin(1, 1000000, 100, 10000)
+	_gold = _spin(100, 1000000, 100, 10000)
 	_row(body, "Ouro", _gold, "Dar", func(): _send({"cmd": "gold", "amount": int(_gold.value)}, "Ouro entregue."))
 
 	_section(body, "Item (busque pelo nome)")

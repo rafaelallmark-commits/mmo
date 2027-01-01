@@ -143,7 +143,7 @@ z=100└────────────────────────
 | **Leito Seco** | (104, 36) | Lagartos de Lastro, nível 4, passivos (4) |
 | **Curva dos Cães** | (92, 84), no fim da trilha que sai da estrada em (84, 52) | Cães de Ferrugem, nível 3, agressivos a 8 m, em matilha (5) |
 | **Campo de Cinza** | (122, 84), a sudeste, entre a Curva dos Cães e a Trilha do Brejo | Javalis de Cinza, nível 5, agressivos a 8 m (4); longe da estrada e de onde se chega pelo portal do Brejo (146, 88) |
-| **Trilha do Brejo** | sai da estrada em (136, 50) até o portal de nível 5 em (150, 92) | Portal para o Brejo das Bombas; quem volta do Brejo chega em (146, 88) |
+| **Trilha do Brejo** | sai da estrada em (136, 50) até o portal de nível 5 em (150, 92) | Portal para o Brejo das Bombas; quem volta do Brejo chega em (144, 83) |
 | **Ponte de Vau de Nácar** | (157, 50) | Portal para Vau de Nácar |
 
 - **Estrada segura** (D164, D172): nenhum bando agressivo — nem o ninho dos besouros, cujo território conta como agressão de perto — alcança a estrada entre o posto e a ponte de Vau de Nácar, com o desvio das ruínas — o centro do bando + o raio + o passeio (até 5 m) + a agressão fica a mais de 2 m do caminho. Quem é de Nácar atravessa no nível 2 para a missão 1.3 sem ser atacado (conferido em `server/test/estrada.test.js`, andando com a zona rodando, e pelo `npm run validate-data`, com as faixas `safeCorridor` do mapa).

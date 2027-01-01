@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Interface em jogo: vida/mana/XP, alvo, barra de atalhos, mensagens, chat, inventário com
 ## comparação e requisitos em vermelho, ficha com pontos, morte e aviso de desconexão.
 
+const Janelas = preload("res://scripts/janelas.gd")
 const Theme_ = preload("res://scripts/ui_theme.gd")
 const ItemText = preload("res://scripts/item_text.gd")
 const ItemFuncoes = preload("res://scripts/item_funcoes.gd")
@@ -125,7 +126,12 @@ func _ready() -> void:
 	root.add_child(map_panel)
 	social = Social.new()
 	social.build(self, root)
-	preload("res://scripts/gm_panel.gd").new().build(self, root)  # painel de mestre, F10 (D194)
+	var gm_panel = preload("res://scripts/gm_panel.gd").new()
+	gm_panel.build(self, root)  # painel de mestre, F10 (D194)
+	# janelas que se arrastam com o mouse (D233); o mapa grande ocupa a tela toda e fica de fora
+	for w in [[inv_panel, "bolsa"], [sheet_panel, "ficha"], [npc_panel, "conversa"], [journal_panel, "diario"], [invite_panel, "convite"],
+			[social.ask_panel, "pedido"], [social.trade_panel, "troca"], [social.clan_panel, "cla"], [social.actions_panel, "jogador"], [gm_panel, "mestre"]]:
+		Janelas.registra(w[0], w[1])
 	# o aviso de conexão perdida fica por cima de tudo (painéis de troca e convite não cobrem os botões)
 	disc_overlay.move_to_front()
 	refresh_char()
@@ -915,7 +921,8 @@ func _process(delta: float) -> void:
 	# mantém o inventário inteiro dentro da tela, qualquer que seja a largura do conteúdo
 	if inv_panel and inv_panel.visible:
 		var vw := get_viewport().get_visible_rect().size.x
-		inv_panel.position.x = maxf(8.0, vw - inv_panel.size.x * inv_panel.scale.x - 8.0)
+		if not inv_panel.has_meta("movida"):  # o jogador ainda não escolheu o lugar dela (D233)
+			inv_panel.position.x = maxf(8.0, vw - inv_panel.size.x * inv_panel.scale.x - 8.0)
 		_keep_on_screen(inv_panel)
 	if sheet_panel and sheet_panel.visible:
 		_keep_on_screen(sheet_panel)

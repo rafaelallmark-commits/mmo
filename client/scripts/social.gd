@@ -700,6 +700,8 @@ func _gm_command(rest: String) -> void:
 			Net.request("gm", {"cmd": "mute", "name": name, "minutes": str(args[0]).to_float(), "reason": args[1]}, _msg_or_err)
 		"liberar":
 			Net.request("gm", {"cmd": "unmute", "name": name}, _msg_or_err)
+		"online":
+			Net.request("gm", {"cmd": "online"}, _msg_or_err)
 		"onde":
 			Net.request("gm", {"cmd": "where", "name": name}, _msg_or_err)
 		"anunciar":
@@ -803,7 +805,7 @@ func _gm_command(rest: String) -> void:
 				var mq := str(mr[1]).to_int() if str(mr[1]).is_valid_int() else 1
 				Net.request("gm", {"cmd": "monstro", "id": str(mr[0]), "qty": mq}, _gm_feito.bind(""))
 		_:
-			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: master, nivel, ouro, item, ir, vida, missao_feita, god, mana, recarga, velocidade, invisivel, matar, curar, limpar, ir_jogador, puxar, monstro; painel: F10")
+			hud.error("Comandos da equipe: expulsar, suspender, desbloquear, silenciar, liberar, onde, online, anunciar; administração: renomear, renomear_cla, retirar, retirar_ouro; testes: master, nivel, ouro, item, ir, vida, missao_feita, god, mana, recarga, velocidade, invisivel, matar, curar, limpar, ir_jogador, puxar, monstro; painel: F10")
 
 func _gm_feito(r, texto: String) -> void:
 	if not r["ok"]:

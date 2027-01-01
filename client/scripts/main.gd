@@ -75,6 +75,7 @@ func _ready() -> void:
 	ritmo = preload("res://scripts/ritmo.gd").new()
 	ritmo.main = self
 	add_child(ritmo)
+	add_child(preload("res://scripts/janelas.gd").new())  # janelas que se arrastam (D233)
 	_load_settings()
 	# --server; senão o padrão que a release grava (cinzas/servidor_padrao); senão o servidor local. O endereço não
 	# aparece em nenhuma tela (D229)
@@ -1893,6 +1894,7 @@ func show_options() -> void:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	options_panel.add_child(c)
 	var p := PanelContainer.new()
+	preload("res://scripts/janelas.gd").registra(p)
 	p.add_theme_stylebox_override("panel", Theme_.panel_style())
 	c.add_child(p)
 	# título e "Salvar e fechar" fixos; o meio rola quando não cabe (D190: com a interface ampliada o botão

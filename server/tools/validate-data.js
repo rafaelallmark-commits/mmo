@@ -497,6 +497,11 @@ export function validate(data, builds) {
       const dest = data.maps[pt.to];
       if (!dest) { errors.push(`mapa ${mid}: portal para ${pt.to} inexistente`); continue; }
       if (pt.toX < 0 || pt.toZ < 0 || pt.toX > dest.size[0] || pt.toZ > dest.size[1]) errors.push(`mapa ${mid}: portal ${pt.id} cai fora de ${pt.to}`);
+      // D232: longe do círculo do portal de lá, para ninguém chegar em cima dele e voltar sem querer
+      for (const o of dest.portals ?? []) {
+        const d = Math.hypot(o.x - pt.toX, o.z - pt.toZ);
+        if (d < (o.radius ?? 3) + 6) errors.push(`mapa ${mid}: a chegada do portal ${pt.id} em ${pt.to} (${pt.toX}, ${pt.toZ}) fica a ${d.toFixed(1)} m do portal ${o.id}: o mínimo é ${(o.radius ?? 3) + 6} m`);
+      }
     }
     for (const n of m.npcs || []) npcIds.add(n.id);
     for (const o of m.objects || []) objIds.add(o.id);

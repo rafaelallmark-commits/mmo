@@ -43,6 +43,19 @@ test('mestre: travas de teste, atalhos e permissão', async () => {
     assert.equal((await G.request('gm', { cmd: 'god' })).code, 'forbidden');
     assert.equal((await G.request('gm', { cmd: 'curar' })).code, 'forbidden');
     assert.equal((await G.request('gm', { cmd: 'ir_jogador', name: 'Andarilho' })).ok, true);
+    // quem está on-line (D232): gm também pode; robô é a conta robo_*
+    assert.equal((await P.request('gm', { cmd: 'online' })).code, 'forbidden');
+    const R = new SimClient('Robozinho');
+    await R.connect(url);
+    await R.request('register', { account: 'robo_teste', password: 'senha123' });
+    await R.request('login', { account: 'robo_teste', password: 'senha123' });
+    const rch = (await R.request('create_char', { name: 'Robozinho', classId: 'breaker' })).char;
+    assert.equal((await R.request('enter', { charId: rch.id })).ok, true);
+    const on = await G.request('gm', { cmd: 'online' });
+    assert.deepEqual([on.ok, on.total, on.players, on.robots], [true, 4, 3, 1]);
+    assert.match(on.message, /On-line agora: 4 \(3 jogadores e 1 robô\)/);
+    assert.ok(!on.message.includes('Robozinho'), 'a lista de nomes é só dos jogadores');
+    R.ws.close();
 
     // vida travada: dano não tira vida nem derruba
     let r = await A.request('gm', { cmd: 'god' });

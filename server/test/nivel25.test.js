@@ -271,7 +271,7 @@ test('Poço de Inspeção exige nível 20; capítulo 6 começa com Ilda e conclu
     const z = await zw;
     await qw;
     const cava = server.data.maps.cava_primeira;
-    assert.ok(Math.hypot(z.char.x - 10, z.char.z - 80) < 1, 'chega junto ao poço, do lado da Cava');
+    assert.ok(Math.hypot(z.char.x - 15, z.char.z - 80) < 1, 'chega junto ao poço, do lado da Cava');
     c.snap = z.snapshot;
     const monsters = z.snapshot.ents.filter((x) => x.k === 'm');
     log(`na Cava: ${monsters.length} monstros no snapshot (${[...new Set(monsters.map((m) => m.def))].join(', ')})`);
@@ -321,7 +321,7 @@ test('Poço de Inspeção exige nível 20; capítulo 6 começa com Ilda e conclu
     pr = await c.request('portal', { portal: 'to_canais' });
     assert.equal(pr.ok, true, pr.reason);
     const back = await mz;
-    assert.ok(Math.hypot(back.char.x - 84, back.char.z - 181) < 1);
+    assert.ok(Math.hypot(back.char.x - 82, back.char.z - 183) < 1);
     ch = back.char;
     assert.equal(ch.level, 25);
     await c.close();

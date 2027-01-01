@@ -191,10 +191,10 @@ test('várias zonas: registro, entrada transferida, portal entre zonas e posse �
     assert.equal(tr.mapId, 'brejo_bombas');
     assert.equal(A.playerOf(pid), null, 'saiu de A');
     const saved = A.store.loadCharacter(pid);
-    assert.deepEqual([saved.mapId, saved.x, saved.z], ['brejo_bombas', 10, 70], 'A gravou no destino antes do token');
+    assert.deepEqual([saved.mapId, saved.x, saved.z], ['brejo_bombas', 15, 70], 'A gravou no destino antes do token');
     const { c: pb, r: rb } = await follow(tr, 'passante-b');
     assert.equal(rb.ok, true, rb.reason);
-    assert.deepEqual([rb.char.mapId, rb.char.x, rb.char.z, rb.char.level], ['brejo_bombas', 10, 70, 5]);
+    assert.deepEqual([rb.char.mapId, rb.char.x, rb.char.z, rb.char.level], ['brejo_bombas', 15, 70, 5]);
     const pb0 = B.playerOf(pid);
     assert.ok(pb0);
     assert.ok(B.zone === undefined, 'B não hospeda a Estrada Velha');
@@ -208,7 +208,7 @@ test('várias zonas: registro, entrada transferida, portal entre zonas e posse �
     assert.equal(replay.r.code, 'bad_token');
     assert.equal(B.byChar.get(pid)?.ws.readyState, 1);
     replay.c.ws.close();
-    log('portal Estrada → Brejo: removido de A, em B em (10, 70); token repetido recusado');
+    log('portal Estrada → Brejo: removido de A, em B em (15, 70); token repetido recusado');
 
     // 3) login em A com o personagem on-line em B: B salva e solta antes; nunca dois donos
     assert.equal((await pb.request('move', { x: 20, z: 70 })).ok, true);

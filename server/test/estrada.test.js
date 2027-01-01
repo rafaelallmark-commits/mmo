@@ -110,7 +110,7 @@ test('Estrada Velha: quem chega por um portal (Pedrâmbar, Vau, Brejo) não apar
   const old = structuredClone(data);
   Object.assign(old.maps[MAP].spawns.find((sp) => sp.monster === 'ash_boar'), { x: 142, z: 84, radius: 8 });
   const v = validate(old, loadBuilds());
-  assert.ok(v.errors.some((e) => /brejo_bombas\/to_estrada: a chegada em estrada_velha \(146, 88\) fica no alcance de Javali de Cinza/.test(e)), v.errors.join('\n'));
+  assert.ok(v.errors.some((e) => /brejo_bombas\/to_estrada: a chegada em estrada_velha \(144, 83\) fica no alcance de Javali de Cinza/.test(e)), v.errors.join('\n'));
 });
 
 test('Estrada Velha: um personagem de nível 2 anda do posto ao portal do Vau e volta sem nenhum monstro o atacar', () => {

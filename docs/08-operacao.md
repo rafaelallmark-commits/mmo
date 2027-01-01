@@ -892,6 +892,7 @@ são só do papel `admin` (ou `--dev`); `ir_jogador` e `puxar` valem também par
 | `/gm matar` | Derruba o monstro selecionado (saque e XP como de costume). |
 | `/gm curar` · `/gm limpar` | Vida e mana cheias / tira atordoamento e efeitos negativos. |
 | `/gm ir_jogador Nome` · `/gm puxar Nome` | Vai até o jogador / traz o jogador até você (mesmo servidor de zonas). |
+| `/gm online` | Quantos estão no mundo agora, com jogadores e robôs separados, a conta por mapa e o nome dos jogadores (vale também para `gm`; botão "Quem está on-line" no F10). |
 | `/gm monstro id [n]` | Cria até 10 monstros perto de você (não renascem; ex.: `/gm monstro rust_hound 3`). |
 | `/gm nivel 25` · `/gm ouro 50000` · `/gm item id [n]` · `/gm ir mapa` · `/gm vida N` | Atalhos de cenário de antes (D138). |
 

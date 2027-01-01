@@ -149,11 +149,54 @@ func _run() -> void:
 		if gm.get("_mon_opt") != null:
 			gm.visible = true
 			await _shot("31_mestre")
+			await _arrasta(gm)
 			gm.visible = false
 	if ["32", "33", "34", "35", "36", "37", "38", "loja", "ferreiro", "armeiro", "deposito", "cidade", "mestre_classe"].any(func(k): return _filter.is_empty() or str(main.args.get("uifilter", "")).contains(k)):
 		await _city()
 	print("[uishots] OK")
 	get_tree().quit(0)
+
+## Arrasta a janela do mestre pelo título, como um jogador: ela anda junto, não sai da tela, e um botão não a arrasta.
+func _arrasta(w: Control) -> void:
+	if not _wants("40_janela_arrastada"):
+		return
+	for caso in [[Vector2(120, 30), Vector2(-300, 40), true], [Vector2(120, 30), Vector2(-3000, -3000), true], [w.size - Vector2(90, 560), Vector2(200, 60), false]]:
+		var antes := w.position
+		var p: Vector2 = w.global_position + caso[0] if caso[2] else (w.find_children("*", "Button", true, false)[0] as Control).get_global_rect().get_center()
+		var ate: Vector2 = p + caso[1]
+		_mouse(p, false, Vector2.ZERO)
+		await _frames(3)
+		_botao(p, true)
+		await _frames(2)
+		_mouse(ate, true, ate - p)
+		await _frames(2)
+		_botao(ate, false)
+		await _frames(3)
+		var tela := w.get_viewport_rect().size
+		var andou := not w.position.is_equal_approx(antes)
+		var dentro := w.position.x >= 7.0 and w.position.y >= 7.0 and w.position.x + w.size.x * w.scale.x <= tela.x and w.position.y + w.size.y * w.scale.y <= tela.y
+		print("[uishots] janela %s: de %s para %s, tamanho %s, tela %s %s" % ["pelo título" if caso[2] else "pelo botão", antes, w.position, w.size, tela, "ok" if andou == caso[2] and dentro else "FALHA"])
+		await _shot("40_janela_arrastada%s" % ("" if caso[2] else "_botao"))
+
+func _tela(p: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * p
+
+func _mouse(p: Vector2, apertado: bool, rel: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = _tela(p)
+	e.global_position = e.position
+	e.relative = rel
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if apertado else 0
+	Input.parse_input_event(e)
+
+func _botao(p: Vector2, apertado: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.position = _tela(p)
+	e.global_position = e.position
+	e.pressed = apertado
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if apertado else 0
+	Input.parse_input_event(e)
 
 func _city() -> void:
 	await _req("gm", {"cmd": "teleport", "mapId": "pedrambar", "x": 22.0, "z": 45.0})

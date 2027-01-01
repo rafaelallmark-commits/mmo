@@ -91,7 +91,7 @@
      "z": 50,
      "radius": 3,
      "to": "pedrambar",
-     "toX": 54,
+     "toX": 46,
      "toZ": 30,
      "minLevel": 1
     },
@@ -102,7 +102,7 @@
      "z": 50,
      "radius": 3,
      "to": "vau_de_nacar",
-     "toX": 6,
+     "toX": 14,
      "toZ": 30,
      "minLevel": 1
     },
@@ -113,7 +113,7 @@
      "z": 92,
      "radius": 3,
      "to": "brejo_bombas",
-     "toX": 10,
+     "toX": 15,
      "toZ": 70,
      "minLevel": 5
     }
@@ -2512,8 +2512,8 @@
      "z": 70,
      "radius": 3,
      "to": "estrada_velha",
-     "toX": 146,
-     "toZ": 88,
+     "toX": 144,
+     "toZ": 83,
      "minLevel": 1
     },
     {
@@ -2523,7 +2523,7 @@
      "z": 70,
      "radius": 3,
      "to": "oficina_soterrada",
-     "toX": 10,
+     "toX": 15,
      "toZ": 90,
      "minLevel": 9
     }
@@ -5205,7 +5205,7 @@
      "z": 90,
      "radius": 3,
      "to": "brejo_bombas",
-     "toX": 190,
+     "toX": 185,
      "toZ": 70,
      "minLevel": 1
     },
@@ -5216,7 +5216,7 @@
      "z": 90,
      "radius": 3,
      "to": "galerias_eco",
-     "toX": 10,
+     "toX": 15,
      "toZ": 80,
      "minLevel": 12
     }
@@ -9883,7 +9883,7 @@
      "z": 80,
      "radius": 3,
      "to": "oficina_soterrada",
-     "toX": 170,
+     "toX": 165,
      "toZ": 90,
      "minLevel": 1
     },
@@ -9895,7 +9895,7 @@
      "radius": 3,
      "to": "canais_eclusa",
      "toX": 100,
-     "toZ": 10,
+     "toZ": 14,
      "minLevel": 15
     }
    ],
@@ -12296,7 +12296,7 @@
      "z": 3,
      "radius": 3,
      "to": "galerias_eco",
-     "toX": 210,
+     "toX": 205,
      "toZ": 80,
      "minLevel": 1
     },
@@ -12307,7 +12307,7 @@
      "z": 176,
      "radius": 3,
      "to": "cava_primeira",
-     "toX": 10,
+     "toX": 15,
      "toZ": 80,
      "minLevel": 20
     }
@@ -14976,8 +14976,8 @@
      "z": 80,
      "radius": 3,
      "to": "canais_eclusa",
-     "toX": 84,
-     "toZ": 181,
+     "toX": 82,
+     "toZ": 183,
      "minLevel": 1
     }
    ],
@@ -15192,7 +15192,7 @@
      "z": 30,
      "radius": 3,
      "to": "estrada_velha",
-     "toX": 7,
+     "toX": 14,
      "toZ": 50,
      "minLevel": 1
     }
@@ -15430,7 +15430,7 @@
      "z": 30,
      "radius": 3,
      "to": "estrada_velha",
-     "toX": 153,
+     "toX": 146,
      "toZ": 50,
      "minLevel": 1
     }

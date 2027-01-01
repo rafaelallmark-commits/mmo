@@ -24,6 +24,32 @@ export function gmSeals(st) {
   return out;
 }
 
+// Quem está no mundo agora (D232): jogadores e robôs do povoador (contas robo_*, tools/lib/povoar/robo.mjs), por mapa.
+// Os de outra zona entram no total sem separação: o diretório delas não diz a conta.
+export function onlineCount(srv) {
+  const players = [], maps = new Map();
+  let robots = 0;
+  for (const [charId, s] of srv.byChar) {
+    const p = srv.playerOf(charId);
+    if (!p) continue;
+    const robot = !!srv.store.findAccountById(s.accountId)?.name?.toLowerCase().startsWith('robo_');
+    if (robot) robots++; else players.push(p.char.name);
+    const name = srv.data.maps[p.zone.mapId]?.name ?? p.zone.mapId;
+    maps.set(name, (maps.get(name) ?? 0) + 1);
+  }
+  const other = srv.remote?.size ?? 0;
+  const total = players.length + robots + other;
+  players.sort((a, b) => a.localeCompare(b));
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const shown = players.slice(0, 20);
+  const message = [
+    `On-line agora: ${total} (${plural(players.length, 'jogador', 'jogadores')} e ${plural(robots, 'robô', 'robôs')}${other ? `, mais ${other} em outras zonas` : ''}).`,
+    maps.size ? `Por mapa: ${[...maps].sort((a, b) => b[1] - a[1]).map(([n, q]) => `${n} ${q}`).join(', ')}.` : '',
+    shown.length ? `Jogadores: ${shown.join(', ')}${players.length > shown.length ? ` e mais ${players.length - shown.length}` : ''}.` : '',
+  ].filter(Boolean).join(' ');
+  return { total, players: players.length, robots, other, message };
+}
+
 const view = (p, message) => ({ ok: true, cache: false, message, char: p.zone.charView(p), gm: { ...gmStateOf(p.char) } });
 
 // Devolve a resposta do comando, ou null se não é um comando desta frente.
@@ -99,6 +125,7 @@ export function gmCheat(srv, p, msg) {
     }
     return { ok: true, cache: false, message: `${n}× ${def.name ?? def.id} perto de você.` };
   }
+  if (cmd === 'online') return { ok: true, cache: false, ...onlineCount(srv) };
   if (cmd === 'ir_jogador' || cmd === 'puxar') {
     const tid = typeof msg.name === 'string' ? srv.byName.get(msg.name.trim().toLowerCase()) : null;
     const t = tid ? srv.playerOf(tid) : null;
