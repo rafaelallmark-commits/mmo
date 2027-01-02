@@ -19,8 +19,8 @@ static func registra(p: Control, nome := "") -> void:
 		return
 	p.set_meta("janela", nome)
 	var cfg := ConfigFile.new()
-	if cfg.load(ARQUIVO) == OK:
-		var v = cfg.get_value("janelas", nome, null)
+	if cfg.load(ARQUIVO) == OK and cfg.has_section_key("janelas", nome):
+		var v = cfg.get_value("janelas", nome)
 		if v is Vector2:
 			p.set_meta("movida", v)
 
