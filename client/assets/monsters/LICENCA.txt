@@ -1,0 +1,50 @@
+MODELOS DOS MONSTROS — origem e licença de cada arquivo desta pasta
+
+CC0 1.0 (domínio público — https://creativecommons.org/publicdomain/zero/1.0/)
+
+Quaternius (https://quaternius.com)
+  wolf, fox                          Ultimate Animated Animals
+  rat, frog, spider                  Easy Enemies
+  stego                              Animated Dinosaurs
+  heron                              Animal Pack Vol. 2 (Eagle; alterada: pescoço, bico e pernas alongados)
+  mech_george, mech_leela, mech_mike, mech_stan    Animated Mechs
+  eyedrone, quadshell                Sci-Fi Essentials Kit
+
+Kay Lousberg — KayKit (https://kaylousberg.com)
+  kk_clanker, kk_4gtn, kk_4gtn_forgotten, kk_frostgolem, kk_blackknight, kk_necromancer,
+  kk_robot_one, kk_robot_two, w_sword, w_shield          Mystery Monthly Series
+  kk_skeleton_rogue, kk_skeleton_mage, w_axe, w_mace, w_crossbow    Character Pack: Skeletons
+  kk_anim_*                          Character Animations 1.1
+  kk_paladin_with_helmet, kk_skeleton_golem      Mystery Monthly Series, Character Pack: Skeletons
+  p_pillar, p_pillar_decorated, p_wall_gated    Dungeon Remastered
+  p_dummy_base, p_target_stand_b     Prototype Bits
+
+monster-models (construtor de criaturas de WanderDelve)
+  eel, sucker (duneshk; só a variação padrão, clipes renomeados)
+
+OpenGameArt.org
+  boar      Boar, tehbucket                     https://opengameart.org/content/boar
+  croc      Crocodile, br-n518                  https://opengameart.org/content/crocodile-0
+  mole      Evil Giant Rat, cdmir               https://opengameart.org/content/evil-giant-rat
+  dragon    Cethiel's Dragon 3D, Cethiel e Drummyfish   https://opengameart.org/content/cethiels-dragon-3d
+  shellbug  Shell Bug, br-n518                  https://opengameart.org/content/shell-bug
+  bell      High-poly church bell, Lamoot       https://opengameart.org/content/high-poly-church-bell
+
+CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — crédito obrigatório
+
+  beetle_bot, bee_bot, bat_gd   GDQuest 3D Characters Repository, GDQuest
+            https://github.com/gdquest-demos/godot-4-3D-Characters
+            https://opengameart.org/content/gdquest-3d-characters-repository
+  rat_patch   Animated Rat, CoinCoin            https://opengameart.org/content/animated-rat-0
+  minecrab    Animated Crab, CoinCoin           https://opengameart.org/content/animated-crab
+
+CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — crédito obrigatório
+
+  robo_welder Robo Welder, Bartheinz            https://opengameart.org/content/robo-welder
+
+Alterações em todos: convertidos para .glb, só os clipes usados, texturas de até 1024 px, sem mapas de normal,
+normais suavizadas, a toupeira (rato) sem o rabo, clipes cortados e renomeados. O javali vinha com meia malha
+(espelho do Blender); a outra metade foi refeita por espelhamento. As cores mudam no jogo.
+
+Os arquivos da KayKit vêm da The Complete KayKit Collection v6 (texto do autor: "License: (Creative Commons Zero,
+CC0)"), obtida de uma cópia pública no GitHub (GeorgeQLe/assets-kaykit-3d-characters) e dos repositórios do autor.

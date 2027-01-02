@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar conta — Cinzas do Meridiano</title>
+<meta name="description" content="Crie sua conta para o teste público de Cinzas do Meridiano, MMORPG 3D de ação para PC.">
+<meta property="og:title" content="Cinzas do Meridiano — criar conta">
+<meta property="og:description" content="MMORPG 3D de ação para PC, em fase de teste. Crie sua conta e baixe o jogo.">
+<link rel="icon" type="image/png" href="/icone.png">
+<link rel="stylesheet" href="cadastro.css">
+<script src="cadastro.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="/"><img src="/icone.png" alt="Página do jogo" width="80" height="80"></a>
+  <h1>CINZAS DO MERIDIANO</h1>
+</header>
+<main>
+  <p class="teste"><strong>Jogo em fase de teste.</strong> Podem acontecer erros, travamentos e quedas do servidor, e o
+    progresso dos personagens pode ser apagado.</p>
+
+  <section id="passo-conta">
+    <h2>Criar conta</h2>
+    <form id="form-conta" method="post" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="250" required>
+      <label for="usuario">Nome de usuário</label>
+      <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required aria-describedby="dica-usuario">
+      <p class="dica" id="dica-usuario">3 a 20 letras sem acento, números ou _. É com ele que você entra no jogo.</p>
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="new-password" required aria-describedby="dica-senha">
+      <p class="dica" id="dica-senha">Pelo menos 8 caracteres. Não use a senha de outro site.</p>
+      <label for="senha2">Repita a senha</label>
+      <input id="senha2" name="senha2" type="password" autocomplete="new-password" required>
+      <label class="aceite" for="aceite"><input id="aceite" name="aceite" type="checkbox" required>
+        <span>Tenho 13 anos ou mais e aceito os <a href="termos" target="_blank" rel="noopener">Termos de Uso</a> e a
+          <a href="privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+      <p class="erro" id="erro-conta" role="alert" hidden></p>
+      <button type="submit">Criar conta</button>
+    </form>
+    <noscript><p class="erro">Esta página precisa de JavaScript. Você também pode criar a conta dentro do jogo.</p></noscript>
+  </section>
+
+  <section id="passo-codigo" hidden>
+    <h2>Confirme seu e-mail</h2>
+    <p id="aviso-codigo" role="status"></p>
+    <form id="form-codigo" method="post" novalidate>
+      <label for="codigo">Código de 6 números</label>
+      <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <p class="erro" id="erro-codigo" role="alert" hidden></p>
+      <button type="submit">Confirmar</button>
+      <button type="button" id="reenviar" class="fraco">Reenviar código</button>
+    </form>
+  </section>
+
+  <section id="passo-pronto" hidden tabindex="-1">
+    <h2>Conta criada!</h2>
+    <p>Agora baixe o jogo e, na tela Entrar, digite <strong id="nome-pronto"></strong> no campo Conta e a sua senha.</p>
+    <p><a class="baixar" href="https://github.com/rafaelallmark-commits/mmo/releases/latest/download/CinzasDoMeridiano-windows.zip">Baixar para Windows</a>
+      <a class="baixar" href="https://github.com/rafaelallmark-commits/mmo/releases/latest/download/CinzasDoMeridiano-macos.zip">Baixar para macOS</a></p>
+    <p><a href="/#baixar">Como instalar e abrir</a></p>
+  </section>
+</main>
+<footer><p><a href="/">Voltar à página do jogo</a></p></footer>
+</body>
+</html>

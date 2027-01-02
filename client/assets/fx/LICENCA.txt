@@ -1,0 +1,29 @@
+	
+
+	Particle Pack
+
+	by Kenney Vleugels (Kenney.nl)
+
+	Additional credit for creating filter templates:
+	Indigo Ray, Craig Nisbet, Zoltan Erdokovy, Heliagon, ThreeDee, Killst4r and Tim2501
+
+			------------------------------
+
+	License (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You may use these assets in personal and commercial projects.
+	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+
+	Follow on Twitter for updates: @KenneyNL (www.twitter.com/kenneynl)
+
+------------------------------------------------------------
+runa_1.png a runa_4.png: 4 summoning circles, de Luke.RUSTLTD, licença CC0 1.0
+https://opengameart.org/content/4-summoning-circles
+Alterados: invertidos para branco sobre preto, traço engrossado e 512 px.
+As outras texturas são do Particle Pack acima, reduzidas para 256 px.
